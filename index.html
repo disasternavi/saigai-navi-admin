@@ -94,6 +94,17 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
 .org-avatars{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:6px 0}
 .org-ava{width:54px;height:54px;border-radius:50%;border:none;background:none;padding:0;cursor:pointer;flex:none}
 .org-ava .avatar-sm{width:54px;height:54px;font-size:1.25rem}
+.tl-left{width:104px;flex:none;display:flex;align-items:center;gap:6px;min-width:0}
+.tl-name{font-size:.78rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.tl-row:last-child{border-bottom:none}
+.tl-track{position:relative;flex:1;height:16px;background:#edf0f4;border-radius:8px;overflow:hidden;min-width:60px}
+.tl-line{position:absolute;top:6px;left:0;width:100%;height:4px;border-radius:2px;opacity:.5}
+.tl-rest{position:absolute;top:0;height:16px;background:repeating-linear-gradient(45deg,#59616e,#59616e 5px,#7d8593 5px,#7d8593 10px)}
+.tl-ticks{position:relative;height:15px;margin:2px 0 4px 112px;font-size:.66rem;color:var(--muted)}
+.tl-ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.alert-box{border:2px solid var(--warn);background:#FFF8E8;border-radius:12px;padding:12px;margin-bottom:12px}
+input[type=color]{width:64px;height:40px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:2px;cursor:pointer}
 .dept-body .org-avatars{justify-content:flex-start}
 .modal h3{margin:0 0 12px;font-size:1.05rem;padding-right:36px}
 .modal .x{position:absolute;top:12px;right:14px;font-size:1.3rem;width:36px;height:36px}
@@ -176,10 +187,11 @@ footer.app-footer{padding:18px;text-align:center;color:var(--muted);font-size:.7
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.1';
+const APP_VERSION = '1.2.0';
 const APP_CHANGELOG = [
-  { v:'1.1', date:'2026-11-30', text:'モーダルを中央表示に変更（入力欄のあるものは少し上）／組織図はアイコンのみの表示にし、タップで詳細表示／代表のみ所属を空にできるように／自己紹介を本人が変更できるように' },
-  {v:'1.0', date:'2026-11-30', text:'第1段階を公開：ログイン（不正試行ロック付き）、管理人名簿・組織図、代表専用設定（メンバー管理・ロック解除・編集履歴）、一般設定'}
+  { v:'1.2.0', date:'2026-11-30', text:'第2段階：ホームに活動状況タイムライン（今から明日24時まで）を実装／休止の予約・終了後の再開／延長確認・状況確認中への自動切替・活動再開の1日表示を追加／担当切り替えで担当ページへ移動／色の選択をカラーピッカーのみに統一／バージョン表記を3つの数字に変更' },
+  { v:'1.1.0', date:'2026-11-30', text:'モーダルを中央表示に変更（入力欄のあるものは少し上）／組織図はアイコンのみの表示にし、タップで詳細表示／代表のみ所属を空にできるように／自己紹介を本人が変更できるように' },
+  {v:'1.0.0', date:'2026-11-30', text:'第1段階を公開：ログイン（不正試行ロック付き）、管理人名簿・組織図、代表専用設定（メンバー管理・ロック解除・編集履歴）、一般設定'}
 ];
 const FB_CONFIG = { apiKey: 'AIzaSyARffQJjzvLvSgIYSXpkqRzsypdd2fubk8', projectId: 'saigai-navi-admin' };
 const AUTH_DOMAIN_EMAIL = 'saigai-navi.internal';
@@ -199,7 +211,6 @@ const DEPTS = [
 const ROLES = {representative:'代表', chief:'総責任者', leader:'担当責任者', member:'管理人'};
 const STATUSES = {active:'活動中', resting:'休止中', resumed:'活動再開', checking:'状況確認中'};
 const REST_REASONS = ['体調不良','仕事・学業の都合','家庭の事情','旅行・外出','端末・通信環境の問題','その他'];
-const ICON_COLORS = ['#BC1A33','#F3823C','#ECB200','#1E7C51','#006CBA','#7B46AC','#F6A3B8','#714B34','#00A1BF','#797979'];
 
 /* ================= 安全な保存（例外安全） ================= */
 const _memFallback = {};
@@ -336,6 +347,7 @@ let members = [];         // 全メンバー
 let siteConfig = { emergencyOn:false, checkTimeoutHours:24 };
 let roster = null;        // ログイン前の名前一覧
 let currentPage = 'home';
+let currentDept = null;
 let adminUnlocked = false;
 
 function showScreen(id){
@@ -540,33 +552,93 @@ function goPage(p){
   if(p==='home') renderHome(root);
   else if(p==='roster') renderRosterPage(root);
   else if(p==='mypage') renderMyPage(root);
+  else if(p==='dept') renderDeptPage(root);
   else if(p==='admin') renderAdminGate(root);
   window.scrollTo(0,0);
 }
-function statusChip(m){
+function effStatus(m, now){
+  now = now || Date.now();
   const st = m.status || 'active';
+  if(st === 'resumed') return (m.resumedAt && now - m.resumedAt < 86400000) ? 'resumed' : 'active';
+  if(st === 'resting'){
+    if(m.statusUntil && now >= m.statusUntil){
+      const limit = (siteConfig.checkTimeoutHours || 24) * 3600000;
+      return now >= m.statusUntil + limit ? 'checking' : 'resting-ended';
+    }
+    return 'resting';
+  }
+  if(st === 'checking') return 'checking';
+  const r = (m.reservations || []).find(r => r.startAt <= now && now < r.endAt);
+  if(r) return 'resting';
+  return 'active';
+}
+function statusChip(m){
+  let st = effStatus(m);
+  if(st === 'resting-ended') st = 'resting';
   return '<span class="dot '+esc(st)+'"></span>'+esc(STATUSES[st] || st);
+}
+function restIntervals(m, w0, w1){
+  const ivs = [];
+  if((m.status || 'active') === 'resting'){
+    ivs.push([w0, m.statusUntil ? Math.min(Math.max(m.statusUntil, w0), w1) : w1]);
+  }
+  (m.reservations || []).forEach(r => { const a = Math.max(r.startAt, w0), b = Math.min(r.endAt, w1); if(b > a) ivs.push([a, b]); });
+  return ivs.filter(iv => iv[1] > iv[0]);
+}
+function myRestEnded(){
+  return !!me && (me.status || 'active') === 'resting' && !!me.statusUntil && Date.now() >= me.statusUntil;
+}
+function restEndedBoxHTML(){
+  return '<div class="alert-box"><b>休止の終了予定を過ぎました</b>' +
+    '<p class="small" style="margin:6px 0">活動を再開するか、休止を延長するか選んでください。このまま答えないと、' + (siteConfig.checkTimeoutHours || 24) + '時間後に「状況確認中」になります。</p>' +
+    '<div style="display:flex;gap:8px"><button class="btn js-resume" style="flex:1">活動を再開する</button><button class="btn ghost js-extend" style="flex:1">延長する</button></div></div>';
+}
+async function resumeMyActivity(){
+  await saveMyStatus({status:'resumed', resumedAt: Date.now(), statusReason:'', statusReasonVis:'all', statusUntil:0, statusNote:''});
 }
 function roleChip(m){ return '<span class="chip role-'+(m.role==='representative'?'rep':m.role==='chief'?'chief':m.role==='leader'?'leader':'')+'">'+esc(ROLES[m.role]||m.role)+'</span>'; }
 function affilText(m){ return (m.affiliations||[]).map(a=>a.dept+(a.team?'・'+a.team:'')).join('、') || '未所属'; }
 
-/* ---------- ホーム（第1段階：土台のみ） ---------- */
+/* ---------- ホーム ---------- */
 function renderHome(root){
-  const resting = members.filter(m=>(m.status||'active') !== 'active');
+  const now = Date.now();
+  const w0 = now;
+  const endT = new Date(); endT.setDate(endT.getDate() + 1); endT.setHours(23, 59, 59, 999);
+  const w1 = endT.getTime();
+  const span = Math.max(w1 - w0, 1);
+  const pct = t => ((t - w0) / span * 100);
+  const sixH = now + 6 * 3600000;
+  const tmStart = new Date(); tmStart.setDate(tmStart.getDate() + 1); tmStart.setHours(0, 0, 0, 0);
+  const order = {checking:0, resting:1, 'resting-ended':1, resumed:2, active:3};
+  const sorted = [...members].sort((a, b) => ((order[effStatus(a)] ?? 3) - (order[effStatus(b)] ?? 3)) || (a.name || '').localeCompare(b.name || '', 'ja'));
+  const ticks = '<div class="tl-ticks"><span style="left:0;transform:none">今</span>' +
+    (sixH < w1 ? '<span style="left:' + pct(sixH).toFixed(1) + '%">+6時間</span>' : '') +
+    '<span style="left:' + pct(tmStart.getTime()).toFixed(1) + '%">明日</span>' +
+    '<span style="left:100%;transform:translateX(-100%)">明日24時</span></div>';
+  const rows = sorted.map(m => {
+    const col = esc(m.iconColor || '#797979');
+    const ivs = restIntervals(m, w0, w1).map(iv =>
+      '<div class="tl-rest" style="left:' + pct(iv[0]).toFixed(2) + '%;width:' + Math.max(pct(iv[1]) - pct(iv[0]), 1.4).toFixed(2) + '%"></div>').join('');
+    return '<div class="tl-row" data-tl="' + esc(m.loginId) + '"><span class="tl-left"><span class="avatar-sm" style="width:28px;height:28px;font-size:.8rem;background:' + col + '">' + esc((m.name || '？').slice(0, 1)) + '</span><span class="tl-name">' + esc(m.name) + '</span></span>' +
+      '<span class="tl-track"><span class="tl-line" style="background:' + col + '"></span>' + ivs + '</span>' +
+      '<span class="small" style="flex:none">' + statusChip(m) + '</span></div>';
+  }).join('');
   root.innerHTML =
     (siteConfig.emergencyOn ? '<div class="emg-banner">⚠ 緊急モード中です（緊急時の運営は第7段階で本格実装します）</div>' : '') +
-    '<section class="blk"><h2>管理人の活動状況</h2><p class="blk-note">横タイムライン表示は第2段階で実装します。ここでは現在の状態一覧を表示しています。</p>' +
-    (members.length ? members.map(m=>
-      '<div class="list-row"><span class="avatar-sm" style="background:'+esc(m.iconColor||'#797979')+'">'+esc((m.name||'？').slice(0,1))+'</span>' +
-      '<span class="grow"><b>'+esc(m.name)+'</b> <span class="small muted">'+esc(affilText(m))+'</span><br><span class="small">'+statusChip(m)+'</span></span></div>').join('')
-      : '<p class="muted">メンバーがまだいません。</p>') +
+    (myRestEnded() ? restEndedBoxHTML() : '') +
+    '<section class="blk"><h2>管理人の活動状況</h2><p class="blk-note">今から明日24時までの見通しです。斜線の部分が休止の時間帯です。行をタップすると詳細が見られます。</p>' +
+    (members.length ? ticks + rows : '<p class="muted">メンバーがまだいません。</p>') +
     '</section>' +
-    '<section class="blk"><h2>緊急時の運営</h2><p>緊急モードとタイムラインビューは第7段階で実装します。</p></section>' +
+    '<section class="blk"><h2>緊急時の運営</h2><p class="muted">緊急モードと災害種別タイムラインは第7段階で実装します。</p></section>' +
     '<section class="blk"><h2>重要なお知らせ</h2><p class="muted">運営連絡は第3段階で実装します。</p></section>' +
     '<section class="blk"><h2>全体スケジュール</h2><p class="muted">スケジュール機能は第4段階で実装します。</p></section>' +
-    '<section class="blk"><h2>運営連絡・意見交換</h2><p class="muted">第3段階で実装します。</p></section>' +
-    (resting.length ? '<p class="small muted">現在、活動中以外のメンバーが '+resting.length+' 人います。</p>' : '');
+    '<section class="blk"><h2>担当タスク</h2><p class="muted">タスク機能は第4段階で実装します。</p></section>' +
+    '<section class="blk"><h2>運営連絡・意見交換</h2><p class="muted">第3段階で実装します。</p></section>';
+  document.querySelectorAll('[data-tl]').forEach(r => { r.onclick = () => showMemberDetail(r.dataset.tl); });
+  const rb = root.querySelector('.js-resume'); if(rb) rb.onclick = async () => { await resumeMyActivity(); };
+  const eb = root.querySelector('.js-extend'); if(eb) eb.onclick = () => goPage('mypage');
 }
+
 
 /* ---------- 名簿・組織図 ---------- */
 let rosterFilter = { q:'', dept:'', status:'' };
@@ -603,7 +675,7 @@ function renderRosterPage(root){
     const rows = members.filter(m=>{
       if(q && !(m.name||'').includes(q)) return false;
       if(rosterFilter.dept && !(m.affiliations||[]).some(a=>a.dept===rosterFilter.dept)) return false;
-      if(rosterFilter.status && (m.status||'active') !== rosterFilter.status) return false;
+      if(rosterFilter.status){ let es = effStatus(m); if(es === 'resting-ended') es = 'resting'; if(es !== rosterFilter.status) return false; }
       return true;
     });
     $('#roster-list').innerHTML = rows.length ? rows.map(m=>
@@ -628,13 +700,28 @@ function showMemberDetail(loginId){
   if(st === 'resting'){
     html += '<div class="kv"><span class="k">休止理由</span><span class="v">' +
       ((m.statusReasonVis === 'rep' && me.role !== 'representative') ? '（代表のみ閲覧可）' : esc(m.statusReason || '')) + '</span></div>';
-    if(m.statusUntil) html += '<div class="kv"><span class="k">終了予定</span><span class="v">'+esc(fmtDT(m.statusUntil))+'</span></div>';
+    if(m.statusUntil) html += '<div class="kv"><span class="k">終了予定</span><span class="v">' + (m.statusNote ? esc(m.statusNote) + '（' + esc(fmtDT(m.statusUntil)) + 'ごろ）' : esc(fmtDT(m.statusUntil))) + '</span></div>';
   }
+  const upcoming = (m.reservations || []).filter(r => r.endAt > Date.now()).sort((a, b) => a.startAt - b.startAt);
+  if(upcoming.length) html += '<div class="kv"><span class="k">休止の予約</span><span class="v">' + upcoming.map(r => esc(fmtDT(r.startAt)) + ' 〜 ' + esc(fmtDT(r.endAt))).join('<br>') + '</span></div>';
   html += '<div class="kv"><span class="k">活動時間</span><span class="v">'+esc(m.activityHours || '未設定')+'</span></div>' +
     '<div class="kv"><span class="k">自己紹介</span><span class="v" style="white-space:pre-wrap">'+esc(m.intro || '')+'</span></div>';
   if(me.role === 'representative') html += '<button class="btn sub" id="md-edit" style="margin-top:14px">代表として編集する</button>';
   openModal(html);
   const eb = $('#md-edit'); if(eb) eb.onclick = ()=>{ closeModal(); goPage('admin'); setTimeout(()=> openMemberEditor(m), 50); };
+}
+
+/* ---------- 担当ページ（第2段階：入口のみ） ---------- */
+function renderDeptPage(root){
+  const d = currentDept || (me.affiliations || [])[0] || null;
+  if(!d){ root.innerHTML = '<section class="blk"><h2>担当ページ</h2><p class="muted">所属がありません。</p></section>'; return; }
+  const inDept = members.filter(m => (m.affiliations || []).some(a => a.dept === d.dept));
+  root.innerHTML = '<section class="blk"><h2><span class="dot" style="background:' + deptColor(d.dept) + '"></span>' + esc(d.dept) + (d.team ? '・' + esc(d.team) : '') + '</h2>' +
+    '<p class="blk-note">担当ページの詳細（紹介・スケジュール・タスク・マニュアル・引き継ぎ・課題連絡）は第4段階で実装します。</p>' +
+    '<h3 style="margin:12px 0 4px;font-size:.95rem">この課のメンバー（' + inDept.length + '人）</h3>' +
+    (inDept.map(m => '<div class="list-row"><span class="avatar-sm" style="background:' + esc(m.iconColor || '#797979') + '">' + esc((m.name || '？').slice(0, 1)) + '</span><span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '</span><span class="small">' + statusChip(m) + '</span></div>').join('') || '<p class="muted">メンバーがいません。</p>') +
+    '</section><button class="btn ghost" id="dept-back">マイページに戻る</button>';
+  $('#dept-back').onclick = () => goPage('mypage');
 }
 
 /* ---------- マイページ ---------- */
@@ -650,43 +737,105 @@ function renderMyPage(root){
     '<button class="btn small sub" id="intro-edit" style="margin:6px 0 10px">自己紹介を変更する</button>' +
     '<p class="small muted">名前・所属・アイコン・活動時間などの変更は代表が行います（自己紹介のみ自分で変更できます）。</p></section>' +
     '<section class="blk"><h2>活動状況</h2><p class="blk-note">自分の状況は自分で変更できます。</p>' +
+    (myRestEnded() ? restEndedBoxHTML() : '') +
     '<p>現在： <b>'+statusChip(m)+'</b></p>' +
+    (st==='resting' && m.statusUntil ? '<p class="small muted">終了予定： '+(m.statusNote ? esc(m.statusNote)+'（'+esc(fmtDT(m.statusUntil))+'ごろ）' : esc(fmtDT(m.statusUntil)))+'</p>' : '') +
     '<div class="seg" id="st-seg">' +
-      '<button data-st="active" class="'+(st==='active'?'on':'')+'">活動中にする</button>' +
+      '<button data-st="active" class="'+(effStatus(m)==='active'?'on':'')+'">活動中にする</button>' +
       '<button data-st="resting" class="'+(st==='resting'?'on':'')+'">休止する</button>' +
     '</div>' +
     '<div id="rest-form" class="'+(st==='resting'?'':'hidden')+'" style="margin-top:14px">' +
       '<div class="field"><label>休止の理由</label><select id="rest-reason">' + REST_REASONS.map(r=>'<option '+(m.statusReason===r?'selected':'')+'>'+r+'</option>').join('') + '</select></div>' +
       '<div class="field"><label>理由の公開範囲</label><select id="rest-vis"><option value="all" '+(m.statusReasonVis!=='rep'?'selected':'')+'>全員に表示</option><option value="rep" '+(m.statusReasonVis==='rep'?'selected':'')+'>代表のみ</option></select></div>' +
-      '<div class="field"><label>終了予定（任意）</label><input type="datetime-local" id="rest-until" value="'+(m.statusUntil ? new Date(m.statusUntil - new Date().getTimezoneOffset()*60000).toISOString().slice(0,16) : '')+'"></div>' +
+      '<div class="field"><label>終了予定の決め方</label><div class="seg" id="rest-end-mode"><button data-em="dt" class="on">日時で指定</button><button data-em="days">あと◯日以内</button></div></div>' +
+      '<div class="field" id="rest-until-wrap"><label>終了予定（空欄なら未定）</label><input type="datetime-local" id="rest-until" value="'+(m.statusUntil ? new Date(m.statusUntil - new Date().getTimezoneOffset()*60000).toISOString().slice(0,16) : '')+'"></div>' +
+      '<div class="field hidden" id="rest-days-wrap"><label>あと何日以内に戻るか</label><input type="number" id="rest-days" min="1" max="60" value="3"></div>' +
       '<button class="btn" id="rest-save">休止を保存する</button>' +
     '</div></section>' +
+    '<section class="blk"><h2>休止の予約</h2><p class="blk-note">先の日付の休止を、あらかじめ登録できます。予約の時間になると自動で休止中になります。</p>' +
+    '<div id="my-resv">' +
+    (((m.reservations||[]).filter(r=>r.endAt > Date.now()).sort((a,b)=>a.startAt-b.startAt).map(r=>'<div class="list-row"><span class="grow"><b>'+esc(fmtDT(r.startAt))+' 〜 '+esc(fmtDT(r.endAt))+'</b><br><span class="small muted">'+esc(r.reason||'')+'</span></span><button class="btn small danger" data-resv-del="'+esc(r.id)+'">削除</button></div>').join('')) || '<p class="muted small">予約はありません。</p>') +
+    '</div>' +
+      '<div class="field"><label>開始日時</label><input type="datetime-local" id="res-start"></div>' +
+      '<div class="field"><label>終了日時</label><input type="datetime-local" id="res-end"></div>' +
+      '<div class="field"><label>理由</label><select id="res-reason">' + REST_REASONS.map(r=>'<option>'+r+'</option>').join('') + '</select></div>' +
+      '<div class="field"><label>理由の公開範囲</label><select id="res-vis"><option value="all">全員に表示</option><option value="rep">代表のみ</option></select></div>' +
+      '<p class="err-msg" id="res-err"></p>' +
+      '<button class="btn sub" id="res-add">予約を追加する</button></section>' +
     '<section class="blk"><h2>新着連絡</h2><p class="muted">運営連絡は第3段階で実装します。</p></section>' +
     '<section class="blk"><h2>今日やること</h2><p class="muted">タスク機能は第4段階で実装します。</p></section>' +
-    '<section class="blk"><h2>担当切り替え</h2>' +
-    ((m.affiliations||[]).map(a=>'<div class="list-row"><span class="dot" style="background:'+deptColor(a.dept)+'"></span><span class="grow"><b>'+esc(a.dept)+'</b>'+(a.team?' <span class="muted small">'+esc(a.team)+'</span>':'')+'</span></div>').join('') || '<p class="muted">所属がありません。</p>') +
-    '<p class="small muted">担当ページは第4段階で実装します。</p></section>' +
+    '<section class="blk"><h2>担当切り替え</h2><p class="blk-note">タップすると、その担当のページへ移動します。</p>' +
+    ((m.affiliations||[]).map((a,i)=>{ const key = a.dept+'|'+(a.team||''); const curKey = localSettings().currentAffil || ((m.affiliations||[])[0] ? (m.affiliations[0].dept+'|'+(m.affiliations[0].team||'')) : ''); return '<button class="list-row pressable" data-affil-go="'+i+'"><span class="dot" style="background:'+deptColor(a.dept)+'"></span><span class="grow"><b>'+esc(a.dept)+'</b>'+(a.team?' <span class="muted small">'+esc(a.team)+'</span>':'')+'</span>'+(curKey===key?'<span class="chip">選択中</span>':'')+'</button>'; }).join('') || '<p class="muted">所属がありません。</p>') +
+    '</section>' +
     '<hr class="hr"><button class="btn ghost" id="logout-btn">ログアウト</button>';
   document.querySelectorAll('#st-seg button').forEach(b=>{
     b.onclick = async ()=>{
       if(b.dataset.st === 'active'){
-        await saveMyStatus({status:'active', statusReason:'', statusUntil:0});
+        if((me.status||'active') === 'resting'){ await resumeMyActivity(); }
+        else if((me.status||'active') === 'resumed'){ await saveMyStatus({status:'active', resumedAt:0}); }
       }else{
         document.querySelectorAll('#st-seg button').forEach(x=>x.classList.toggle('on', x===b));
         $('#rest-form').classList.remove('hidden');
       }
     };
   });
+  let endMode = 'dt';
+  document.querySelectorAll('#rest-end-mode button').forEach(b=>{
+    b.onclick = ()=>{
+      endMode = b.dataset.em;
+      document.querySelectorAll('#rest-end-mode button').forEach(x=>x.classList.toggle('on', x===b));
+      $('#rest-until-wrap').classList.toggle('hidden', endMode !== 'dt');
+      $('#rest-days-wrap').classList.toggle('hidden', endMode !== 'days');
+    };
+  });
   const rs = $('#rest-save');
   if(rs) rs.onclick = async ()=>{
-    const untilVal = $('#rest-until').value;
+    let until = 0, note = '';
+    if(endMode === 'days'){
+      const dnum = Math.max(1, Math.min(60, parseInt($('#rest-days').value, 10) || 3));
+      until = Date.now() + dnum * 86400000;
+      note = 'あと' + dnum + '日以内';
+    }else{
+      const untilVal = $('#rest-until').value;
+      until = untilVal ? new Date(untilVal).getTime() : 0;
+    }
     await saveMyStatus({
       status:'resting',
       statusReason: $('#rest-reason').value,
       statusReasonVis: $('#rest-vis').value,
-      statusUntil: untilVal ? new Date(untilVal).getTime() : 0
+      statusUntil: until,
+      statusNote: note,
+      resumedAt: 0
     });
   };
+  const rb2 = root.querySelector('.js-resume'); if(rb2) rb2.onclick = async ()=>{ await resumeMyActivity(); };
+  const eb2 = root.querySelector('.js-extend'); if(eb2) eb2.onclick = ()=>{ const f = $('#rest-form'); if(f){ f.classList.remove('hidden'); if(f.scrollIntoView) f.scrollIntoView({behavior:'smooth'}); } };
+  const ra = $('#res-add');
+  if(ra) ra.onclick = async ()=>{
+    const sVal = $('#res-start').value, eVal = $('#res-end').value;
+    const err = $('#res-err');
+    if(!sVal || !eVal){ err.textContent = '開始日時と終了日時を入れてください'; return; }
+    const s = new Date(sVal).getTime(), e = new Date(eVal).getTime();
+    if(!(e > s)){ err.textContent = '終了日時は開始日時より後にしてください'; return; }
+    const list = (me.reservations || []).filter(r=>r.endAt > Date.now());
+    list.push({ id: genId('r'), startAt: s, endAt: e, reason: $('#res-reason').value, reasonVis: $('#res-vis').value, createdAt: Date.now() });
+    await saveMyPatch({ reservations: list }, '休止の予約を追加');
+  };
+  document.querySelectorAll('[data-resv-del]').forEach(b=>{
+    b.onclick = async ()=>{
+      const list = (me.reservations || []).filter(r=>r.id !== b.dataset.resvDel);
+      await saveMyPatch({ reservations: list }, '休止の予約を削除');
+    };
+  });
+  document.querySelectorAll('[data-affil-go]').forEach(b=>{
+    b.onclick = ()=>{
+      const a = (me.affiliations || [])[parseInt(b.dataset.affilGo, 10)];
+      if(!a) return;
+      const s = localSettings(); s.currentAffil = a.dept + '|' + (a.team || ''); saveJSON('sn_local', s);
+      currentDept = { dept: a.dept, team: a.team || '' };
+      goPage('dept');
+    };
+  });
   const ie = $('#intro-edit');
   if(ie) ie.onclick = ()=>{
     openModal('<h3>自己紹介を変更</h3><div class="field"><label>自己紹介</label><textarea id="intro-text" rows="5">'+esc(m.intro||'')+'</textarea></div><p class="err-msg" id="intro-err"></p><button class="btn" id="intro-save">保存する</button>', {kb:true});
@@ -705,15 +854,18 @@ function renderMyPage(root){
   $('#logout-btn').onclick = doLogout;
 }
 async function saveMyStatus(patch){
+  await saveMyPatch(patch, '活動状況を「' + (STATUSES[patch.status] || patch.status) + '」に変更');
+}
+async function saveMyPatch(patch, auditText){
   patch.updatedAt = Date.now();
   try{
-    await fsUpdate('members/'+me.loginId, patch);
+    await fsUpdate('members/' + me.loginId, patch);
     Object.assign(me, patch);
-    const idx = members.findIndex(x=>x.loginId===me.loginId);
-    if(idx>=0) Object.assign(members[idx], patch);
-    await audit('status', '活動状況を「'+(STATUSES[patch.status]||patch.status)+'」に変更');
+    const idx = members.findIndex(x => x.loginId === me.loginId);
+    if(idx >= 0) Object.assign(members[idx], patch);
+    if(auditText) await audit('status', auditText);
     toast('保存しました');
-    renderMyPage($('#page-root'));
+    goPage(currentPage);
   }catch(e){ toast('保存に失敗しました'); }
 }
 /* ---------- 代表専用設定 ---------- */
@@ -742,11 +894,24 @@ async function renderAdmin(root){
       '<span class="grow"><b>'+esc(m.name)+'</b> '+roleChip(m)+'<br><span class="small muted">'+esc(affilText(m))+'</span></span>' +
       '<button class="btn small sub" data-edit="'+esc(m.loginId)+'">編集</button></div>').join('') +
     '</div></section>' +
+    '<section class="blk"><h2>活動状況の設定</h2><p class="blk-note">休止の終了予定を過ぎても本人が「再開／延長」を選ばない場合、何時間後に「状況確認中」へ切り替えるかを設定します。</p>' +
+    '<div class="field"><label>状況確認中への切替</label><select id="cfg-check-hours"><option value="24" ' + (siteConfig.checkTimeoutHours === 36 ? '' : 'selected') + '>24時間後</option><option value="36" ' + (siteConfig.checkTimeoutHours === 36 ? 'selected' : '') + '>36時間後</option></select></div>' +
+    '<button class="btn sub" id="cfg-save">設定を保存する</button></section>' +
     '<section class="blk"><h2>端末ロックの解除</h2><p class="blk-note">パスワードを間違えてロックされた端末は、ここから解除できます。</p><div id="adm-locks"><p class="muted small">読み込み中…</p></div></section>' +
     '<section class="blk"><h2>編集履歴</h2><p class="blk-note">誰が・いつ・何をしたかの記録です。削除・変更はできません。</p><div id="adm-audit"><p class="muted small">読み込み中…</p></div></section>' +
     '<section class="blk"><h2>データ管理</h2><p class="blk-note">エクスポート／インポートは第8段階で本格実装します。現時点ではメンバー情報の書き出しのみ可能です。</p>' +
     '<button class="btn ghost" id="adm-export">メンバー情報を書き出す（JSON）</button></section>';
   $('#adm-add').onclick = ()=> openMemberEditor(null);
+  const cfgBtn = $('#cfg-save');
+  if(cfgBtn) cfgBtn.onclick = async ()=>{
+    const v = parseInt($('#cfg-check-hours').value, 10) || 24;
+    try{
+      await fsUpdate('meta/config', { checkTimeoutHours: v });
+      siteConfig.checkTimeoutHours = v;
+      await audit('config', '状況確認中への切替を' + v + '時間後に設定');
+      toast('保存しました');
+    }catch(e){ toast('保存に失敗しました'); }
+  };
   document.querySelectorAll('[data-edit]').forEach(b=>{ b.onclick = ()=> openMemberEditor(members.find(m=>m.loginId===b.dataset.edit)); });
   // ロック一覧
   try{
@@ -795,7 +960,7 @@ function openMemberEditor(m){
   openModal('<h3>'+(isNew?'メンバーを追加':'メンバーを編集')+'</h3>' +
     '<div class="field"><label>名前（表示名）</label><input type="text" id="me-name" value="'+esc(m.name)+'"></div>' +
     '<div class="field"><label>役職</label><select id="me-role">' + Object.keys(ROLES).map(r=>'<option value="'+r+'" '+(m.role===r?'selected':'')+'>'+ROLES[r]+'</option>').join('') + '</select></div>' +
-    '<div class="field"><label>アイコンの色</label><div class="seg" id="me-colors">' + ICON_COLORS.map(c=>'<button data-c="'+c+'" style="background:'+c+';width:34px;height:34px;border-radius:50%;'+(m.iconColor===c?'outline:3px solid #333;outline-offset:2px':'')+'"></button>').join('') + '</div></div>' +
+    '<div class="field"><label>アイコンの色</label><div style="display:flex;align-items:center;gap:10px"><input type="color" id="me-color" value="'+esc(m.iconColor||'#006CBA')+'"><span class="small muted">タップして色を選べます</span></div></div>' +
     '<div class="field"><label>所属（課・担当）</label><div id="me-affils">'+affilRows(isNew ? (m.affiliations||[]) : (m.affiliations||[]))+'</div>' +
     '<button class="btn small ghost" id="me-affil-add">＋ 所属を追加（兼務）</button><p class="small muted" style="margin-top:6px">所属を空にできるのは代表のみです。</p></div>' +
     '<div class="field"><label>活動時間</label><input type="text" id="me-hours" placeholder="例：平日 19時〜23時" value="'+esc(m.activityHours||'')+'"></div>' +
@@ -804,8 +969,6 @@ function openMemberEditor(m){
     '<button class="btn" id="me-save">'+(isNew?'アカウントを発行する':'保存する')+'</button>' +
     (isNew ? '' : '<hr class="hr"><button class="btn sub" id="me-reissue">パスワードを再発行する</button>' +
       (m.loginId !== me.loginId ? '<button class="btn danger" id="me-deactivate" style="margin-top:8px">このメンバーを無効化する</button>' : '')), {kb:true});
-  let color = m.iconColor;
-  document.querySelectorAll('#me-colors button').forEach(b=>{ b.onclick = ()=>{ color = b.dataset.c; document.querySelectorAll('#me-colors button').forEach(x=>x.style.outline=''); b.style.outline='3px solid #333'; b.style.outlineOffset='2px'; }; });
   const readAffils = ()=>{
     const out = [];
     document.querySelectorAll('#me-affils .affil-row').forEach(row=>{
@@ -827,7 +990,7 @@ function openMemberEditor(m){
     const roleVal = $('#me-role').value;
     const affils = readAffils();
     if(!affils.length && roleVal !== 'representative'){ err.textContent = '所属を1つ以上設定してください（所属を空にできるのは代表のみです）'; return; }
-    const data = { name, role: roleVal, iconColor: color, activityHours: $('#me-hours').value.trim(), intro: $('#me-intro').value, affiliations: affils, updatedAt: Date.now() };
+    const data = { name, role: roleVal, iconColor: $('#me-color').value, activityHours: $('#me-hours').value.trim(), intro: $('#me-intro').value, affiliations: affils, updatedAt: Date.now() };
     const btn = $('#me-save'); btn.disabled = true;
     try{
       if(isNew){
@@ -905,8 +1068,7 @@ function openSettings(){
       [15,16,18,20].map(v=>'<button data-v="'+v+'" class="'+(s.fontSize===v?'on':'')+'">'+v+'px</button>').join('') + '</div></div>' +
     '<div class="field"><label>文字の太さ</label><div class="seg" id="set-fw">' +
       '<button data-v="400" class="'+(s.fontWeight===400?'on':'')+'">標準</button><button data-v="700" class="'+(s.fontWeight===700?'on':'')+'">太字</button></div></div>' +
-    '<div class="field"><label>アクセントカラー</label><div class="seg" id="set-ac">' +
-      ['#1C529D','#006CBA','#1E7C51','#BC1A33','#7B46AC','#00A1BF'].map(c=>'<button data-c="'+c+'" style="background:'+c+';width:34px;height:34px;border-radius:50%;'+(s.accent===c?'outline:3px solid #333;outline-offset:2px':'')+'"></button>').join('') + '</div></div>' +
+    '<div class="field"><label>アクセントカラー</label><div style="display:flex;align-items:center;gap:10px"><input type="color" id="set-ac-input" value="'+esc(s.accent)+'"><span class="small muted">タップして色を選べます</span></div></div>' +
     '<p class="small muted">設定はこの端末にだけ保存されます。</p>' +
     '<hr class="hr"><div class="field"><label>バージョン履歴（Ver.'+APP_VERSION+'）</label>' +
     APP_CHANGELOG.map(c=>'<p class="small" style="margin:4px 0"><b>Ver.'+esc(c.v)+'</b>（'+esc(c.date)+'）'+esc(c.text)+'</p>').join('') + '</div>' +
@@ -914,7 +1076,7 @@ function openSettings(){
   const upd = (fn)=>{ const cur = localSettings(); fn(cur); saveJSON('sn_local', cur); applyLocalSettings(); };
   document.querySelectorAll('#set-fs button').forEach(b=>{ b.onclick = ()=>{ upd(c=>c.fontSize=parseInt(b.dataset.v,10)); openSettings(); }; });
   document.querySelectorAll('#set-fw button').forEach(b=>{ b.onclick = ()=>{ upd(c=>c.fontWeight=parseInt(b.dataset.v,10)); openSettings(); }; });
-  document.querySelectorAll('#set-ac button').forEach(b=>{ b.onclick = ()=>{ upd(c=>c.accent=b.dataset.c); openSettings(); }; });
+  $('#set-ac-input').addEventListener('change', e=>{ upd(c=>c.accent=e.target.value); openSettings(); });
   $('#set-close').onclick = closeModal;
 }
 
