@@ -88,9 +88,13 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
 .dept-member:last-child{border-bottom:none}
 
 /* モーダル */
-.modal-bg{position:fixed;inset:0;background:rgba(20,24,32,.5);z-index:80;display:flex;align-items:flex-end;justify-content:center}
-.modal{background:#fff;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;border-radius:16px 16px 0 0;padding:18px 18px 28px}
-@media(min-width:640px){.modal-bg{align-items:center}.modal{border-radius:16px}}
+.modal-bg{position:fixed;inset:0;background:rgba(20,24,32,.5);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{background:#fff;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;border-radius:16px;padding:18px}
+.modal-bg.kb{align-items:flex-start;padding-top:9dvh}
+.org-avatars{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:6px 0}
+.org-ava{width:54px;height:54px;border-radius:50%;border:none;background:none;padding:0;cursor:pointer;flex:none}
+.org-ava .avatar-sm{width:54px;height:54px;font-size:1.25rem}
+.dept-body .org-avatars{justify-content:flex-start}
 .modal h3{margin:0 0 12px;font-size:1.05rem;padding-right:36px}
 .modal .x{position:absolute;top:12px;right:14px;font-size:1.3rem;width:36px;height:36px}
 .modal-wrap{position:relative}
@@ -172,8 +176,9 @@ footer.app-footer{padding:18px;text-align:center;color:var(--muted);font-size:.7
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.0';
+const APP_VERSION = '1.1';
 const APP_CHANGELOG = [
+  { v:'1.1', date:'2026-11-30', text:'モーダルを中央表示に変更（入力欄のあるものは少し上）／組織図はアイコンのみの表示にし、タップで詳細表示／代表のみ所属を空にできるように／自己紹介を本人が変更できるように' },
   {v:'1.0', date:'2026-11-30', text:'第1段階を公開：ログイン（不正試行ロック付き）、管理人名簿・組織図、代表専用設定（メンバー管理・ロック解除・編集履歴）、一般設定'}
 ];
 const FB_CONFIG = { apiKey: 'AIzaSyARffQJjzvLvSgIYSXpkqRzsypdd2fubk8', projectId: 'saigai-navi-admin' };
@@ -217,9 +222,9 @@ function deptColor(name){ const d=DEPTS.find(x=>x.name===name); return d?d.color
 function genPassword(){ const chars='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'; let p=''; for(let i=0;i<20;i++){ p+=chars[Math.floor(Math.random()*chars.length)]; if(i%6===5 && i<19) p+='-'; } return p; }
 
 /* モーダル */
-function openModal(html){
+function openModal(html, opts){
   const root=$('#modal-root');
-  root.innerHTML='<div class="modal-bg"><div class="modal modal-wrap"><button class="x pressable" id="modal-x">✕</button>'+html+'</div></div>';
+  root.innerHTML='<div class="modal-bg'+(opts && opts.kb ? ' kb' : '')+'"><div class="modal modal-wrap"><button class="x pressable" id="modal-x">✕</button>'+html+'</div></div>';
   root.querySelector('.modal-bg').addEventListener('click', e=>{ if(e.target.classList.contains('modal-bg')) closeModal(); });
   $('#modal-x').onclick=closeModal;
 }
@@ -568,26 +573,20 @@ let rosterFilter = { q:'', dept:'', status:'' };
 function renderRosterPage(root){
   const chiefs = members.filter(m=>m.role==='chief');
   const rep = members.find(m=>m.role==='representative');
-  let org = '<section class="blk"><h2>組織図</h2>';
+  const avaBtn = (m)=> '<button class="org-ava pressable" data-org-login="'+esc(m.loginId)+'" title="'+esc(m.name)+'"><span class="avatar-sm" style="background:'+esc(m.iconColor||'#797979')+'">'+esc((m.name||'？').slice(0,1))+'</span></button>';
+  let org = '<section class="blk"><h2>組織図</h2><p class="blk-note">アイコンをタップすると、その人の詳細が見られます。</p>';
   if(rep){
-    org += '<div class="org-rep"><div class="org-card"><div class="nm">'+esc(rep.name)+'</div><div>'+roleChip(rep)+'</div><div class="small">'+statusChip(rep)+'</div></div></div>';
+    org += '<div class="org-avatars">' + avaBtn(rep) + '</div>';
   }
   if(chiefs.length){
-    org += '<div class="org-line"></div><div class="org-chiefs">' + chiefs.map(c=>
-      '<div class="org-card"><div class="nm">'+esc(c.name)+'</div><div>'+roleChip(c)+'</div><div class="small">'+statusChip(c)+'</div></div>').join('') + '</div>';
+    org += '<div class="org-line"></div><div class="org-avatars">' + chiefs.map(avaBtn).join('') + '</div>';
   }
   org += '<div class="org-line"></div>';
   for(const d of DEPTS){
     const inDept = members.filter(m=>(m.affiliations||[]).some(a=>a.dept===d.name));
     org += '<div class="dept-box"><div class="dept-head" style="background:'+d.color+'">'+esc(d.name)+'（'+inDept.length+'人）</div><div class="dept-body">';
     if(!inDept.length) org += '<p class="small muted" style="margin:6px 0">所属者はまだいません</p>';
-    org += inDept.map(m=>{
-      const aff = (m.affiliations||[]).find(a=>a.dept===d.name);
-      const multi = (m.affiliations||[]).length > 1;
-      return '<div class="dept-member"><span class="avatar-sm" style="width:30px;height:30px;font-size:.85rem;background:'+esc(m.iconColor||'#797979')+'">'+esc((m.name||'？').slice(0,1))+'</span>' +
-        '<span class="grow"><b>'+esc(m.name)+'</b>'+(aff && aff.team ? ' <span class="small muted">'+esc(aff.team)+'</span>' : '')+(multi?' <span class="chip">兼務</span>':'')+'</span>' +
-        roleChip(m) + '<span class="small">' + statusChip(m) + '</span></div>';
-    }).join('');
+    else org += '<div class="org-avatars">' + inDept.map(avaBtn).join('') + '</div>';
     org += '</div></div>';
   }
   org += '</section>';
@@ -598,6 +597,7 @@ function renderRosterPage(root){
     '<select id="rstatus"><option value="">全ての状態</option>' + Object.keys(STATUSES).map(s=>'<option '+(rosterFilter.status===s?'selected':'')+' value="'+s+'">'+STATUSES[s]+'</option>').join('') + '</select></div>' +
     '<div id="roster-list"></div></section>';
   root.innerHTML = org + list;
+  document.querySelectorAll('[data-org-login]').forEach(b=>{ b.onclick = ()=> showMemberDetail(b.dataset.orgLogin); });
   const drawList = ()=>{
     const q = rosterFilter.q.trim();
     const rows = members.filter(m=>{
@@ -647,7 +647,8 @@ function renderMyPage(root){
     '<div><b style="font-size:1.1rem">'+esc(m.name)+'</b> '+roleChip(m)+'<br><span class="small muted">'+esc(affilText(m))+'</span></div></div>' +
     '<div class="kv"><span class="k">活動時間</span><span class="v">'+esc(m.activityHours || '未設定')+'</span></div>' +
     '<div class="kv"><span class="k">自己紹介</span><span class="v" style="white-space:pre-wrap">'+esc(m.intro || '')+'</span></div>' +
-    '<p class="small muted">名前・所属・アイコン・活動時間などの変更は代表が行います。</p></section>' +
+    '<button class="btn small sub" id="intro-edit" style="margin:6px 0 10px">自己紹介を変更する</button>' +
+    '<p class="small muted">名前・所属・アイコン・活動時間などの変更は代表が行います（自己紹介のみ自分で変更できます）。</p></section>' +
     '<section class="blk"><h2>活動状況</h2><p class="blk-note">自分の状況は自分で変更できます。</p>' +
     '<p>現在： <b>'+statusChip(m)+'</b></p>' +
     '<div class="seg" id="st-seg">' +
@@ -685,6 +686,21 @@ function renderMyPage(root){
       statusReasonVis: $('#rest-vis').value,
       statusUntil: untilVal ? new Date(untilVal).getTime() : 0
     });
+  };
+  const ie = $('#intro-edit');
+  if(ie) ie.onclick = ()=>{
+    openModal('<h3>自己紹介を変更</h3><div class="field"><label>自己紹介</label><textarea id="intro-text" rows="5">'+esc(m.intro||'')+'</textarea></div><p class="err-msg" id="intro-err"></p><button class="btn" id="intro-save">保存する</button>', {kb:true});
+    $('#intro-save').onclick = async ()=>{
+      const v = $('#intro-text').value;
+      try{
+        await fsUpdate('members/'+me.loginId, { intro: v, updatedAt: Date.now() });
+        me.intro = v;
+        const idx = members.findIndex(x=>x.loginId===me.loginId);
+        if(idx>=0) members[idx].intro = v;
+        await audit('intro', '自己紹介を変更');
+        closeModal(); toast('保存しました'); renderMyPage($('#page-root'));
+      }catch(e){ const er = $('#intro-err'); if(er) er.textContent = '保存に失敗しました'; }
+    };
   };
   $('#logout-btn').onclick = doLogout;
 }
@@ -771,22 +787,23 @@ async function renderAdmin(root){
 function openMemberEditor(m){
   const isNew = !m;
   m = m || { name:'', role:'member', iconColor:'#006CBA', activityHours:'', intro:'', affiliations:[{dept:'地震課', team:''}] };
-  const affilRows = (affs)=> affs.map((a,i)=>
+  const affilRows = (affs)=> affs.length ? affs.map((a,i)=>
     '<div class="affil-row"><select data-affil-dept="'+i+'">' + DEPTS.map(d=>'<option '+(a.dept===d.name?'selected':'')+' value="'+esc(d.name)+'">'+esc(d.name)+'</option>').join('') + '</select>' +
     '<input type="text" data-affil-team="'+i+'" placeholder="担当名（任意）" value="'+esc(a.team||'')+'">' +
-    '<button class="btn small ghost" data-affil-del="'+i+'">✕</button></div>').join('');
+    '<button class="btn small ghost" data-affil-del="'+i+'">✕</button></div>').join('')
+    : '<p class="small muted" style="margin:2px 0 8px">所属なし（行がありません）</p>';
   openModal('<h3>'+(isNew?'メンバーを追加':'メンバーを編集')+'</h3>' +
     '<div class="field"><label>名前（表示名）</label><input type="text" id="me-name" value="'+esc(m.name)+'"></div>' +
     '<div class="field"><label>役職</label><select id="me-role">' + Object.keys(ROLES).map(r=>'<option value="'+r+'" '+(m.role===r?'selected':'')+'>'+ROLES[r]+'</option>').join('') + '</select></div>' +
     '<div class="field"><label>アイコンの色</label><div class="seg" id="me-colors">' + ICON_COLORS.map(c=>'<button data-c="'+c+'" style="background:'+c+';width:34px;height:34px;border-radius:50%;'+(m.iconColor===c?'outline:3px solid #333;outline-offset:2px':'')+'"></button>').join('') + '</div></div>' +
-    '<div class="field"><label>所属（課・担当）</label><div id="me-affils">'+affilRows(m.affiliations && m.affiliations.length ? m.affiliations : [{dept:'地震課', team:''}])+'</div>' +
-    '<button class="btn small ghost" id="me-affil-add">＋ 所属を追加（兼務）</button></div>' +
+    '<div class="field"><label>所属（課・担当）</label><div id="me-affils">'+affilRows(isNew ? (m.affiliations||[]) : (m.affiliations||[]))+'</div>' +
+    '<button class="btn small ghost" id="me-affil-add">＋ 所属を追加（兼務）</button><p class="small muted" style="margin-top:6px">所属を空にできるのは代表のみです。</p></div>' +
     '<div class="field"><label>活動時間</label><input type="text" id="me-hours" placeholder="例：平日 19時〜23時" value="'+esc(m.activityHours||'')+'"></div>' +
     '<div class="field"><label>自己紹介</label><textarea id="me-intro">'+esc(m.intro||'')+'</textarea></div>' +
     '<p class="err-msg" id="me-err"></p>' +
     '<button class="btn" id="me-save">'+(isNew?'アカウントを発行する':'保存する')+'</button>' +
     (isNew ? '' : '<hr class="hr"><button class="btn sub" id="me-reissue">パスワードを再発行する</button>' +
-      (m.loginId !== me.loginId ? '<button class="btn danger" id="me-deactivate" style="margin-top:8px">このメンバーを無効化する</button>' : '')));
+      (m.loginId !== me.loginId ? '<button class="btn danger" id="me-deactivate" style="margin-top:8px">このメンバーを無効化する</button>' : '')), {kb:true});
   let color = m.iconColor;
   document.querySelectorAll('#me-colors button').forEach(b=>{ b.onclick = ()=>{ color = b.dataset.c; document.querySelectorAll('#me-colors button').forEach(x=>x.style.outline=''); b.style.outline='3px solid #333'; b.style.outlineOffset='2px'; }; });
   const readAffils = ()=>{
@@ -799,7 +816,7 @@ function openMemberEditor(m){
     return out;
   };
   const bindAffil = ()=>{
-    document.querySelectorAll('[data-affil-del]').forEach(b=>{ b.onclick = ()=>{ const rows = readAffils(); rows.splice(parseInt(b.dataset.affilDel,10),1); $('#me-affils').innerHTML = affilRows(rows.length?rows:[{dept:'地震課',team:''}]); bindAffil(); }; });
+    document.querySelectorAll('[data-affil-del]').forEach(b=>{ b.onclick = ()=>{ const rows = readAffils(); rows.splice(parseInt(b.dataset.affilDel,10),1); $('#me-affils').innerHTML = affilRows(rows); bindAffil(); }; });
   };
   bindAffil();
   $('#me-affil-add').onclick = ()=>{ const rows = readAffils(); rows.push({dept:'地震課', team:''}); $('#me-affils').innerHTML = affilRows(rows); bindAffil(); };
@@ -807,7 +824,10 @@ function openMemberEditor(m){
     const name = $('#me-name').value.trim();
     const err = $('#me-err');
     if(!name){ err.textContent = '名前を入力してください'; return; }
-    const data = { name, role: $('#me-role').value, iconColor: color, activityHours: $('#me-hours').value.trim(), intro: $('#me-intro').value, affiliations: readAffils(), updatedAt: Date.now() };
+    const roleVal = $('#me-role').value;
+    const affils = readAffils();
+    if(!affils.length && roleVal !== 'representative'){ err.textContent = '所属を1つ以上設定してください（所属を空にできるのは代表のみです）'; return; }
+    const data = { name, role: roleVal, iconColor: color, activityHours: $('#me-hours').value.trim(), intro: $('#me-intro').value, affiliations: affils, updatedAt: Date.now() };
     const btn = $('#me-save'); btn.disabled = true;
     try{
       if(isNew){
