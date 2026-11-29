@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>災害ナビ 管理運営サイト</title>
+<style>
+:root{
+  --accent:#1C529D;
+  --accent-soft:#e8eff8;
+  --ink:#1a1a1a;
+  --muted:#6b7280;
+  --line:#e2e5ea;
+  --bg:#ffffff;
+  --bg-soft:#f6f7f9;
+  --danger:#BC1A33;
+  --warn:#ECB200;
+  --ok:#1E7C51;
+  --fs:16px;
+  --fw:400;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:var(--fs)}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg);font-weight:var(--fw);line-height:1.6}
+button{font-family:inherit;font-size:1rem;cursor:pointer;border:none;background:none;color:inherit}
+button:active,.pressable:active{transform:scale(.96)}
+input,select,textarea{font-family:inherit;font-size:1rem;font-weight:var(--fw);color:var(--ink)}
+.hidden{display:none!important}
+
+/* ---------- 共通 ---------- */
+.screen{min-height:100dvh;display:flex;flex-direction:column}
+.center-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:480px;width:100%;margin:0 auto;padding:24px 20px}
+h1.app-title{font-size:1.35rem;margin:0 0 4px;letter-spacing:.02em}
+.sub-note{color:var(--muted);font-size:.85rem;margin:0 0 24px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:.85rem;font-weight:700;margin-bottom:6px}
+.field input[type=text],.field input[type=password],.field select,.field textarea{
+  width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;appearance:none}
+.field textarea{min-height:96px;resize:vertical}
+.btn{display:block;width:100%;padding:14px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:1rem;text-align:center}
+.btn.sub{background:var(--accent-soft);color:var(--accent)}
+.btn.danger{background:var(--danger)}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn.small{width:auto;display:inline-block;padding:8px 14px;font-size:.88rem;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:default}
+.attempts{margin-top:28px;text-align:center;color:var(--muted);font-size:.85rem}
+.err-msg{color:var(--danger);font-size:.9rem;min-height:1.4em;margin:8px 0}
+.locked-box{background:#fdf2f4;border:1px solid var(--danger);color:var(--danger);border-radius:10px;padding:14px;font-size:.92rem;margin-bottom:16px}
+
+/* ---------- アプリ枠 ---------- */
+header.app-header{position:sticky;top:0;z-index:40;background:#fff;border-bottom:2px solid var(--accent);display:flex;align-items:center;gap:6px;padding:8px 10px}
+header.app-header .ttl{font-weight:800;font-size:1.02rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex:none}
+.icon-btn.bordered{border:1px solid var(--line)}
+.my-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex:none;font-size:1.05rem}
+nav.subnav{display:flex;gap:4px;padding:8px 10px 0;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:57px;z-index:39;overflow-x:auto}
+nav.subnav button{padding:8px 12px;border-radius:9px 9px 0 0;font-size:.92rem;white-space:nowrap;color:var(--muted);border-bottom:3px solid transparent}
+nav.subnav button.on{color:var(--accent);font-weight:800;border-bottom-color:var(--accent)}
+main.page{flex:1;max-width:860px;width:100%;margin:0 auto;padding:16px 14px 40px}
+section.blk{margin-bottom:28px}
+section.blk>h2{font-size:1.05rem;margin:0 0 4px;padding-left:10px;border-left:5px solid var(--accent);line-height:1.35}
+section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;padding-left:15px}
+.hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+.muted{color:var(--muted)} .small{font-size:.85rem}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.75rem;font-weight:700;background:var(--bg-soft);border:1px solid var(--line);vertical-align:middle}
+.chip.role-rep{background:#fdeef1;color:var(--danger);border-color:#f3c3cd}
+.chip.role-chief{background:#fff6db;color:#8a6d00;border-color:#ecd27a}
+.chip.role-leader{background:var(--accent-soft);color:var(--accent);border-color:#c3d4ec}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:5px}
+.dot.active{background:var(--ok)} .dot.resting{background:var(--warn)} .dot.resumed{background:#007FC4} .dot.checking{background:#F3823C}
+.list-row{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.list-row .grow{flex:1;min-width:0}
+.avatar-sm{width:38px;height:38px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.search-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.search-row input[type=text]{flex:1;min-width:140px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.search-row select{padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+
+/* 組織図 */
+.org-rep{display:flex;justify-content:center;margin:6px 0 2px}
+.org-card{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;text-align:center;min-width:170px}
+.org-card .nm{font-weight:800}
+.org-line{width:2px;height:16px;background:var(--line);margin:0 auto}
+.org-chiefs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:4px}
+.dept-box{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.dept-head{padding:8px 12px;color:#fff;font-weight:800;font-size:.95rem}
+.dept-body{padding:6px 10px}
+.dept-member{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px dashed var(--line)}
+.dept-member:last-child{border-bottom:none}
+
+/* モーダル */
+.modal-bg{position:fixed;inset:0;background:rgba(20,24,32,.5);z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#fff;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;border-radius:16px 16px 0 0;padding:18px 18px 28px}
+@media(min-width:640px){.modal-bg{align-items:center}.modal{border-radius:16px}}
+.modal h3{margin:0 0 12px;font-size:1.05rem;padding-right:36px}
+.modal .x{position:absolute;top:12px;right:14px;font-size:1.3rem;width:36px;height:36px}
+.modal-wrap{position:relative}
+.help-btn{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:.75rem;font-weight:800;align-items:center;justify-content:center;vertical-align:middle;margin-left:6px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#222;color:#fff;padding:11px 20px;border-radius:99px;font-size:.92rem;z-index:120;box-shadow:0 4px 18px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:8px 13px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:.9rem}
+.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.check-row{display:flex;align-items:center;gap:9px;padding:7px 0}
+.check-row input{width:20px;height:20px}
+.affil-row{display:flex;gap:6px;margin-bottom:8px;align-items:center}
+.affil-row select{flex:1;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.affil-row input{flex:1;padding:10px;border:1px solid var(--line);border-radius:9px}
+.emg-banner{background:#20060a;color:#ffb3c0;border:1px solid var(--danger);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-weight:700}
+.kv{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.kv .k{width:96px;flex:none;color:var(--muted);font-size:.88rem}
+.kv .v{flex:1}
+.pass-show{background:var(--bg-soft);border:1px dashed var(--accent);border-radius:10px;padding:14px;text-align:center;font-size:1.12rem;font-weight:800;letter-spacing:.04em;word-break:break-all}
+footer.app-footer{padding:18px;text-align:center;color:var(--muted);font-size:.78rem}
+</style>
+</head>
+<body>
+
+<!-- ローディング -->
+<div id="screen-loading" class="screen">
+  <div class="center-wrap" style="text-align:center">
+    <p style="font-size:1.1rem;font-weight:800">災害ナビ 管理運営サイト</p>
+    <p class="muted">読み込み中…</p>
+  </div>
+</div>
+
+<!-- 初期セットアップ -->
+<div id="screen-setup" class="screen hidden">
+  <div class="center-wrap">
+    <h1 class="app-title">初期セットアップ</h1>
+    <p class="sub-note">最初に代表アカウントを作成します。この作業は1回だけです。</p>
+    <div class="field"><label>代表の名前（表示名）</label><input type="text" id="setup-name" placeholder="例：ナビ代表"></div>
+    <div class="field"><label>ログインパスワード（8文字以上）</label><input type="password" id="setup-pass" autocomplete="new-password"></div>
+    <div class="field"><label>ログインパスワード（確認）</label><input type="password" id="setup-pass2" autocomplete="new-password"></div>
+    <hr class="hr">
+    <div class="field"><label>代表専用設定のパスワード（ログイン用とは別のもの）</label><input type="password" id="setup-admin-pass" autocomplete="new-password"></div>
+    <div class="field"><label>代表専用設定のパスワード（確認）</label><input type="password" id="setup-admin-pass2" autocomplete="new-password"></div>
+    <p class="err-msg" id="setup-err"></p>
+    <button class="btn" id="setup-btn">セットアップする</button>
+    <p class="small muted" style="margin-top:14px">パスワードはこの端末には保存されません。忘れないよう、必ず控えてください。</p>
+  </div>
+</div>
+
+<!-- ログイン -->
+<div id="screen-login" class="screen hidden">
+  <div class="center-wrap">
+    <h1 class="app-title">災害ナビ 管理運営サイト</h1>
+    <p class="sub-note">管理人専用です。名前を選んでパスワードを入力してください。</p>
+    <div id="login-locked" class="locked-box hidden">この端末は現在ご利用できません。代表に連絡して解除してもらってください。</div>
+    <div class="field"><label>名前</label><select id="login-name"></select></div>
+    <div class="field"><label>パスワード</label><input type="password" id="login-pass" autocomplete="current-password"></div>
+    <p class="err-msg" id="login-err"></p>
+    <button class="btn" id="login-btn">ログイン</button>
+    <p class="attempts" id="login-attempts"></p>
+  </div>
+</div>
+
+<!-- アプリ本体 -->
+<div id="screen-app" class="screen hidden">
+  <header class="app-header">
+    <span class="ttl">災害ナビ 管理運営</span>
+    <span id="hdr-emg" class="chip hidden" style="background:#fdeef1;color:var(--danger);border-color:#f3c3cd">緊急モード中</span>
+    <button class="my-avatar pressable" id="hdr-avatar" title="マイページ">？</button>
+    <button class="icon-btn bordered pressable" id="hdr-settings" title="一般設定">⚙</button>
+  </header>
+  <nav class="subnav" id="main-nav"></nav>
+  <main class="page" id="page-root"></main>
+  <footer class="app-footer">災害ナビ 管理運営サイト <span id="footer-ver"></span></footer>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+
+<script>
+'use strict';
+/* ================= 基本設定 ================= */
+const APP_VERSION = '1.0';
+const APP_CHANGELOG = [
+  {v:'1.0', date:'2026-11-30', text:'第1段階を公開：ログイン（不正試行ロック付き）、管理人名簿・組織図、代表専用設定（メンバー管理・ロック解除・編集履歴）、一般設定'}
+];
+const FB_CONFIG = { apiKey: 'AIzaSyARffQJjzvLvSgIYSXpkqRzsypdd2fubk8', projectId: 'saigai-navi-admin' };
+const AUTH_DOMAIN_EMAIL = 'saigai-navi.internal';
+
+const DEPTS = [
+  {name:'地震課', color:'#BC1A33'},
+  {name:'津波課', color:'#7B46AC'},
+  {name:'台風課', color:'#F6A3B8'},
+  {name:'大雨課', color:'#1C529D'},
+  {name:'噴火課', color:'#714B34'},
+  {name:'Jアラート課', color:'#ECB200'},
+  {name:'運行課', color:'#1E7C51'},
+  {name:'防災課', color:'#00A1BF'},
+  {name:'クイズ課', color:'#007FC4'},
+  {name:'リクルーター課', color:'#797979'}
+];
+const ROLES = {representative:'代表', chief:'総責任者', leader:'担当責任者', member:'管理人'};
+const STATUSES = {active:'活動中', resting:'休止中', resumed:'活動再開', checking:'状況確認中'};
+const REST_REASONS = ['体調不良','仕事・学業の都合','家庭の事情','旅行・外出','端末・通信環境の問題','その他'];
+const ICON_COLORS = ['#BC1A33','#F3823C','#ECB200','#1E7C51','#006CBA','#7B46AC','#F6A3B8','#714B34','#00A1BF','#797979'];
+
+/* ================= 安全な保存（例外安全） ================= */
+const _memFallback = {};
+const store = {
+  get(k){ try{ const v = localStorage.getItem(k); return v===null ? (_memFallback[k] ?? null) : v; }catch(e){ return _memFallback[k] ?? null; } },
+  set(k,v){ _memFallback[k]=v; try{ localStorage.setItem(k,v); }catch(e){} },
+  del(k){ delete _memFallback[k]; try{ localStorage.removeItem(k); }catch(e){} }
+};
+function loadJSON(k, def){ try{ const v = store.get(k); return v ? JSON.parse(v) : def; }catch(e){ return def; } }
+function saveJSON(k, v){ store.set(k, JSON.stringify(v)); }
+
+/* ================= ユーティリティ ================= */
+const $ = s => document.querySelector(s);
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function genId(p){ return p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function hashPass(s){ let h1=0xdeadbeef, h2=0x41c6ce57; const str='sn::'+s; for(let i=0;i<str.length;i++){ const ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); } h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0'); }
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; $('#toast-root').appendChild(t); setTimeout(()=>t.remove(), 2600); }
+function fmtDT(ts){ if(!ts) return ''; const d=new Date(ts); return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function deptColor(name){ const d=DEPTS.find(x=>x.name===name); return d?d.color:'#797979'; }
+function genPassword(){ const chars='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'; let p=''; for(let i=0;i<20;i++){ p+=chars[Math.floor(Math.random()*chars.length)]; if(i%6===5 && i<19) p+='-'; } return p; }
+
+/* モーダル */
+function openModal(html){
+  const root=$('#modal-root');
+  root.innerHTML='<div class="modal-bg"><div class="modal modal-wrap"><button class="x pressable" id="modal-x">✕</button>'+html+'</div></div>';
+  root.querySelector('.modal-bg').addEventListener('click', e=>{ if(e.target.classList.contains('modal-bg')) closeModal(); });
+  $('#modal-x').onclick=closeModal;
+}
+function closeModal(){ $('#modal-root').innerHTML=''; }
+function showHelp(title, text){ openModal('<h3>'+esc(title)+'</h3><p style="white-space:pre-wrap">'+esc(text)+'</p><button class="btn" onclick="void(0)" id="help-ok">閉じる</button>'); $('#help-ok').onclick=closeModal; }
+function askConfirm(msg){
+  return new Promise(res=>{
+    openModal('<h3>確認</h3><p>'+esc(msg)+'</p><div style="display:flex;gap:8px"><button class="btn ghost" id="cf-no">キャンセル</button><button class="btn danger" id="cf-yes">実行する</button></div>');
+    $('#cf-no').onclick=()=>{ closeModal(); res(false); };
+    $('#cf-yes').onclick=()=>{ closeModal(); res(true); };
+  });
+}
+/* ================= Firebase REST ================= */
+const FS_BASE = () => 'https://firestore.googleapis.com/v1/projects/'+FB_CONFIG.projectId+'/databases/(default)/documents';
+function emailOf(loginId){ return loginId + '@' + AUTH_DOMAIN_EMAIL; }
+
+async function authCall(path, body){
+  const r = await fetch('https://identitytoolkit.googleapis.com/v1/'+path+'?key='+FB_CONFIG.apiKey, {
+    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+  });
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok){ const code = (j.error && j.error.message) || 'AUTH_ERROR'; const e = new Error(code); e.code = code; throw e; }
+  return j;
+}
+async function authSignUp(email, password){ return authCall('accounts:signUp', {email, password, returnSecureToken:true}); }
+async function authSignIn(email, password){ return authCall('accounts:signInWithPassword', {email, password, returnSecureToken:true}); }
+async function authRefresh(refreshToken){
+  const r = await fetch('https://securetoken.googleapis.com/v1/token?key='+FB_CONFIG.apiKey, {
+    method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(refreshToken)
+  });
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error('REFRESH_FAILED');
+  return { idToken:j.id_token, refreshToken:j.refresh_token, uid:j.user_id, expiresAt: Date.now() + (parseInt(j.expires_in,10)-60)*1000 };
+}
+
+/* Firestore 値の相互変換 */
+function fsEnc(v){
+  if(v === null || v === undefined) return {nullValue:null};
+  if(typeof v === 'string') return {stringValue:v};
+  if(typeof v === 'boolean') return {booleanValue:v};
+  if(typeof v === 'number'){ return Number.isInteger(v) ? {integerValue:String(v)} : {doubleValue:v}; }
+  if(Array.isArray(v)) return {arrayValue:{values:v.map(fsEnc)}};
+  if(typeof v === 'object'){ const f={}; for(const k of Object.keys(v)) f[k]=fsEnc(v[k]); return {mapValue:{fields:f}}; }
+  return {stringValue:String(v)};
+}
+function fsDec(v){
+  if(!v || typeof v !== 'object') return null;
+  if('stringValue' in v) return v.stringValue;
+  if('integerValue' in v) return parseInt(v.integerValue,10);
+  if('doubleValue' in v) return v.doubleValue;
+  if('booleanValue' in v) return v.booleanValue;
+  if('nullValue' in v) return null;
+  if('timestampValue' in v) return v.timestampValue;
+  if('arrayValue' in v) return ((v.arrayValue && v.arrayValue.values) || []).map(fsDec);
+  if('mapValue' in v){ const f=(v.mapValue && v.mapValue.fields) || {}; const o={}; for(const k of Object.keys(f)) o[k]=fsDec(f[k]); return o; }
+  return null;
+}
+function fsDocToObj(doc){
+  const o = {}; const f = doc.fields || {};
+  for(const k of Object.keys(f)) o[k] = fsDec(f[k]);
+  o._id = doc.name.split('/').pop();
+  return o;
+}
+function fsFields(data){ const f={}; for(const k of Object.keys(data)){ if(k.startsWith('_')) continue; f[k]=fsEnc(data[k]); } return f; }
+
+let session = null; // {uid, loginId, idToken, refreshToken, expiresAt}
+function saveSession(){ if(session) saveJSON('sn_session', session); else store.del('sn_session'); }
+async function validToken(){
+  if(!session) return null;
+  if(Date.now() > session.expiresAt){
+    try{ const r = await authRefresh(session.refreshToken); session.idToken=r.idToken; session.refreshToken=r.refreshToken; session.expiresAt=r.expiresAt; saveSession(); }
+    catch(e){ session=null; saveSession(); return null; }
+  }
+  return session.idToken;
+}
+async function fsReq(method, path, body, useAuth=true){
+  const headers = {'Content-Type':'application/json'};
+  if(useAuth){ const t = await validToken(); if(t) headers['Authorization'] = 'Bearer '+t; }
+  const r = await fetch(FS_BASE()+'/'+path, {method, headers, body: body ? JSON.stringify(body) : undefined});
+  if(r.status === 404) return null;
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok){ const e = new Error((j.error && j.error.message) || ('HTTP '+r.status)); e.status = r.status; throw e; }
+  return j;
+}
+async function fsGet(path, useAuth=true){ const j = await fsReq('GET', path, null, useAuth); return j ? fsDocToObj(j) : null; }
+async function fsList(coll, useAuth=true){
+  const j = await fsReq('GET', coll+'?pageSize=300', null, useAuth);
+  if(!j || !j.documents) return [];
+  return j.documents.map(fsDocToObj);
+}
+async function fsSet(path, data){ return fsReq('PATCH', path+'?'+Object.keys(fsFields(data)).map(k=>'updateMask.fieldPaths='+encodeURIComponent(k)).join('&'), {fields: fsFields(data)}); }
+async function fsCreate(coll, docId, data){ return fsReq('POST', coll+'?documentId='+encodeURIComponent(docId), {fields: fsFields(data)}); }
+async function fsUpdate(path, data){ return fsSet(path, data); }
+async function fsDelete(path){ return fsReq('DELETE', path); }
+
+async function audit(action, detail){
+  if(!session) return;
+  try{
+    await fsCreate('auditLog', genId('log'), {
+      at: Date.now(), actorLoginId: session.loginId, actorName: (me && me.name) || '',
+      action, detail: String(detail || '')
+    });
+  }catch(e){ /* 履歴の失敗で本体を止めない */ }
+}
+/* ================= アプリ状態 ================= */
+let me = null;            // 自分のメンバー情報
+let members = [];         // 全メンバー
+let siteConfig = { emergencyOn:false, checkTimeoutHours:24 };
+let roster = null;        // ログイン前の名前一覧
+let currentPage = 'home';
+let adminUnlocked = false;
+
+function showScreen(id){
+  ['screen-loading','screen-setup','screen-login','screen-app'].forEach(s=>{
+    document.getElementById(s).classList.toggle('hidden', s !== id);
+  });
+}
+
+/* ================= 端末ロック（不正試行対策） ================= */
+function deviceId(){
+  let d = store.get('sn_device_id');
+  if(!d){ d = genId('dev'); store.set('sn_device_id', d); }
+  return d;
+}
+async function loadLock(){
+  const path = 'deviceLocks/'+deviceId();
+  let doc = null;
+  try{ doc = await fsGet(path, false); }catch(e){}
+  if(!doc) doc = { fails:{}, namesTried:[], totalFails:0, lockedAll:false };
+  doc.fails = doc.fails || {}; doc.namesTried = doc.namesTried || [];
+  return doc;
+}
+async function saveLock(doc){
+  doc.updatedAt = Date.now();
+  try{ await fsReq('PATCH', 'deviceLocks/'+deviceId(), {fields: fsFields(doc)}, false); }catch(e){}
+}
+function remainingFor(lock, loginId){ return Math.max(0, 10 - (lock.fails[loginId] || 0)); }
+
+/* ================= 起動 ================= */
+async function boot(){
+  applyLocalSettings();
+  session = loadJSON('sn_session', null);
+  // ロスター取得（ログイン前でも読める）
+  try{ roster = await fsGet('meta/roster', false); }catch(e){ roster = null; }
+  if(!roster || !Array.isArray(roster.members) || roster.members.length === 0){
+    showScreen('screen-setup');
+    return;
+  }
+  if(session){
+    const ok = await restoreSession();
+    if(ok){ enterApp(); return; }
+  }
+  await renderLogin();
+}
+async function restoreSession(){
+  try{
+    const t = await validToken();
+    if(!t || !session) return false;
+    const myDoc = await fsGet('members/'+session.loginId);
+    if(!myDoc || myDoc.active === false){ session=null; saveSession(); return false; }
+    me = myDoc;
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ================= 初期セットアップ ================= */
+$('#setup-btn').addEventListener('click', async ()=>{
+  const name = $('#setup-name').value.trim();
+  const p1 = $('#setup-pass').value, p2 = $('#setup-pass2').value;
+  const a1 = $('#setup-admin-pass').value, a2 = $('#setup-admin-pass2').value;
+  const err = $('#setup-err');
+  err.textContent = '';
+  if(!name){ err.textContent = '名前を入力してください'; return; }
+  if(p1.length < 8){ err.textContent = 'ログインパスワードは8文字以上にしてください'; return; }
+  if(p1 !== p2){ err.textContent = 'ログインパスワードが一致しません'; return; }
+  if(a1.length < 4){ err.textContent = '代表専用パスワードは4文字以上にしてください'; return; }
+  if(a1 !== a2){ err.textContent = '代表専用パスワードが一致しません'; return; }
+  const btn = $('#setup-btn'); btn.disabled = true; btn.textContent = '作成中…';
+  try{
+    const loginId = genId('m');
+    const res = await authSignUp(emailOf(loginId), p1);
+    session = { uid: res.localId, loginId, idToken: res.idToken, refreshToken: res.refreshToken, expiresAt: Date.now() + (parseInt(res.expiresIn,10)-60)*1000 };
+    saveSession();
+    const now = Date.now();
+    me = { loginId, uid: res.localId, name, role:'representative', active:true,
+      affiliations:[{dept:'クイズ課', team:''},{dept:'リクルーター課', team:''}],
+      iconColor:'#BC1A33', activityHours:'', intro:'', status:'active',
+      statusReason:'', statusReasonVis:'all', statusUntil:0, createdAt:now, updatedAt:now };
+    await fsCreate('authMap', res.localId, {loginId});
+    await fsCreate('members', loginId, me);
+    await fsCreate('meta', 'config', { emergencyOn:false, checkTimeoutHours:24, createdAt:now });
+    await fsCreate('meta', 'adminGate', { hash: hashPass(a1) });
+    await fsCreate('meta', 'roster', { members:[{loginId, name}] });
+    await fsCreate('meta', 'bootstrap', { doneAt: now, by: loginId });
+    roster = { members:[{loginId, name}] };
+    await audit('setup', '初期セットアップで代表アカウントを作成');
+    toast('セットアップが完了しました');
+    enterApp();
+  }catch(e){
+    err.textContent = '作成に失敗しました（'+ (e.code || e.message || '通信エラー') +'）。通信環境を確認してもう一度お試しください。';
+    btn.disabled = false; btn.textContent = 'セットアップする';
+  }
+});
+
+/* ================= ログイン ================= */
+async function renderLogin(){
+  showScreen('screen-login');
+  const sel = $('#login-name');
+  sel.innerHTML = roster.members.map(m=>'<option value="'+esc(m.loginId)+'">'+esc(m.name)+'</option>').join('');
+  const lock = await loadLock();
+  updateLoginLockUI(lock);
+  sel.onchange = ()=> updateLoginLockUI(lock);
+  $('#login-btn').onclick = ()=> doLogin(lock);
+  $('#login-pass').onkeydown = e=>{ if(e.key==='Enter') doLogin(lock); };
+}
+function updateLoginLockUI(lock){
+  const loginId = $('#login-name').value;
+  const lockedAll = !!lock.lockedAll;
+  const nameLocked = (lock.fails[loginId] || 0) >= 10;
+  $('#login-locked').classList.toggle('hidden', !(lockedAll || nameLocked));
+  $('#login-locked').textContent = lockedAll
+    ? 'この端末は現在ご利用できません。代表に連絡して解除してもらってください。'
+    : 'この名前はこの端末でロックされています。代表に連絡して解除してもらってください。';
+  $('#login-btn').disabled = lockedAll || nameLocked;
+  $('#login-attempts').textContent = (lockedAll || nameLocked) ? '' :
+    'パスワードの入力は、あと ' + remainingFor(lock, loginId) + ' 回まで可能です';
+}
+async function doLogin(lock){
+  const loginId = $('#login-name').value;
+  const pass = $('#login-pass').value;
+  const err = $('#login-err'); err.textContent = '';
+  if(!pass){ err.textContent = 'パスワードを入力してください'; return; }
+  const btn = $('#login-btn'); btn.disabled = true; btn.textContent = '確認中…';
+  try{
+    const res = await authSignIn(emailOf(loginId), pass);
+    session = { uid: res.localId, loginId, idToken: res.idToken, refreshToken: res.refreshToken, expiresAt: Date.now() + (parseInt(res.expiresIn,10)-60)*1000 };
+    saveSession();
+    const myDoc = await fsGet('members/'+loginId);
+    if(!myDoc || myDoc.active === false){
+      session = null; saveSession();
+      err.textContent = 'このアカウントは現在利用できません。代表に確認してください。';
+      btn.disabled = false; btn.textContent = 'ログイン';
+      return;
+    }
+    me = myDoc;
+    // 成功したらこの名前の失敗カウントをリセット
+    lock.fails[loginId] = 0;
+    lock.namesTried = lock.namesTried.filter(x=>x !== loginId);
+    lock.totalFails = Object.values(lock.fails).reduce((a,b)=>a+b, 0);
+    await saveLock(lock);
+    await audit('login', 'ログイン');
+    enterApp();
+  }catch(e){
+    // 失敗カウントを加算
+    lock.fails[loginId] = (lock.fails[loginId] || 0) + 1;
+    if(!lock.namesTried.includes(loginId)) lock.namesTried.push(loginId);
+    lock.totalFails = Object.values(lock.fails).reduce((a,b)=>a+b, 0);
+    if(lock.namesTried.length >= 3 && lock.totalFails >= 5) lock.lockedAll = true;
+    await saveLock(lock);
+    err.textContent = 'パスワードが違います';
+    btn.disabled = false; btn.textContent = 'ログイン';
+    updateLoginLockUI(lock);
+  }
+}
+async function doLogout(){
+  try{ await audit('logout', 'ログアウト'); }catch(e){}
+  session = null; me = null; members = []; adminUnlocked = false;
+  saveSession();
+  await renderLogin();
+}
+/* ================= アプリ本体 ================= */
+async function loadAll(){
+  members = await fsList('members');
+  members = members.filter(m=>m.active !== false);
+  const cfg = await fsGet('meta/config');
+  if(cfg) siteConfig = Object.assign(siteConfig, cfg);
+}
+async function enterApp(){
+  showScreen('screen-app');
+  await loadAll();
+  me = members.find(m=>m.loginId === session.loginId) || me;
+  renderHeader(); renderNav();
+  goPage('home');
+  $('#footer-ver').textContent = 'Ver.'+APP_VERSION;
+}
+function renderHeader(){
+  const av = $('#hdr-avatar');
+  av.textContent = (me.name || '？').slice(0,1);
+  av.style.background = me.iconColor || '#797979';
+  av.onclick = ()=> goPage('mypage');
+  $('#hdr-settings').onclick = openSettings;
+  $('#hdr-emg').classList.toggle('hidden', !siteConfig.emergencyOn);
+}
+function navItems(){
+  const items = [
+    {id:'home', label:'ホーム'},
+    {id:'roster', label:'名簿・組織図'},
+    {id:'mypage', label:'マイページ'}
+  ];
+  if(me.role === 'representative') items.push({id:'admin', label:'代表専用設定'});
+  return items;
+}
+function renderNav(){
+  $('#main-nav').innerHTML = navItems().map(i=>
+    '<button data-page="'+i.id+'" class="'+(currentPage===i.id?'on':'')+'">'+esc(i.label)+'</button>').join('');
+  document.querySelectorAll('#main-nav button').forEach(b=>{ b.onclick = ()=> goPage(b.dataset.page); });
+}
+function goPage(p){
+  currentPage = p;
+  renderNav();
+  const root = $('#page-root');
+  if(p==='home') renderHome(root);
+  else if(p==='roster') renderRosterPage(root);
+  else if(p==='mypage') renderMyPage(root);
+  else if(p==='admin') renderAdminGate(root);
+  window.scrollTo(0,0);
+}
+function statusChip(m){
+  const st = m.status || 'active';
+  return '<span class="dot '+esc(st)+'"></span>'+esc(STATUSES[st] || st);
+}
+function roleChip(m){ return '<span class="chip role-'+(m.role==='representative'?'rep':m.role==='chief'?'chief':m.role==='leader'?'leader':'')+'">'+esc(ROLES[m.role]||m.role)+'</span>'; }
+function affilText(m){ return (m.affiliations||[]).map(a=>a.dept+(a.team?'・'+a.team:'')).join('、') || '未所属'; }
+
+/* ---------- ホーム（第1段階：土台のみ） ---------- */
+function renderHome(root){
+  const resting = members.filter(m=>(m.status||'active') !== 'active');
+  root.innerHTML =
+    (siteConfig.emergencyOn ? '<div class="emg-banner">⚠ 緊急モード中です（緊急時の運営は第7段階で本格実装します）</div>' : '') +
+    '<section class="blk"><h2>管理人の活動状況</h2><p class="blk-note">横タイムライン表示は第2段階で実装します。ここでは現在の状態一覧を表示しています。</p>' +
+    (members.length ? members.map(m=>
+      '<div class="list-row"><span class="avatar-sm" style="background:'+esc(m.iconColor||'#797979')+'">'+esc((m.name||'？').slice(0,1))+'</span>' +
+      '<span class="grow"><b>'+esc(m.name)+'</b> <span class="small muted">'+esc(affilText(m))+'</span><br><span class="small">'+statusChip(m)+'</span></span></div>').join('')
+      : '<p class="muted">メンバーがまだいません。</p>') +
+    '</section>' +
+    '<section class="blk"><h2>緊急時の運営</h2><p>緊急モードとタイムラインビューは第7段階で実装します。</p></section>' +
+    '<section class="blk"><h2>重要なお知らせ</h2><p class="muted">運営連絡は第3段階で実装します。</p></section>' +
+    '<section class="blk"><h2>全体スケジュール</h2><p class="muted">スケジュール機能は第4段階で実装します。</p></section>' +
+    '<section class="blk"><h2>運営連絡・意見交換</h2><p class="muted">第3段階で実装します。</p></section>' +
+    (resting.length ? '<p class="small muted">現在、活動中以外のメンバーが '+resting.length+' 人います。</p>' : '');
+}
+
+/* ---------- 名簿・組織図 ---------- */
+let rosterFilter = { q:'', dept:'', status:'' };
+function renderRosterPage(root){
+  const chiefs = members.filter(m=>m.role==='chief');
+  const rep = members.find(m=>m.role==='representative');
+  let org = '<section class="blk"><h2>組織図</h2>';
+  if(rep){
+    org += '<div class="org-rep"><div class="org-card"><div class="nm">'+esc(rep.name)+'</div><div>'+roleChip(rep)+'</div><div class="small">'+statusChip(rep)+'</div></div></div>';
+  }
+  if(chiefs.length){
+    org += '<div class="org-line"></div><div class="org-chiefs">' + chiefs.map(c=>
+      '<div class="org-card"><div class="nm">'+esc(c.name)+'</div><div>'+roleChip(c)+'</div><div class="small">'+statusChip(c)+'</div></div>').join('') + '</div>';
+  }
+  org += '<div class="org-line"></div>';
+  for(const d of DEPTS){
+    const inDept = members.filter(m=>(m.affiliations||[]).some(a=>a.dept===d.name));
+    org += '<div class="dept-box"><div class="dept-head" style="background:'+d.color+'">'+esc(d.name)+'（'+inDept.length+'人）</div><div class="dept-body">';
+    if(!inDept.length) org += '<p class="small muted" style="margin:6px 0">所属者はまだいません</p>';
+    org += inDept.map(m=>{
+      const aff = (m.affiliations||[]).find(a=>a.dept===d.name);
+      const multi = (m.affiliations||[]).length > 1;
+      return '<div class="dept-member"><span class="avatar-sm" style="width:30px;height:30px;font-size:.85rem;background:'+esc(m.iconColor||'#797979')+'">'+esc((m.name||'？').slice(0,1))+'</span>' +
+        '<span class="grow"><b>'+esc(m.name)+'</b>'+(aff && aff.team ? ' <span class="small muted">'+esc(aff.team)+'</span>' : '')+(multi?' <span class="chip">兼務</span>':'')+'</span>' +
+        roleChip(m) + '<span class="small">' + statusChip(m) + '</span></div>';
+    }).join('');
+    org += '</div></div>';
+  }
+  org += '</section>';
+
+  let list = '<section class="blk"><h2>管理人名簿</h2>' +
+    '<div class="search-row"><input type="text" id="rq" placeholder="名前で検索" value="'+esc(rosterFilter.q)+'">' +
+    '<select id="rdept"><option value="">全ての課</option>' + DEPTS.map(d=>'<option '+(rosterFilter.dept===d.name?'selected':'')+' value="'+esc(d.name)+'">'+esc(d.name)+'</option>').join('') + '</select>' +
+    '<select id="rstatus"><option value="">全ての状態</option>' + Object.keys(STATUSES).map(s=>'<option '+(rosterFilter.status===s?'selected':'')+' value="'+s+'">'+STATUSES[s]+'</option>').join('') + '</select></div>' +
+    '<div id="roster-list"></div></section>';
+  root.innerHTML = org + list;
+  const drawList = ()=>{
+    const q = rosterFilter.q.trim();
+    const rows = members.filter(m=>{
+      if(q && !(m.name||'').includes(q)) return false;
+      if(rosterFilter.dept && !(m.affiliations||[]).some(a=>a.dept===rosterFilter.dept)) return false;
+      if(rosterFilter.status && (m.status||'active') !== rosterFilter.status) return false;
+      return true;
+    });
+    $('#roster-list').innerHTML = rows.length ? rows.map(m=>
+      '<button class="list-row pressable" data-login="'+esc(m.loginId)+'"><span class="avatar-sm" style="background:'+esc(m.iconColor||'#797979')+'">'+esc((m.name||'？').slice(0,1))+'</span>' +
+      '<span class="grow"><b>'+esc(m.name)+'</b> '+roleChip(m)+'<br><span class="small muted">'+esc(affilText(m))+'</span></span>' +
+      '<span class="small">'+statusChip(m)+'</span></button>').join('')
+      : '<p class="muted">該当するメンバーがいません。</p>';
+    document.querySelectorAll('#roster-list [data-login]').forEach(b=>{ b.onclick = ()=> showMemberDetail(b.dataset.login); });
+  };
+  drawList();
+  $('#rq').oninput = e=>{ rosterFilter.q = e.target.value; drawList(); };
+  $('#rdept').onchange = e=>{ rosterFilter.dept = e.target.value; drawList(); };
+  $('#rstatus').onchange = e=>{ rosterFilter.status = e.target.value; drawList(); };
+}
+function showMemberDetail(loginId){
+  const m = members.find(x=>x.loginId===loginId);
+  if(!m) return;
+  const st = m.status || 'active';
+  let html = '<h3>'+esc(m.name)+' '+roleChip(m)+'</h3>' +
+    '<div class="kv"><span class="k">所属</span><span class="v">'+esc(affilText(m))+'</span></div>' +
+    '<div class="kv"><span class="k">活動状況</span><span class="v">'+statusChip(m)+'</span></div>';
+  if(st === 'resting'){
+    html += '<div class="kv"><span class="k">休止理由</span><span class="v">' +
+      ((m.statusReasonVis === 'rep' && me.role !== 'representative') ? '（代表のみ閲覧可）' : esc(m.statusReason || '')) + '</span></div>';
+    if(m.statusUntil) html += '<div class="kv"><span class="k">終了予定</span><span class="v">'+esc(fmtDT(m.statusUntil))+'</span></div>';
+  }
+  html += '<div class="kv"><span class="k">活動時間</span><span class="v">'+esc(m.activityHours || '未設定')+'</span></div>' +
+    '<div class="kv"><span class="k">自己紹介</span><span class="v" style="white-space:pre-wrap">'+esc(m.intro || '')+'</span></div>';
+  if(me.role === 'representative') html += '<button class="btn sub" id="md-edit" style="margin-top:14px">代表として編集する</button>';
+  openModal(html);
+  const eb = $('#md-edit'); if(eb) eb.onclick = ()=>{ closeModal(); goPage('admin'); setTimeout(()=> openMemberEditor(m), 50); };
+}
+
+/* ---------- マイページ ---------- */
+function renderMyPage(root){
+  const m = me;
+  const st = m.status || 'active';
+  root.innerHTML =
+    '<section class="blk"><h2>マイ情報</h2>' +
+    '<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><span class="avatar-sm" style="width:52px;height:52px;font-size:1.3rem;background:'+esc(m.iconColor||'#797979')+'">'+esc((m.name||'？').slice(0,1))+'</span>' +
+    '<div><b style="font-size:1.1rem">'+esc(m.name)+'</b> '+roleChip(m)+'<br><span class="small muted">'+esc(affilText(m))+'</span></div></div>' +
+    '<div class="kv"><span class="k">活動時間</span><span class="v">'+esc(m.activityHours || '未設定')+'</span></div>' +
+    '<div class="kv"><span class="k">自己紹介</span><span class="v" style="white-space:pre-wrap">'+esc(m.intro || '')+'</span></div>' +
+    '<p class="small muted">名前・所属・アイコン・活動時間などの変更は代表が行います。</p></section>' +
+    '<section class="blk"><h2>活動状況</h2><p class="blk-note">自分の状況は自分で変更できます。</p>' +
+    '<p>現在： <b>'+statusChip(m)+'</b></p>' +
+    '<div class="seg" id="st-seg">' +
+      '<button data-st="active" class="'+(st==='active'?'on':'')+'">活動中にする</button>' +
+      '<button data-st="resting" class="'+(st==='resting'?'on':'')+'">休止する</button>' +
+    '</div>' +
+    '<div id="rest-form" class="'+(st==='resting'?'':'hidden')+'" style="margin-top:14px">' +
+      '<div class="field"><label>休止の理由</label><select id="rest-reason">' + REST_REASONS.map(r=>'<option '+(m.statusReason===r?'selected':'')+'>'+r+'</option>').join('') + '</select></div>' +
+      '<div class="field"><label>理由の公開範囲</label><select id="rest-vis"><option value="all" '+(m.statusReasonVis!=='rep'?'selected':'')+'>全員に表示</option><option value="rep" '+(m.statusReasonVis==='rep'?'selected':'')+'>代表のみ</option></select></div>' +
+      '<div class="field"><label>終了予定（任意）</label><input type="datetime-local" id="rest-until" value="'+(m.statusUntil ? new Date(m.statusUntil - new Date().getTimezoneOffset()*60000).toISOString().slice(0,16) : '')+'"></div>' +
+      '<button class="btn" id="rest-save">休止を保存する</button>' +
+    '</div></section>' +
+    '<section class="blk"><h2>新着連絡</h2><p class="muted">運営連絡は第3段階で実装します。</p></section>' +
+    '<section class="blk"><h2>今日やること</h2><p class="muted">タスク機能は第4段階で実装します。</p></section>' +
+    '<section class="blk"><h2>担当切り替え</h2>' +
+    ((m.affiliations||[]).map(a=>'<div class="list-row"><span class="dot" style="background:'+deptColor(a.dept)+'"></span><span class="grow"><b>'+esc(a.dept)+'</b>'+(a.team?' <span class="muted small">'+esc(a.team)+'</span>':'')+'</span></div>').join('') || '<p class="muted">所属がありません。</p>') +
+    '<p class="small muted">担当ページは第4段階で実装します。</p></section>' +
+    '<hr class="hr"><button class="btn ghost" id="logout-btn">ログアウト</button>';
+  document.querySelectorAll('#st-seg button').forEach(b=>{
+    b.onclick = async ()=>{
+      if(b.dataset.st === 'active'){
+        await saveMyStatus({status:'active', statusReason:'', statusUntil:0});
+      }else{
+        document.querySelectorAll('#st-seg button').forEach(x=>x.classList.toggle('on', x===b));
+        $('#rest-form').classList.remove('hidden');
+      }
+    };
+  });
+  const rs = $('#rest-save');
+  if(rs) rs.onclick = async ()=>{
+    const untilVal = $('#rest-until').value;
+    await saveMyStatus({
+      status:'resting',
+      statusReason: $('#rest-reason').value,
+      statusReasonVis: $('#rest-vis').value,
+      statusUntil: untilVal ? new Date(untilVal).getTime() : 0
+    });
+  };
+  $('#logout-btn').onclick = doLogout;
+}
+async function saveMyStatus(patch){
+  patch.updatedAt = Date.now();
+  try{
+    await fsUpdate('members/'+me.loginId, patch);
+    Object.assign(me, patch);
+    const idx = members.findIndex(x=>x.loginId===me.loginId);
+    if(idx>=0) Object.assign(members[idx], patch);
+    await audit('status', '活動状況を「'+(STATUSES[patch.status]||patch.status)+'」に変更');
+    toast('保存しました');
+    renderMyPage($('#page-root'));
+  }catch(e){ toast('保存に失敗しました'); }
+}
+/* ---------- 代表専用設定 ---------- */
+function renderAdminGate(root){
+  if(me.role !== 'representative'){ root.innerHTML = '<p class="muted">この画面は代表のみ利用できます。</p>'; return; }
+  if(adminUnlocked){ renderAdmin(root); return; }
+  root.innerHTML = '<section class="blk"><h2>代表専用設定</h2>' +
+    '<p class="blk-note">通常のログインとは別のパスワードで保護されています。</p>' +
+    '<div class="field"><label>代表専用パスワード</label><input type="password" id="gate-pass"></div>' +
+    '<p class="err-msg" id="gate-err"></p>' +
+    '<button class="btn" id="gate-btn">開く</button></section>';
+  $('#gate-btn').onclick = async ()=>{
+    try{
+      const g = await fsGet('meta/adminGate');
+      if(g && g.hash === hashPass($('#gate-pass').value)){ adminUnlocked = true; renderAdmin(root); }
+      else $('#gate-err').textContent = 'パスワードが違います';
+    }catch(e){ $('#gate-err').textContent = '確認に失敗しました'; }
+  };
+}
+async function renderAdmin(root){
+  root.innerHTML =
+    '<section class="blk"><h2>メンバー管理</h2><p class="blk-note">アカウントの発行・プロフィール編集は代表のみ行えます。</p>' +
+    '<button class="btn" id="adm-add">＋ メンバーを追加（アカウント発行）</button>' +
+    '<div id="adm-members" style="margin-top:10px">' +
+    members.map(m=>'<div class="list-row"><span class="avatar-sm" style="background:'+esc(m.iconColor||'#797979')+'">'+esc((m.name||'？').slice(0,1))+'</span>' +
+      '<span class="grow"><b>'+esc(m.name)+'</b> '+roleChip(m)+'<br><span class="small muted">'+esc(affilText(m))+'</span></span>' +
+      '<button class="btn small sub" data-edit="'+esc(m.loginId)+'">編集</button></div>').join('') +
+    '</div></section>' +
+    '<section class="blk"><h2>端末ロックの解除</h2><p class="blk-note">パスワードを間違えてロックされた端末は、ここから解除できます。</p><div id="adm-locks"><p class="muted small">読み込み中…</p></div></section>' +
+    '<section class="blk"><h2>編集履歴</h2><p class="blk-note">誰が・いつ・何をしたかの記録です。削除・変更はできません。</p><div id="adm-audit"><p class="muted small">読み込み中…</p></div></section>' +
+    '<section class="blk"><h2>データ管理</h2><p class="blk-note">エクスポート／インポートは第8段階で本格実装します。現時点ではメンバー情報の書き出しのみ可能です。</p>' +
+    '<button class="btn ghost" id="adm-export">メンバー情報を書き出す（JSON）</button></section>';
+  $('#adm-add').onclick = ()=> openMemberEditor(null);
+  document.querySelectorAll('[data-edit]').forEach(b=>{ b.onclick = ()=> openMemberEditor(members.find(m=>m.loginId===b.dataset.edit)); });
+  // ロック一覧
+  try{
+    const locks = await fsList('deviceLocks');
+    const locked = locks.filter(l=>l.lockedAll || Object.values(l.fails||{}).some(v=>v>=10));
+    $('#adm-locks').innerHTML = locked.length ? locked.map(l=>
+      '<div class="list-row"><span class="grow"><b>'+esc(l._id)+'</b><br><span class="small muted">失敗合計 '+(l.totalFails||0)+' 回／対象名前 '+(l.namesTried||[]).length+' 件'+(l.lockedAll?'／端末ロック中':'')+'</span></span>' +
+      '<button class="btn small danger" data-unlock="'+esc(l._id)+'">解除する</button></div>').join('')
+      : '<p class="muted small">ロックされている端末はありません。</p>';
+    document.querySelectorAll('[data-unlock]').forEach(b=>{ b.onclick = async ()=>{
+      if(!(await askConfirm('この端末のロックを解除しますか？'))) return;
+      await fsDelete('deviceLocks/'+b.dataset.unlock);
+      await audit('unlock', '端末ロックを解除: '+b.dataset.unlock);
+      toast('解除しました'); renderAdmin($('#page-root'));
+    };});
+  }catch(e){ $('#adm-locks').innerHTML = '<p class="muted small">読み込めませんでした。</p>'; }
+  // 編集履歴
+  try{
+    const logs = await fsList('auditLog');
+    logs.sort((a,b)=>(b.at||0)-(a.at||0));
+    $('#adm-audit').innerHTML = logs.slice(0,100).map(l=>
+      '<div class="list-row"><span class="grow"><b>'+esc(l.actorName||'')+'</b> <span class="small">'+esc(l.action||'')+'</span><br>' +
+      '<span class="small muted">'+esc(fmtDT(l.at))+'／'+esc(l.detail||'')+'</span></span></div>').join('') || '<p class="muted small">履歴はまだありません。</p>';
+  }catch(e){ $('#adm-audit').innerHTML = '<p class="muted small">読み込めませんでした。</p>'; }
+  $('#adm-export').onclick = async ()=>{
+    const data = { exportedAt: new Date().toISOString(), members };
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'saigai-navi-members.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=> URL.revokeObjectURL(a.href), 4000);
+    toast('書き出しました');
+  };
+}
+
+/* メンバー編集モーダル（新規発行も兼ねる） */
+function openMemberEditor(m){
+  const isNew = !m;
+  m = m || { name:'', role:'member', iconColor:'#006CBA', activityHours:'', intro:'', affiliations:[{dept:'地震課', team:''}] };
+  const affilRows = (affs)=> affs.map((a,i)=>
+    '<div class="affil-row"><select data-affil-dept="'+i+'">' + DEPTS.map(d=>'<option '+(a.dept===d.name?'selected':'')+' value="'+esc(d.name)+'">'+esc(d.name)+'</option>').join('') + '</select>' +
+    '<input type="text" data-affil-team="'+i+'" placeholder="担当名（任意）" value="'+esc(a.team||'')+'">' +
+    '<button class="btn small ghost" data-affil-del="'+i+'">✕</button></div>').join('');
+  openModal('<h3>'+(isNew?'メンバーを追加':'メンバーを編集')+'</h3>' +
+    '<div class="field"><label>名前（表示名）</label><input type="text" id="me-name" value="'+esc(m.name)+'"></div>' +
+    '<div class="field"><label>役職</label><select id="me-role">' + Object.keys(ROLES).map(r=>'<option value="'+r+'" '+(m.role===r?'selected':'')+'>'+ROLES[r]+'</option>').join('') + '</select></div>' +
+    '<div class="field"><label>アイコンの色</label><div class="seg" id="me-colors">' + ICON_COLORS.map(c=>'<button data-c="'+c+'" style="background:'+c+';width:34px;height:34px;border-radius:50%;'+(m.iconColor===c?'outline:3px solid #333;outline-offset:2px':'')+'"></button>').join('') + '</div></div>' +
+    '<div class="field"><label>所属（課・担当）</label><div id="me-affils">'+affilRows(m.affiliations && m.affiliations.length ? m.affiliations : [{dept:'地震課', team:''}])+'</div>' +
+    '<button class="btn small ghost" id="me-affil-add">＋ 所属を追加（兼務）</button></div>' +
+    '<div class="field"><label>活動時間</label><input type="text" id="me-hours" placeholder="例：平日 19時〜23時" value="'+esc(m.activityHours||'')+'"></div>' +
+    '<div class="field"><label>自己紹介</label><textarea id="me-intro">'+esc(m.intro||'')+'</textarea></div>' +
+    '<p class="err-msg" id="me-err"></p>' +
+    '<button class="btn" id="me-save">'+(isNew?'アカウントを発行する':'保存する')+'</button>' +
+    (isNew ? '' : '<hr class="hr"><button class="btn sub" id="me-reissue">パスワードを再発行する</button>' +
+      (m.loginId !== me.loginId ? '<button class="btn danger" id="me-deactivate" style="margin-top:8px">このメンバーを無効化する</button>' : '')));
+  let color = m.iconColor;
+  document.querySelectorAll('#me-colors button').forEach(b=>{ b.onclick = ()=>{ color = b.dataset.c; document.querySelectorAll('#me-colors button').forEach(x=>x.style.outline=''); b.style.outline='3px solid #333'; b.style.outlineOffset='2px'; }; });
+  const readAffils = ()=>{
+    const out = [];
+    document.querySelectorAll('#me-affils .affil-row').forEach(row=>{
+      const dept = row.querySelector('select').value;
+      const team = row.querySelector('input').value.trim();
+      out.push({dept, team});
+    });
+    return out;
+  };
+  const bindAffil = ()=>{
+    document.querySelectorAll('[data-affil-del]').forEach(b=>{ b.onclick = ()=>{ const rows = readAffils(); rows.splice(parseInt(b.dataset.affilDel,10),1); $('#me-affils').innerHTML = affilRows(rows.length?rows:[{dept:'地震課',team:''}]); bindAffil(); }; });
+  };
+  bindAffil();
+  $('#me-affil-add').onclick = ()=>{ const rows = readAffils(); rows.push({dept:'地震課', team:''}); $('#me-affils').innerHTML = affilRows(rows); bindAffil(); };
+  $('#me-save').onclick = async ()=>{
+    const name = $('#me-name').value.trim();
+    const err = $('#me-err');
+    if(!name){ err.textContent = '名前を入力してください'; return; }
+    const data = { name, role: $('#me-role').value, iconColor: color, activityHours: $('#me-hours').value.trim(), intro: $('#me-intro').value, affiliations: readAffils(), updatedAt: Date.now() };
+    const btn = $('#me-save'); btn.disabled = true;
+    try{
+      if(isNew){
+        const loginId = genId('m');
+        const password = genPassword();
+        const res = await authSignUp(emailOf(loginId), password);
+        const newMember = Object.assign({}, data, { loginId, uid: res.localId, active:true, status:'active', statusReason:'', statusReasonVis:'all', statusUntil:0, createdAt: Date.now() });
+        await fsCreate('authMap', res.localId, {loginId});
+        await fsCreate('members', loginId, newMember);
+        roster.members.push({loginId, name});
+        await fsUpdate('meta/roster', { members: roster.members });
+        await audit('member-add', 'メンバーを追加: '+name);
+        members.push(newMember);
+        openModal('<h3>アカウントを発行しました</h3><p><b>'+esc(name)+'</b> さんのログイン用パスワードです。本人にだけ伝えてください。</p>' +
+          '<div class="pass-show">'+esc(password)+'</div>' +
+          '<p class="small muted" style="margin-top:10px">このパスワードは、この画面を閉じると二度と表示できません。必ず控えてから閉じてください。</p>' +
+          '<button class="btn" id="pw-copy" style="margin-bottom:8px">パスワードをコピー</button>' +
+          '<button class="btn ghost" id="pw-close">控えたので閉じる</button>');
+        $('#pw-copy').onclick = async ()=>{ try{ await navigator.clipboard.writeText(password); toast('コピーしました'); }catch(e){ toast('コピーできませんでした'); } };
+        $('#pw-close').onclick = ()=>{ closeModal(); renderAdmin($('#page-root')); };
+      }else{
+        await fsUpdate('members/'+m.loginId, data);
+        const idx = roster.members.findIndex(x=>x.loginId===m.loginId);
+        if(idx>=0){ roster.members[idx].name = name; await fsUpdate('meta/roster', { members: roster.members }); }
+        await audit('member-edit', 'メンバーを編集: '+name);
+        await loadAll(); closeModal(); toast('保存しました'); renderAdmin($('#page-root'));
+      }
+    }catch(e){ err.textContent = '失敗しました（'+(e.code||e.message||'')+'）'; btn.disabled = false; }
+  };
+  const re = $('#me-reissue');
+  if(re) re.onclick = async ()=>{
+    if(!(await askConfirm(m.name+' さんのパスワードを再発行しますか？今までのパスワードは使えなくなります。'))) return;
+    try{
+      const newLoginId = genId('m');
+      const password = genPassword();
+      const res = await authSignUp(emailOf(newLoginId), password);
+      const data = Object.assign({}, m, { loginId:newLoginId, uid:res.localId, updatedAt:Date.now() });
+      delete data._id;
+      await fsCreate('authMap', res.localId, {loginId:newLoginId});
+      await fsCreate('members', newLoginId, data);
+      await fsDelete('members/'+m.loginId);
+      const idx = roster.members.findIndex(x=>x.loginId===m.loginId);
+      if(idx>=0) roster.members[idx] = {loginId:newLoginId, name:m.name};
+      await fsUpdate('meta/roster', { members: roster.members });
+      await audit('member-reissue', 'パスワードを再発行: '+m.name);
+      await loadAll();
+      openModal('<h3>再発行しました</h3><p><b>'+esc(m.name)+'</b> さんの新しいパスワードです。</p><div class="pass-show">'+esc(password)+'</div>' +
+        '<p class="small muted" style="margin-top:10px">この画面を閉じると二度と表示できません。</p><button class="btn" id="pw-close2">控えたので閉じる</button>');
+      $('#pw-close2').onclick = ()=>{ closeModal(); renderAdmin($('#page-root')); };
+    }catch(e){ toast('再発行に失敗しました'); }
+  };
+  const de = $('#me-deactivate');
+  if(de) de.onclick = async ()=>{
+    if(!(await askConfirm(m.name+' さんを無効化しますか？ログインできなくなります。'))) return;
+    await fsUpdate('members/'+m.loginId, { active:false, updatedAt:Date.now() });
+    roster.members = roster.members.filter(x=>x.loginId!==m.loginId);
+    await fsUpdate('meta/roster', { members: roster.members });
+    await audit('member-deactivate', 'メンバーを無効化: '+m.name);
+    await loadAll(); closeModal(); toast('無効化しました'); renderAdmin($('#page-root'));
+  };
+}
+
+/* ---------- 一般設定 ---------- */
+function localSettings(){ return loadJSON('sn_local', { fontSize:16, fontWeight:400, accent:'#1C529D', press:true }); }
+function applyLocalSettings(){
+  const s = localSettings();
+  document.documentElement.style.setProperty('--fs', s.fontSize+'px');
+  document.documentElement.style.setProperty('--fw', s.fontWeight);
+  document.documentElement.style.setProperty('--accent', s.accent);
+}
+function openSettings(){
+  const s = localSettings();
+  openModal('<h3>一般設定</h3>' +
+    '<div class="field"><label>文字の大きさ</label><div class="seg" id="set-fs">' +
+      [15,16,18,20].map(v=>'<button data-v="'+v+'" class="'+(s.fontSize===v?'on':'')+'">'+v+'px</button>').join('') + '</div></div>' +
+    '<div class="field"><label>文字の太さ</label><div class="seg" id="set-fw">' +
+      '<button data-v="400" class="'+(s.fontWeight===400?'on':'')+'">標準</button><button data-v="700" class="'+(s.fontWeight===700?'on':'')+'">太字</button></div></div>' +
+    '<div class="field"><label>アクセントカラー</label><div class="seg" id="set-ac">' +
+      ['#1C529D','#006CBA','#1E7C51','#BC1A33','#7B46AC','#00A1BF'].map(c=>'<button data-c="'+c+'" style="background:'+c+';width:34px;height:34px;border-radius:50%;'+(s.accent===c?'outline:3px solid #333;outline-offset:2px':'')+'"></button>').join('') + '</div></div>' +
+    '<p class="small muted">設定はこの端末にだけ保存されます。</p>' +
+    '<hr class="hr"><div class="field"><label>バージョン履歴（Ver.'+APP_VERSION+'）</label>' +
+    APP_CHANGELOG.map(c=>'<p class="small" style="margin:4px 0"><b>Ver.'+esc(c.v)+'</b>（'+esc(c.date)+'）'+esc(c.text)+'</p>').join('') + '</div>' +
+    '<button class="btn" id="set-close">閉じる</button>');
+  const upd = (fn)=>{ const cur = localSettings(); fn(cur); saveJSON('sn_local', cur); applyLocalSettings(); };
+  document.querySelectorAll('#set-fs button').forEach(b=>{ b.onclick = ()=>{ upd(c=>c.fontSize=parseInt(b.dataset.v,10)); openSettings(); }; });
+  document.querySelectorAll('#set-fw button').forEach(b=>{ b.onclick = ()=>{ upd(c=>c.fontWeight=parseInt(b.dataset.v,10)); openSettings(); }; });
+  document.querySelectorAll('#set-ac button').forEach(b=>{ b.onclick = ()=>{ upd(c=>c.accent=b.dataset.c); openSettings(); }; });
+  $('#set-close').onclick = closeModal;
+}
+
+/* ================= 開始 ================= */
+boot().catch(e=>{ console.error(e); showScreen('screen-login'); });
+</script>
+</body>
+</html>
