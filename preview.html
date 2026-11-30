@@ -220,7 +220,7 @@ footer.app-footer{padding:18px;text-align:center;color:var(--muted);font-size:.7
 /* ================= 基本設定 ================= */
 const APP_VERSION = '1.4.0';
 const APP_CHANGELOG = [
-  { v:'1.4.0', date:'2026-11-30', text:'第4段階：課・担当ページ（紹介／名簿／スケジュール／タスク／引き継ぎ／課題・連絡）を実装／一般設定の色選択の不具合を修正・文字の大きさをスライダー化・バージョン履歴は最新のみ表示／タイムラインは線の中にアイコン／組織図はアイコン重ね表示＋課タップで詳細／注記を「？」ボタンに集約／活動状況と休止の予約を統合／ダッシュボードを弁当グリッド化／枠に薄い色をつけて区別しやすく改善／課ページは所属メンバーのタブとしてナビに追加し、所属していない課は開けない形に／プロフィールに年代・出身地を追加／活動状況ボタンの反応を改善し「活動休止」に改称、終了予定は「おおよそ」表記に／タブ名に絵文字を追加（メンション・名簿・組織図・代表専用設定・各課）／活動時間を曜日別ピッカー（30分単位）で設定可能に／活動状況タイムラインをバー形式に刷新し、絞り込み（全体・自分の課）と＋／−ズームを追加／メンション内のタブ名を運営連絡に戻した' },
+  { v:'1.4.0', date:'2026-11-30', text:'第4段階：課・担当ページ（紹介／名簿／スケジュール／タスク／引き継ぎ／課題・連絡）を実装／一般設定の色選択の不具合を修正・文字の大きさをスライダー化・バージョン履歴は最新のみ表示／タイムラインは線の中にアイコン／組織図はアイコン重ね表示＋課タップで詳細／注記を「？」ボタンに集約／活動状況と休止の予約を統合／ダッシュボードを弁当グリッド化／枠に薄い色をつけて区別しやすく改善／課ページは所属メンバーのタブとしてナビに追加し、所属していない課は開けない形に／プロフィールに年代・出身地を追加／活動状況ボタンの反応を改善し「活動休止」に改称、終了予定は「おおよそ」表記に／タブ名に絵文字を追加（メンション・名簿・組織図・代表専用設定・各課）／活動時間を曜日別ピッカー（30分単位）で設定可能に／活動状況タイムラインをバー形式に刷新し、絞り込み（全体・自分の課）と＋／−ズームを追加／メンション内のタブ名を運営連絡に戻した／活動状況が活動時間と連動し、時間外は「時間外」表示に／活動時間の設定をメンバー編集画面へ移設（本人は編集不可）／代表の課タブを「担当課」に変更／アカウント発行できない不具合を修正' },
   { v:'1.3.0', date:'2026-11-30', text:'第3段階：運営連絡・意見交換（運営連絡／意見・提案／相談・問い合わせ／内部通報）を実装／ホームの重要なお知らせとマイページの新着連絡を連携／代表専用設定にダッシュボード（期間別の利用状況）を追加' },
   { v:'1.2.0', date:'2026-11-30', text:'第2段階：ホームに活動状況タイムライン（今から明日24時まで）を実装／休止の予約・終了後の再開／延長確認・状況確認中への自動切替・活動再開の1日表示を追加／担当切り替えで担当ページへ移動／色の選択をカラーピッカーのみに統一／バージョン表記を3つの数字に変更' },
   { v:'1.1.0', date:'2026-11-30', text:'モーダルを中央表示に変更（入力欄のあるものは少し上）／組織図はアイコンのみの表示にし、タップで詳細表示／代表のみ所属を空にできるように／自己紹介を本人が変更できるように' },
@@ -259,7 +259,7 @@ function activityHoursText(m){
 const AGE_GROUPS = ['10代','20代','30代','40代','50代','60代','70代','80代以上'];
 const PREFECTURES = ['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];
 const ROLES = {representative:'代表', chief:'総責任者', leader:'担当責任者', member:'管理人'};
-const STATUSES = {active:'活動中', resting:'休止中', resumed:'活動再開', checking:'状況確認中'};
+const STATUSES = {active:'活動中', resting:'休止中', resumed:'活動再開', checking:'状況確認中', out:'時間外'};
 const REST_REASONS = ['体調不良','仕事・学業の都合','家庭の事情','旅行・外出','端末・通信環境の問題','その他'];
 
 /* ================= 安全な保存（例外安全） ================= */
@@ -637,8 +637,13 @@ function navItems(){
     {id:'roster', label:'🪪名簿・組織図'},
     {id:'comms', label:'💬メンション'}
   ];
-  const seen = new Set();
-  (me.affiliations || []).forEach(a => { if(!seen.has(a.dept)){ seen.add(a.dept); items.push({id:'dept', dept:a.dept, label:deptLabel(a.dept)}); } });
+  if(me.role === 'representative'){
+    const first = (me.affiliations || [])[0];
+    items.push({id:'dept', dept: first ? first.dept : 'クイズ課', label:'担当課'});
+  }else{
+    const seen = new Set();
+    (me.affiliations || []).forEach(a => { if(!seen.has(a.dept)){ seen.add(a.dept); items.push({id:'dept', dept:a.dept, label:deptLabel(a.dept)}); } });
+  }
   if(me.role === 'representative') items.push({id:'admin', label:'🔐代表専用設定'});
   return items;
 }
@@ -659,10 +664,22 @@ function goPage(p){
   else if(p==='admin') renderAdminGate(root);
   window.scrollTo(0,0);
 }
+function withinActivityHours(m, now){
+  const sch = m.activitySchedule || {};
+  if(!Object.keys(sch).length) return null;
+  const d = new Date(now);
+  const mins = d.getHours() * 60 + d.getMinutes();
+  const toMin = t => { const p = String(t || '').split(':'); return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0); };
+  const covers = (entry, mm) => { if(!entry || !entry.s || !entry.e) return false; const s = toMin(entry.s), e = toMin(entry.e); if(e > s) return mm >= s && mm < e; return mm >= s || mm < e; };
+  if(covers(sch[d.getDay()], mins)) return true;
+  const y = sch[(d.getDay() + 6) % 7];
+  if(y && y.s && y.e && toMin(y.e) <= toMin(y.s) && mins < toMin(y.e)) return true;
+  return false;
+}
 function effStatus(m, now){
   now = now || Date.now();
   const st = m.status || 'active';
-  if(st === 'resumed') return (m.resumedAt && now - m.resumedAt < 86400000) ? 'resumed' : 'active';
+  if(st === 'resumed') return (m.resumedAt && now - m.resumedAt < 86400000) ? 'resumed' : (withinActivityHours(m, now) === false ? 'out' : 'active');
   if(st === 'resting'){
     if(m.statusUntil && now >= m.statusUntil){
       const limit = (siteConfig.checkTimeoutHours || 24) * 3600000;
@@ -673,6 +690,7 @@ function effStatus(m, now){
   if(st === 'checking') return 'checking';
   const r = (m.reservations || []).find(r => r.startAt <= now && now < r.endAt);
   if(r) return 'resting';
+  if(withinActivityHours(m, now) === false) return 'out';
   return 'active';
 }
 function statusChip(m){
@@ -711,7 +729,7 @@ function renderHome(root){
   const w0 = now - spanMs * 0.2;
   const w1 = w0 + spanMs;
   const pct = t => ((t - w0) / spanMs * 100);
-  const order = {checking:0, resting:1, 'resting-ended':1, resumed:2, active:3};
+  const order = {checking:0, resting:1, 'resting-ended':1, resumed:2, active:3, out:4};
   const myDepts = [...new Set((me.affiliations || []).map(a => a.dept))];
   const shown = tlFilter === 'mine' ? members.filter(m => m.loginId === me.loginId || (m.affiliations || []).some(a => myDepts.includes(a.dept))) : members;
   const sorted = [...shown].sort((a, b) => ((order[effStatus(a)] ?? 3) - (order[effStatus(b)] ?? 3)) || (a.name || '').localeCompare(b.name || '', 'ja'));
@@ -730,7 +748,7 @@ function renderHome(root){
       '<span class="tl-bar" style="background:' + col + '26">' + ivHtml +
       '<span class="avatar-sm tl-ava" style="background:' + col + ';font-size:.8rem;left:' + avaLeft.toFixed(1) + '%">' + esc((m.name || '？').slice(0, 1)) + '</span></span></div>';
   }).join('');
-  const tlHtml = '<div class="tl-ctrl"><div class="chips" style="margin:0"><button class="chip' + (tlFilter === 'all' ? ' on' : '') + '" data-tlf="all">全体</button><button class="chip' + (tlFilter === 'mine' ? ' on' : '') + '" data-tlf="mine">自分の課</button></div><span class="grow"></span>' +
+  const tlHtml = '<div class="tl-ctrl"><div class="seg tl-seg"><button data-tlf="all" class="' + (tlFilter === 'all' ? 'on' : '') + '">全体（' + members.length + '人）</button><button data-tlf="mine" class="' + (tlFilter === 'mine' ? 'on' : '') + '">自分の課（' + shown.length + '人）</button></div><span class="grow"></span>' +
     '<button class="chip tl-zoom-out" aria-label="縮小">−</button><span class="small" id="tl-span">' + tlSpanH + '時間</span><button class="chip tl-zoom-in" aria-label="拡大">＋</button></div>' +
     '<div class="tl-wrap"><div class="tl-ticks">' + ticks + '</div>' + rows + '<div class="tl-nowline" style="left:' + pct(now).toFixed(1) + '%"></div></div>';
   root.innerHTML =
@@ -1126,18 +1144,12 @@ function renderMyPage(root){
     '<div class="kv"><span class="k">出身地</span><span class="v">' + esc(m.prefecture || '未選択') + '</span></div>' +
     '<button class="btn small sub" id="intro-edit" style="margin:6px 0 10px">プロフィールを変更する</button>' +
     '<p class="small muted">名前・所属・アイコンなどの変更は代表が行います（プロフィールと活動時間は自分で変更できます）。</p></section>' +
-    '<section class="blk"><h2>活動時間（曜日別）</h2><p class="blk-note">曜日ごとに活動できる時間を30分単位で設定できます。「活動」にチェックした曜日だけが活動時間として表示されます。</p>' +
-    WEEKDAY_ORDER.map(d => { const cur = (m.activitySchedule || {})[d] || null; return '<div class="ah-row"><span class="ah-day">' + WEEKDAY_NAMES[d] + '</span>' +
-      '<label class="ah-on"><input type="checkbox" data-ah-on="' + d + '"' + (cur ? ' checked' : '') + '> 活動</label>' +
-      '<select data-ah-s="' + d + '"' + (cur ? '' : ' disabled') + '>' + timeOpts(cur ? cur.s : '09:00', false) + '</select><span>〜</span>' +
-      '<select data-ah-e="' + d + '"' + (cur ? '' : ' disabled') + '>' + timeOpts(cur ? cur.e : '17:00', true) + '</select></div>'; }).join('') +
-    '<button class="btn" id="ah-save" style="margin-top:10px">活動時間を保存する</button></section>' +
     '<section class="blk"><h2>活動状況・休止の予約</h2><p class="blk-note">自分の状況は自分で変更できます。先の日付の休止は「休止の予約」からあらかじめ登録でき、予約の時間になると自動で休止中になります。</p>' +
     (myRestEnded() ? restEndedBoxHTML() : '') +
     '<p>現在： <b>'+statusChip(m)+'</b></p>' +
     (st==='resting' && m.statusUntil ? '<p class="small muted">終了予定： '+(m.statusNote ? esc(m.statusNote)+'（'+esc(fmtDT(m.statusUntil))+'ごろ）' : esc(fmtDT(m.statusUntil)))+'</p>' : '') +
     '<div class="seg" id="st-seg">' +
-      '<button data-st="active" class="'+(['active','resumed'].includes(effStatus(m))?'on':'')+'">活動中にする</button>' +
+      '<button data-st="active" class="'+(['active','resumed','out'].includes(effStatus(m))?'on':'')+'">活動中にする</button>' +
       '<button data-st="resting" class="'+((st==='resting' || ['resting','checking'].includes(effStatus(m)))?'on':'')+'">活動休止</button>' +
     '</div>' +
     '<div id="rest-form" class="'+(st==='resting'?'':'hidden')+'" style="margin-top:14px">' +
@@ -1180,6 +1192,7 @@ function renderMyPage(root){
         if((me.status||'active') === 'resting'){ await resumeMyActivity(); }
         else if((me.status||'active') === 'resumed'){ await saveMyStatus({status:'active', resumedAt:0}); }
         else if(effStatus(me) === 'resting'){ toast('いまは休止の予約の時間帯です。活動するには予約を削除してください'); }
+        else if(effStatus(me) === 'out'){ toast('いまは活動時間の時間外です'); }
         else { toast('すでに活動中です'); }
       }else{
         document.querySelectorAll('#st-seg button').forEach(x=>x.classList.toggle('on', x===b));
@@ -1271,20 +1284,6 @@ function renderMyPage(root){
         closeModal(); toast('保存しました'); renderMyPage($('#page-root'));
       }catch(e){ const er = $('#intro-err'); if(er) er.textContent = '保存に失敗しました'; }
     };
-  };
-  document.querySelectorAll('[data-ah-on]').forEach(c => { c.onchange = () => { const dd = c.dataset.ahOn; document.querySelectorAll('[data-ah-s="' + dd + '"],[data-ah-e="' + dd + '"]').forEach(s => { s.disabled = !c.checked; }); }; });
-  const ahSave = $('#ah-save');
-  if(ahSave) ahSave.onclick = async () => {
-    const sch = {};
-    document.querySelectorAll('[data-ah-on]').forEach(c => { if(c.checked){ const dd = c.dataset.ahOn; sch[dd] = { s: document.querySelector('[data-ah-s="' + dd + '"]').value, e: document.querySelector('[data-ah-e="' + dd + '"]').value }; } });
-    try{
-      await fsUpdate('members/' + me.loginId, { activitySchedule: sch, updatedAt: Date.now() });
-      me.activitySchedule = sch;
-      const idx = members.findIndex(x => x.loginId === me.loginId);
-      if(idx >= 0) members[idx].activitySchedule = sch;
-      await audit('profile', '活動時間（曜日別）を設定');
-      toast('保存しました'); renderMyPage($('#page-root'));
-    }catch(e){ toast('保存に失敗しました'); }
   };
   $('#logout-btn').onclick = doLogout;
   helpify(root);
@@ -1440,7 +1439,7 @@ async function renderAdmin(root){
 /* メンバー編集モーダル（新規発行も兼ねる） */
 function openMemberEditor(m){
   const isNew = !m;
-  m = m || { name:'', role:'member', iconColor:'#006CBA', activityHours:'', intro:'', affiliations:[{dept:'地震課', team:''}] };
+  m = m || { name:'', role:'member', iconColor:'#006CBA', activityHours:'', activitySchedule:{}, intro:'', affiliations:[{dept:'地震課', team:''}] };
   const affilRows = (affs)=> affs.length ? affs.map((a,i)=>
     '<div class="affil-row"><select data-affil-dept="'+i+'">' + DEPTS.map(d=>'<option '+(a.dept===d.name?'selected':'')+' value="'+esc(d.name)+'">'+esc(d.name)+'</option>').join('') + '</select>' +
     '<input type="text" data-affil-team="'+i+'" placeholder="担当名（任意）" value="'+esc(a.team||'')+'">' +
@@ -1452,7 +1451,11 @@ function openMemberEditor(m){
     '<div class="field"><label>アイコンの色</label><div style="display:flex;align-items:center;gap:10px"><input type="color" id="me-color" value="'+esc(m.iconColor||'#006CBA')+'"><span class="small muted">タップして色を選べます</span></div></div>' +
     '<div class="field"><label>所属（課・担当）</label><div id="me-affils">'+affilRows(isNew ? (m.affiliations||[]) : (m.affiliations||[]))+'</div>' +
     '<button class="btn small ghost" id="me-affil-add">＋ 所属を追加（兼務）</button><p class="small muted" style="margin-top:6px">所属を空にできるのは代表のみです。</p></div>' +
-    '<div class="field"><label>活動時間</label><input type="text" id="me-hours" placeholder="例：平日 19時〜23時" value="'+esc(m.activityHours||'')+'"></div>' +
+    '<div class="field"><label>活動時間（曜日別・30分単位）</label>' +
+    WEEKDAY_ORDER.map(d => { const cur = (m.activitySchedule || {})[d] || null; return '<div class="ah-row"><span class="ah-day">' + WEEKDAY_NAMES[d] + '</span>' +
+      '<label class="ah-on"><input type="checkbox" data-meah-on="' + d + '"' + (cur ? ' checked' : '') + '> 活動</label>' +
+      '<select data-meah-s="' + d + '"' + (cur ? '' : ' disabled') + '>' + timeOpts(cur ? cur.s : '09:00', false) + '</select><span>〜</span>' +
+      '<select data-meah-e="' + d + '"' + (cur ? '' : ' disabled') + '>' + timeOpts(cur ? cur.e : '17:00', true) + '</select></div>'; }).join('') + '</div>' +
     '<div class="field"><label>自己紹介</label><textarea id="me-intro">'+esc(m.intro||'')+'</textarea></div>' +
     '<p class="err-msg" id="me-err"></p>' +
     '<button class="btn" id="me-save">'+(isNew?'アカウントを発行する':'保存する')+'</button>' +
@@ -1471,6 +1474,8 @@ function openMemberEditor(m){
     document.querySelectorAll('[data-affil-del]').forEach(b=>{ b.onclick = ()=>{ const rows = readAffils(); rows.splice(parseInt(b.dataset.affilDel,10),1); $('#me-affils').innerHTML = affilRows(rows); bindAffil(); }; });
   };
   bindAffil();
+  document.querySelectorAll('[data-meah-on]').forEach(c => { c.onchange = () => { const dd = c.dataset.meahOn; document.querySelectorAll('[data-meah-s="' + dd + '"],[data-meah-e="' + dd + '"]').forEach(s => { s.disabled = !c.checked; }); }; });
+  const readMeah = () => { const sch = {}; document.querySelectorAll('[data-meah-on]').forEach(c => { if(c.checked){ const dd = c.dataset.meahOn; sch[dd] = { s: document.querySelector('[data-meah-s="' + dd + '"]').value, e: document.querySelector('[data-meah-e="' + dd + '"]').value }; } }); return sch; };
   $('#me-affil-add').onclick = ()=>{ const rows = readAffils(); rows.push({dept:'地震課', team:''}); $('#me-affils').innerHTML = affilRows(rows); bindAffil(); };
   $('#me-save').onclick = async ()=>{
     const name = $('#me-name').value.trim();
@@ -1479,7 +1484,7 @@ function openMemberEditor(m){
     const roleVal = $('#me-role').value;
     const affils = readAffils();
     if(!affils.length && roleVal !== 'representative'){ err.textContent = '所属を1つ以上設定してください（所属を空にできるのは代表のみです）'; return; }
-    const data = { name, role: roleVal, iconColor: $('#me-color').value, activityHours: $('#me-hours').value.trim(), intro: $('#me-intro').value, affiliations: affils, updatedAt: Date.now() };
+    const data = { name, role: roleVal, iconColor: $('#me-color').value, activityHours: (m.activityHours || ''), activitySchedule: readMeah(), intro: $('#me-intro').value, affiliations: affils, updatedAt: Date.now() };
     const btn = $('#me-save'); btn.disabled = true;
     try{
       if(isNew){
