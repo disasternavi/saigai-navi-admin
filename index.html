@@ -187,6 +187,32 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .affil-row select{flex:1;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff}
 .affil-row input{flex:1;padding:10px;border:1px solid var(--line);border-radius:9px}
 .emg-banner{background:#20060a;color:#ffb3c0;border:1px solid var(--danger);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-weight:700}
+body.emg{--accent:#ff3040;--ink:#f2f2f5;--muted:#b9b9c6;--line:#3d3d4c;--card:#1b1b23;background:#0d0d11}
+body.emg header.app-header{background:#15151b;color:#f2f2f5;border-bottom-color:#ff3040}
+body.emg nav.subnav{background:#15151b}
+body.emg section.blk{background:#1b1b23;border-color:#ff3040;color:#f2f2f5}
+body.emg .dept-sec{background:#1b1b23;border-color:#ff3040;color:#f2f2f5}
+body.emg .dept-subtabs{background:#0d0d11}
+body.emg .modal{background:#1e1e27;color:#f2f2f5}
+body.emg .org-card{background:#1b1b23;color:#f2f2f5}
+body.emg .tl2-ava{background:#1b1b23}
+body.emg .list-row{color:#f2f2f5}
+body.emg .emg-banner{background:#2b0006;color:#ff6b7a;border:1.5px solid #ff3040;box-shadow:0 0 16px rgba(255,48,64,.6)}
+body.emg input,body.emg select,body.emg textarea{background:#26262f;color:#f2f2f5}
+body.emg .btn.ghost{background:#26262f;color:#f2f2f5}
+body.emg .btn.sub{background:#3d1420;color:#ff8b96}
+body.emg .seg button{background:#26262f;color:#f2f2f5}
+body.emg .seg button.on{background:#ff3040;color:#fff;border-color:#ff3040}
+body.emg .subtabs button{background:#26262f;color:#f2f2f5}
+body.emg .subtabs button.on{background:#ff3040;color:#fff;border-color:#ff3040}
+body.emg .dept-chips button{background:#26262f;color:#f2f2f5}
+body.emg .bento-tile{background:#22222b;color:#f2f2f5}
+body.emg .chip{background:#26262f;color:#f2f2f5}
+body.emg .locked-box{background:#2b0006;color:#ff8b96}
+input[type=range]{touch-action:none}
+.emg-due{border-left:5px solid #ff3040;background:rgba(255,48,64,.12);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.emg-next{border-left:5px solid var(--accent);padding:8px 10px;margin-bottom:8px}
+.emg-later{padding:6px 10px;margin-bottom:4px;opacity:.75}
 .kv{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
 .kv .k{width:96px;flex:none;color:var(--muted);font-size:.88rem}
 .kv .v{flex:1}
@@ -240,6 +266,7 @@ footer.app-footer{padding:18px;text-align:center;color:var(--muted);font-size:.7
   <header class="app-header">
     <span class="ttl">災害ナビ 管理運営</span>
     <span id="hdr-emg" class="chip hidden" style="background:#fdeef1;color:var(--danger);border-color:#f3c3cd">緊急モード中</span>
+    <button class="icon-btn bordered pressable hidden" id="hdr-emg-btn" title="緊急モード">🚨</button>
     <button class="my-avatar pressable" id="hdr-avatar" title="マイページ">？</button>
     <button class="icon-btn bordered pressable" id="hdr-settings" title="一般設定">⚙</button>
   </header>
@@ -254,8 +281,9 @@ footer.app-footer{padding:18px;text-align:center;color:var(--muted);font-size:.7
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.7.0';
 const APP_CHANGELOG = [
+  { v:'1.7.0', date:'2026-11-30', text:'第7段階：緊急モードを追加。代表・総責任者が災害の種類を選んで開始すると、サイト全体が黒×赤の光る緊急デザインに切り替わり、ホームに「やるべきこと」のタイムライン（発災からの時間で自動で変わる／スライダーで前後の時間も確認可能）、活動可能な人、緊急用テンプレートが出る。時間予測の登録・編集は代表のみ可能／緊急ボタンは画面上のヘッダー（設定・アバターの左）へ移し、開始は説明＋種類選択＋「開始する」ボタンの画面からに変更／緊急モード時の白いボタン・入力欄の文字が見えない問題を修正／タイムラインのスライダーは指が範囲外に出ても長押し中は動き続けるようにし、時間の入力もスライダー式のシートに変更' },
   { v:'1.6.0', date:'2026-11-30', text:'第6段階：切符記録を追加。段階は注意（黄）／警告（赤）／強制退会（紫）で、名前・別名・違反内容・対応内容・日時・対応した管理人・対象者タグ・申し送りメモを記録。名前で検索すると過去の記録と「次回は警告／強制退会」の目安がすぐ出る。段階・期間での絞り込み、タグ付きの関連マニュアル・テンプレート表示にも対応。権限は代表専用設定で1人ずつ「編集できる／見るだけ／見られない」を設定でき、管理人は最初は見られない。切符の記録・編集・削除と権限変更は編集履歴に残る／マニュアルとテンプレートを別々のカードに分け、追加・編集ボタンは各カードの右上の小さいボタンに集約／切符記録の検索は「条件検索」シートにまとめ（初期は全て・全期間）、並びは記録した順（新しい順）に変更' },
   { v:'1.5.1', date:'2026-11-30', text:'課ページの各項目を線区切りから、ホームと同じ囲い（カード）形式に変更。ページ全体の大枠も外し、項目ごとに分かれて見えるようにした' },
   { v:'1.5.0', date:'2026-11-30', text:'第5段階：課ページにマニュアル・テンプレートを追加。マニュアルは「# 見出し」で目次と折りたたみがつき、検索・課別表示・更新の運営連絡への掲載に対応。テンプレートは用途区分（緊急用／早めに出す情報／決められた時間に使う用）で並び替え・絞り込み、コピーしても改行・配置が変わらない形式にし、「LINEへ移動」ボタンを分けて設置／課ページをタブ切替から縦スクロール＋タブで自動スクロールに変更し、各項目に「もっと見る」を追加／入力欄の文字を16pxに固定してキーボード表示時の自動拡大を防止／活動状況グラフに1時間ごとの目盛りと薄い縦線を追加' },
@@ -450,6 +478,7 @@ let me = null;            // 自分のメンバー情報
 let notices = [], opinions = [], consults = [], reports = [];
 let commsTab = 'notices';
 let tickets = [];
+let emgPlans = {}, emgPlansLoaded = false, emgType = null, emgPreviewMin = null;
 let tkQuery = '', tkStageF = '', tkPeriod = 0;
 let dashDays = 7;
 let myFreshAll = false;
@@ -669,6 +698,9 @@ function renderHeader(){
   av.onclick = ()=> goPage('mypage');
   $('#hdr-settings').onclick = openSettings;
   $('#hdr-emg').classList.toggle('hidden', !siteConfig.emergencyOn);
+  document.body.classList.toggle('emg', !!siteConfig.emergencyOn);
+  const eb2 = $('#hdr-emg-btn');
+  if(eb2){ eb2.classList.toggle('hidden', !canToggleEmg()); eb2.style.boxShadow = siteConfig.emergencyOn ? '0 0 10px rgba(255,48,64,.85)' : ''; eb2.style.borderColor = siteConfig.emergencyOn ? '#ff3040' : ''; eb2.onclick = () => { if(siteConfig.emergencyOn) openEmgStatus(); else openEmgStart(); }; }
 }
 function navItems(){
   const items = [
@@ -820,12 +852,12 @@ function renderHome(root){
     '<div class="tl2-nowline" style="left:calc(40px + (100% - 40px) * ' + (pct(now) / 100).toFixed(4) + ')"><span class="tl2-nowlab">' + nowLab + '</span></div>' +
     '</div></div>';
   root.innerHTML =
-    (siteConfig.emergencyOn ? '<div class="emg-banner">⚠ 緊急モード中です（緊急時の運営は第7段階で本格実装します）</div>' : '') +
+    (siteConfig.emergencyOn ? '<div class="emg-banner">🚨 緊急モード中：' + esc(emgTypeLabel(siteConfig.emergencyType)) + '（' + esc(fmtDT(siteConfig.emergencyStartedAt)) + ' 開始／' + esc(siteConfig.emergencyBy || '') + '）</div>' : '') +
     (myRestEnded() ? restEndedBoxHTML() : '') +
     '<section class="blk"><h2>管理人の活動状況</h2><p class="blk-note">色が濃い部分が活動時間、薄い部分が時間外、斜線が休止の時間帯です。目盛りは1時間ごとで、薄い縦線も1時間の目安です。最初は6時間分が見えていて、横にスクロールすると1週間分まで見られます。光っている赤い線が今の時刻です。バーをタップするとその人の詳細が見られます。</p>' +
     (members.length ? tlHtml : '<p class="muted">メンバーがまだいません。</p>') +
     '</section>' +
-    '<section class="blk"><h2>緊急時の運営</h2><p class="muted">緊急モードと災害種別タイムラインは第7段階で実装します。</p></section>' +
+    emgHomeHtml() +
     '<section class="blk"><h2>重要なお知らせ</h2>' +
     (()=>{ const imp = notices.filter(n => visibleToMe(n) && n.important).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 3);
       return imp.length ? imp.map(n => '<button class="list-row pressable" data-home-nt="' + esc(n._id) + '"><span class="grow"><b>' + esc(n.title) + '</b><br><span class="small muted">' + esc(n.authorName || '') + '／' + esc(fmtDate(n.createdAt)) + '</span></span>' + (n.authorId !== me.loginId && !((n.reads || {})[me.loginId]) ? '<span class="unread-dot"></span>' : '') + '</button>').join('') : '<p class="muted">重要なお知らせはありません。</p>'; })() +
@@ -847,6 +879,8 @@ function renderHome(root){
   document.querySelectorAll('[data-home-task]').forEach(b => { b.onclick = () => { const t = deptTasks.find(x => x._id === b.dataset.homeTask); if(t){ currentDept = { dept: t.dept, team: '' }; deptTab = 'tasks'; goPage('dept'); } }; });
   document.querySelectorAll('[data-tl]').forEach(r => { r.onclick = () => showMemberDetail(r.dataset.tl); });
   document.querySelectorAll('[data-tlf]').forEach(b => { b.onclick = () => { tlFilter = b.dataset.tlf; renderHome(root); }; });
+  bindEmgHome();
+  if(!emgPlansLoaded && (siteConfig.emergencyOn || me.role === 'representative')){ loadEmgPlans().then(() => { if(currentPage === 'home') renderHome($('#page-root')); }); }
   const sc = $('#tl-scroll');
   if(sc && sc.clientWidth > 0){
     const inner = sc.querySelector('.tl2-inner');
@@ -1590,6 +1624,161 @@ async function saveMyPatch(patch, auditText){
   }catch(e){ toast('保存に失敗しました'); }
 }
 /* ---------- 代表専用設定 ---------- */
+
+/* ================= 緊急モード ================= */
+const EMG_TYPES = [
+  { id:'quake', label:'大地震などによる緊急安全確保' },
+  { id:'tsunami', label:'津波警報以上' },
+  { id:'eruption', label:'大噴火' },
+  { id:'typhoon', label:'台風接近による暴風特別警報' },
+  { id:'rain', label:'大雨による大雨特別警報' },
+  { id:'snow', label:'大雪特別警報' },
+  { id:'safety', label:'緊急安全確保の全般' },
+  { id:'civil', label:'国民保護情報' }
+];
+function emgTypeLabel(id){ const t = EMG_TYPES.find(x => x.id === id); return t ? t.label : '緊急'; }
+function canToggleEmg(){ return me && (me.role === 'representative' || me.role === 'chief'); }
+function emgElapsedMin(){ return siteConfig.emergencyStartedAt ? Math.max(0, Math.floor((Date.now() - siteConfig.emergencyStartedAt) / 60000)) : 0; }
+function fmtElapsed(min){ if(min < 60) return min + '分'; const h = Math.floor(min / 60), m = min % 60; return h + '時間' + (m ? m + '分' : ''); }
+function emgTimeLabel(atMin){ if(!atMin) return '発災直後'; if(atMin < 60) return atMin + '分後'; const h = Math.floor(atMin / 60), m = atMin % 60; return h + '時間' + (m ? m + '分' : '') + '後'; }
+async function loadEmgPlans(){
+  try{ const docs = await fsList('emergencyPlans'); emgPlans = {}; docs.forEach(d => { emgPlans[d._id] = d.items || []; }); }catch(e){ emgPlans = {}; }
+  if(!templates.length){ try{ templates = await fsList('templates'); }catch(e){} }
+  emgPlansLoaded = true;
+}
+async function setEmergency(on, type){
+  const cfg = on ? { emergencyOn: true, emergencyType: type, emergencyStartedAt: Date.now(), emergencyBy: me.name }
+                 : { emergencyOn: false, emergencyType: '', emergencyStartedAt: 0, emergencyBy: '' };
+  await fsUpdate('meta/config', cfg);
+  Object.assign(siteConfig, cfg);
+  renderHeader();
+  await audit(on ? '緊急モードを開始' : '緊急モードを終了', on ? emgTypeLabel(type) : '');
+}
+function openEmgStart(){
+  openModal('<h3>🚨 緊急モード</h3>' +
+    '<p class="small">大きな災害が起きたときの運営モードです。開始すると、サイト全体が黒×赤の緊急デザインに切り替わり、ホームに災害の種類ごとの「やるべきこと」タイムラインが出ます。対応が終わったら、必ずこのボタンから終了してください。</p>' +
+    '<div class="field"><label>災害の種類</label>' + EMG_TYPES.map((t, i) => '<label class="check-row"><input type="radio" name="emg-type" value="' + t.id + '" ' + (i === 0 ? 'checked' : '') + '><span>' + esc(t.label) + '</span></label>').join('') + '</div>' +
+    '<button class="btn danger" id="emg-start-btn">開始する</button>');
+  $('#emg-start-btn').onclick = async () => {
+    const r = document.querySelector('input[name="emg-type"]:checked');
+    const type = r ? r.value : 'quake';
+    closeModal();
+    try{ await setEmergency(true, type); emgType = type; emgPreviewMin = null; goPage('home'); toast('緊急モードを開始しました'); }
+    catch(e){ toast('開始に失敗しました'); }
+  };
+}
+function openEmgStatus(){
+  openModal('<h3>🚨 緊急モード中</h3>' +
+    '<p class="small">種類：<b>' + esc(emgTypeLabel(siteConfig.emergencyType)) + '</b><br>開始：' + esc(fmtDT(siteConfig.emergencyStartedAt)) + '（' + esc(siteConfig.emergencyBy || '') + '）<br>発災から <b>' + esc(fmtElapsed(emgElapsedMin())) + '</b> 経過しています。</p>' +
+    '<button class="btn danger" id="emg-end-btn">緊急モードを終了する</button>');
+  $('#emg-end-btn').onclick = async () => {
+    if(!(await askConfirm('緊急モードを終了しますか？'))) return;
+    closeModal();
+    try{ await setEmergency(false, ''); emgPreviewMin = null; goPage('home'); toast('緊急モードを終了しました'); }
+    catch(e){ toast('終了に失敗しました'); }
+  };
+}
+function emgHomeHtml(){
+  if(!siteConfig.emergencyOn){
+    return '<section class="blk"><h2>緊急時の運営</h2><p class="blk-note">大きな災害が起きたときに、代表または総責任者が緊急モードを開始します。開始するとサイト全体が緊急用デザインに切り替わり、ホームに災害種別のタイムライン（時間ごとの「やるべきこと」）が出ます。</p>' +
+      '<p class="muted small">現在、緊急モードはオフです。開始は画面上の 🚨 ボタンから行います（代表・総責任者のみ）。</p>' +
+      (me.role === 'representative' ? '<div style="margin-top:12px"><div class="field"><label>時間予測を編集する災害の種類</label><select id="emg-prep-type">' + EMG_TYPES.map(t => '<option value="' + t.id + '">' + esc(t.label) + '</option>').join('') + '</select></div><button class="btn sub" id="emg-prep-edit">時間予測を編集する</button></div>' : '') +
+      '</section>';
+  }
+  if(emgType == null) emgType = siteConfig.emergencyType || 'safety';
+  const actives = members.filter(m => effStatus(m) === 'active');
+  const emgTpls = templates.filter(t => t.category === '緊急用');
+  return '<section class="blk"><div class="sec-head-row"><h2>⏱ やるべきこと（タイムライン）</h2>' +
+    (me.role === 'representative' ? '<button class="btn small sub" id="emg-edit">時間予測を編集</button>' : '') + '</div>' +
+    '<div id="emg-tl-body">' + emgTimelineHtml() + '</div>' +
+    '</section>' +
+    '<section class="blk"><h2>活動可能な人</h2>' + (actives.length ? actives.map(m => '<div class="list-row"><span class="avatar-sm" style="background:' + esc(m.iconColor || '#797979') + '">' + esc((m.name || '？').slice(0, 1)) + '</span><span class="grow"><b>' + esc(m.name) + '</b><br><span class="small muted">' + esc(affilText(m)) + '</span></span>' + statusChip(m) + '</div>').join('') : '<p class="muted">いま活動中の人はいません。</p>') + '</section>' +
+    '<section class="blk"><h2>緊急用テンプレート</h2>' + (emgTpls.length ? emgTpls.map(t => '<button class="list-row pressable" data-emg-tpl="' + esc(t._id) + '"><span class="grow"><b>' + esc(t.title) + '</b><br><span class="small muted">' + esc(t.dept || '') + '</span></span></button>').join('') : '<p class="muted">緊急用のテンプレートはまだありません。各課のテンプレートに「緊急用」の用途で登録すると、ここに出ます。</p>') + '</section>';
+}
+function emgTimelineHtml(){
+  const type = emgType || siteConfig.emergencyType || 'safety';
+  const items = (emgPlans[type] || []).slice().sort((a, b) => (a.atMin || 0) - (b.atMin || 0));
+  const live = emgElapsedMin();
+  const T = emgPreviewMin != null ? emgPreviewMin : live;
+  const due = items.filter(i => (i.atMin || 0) <= T);
+  const upcoming = items.filter(i => (i.atMin || 0) > T);
+  const next = upcoming[0];
+  const tplName = id => { const t = templates.find(x => x._id === id); return t ? t.title : ''; };
+  const itemRow = (i, cls) => '<div class="' + cls + '"><b>' + esc(emgTimeLabel(i.atMin || 0)) + '</b>：' + esc(i.text || '') +
+    (i.templateId ? ' <button class="btn small sub" data-emg-usetpl="' + esc(i.templateId) + '">テンプレート：' + esc(tplName(i.templateId)) + '</button>' : '') + '</div>';
+  let h = '<div class="seg" style="flex-wrap:wrap;margin-bottom:10px">' + EMG_TYPES.map(t => '<button data-emgt="' + t.id + '" class="' + (type === t.id ? 'on' : '') + '">' + esc(t.label) + '</button>').join('') + '</div>';
+  h += '<p class="small">発災から <b>' + esc(fmtElapsed(live)) + '</b> 経過' + (emgPreviewMin != null ? '（プレビュー表示：' + esc(fmtElapsed(T)) + ' の時点）' : '') + '</p>';
+  h += '<div class="field"><label>前後の時間を確認する（スライダーを動かすと、その時点の「やるべきこと」が見られます）</label><input type="range" id="emg-scrub" min="0" max="720" step="10" value="' + Math.min(T, 720) + '"><div style="display:flex;justify-content:space-between" class="small muted"><span>発災直後</span><span id="emg-scrub-lab">' + esc(fmtElapsed(T)) + '</span><span>12時間後</span></div></div>';
+  if(emgPreviewMin != null) h += '<button class="btn small ghost" id="emg-live">現在の時間に戻す</button>';
+  if(!items.length) h += '<p class="muted">この種類の時間予測はまだ登録されていません。' + (me.role === 'representative' ? '「時間予測を編集」から登録できます。' : '') + '</p>';
+  if(due.length) h += '<h4 style="margin:12px 0 6px">今やること</h4>' + due.map(i => itemRow(i, 'emg-due')).join('');
+  if(next) h += '<h4 style="margin:12px 0 6px">この後</h4>' + itemRow(next, 'emg-next') + '<p class="small muted">（あと ' + esc(fmtElapsed((next.atMin || 0) - T)) + '）</p>' + upcoming.slice(1).map(i => itemRow(i, 'emg-later')).join('');
+  return h;
+}
+function bindEmgHome(){
+  const pe = $('#emg-prep-edit'); if(pe) pe.onclick = () => openEmgPlanEditor($('#emg-prep-type').value);
+  const ed = $('#emg-edit'); if(ed) ed.onclick = () => openEmgPlanEditor(emgType || siteConfig.emergencyType || 'safety');
+  const drawTl = () => { const b = $('#emg-tl-body'); if(b){ b.innerHTML = emgTimelineHtml(); bindEmgHome(); } };
+  document.querySelectorAll('[data-emgt]').forEach(b => { b.onclick = () => { emgType = b.dataset.emgt; drawTl(); }; });
+  const scr = $('#emg-scrub');
+  if(scr){
+    const applyScr = v => { emgPreviewMin = Math.max(0, Math.min(720, Math.round((v || 0) / 10) * 10)); scr.value = emgPreviewMin; const lab = $('#emg-scrub-lab'); if(lab) lab.textContent = fmtElapsed(emgPreviewMin); clearTimeout(scr._t); scr._t = setTimeout(drawTl, 250); };
+    scr.addEventListener('input', e => applyScr(parseInt(e.target.value, 10) || 0));
+    scr.addEventListener('pointerdown', e => { try{ scr.setPointerCapture(e.pointerId); }catch(err){} });
+    scr.addEventListener('pointermove', e => { if(!e.buttons) return; const r = scr.getBoundingClientRect(); if(r.width > 0) applyScr(((e.clientX - r.left) / r.width) * 720); });
+  }
+  const lv = $('#emg-live'); if(lv) lv.onclick = () => { emgPreviewMin = null; drawTl(); };
+  document.querySelectorAll('[data-emg-usetpl]').forEach(b => { b.onclick = () => { const t = templates.find(x => x._id === b.dataset.emgUsetpl); if(t) openTemplate(t._id, t.dept || '共通'); }; });
+  document.querySelectorAll('[data-emg-tpl]').forEach(b => { b.onclick = () => { const t = templates.find(x => x._id === b.dataset.emgTpl); if(t) openTemplate(t._id, t.dept || '共通'); }; });
+}
+function openEmgPlanEditor(type){
+  const items = (emgPlans[type] || []).slice().sort((a, b) => (a.atMin || 0) - (b.atMin || 0));
+  openModal('<h3>時間予測の編集</h3><p class="small muted">' + esc(emgTypeLabel(type)) + ' のときに、発災からの時間ごとにやるべきことです。</p>' +
+    (items.length ? items.map((i, ix) => '<div class="list-row"><span class="grow"><b>' + esc(emgTimeLabel(i.atMin || 0)) + '</b><br><span class="small">' + esc(i.text || '') + '</span></span><button class="btn small sub" data-emgi-edit="' + ix + '">編集</button><button class="btn small danger" data-emgi-del="' + ix + '">削除</button></div>').join('') : '<p class="muted">まだ登録がありません。</p>') +
+    '<button class="btn" id="emgi-new" style="margin-top:10px">＋ やるべきことを追加する</button>');
+  const sorted = items;
+  document.querySelectorAll('[data-emgi-edit]').forEach(b => { b.onclick = () => openEmgItemForm(type, sorted[parseInt(b.dataset.emgiEdit, 10)]); });
+  document.querySelectorAll('[data-emgi-del]').forEach(b => { b.onclick = async () => {
+    if(!(await askConfirm('この項目を削除しますか？'))) return;
+    const target = sorted[parseInt(b.dataset.emgiDel, 10)];
+    const nextItems = (emgPlans[type] || []).filter(x => x !== target);
+    try{ await fsUpdate('emergencyPlans/' + type, { items: nextItems }); emgPlans[type] = nextItems; await audit('緊急時間予測を削除', emgTypeLabel(type) + '／' + emgTimeLabel(target.atMin || 0)); openEmgPlanEditor(type); if(currentPage === 'home') goPage('home'); }
+    catch(e){ toast('削除に失敗しました'); }
+  }; });
+  $('#emgi-new').onclick = () => openEmgItemForm(type, null);
+}
+function openEmgItemForm(type, existing){
+  const it = existing || { atMin: 0, text: '', templateId: '' };
+  openModal('<h3>' + (existing ? 'やるべきことを編集' : 'やるべきことを追加') + '</h3>' +
+    '<div class="field"><label>発災からの時間</label><div style="display:flex;gap:8px;align-items:center"><b id="emgif-at-label" style="flex:1">' + emgTimeLabel(it.atMin || 0) + '</b><button class="btn small sub" id="emgif-at-btn" type="button">時間を選ぶ</button></div>' +
+    '<div id="emgif-sheet" class="hidden" style="background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px">' +
+    '<div class="field"><label>時間：<b id="emgif-sh-h-lab">' + Math.floor((it.atMin || 0) / 60) + '時間</b></label><input type="range" id="emgif-sh-h" min="0" max="72" step="1" value="' + Math.floor((it.atMin || 0) / 60) + '"></div>' +
+    '<div class="field"><label>分：<b id="emgif-sh-m-lab">' + ((it.atMin || 0) % 60) + '分</b></label><input type="range" id="emgif-sh-m" min="0" max="59" step="5" value="' + ((it.atMin || 0) % 60) + '"></div>' +
+    '<button class="btn small" id="emgif-sh-ok" type="button">決定する</button></div></div>' +
+    '<div class="field"><label>やるべきこと</label><textarea id="emgif-text" rows="3" placeholder="例：◯◯情報を出す／この担当は待機">' + esc(it.text || '') + '</textarea></div>' +
+    '<div class="field"><label>使うテンプレート（任意）</label><select id="emgif-tpl"><option value="">なし</option>' + templates.map(t => '<option value="' + esc(t._id) + '" ' + (it.templateId === t._id ? 'selected' : '') + '>' + esc(t.title) + '（' + esc(t.category || '') + '／' + esc(t.dept || '') + '）</option>').join('') + '</select></div>' +
+    '<p class="err-msg" id="emgif-err"></p>' +
+    '<button class="btn" id="emgif-save">保存する</button>');
+  let emgifMin = it.atMin || 0;
+  const atBtn = $('#emgif-at-btn');
+  if(atBtn) atBtn.onclick = () => { $('#emgif-sheet').classList.toggle('hidden'); };
+  const shH = $('#emgif-sh-h'), shM = $('#emgif-sh-m');
+  const shUpd = () => { const h = parseInt(shH.value, 10) || 0, m = parseInt(shM.value, 10) || 0; emgifMin = h * 60 + m; $('#emgif-sh-h-lab').textContent = h + '時間'; $('#emgif-sh-m-lab').textContent = m + '分'; $('#emgif-at-label').textContent = emgTimeLabel(emgifMin); };
+  if(shH) shH.addEventListener('input', shUpd);
+  if(shM) shM.addEventListener('input', shUpd);
+  const shOk = $('#emgif-sh-ok'); if(shOk) shOk.onclick = () => { $('#emgif-sheet').classList.add('hidden'); };
+  $('#emgif-save').onclick = async () => {
+    const atMin = emgifMin;
+    const text = $('#emgif-text').value.trim();
+    if(!text){ $('#emgif-err').textContent = 'やるべきことを入れてください。'; return; }
+    const data = { atMin, text, templateId: $('#emgif-tpl').value || '' };
+    let nextItems = (emgPlans[type] || []).slice();
+    if(existing){ const ix = nextItems.indexOf(existing); if(ix >= 0) nextItems[ix] = data; } else nextItems.push(data);
+    nextItems.sort((a, b) => (a.atMin || 0) - (b.atMin || 0));
+    try{ await fsUpdate('emergencyPlans/' + type, { items: nextItems }); emgPlans[type] = nextItems; await audit(existing ? '緊急時間予測を編集' : '緊急時間予測を追加', emgTypeLabel(type) + '／' + emgTimeLabel(atMin) + '：' + text); openEmgPlanEditor(type); if(currentPage === 'home') goPage('home'); toast('保存しました'); }
+    catch(e){ $('#emgif-err').textContent = '保存に失敗しました。'; }
+  };
+}
 
 /* ================= 切符記録 ================= */
 const TK_STAGES = [
