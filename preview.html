@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1C529D">
+<title>災害ナビ 管理運営サイト</title>
+<style>
+:root{
+  --accent:#1C529D;
+  --accent-soft:#e8eff8;
+  --ink:#1a1a1a;
+  --muted:#6b7280;
+  --line:#e2e5ea;
+  --bg:#ffffff;
+  --bg-soft:#f6f7f9;
+  --danger:#BC1A33;
+  --warn:#ECB200;
+  --ok:#1E7C51;
+  --fs:16px;
+  --fw:400;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:var(--fs)}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg);font-weight:var(--fw);line-height:1.6}
+button{font-family:inherit;font-size:1rem;cursor:pointer;border:none;background:none;color:inherit}
+button:active,.pressable:active{transform:scale(.96)}
+input,select,textarea{font-family:inherit;font-size:16px;font-weight:var(--fw);color:var(--ink)}
+.hidden{display:none!important}
+
+/* ---------- 共通 ---------- */
+.screen{min-height:100dvh;display:flex;flex-direction:column}
+.center-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:480px;width:100%;margin:0 auto;padding:24px 20px}
+h1.app-title{font-size:1.35rem;margin:0 0 4px;letter-spacing:.02em}
+.sub-note{color:var(--muted);font-size:.85rem;margin:0 0 24px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:.85rem;font-weight:700;margin-bottom:6px}
+.field input[type=text],.field input[type=password],.field select,.field textarea{
+  width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;appearance:none}
+.field textarea{min-height:96px;resize:vertical}
+.btn{display:block;width:100%;padding:14px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:1rem;text-align:center}
+.btn.sub{background:var(--accent-soft);color:var(--accent)}
+.btn.danger{background:var(--danger)}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn.small{width:auto;display:inline-block;padding:8px 14px;font-size:.88rem;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:default}
+.attempts{margin-top:28px;text-align:center;color:var(--muted);font-size:.85rem}
+.err-msg{color:var(--danger);font-size:.9rem;min-height:1.4em;margin:8px 0}
+.locked-box{background:#fdf2f4;border:1px solid var(--danger);color:var(--danger);border-radius:10px;padding:14px;font-size:.92rem;margin-bottom:16px}
+
+/* ---------- アプリ枠 ---------- */
+header.app-header{position:sticky;top:0;z-index:40;background:#fff;border-bottom:2px solid var(--accent);display:flex;align-items:center;gap:6px;padding:8px 10px}
+header.app-header .ttl{font-weight:800;font-size:1.02rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex:none}
+.icon-btn.bordered{border:1px solid var(--line)}
+.my-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex:none;font-size:1.05rem}
+nav.subnav{display:flex;gap:4px;padding:8px 10px 0;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:57px;z-index:39;overflow-x:auto}
+nav.subnav button{padding:8px 12px;border-radius:9px 9px 0 0;font-size:.92rem;white-space:nowrap;color:var(--muted);border-bottom:3px solid transparent}
+nav.subnav button.on{color:var(--accent);font-weight:800;border-bottom-color:var(--accent)}
+main.page{flex:1;max-width:860px;width:100%;margin:0 auto;padding:16px 14px 40px}
+section.blk{margin-bottom:16px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px}
+section.blk{background:color-mix(in srgb, var(--accent) 4%, #fff);border-color:color-mix(in srgb, var(--accent) 20%, #fff)}
+section.blk>h2{font-size:1.05rem;margin:0 0 4px;padding-left:10px;border-left:5px solid var(--accent);line-height:1.35}
+section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;padding-left:15px}
+.hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+.muted{color:var(--muted)} .small{font-size:.85rem}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.75rem;font-weight:700;background:var(--bg-soft);border:1px solid var(--line);vertical-align:middle}
+.chip.role-rep{background:#fdeef1;color:var(--danger);border-color:#f3c3cd}
+.chip.role-chief{background:#fff6db;color:#8a6d00;border-color:#ecd27a}
+.chip.role-leader{background:var(--accent-soft);color:var(--accent);border-color:#c3d4ec}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:5px}
+.dot.active{background:var(--ok)} .dot.resting{background:var(--warn)} .dot.resumed{background:#007FC4} .dot.checking{background:#F3823C} .dot.out{background:#9aa3ad}
+.tl2-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tl2-inner{position:relative;min-width:100%}
+.tl2-row{display:flex;align-items:center;padding:3px 0;cursor:pointer}
+.tl2-head{display:flex;align-items:center}
+.tl2-ava{position:sticky;left:0;flex:0 0 40px;display:flex;justify-content:center;z-index:3;background:var(--card)}
+.tl2-track{position:relative;flex:1;display:block}
+.tl2-ticks{height:20px}
+.tl2-ticks span{position:absolute;top:2px;font-size:.68rem;color:var(--muted);white-space:nowrap;transform:translateX(3px)}
+.tl2-bar{position:relative;display:block;height:20px;border-radius:999px;overflow:hidden}
+.tl2-seg{position:absolute;top:0;bottom:0}
+.tl2-rest{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.5) 0 5px,rgba(0,0,0,.14) 5px 10px)}
+.tl2-status{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:.68rem;font-weight:700;color:#1c2733;display:flex;align-items:center;gap:4px;text-shadow:0 0 3px rgba(255,255,255,.85),0 0 3px rgba(255,255,255,.85);white-space:nowrap}
+.tl2-nowline{position:absolute;top:0;bottom:0;width:2px;background:#ff2d55;box-shadow:0 0 6px 2px rgba(255,45,85,.75),0 0 16px 5px rgba(255,45,85,.4);z-index:4;pointer-events:none}
+.tl2-nowlab{position:absolute;top:0;left:50%;transform:translateX(-50%);background:#ff2d55;color:#fff;font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap;box-shadow:0 0 8px rgba(255,45,85,.8)}
+.sched-tpl{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-bottom:6px;background:var(--accent-soft)}
+.sched-apply{display:flex;gap:8px;margin-top:8px}.sched-apply select{flex:1}
+.sched-day{border-top:1px solid var(--line);padding:8px 0 2px}
+.sched-day-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-weight:700}
+.tpl-full{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;word-break:break-all}
+.mn-sec{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.mn-sec-head{width:100%;text-align:left;background:var(--accent-soft);padding:10px 12px;font-weight:700;border:none;font-size:.92rem;color:var(--text)}
+.mn-sec-body{padding:10px 12px;white-space:pre-wrap;font-size:.9rem}
+.mn-toc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.dept-sec{background:color-mix(in srgb, var(--accent) 4%, #fff);border:1.5px solid color-mix(in srgb, var(--accent) 20%, #fff);border-radius:16px;padding:14px;margin-bottom:16px;scroll-margin-top:108px}
+.dept-sec-title{font-size:1.05rem;margin:0;padding-left:10px;border-left:5px solid var(--accent);line-height:1.35}
+.dept-sec-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.dept-sec-head .dept-sec-title{flex:1}
+.dept-sec-act{flex:0 0 auto}
+.sec-head-row{display:flex;align-items:center;gap:8px}
+.sec-head-row h2{font-size:1.05rem;margin:0;padding-left:10px;border-left:5px solid var(--accent);line-height:1.35;flex:1}
+.dept-subtabs{position:sticky;top:57px;z-index:30;background:#fff;padding:6px 0}
+.tk-chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:700;flex:0 0 auto}
+.tk-notice{background:#EAB308;color:#423606}
+.tk-warning{background:#C62F3B;color:#fff}
+.tk-ban{background:#7B46AC;color:#fff}
+.tl2-grid{position:absolute;left:40px;right:0;top:0;bottom:0;background-image:repeating-linear-gradient(90deg,rgba(128,128,128,.16) 0,rgba(128,128,128,.16) 1px,transparent 1px,transparent calc(100%/168));pointer-events:none}
+.list-row{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.list-row .grow{flex:1;min-width:0}
+.avatar-sm{width:38px;height:38px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.search-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.search-row input[type=text]{flex:1;min-width:140px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.search-row select{padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+
+/* 組織図 */
+.org-rep{display:flex;justify-content:center;margin:6px 0 2px}
+.org-card{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;text-align:center;min-width:170px}
+.org-card .nm{font-weight:800}
+.org-line{width:2px;height:16px;background:var(--line);margin:0 auto}
+.org-chiefs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:4px}
+.dept-box{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.dept-head{padding:8px 12px;color:#fff;font-weight:800;font-size:.95rem}
+.dept-body{padding:6px 10px}
+.dept-member{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px dashed var(--line)}
+.dept-member:last-child{border-bottom:none}
+
+/* モーダル */
+.modal-bg{position:fixed;inset:0;background:rgba(20,24,32,.5);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{background:#fff;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;border-radius:16px;padding:18px}
+.modal-bg.kb{align-items:flex-start;padding-top:9dvh}
+.org-avatars{display:flex;flex-wrap:wrap;gap:0;justify-content:center;padding:6px 0}
+.org-ava{width:54px;height:54px;border-radius:50%;flex:none;margin-left:-38px}
+.org-ava:first-child{margin-left:0}
+.org-ava .avatar-sm{width:54px;height:54px;font-size:1.25rem;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.22);box-sizing:border-box}
+.org-frame{cursor:pointer}
+.dept-box{cursor:pointer}
+.tl-name{font-size:.85rem;font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-row{display:block;padding:8px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.tl-row:last-child{border-bottom:none}
+.tl-head{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.tl-rest{position:absolute;top:0;height:38px;background:repeating-linear-gradient(45deg,rgba(40,45,55,.5),rgba(40,45,55,.5) 5px,rgba(40,45,55,.18) 5px,rgba(40,45,55,.18) 10px)}
+.tl-ava{position:absolute;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);z-index:2;box-sizing:border-box}
+.tl-ticks{position:relative;height:15px;margin:2px 0 4px 0;font-size:.66rem;color:var(--muted)}
+.ah-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.ah-day{font-weight:800;width:1.3em;text-align:center}
+.ah-on{white-space:nowrap;font-size:.9rem}
+.ah-row select{flex:1;min-width:0}
+.tl-ctrl{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.tl-wrap{position:relative}
+.tl-nowline{position:absolute;top:0;bottom:0;width:2px;background:#e5484d;opacity:.6;transform:translateX(-1px);pointer-events:none;z-index:3}
+.tl-bar{position:relative;display:block;height:38px;border-radius:10px;overflow:hidden}
+.tl-ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.alert-box{border:2px solid var(--warn);background:#FFF8E8;border-radius:12px;padding:12px;margin-bottom:12px}
+input[type=color]{width:64px;height:40px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:2px;cursor:pointer}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.subtabs button{padding:9px 13px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-weight:600;cursor:pointer}
+.subtabs button.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:800}
+.unread-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--danger);flex:none}
+.check-row{display:flex;align-items:center;gap:9px;padding:8px 2px;border-bottom:1px dashed var(--line)}
+.check-row input{width:20px;height:20px;flex:none}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.bento-tile{border-radius:14px;padding:12px;background:#fff;border:1.5px solid var(--line)}
+.bento-tile{background:color-mix(in srgb, var(--accent) 6%, #fff);border-color:color-mix(in srgb, var(--accent) 22%, #fff)}
+.bento-tile.alt{background:#fff}
+.bento-tile.wide{grid-column:span 2}
+.dash-num{font-size:1.45rem;font-weight:800;line-height:1.25}
+.dash-num.big{font-size:2.1rem}
+input[type=range]{width:100%;accent-color:var(--accent);height:32px}
+.dept-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch}
+.dept-chips button{flex:none;padding:7px 12px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-weight:600;cursor:pointer}
+.dept-chips button.on{color:#fff;font-weight:800}
+.dash-bars{display:flex;align-items:flex-end;gap:2px;height:72px;margin-top:12px}
+.dash-bar{flex:1;background:var(--accent);border-radius:3px 3px 0 0;min-height:3px;opacity:.85}
+.badge-imp{display:inline-block;background:#fdeef1;color:var(--danger);border:1px solid #f3c3cd;border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:800}
+.dept-body .org-avatars{justify-content:flex-start}
+.modal h3{margin:0 0 12px;font-size:1.05rem;padding-right:36px}
+.modal .x{position:absolute;top:12px;right:14px;font-size:1.3rem;width:36px;height:36px}
+.modal-wrap{position:relative}
+.help-btn{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:.75rem;font-weight:800;align-items:center;justify-content:center;vertical-align:middle;margin-left:6px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#222;color:#fff;padding:11px 20px;border-radius:99px;font-size:.92rem;z-index:120;box-shadow:0 4px 18px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:8px 13px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:.9rem}
+.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.check-row{display:flex;align-items:center;gap:9px;padding:7px 0}
+.check-row input{width:20px;height:20px}
+.affil-row{display:flex;gap:6px;margin-bottom:8px;align-items:center}
+.affil-row select{flex:1;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.affil-row input{flex:1;padding:10px;border:1px solid var(--line);border-radius:9px}
+.emg-banner{background:#20060a;color:#ffb3c0;border:1px solid var(--danger);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-weight:700}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+body.dark{--ink:#f2f2f5;--muted:#b9b9c6;--line:#3a3a46;background:#101014}
+body.dark header.app-header{background:#16161c;color:#f2f2f5}
+body.dark nav.subnav{background:#16161c}
+body.dark section.blk{background:#1c1c22;border-color:var(--line);color:#f2f2f5}
+body.dark .dept-sec{background:#1c1c22;color:#f2f2f5}
+body.dark .dept-subtabs{background:#101014}
+body.dark .modal{background:#1f1f26;color:#f2f2f5}
+body.dark .org-card{background:#1c1c22;color:#f2f2f5}
+body.dark .tl2-ava{background:#1c1c22}
+body.dark .list-row{color:#f2f2f5}
+body.dark input,body.dark select,body.dark textarea{background:#26262f;color:#f2f2f5}
+body.dark .btn.ghost{background:#26262f;color:#f2f2f5}
+body.dark .btn.sub{background:#2a2a35;color:#f2f2f5}
+body.dark .seg button{background:#26262f;color:#f2f2f5}
+body.dark .seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+body.dark .subtabs button{background:#26262f;color:#f2f2f5}
+body.dark .dept-chips button{background:#26262f;color:#f2f2f5}
+body.dark .bento-tile{background:#22222b;color:#f2f2f5}
+body.dark .chip{background:#26262f;color:#f2f2f5}
+body.emg{--accent:#ff3040;--ink:#f2f2f5;--muted:#b9b9c6;--line:#3d3d4c;--card:#1b1b23;background:#0d0d11}
+body.emg header.app-header{background:#15151b;color:#f2f2f5;border-bottom-color:#ff3040}
+body.emg nav.subnav{background:#15151b}
+body.emg section.blk{background:#1b1b23;border-color:#ff3040;color:#f2f2f5}
+body.emg .dept-sec{background:#1b1b23;border-color:#ff3040;color:#f2f2f5}
+body.emg .dept-subtabs{background:#0d0d11}
+body.emg .modal{background:#1e1e27;color:#f2f2f5}
+body.emg .org-card{background:#1b1b23;color:#f2f2f5}
+body.emg .tl2-ava{background:#1b1b23}
+body.emg .list-row{color:#f2f2f5}
+body.emg .emg-banner{background:#2b0006;color:#ff6b7a;border:1.5px solid #ff3040;box-shadow:0 0 16px rgba(255,48,64,.6)}
+body.emg input,body.emg select,body.emg textarea{background:#26262f;color:#f2f2f5}
+body.emg .btn.ghost{background:#26262f;color:#f2f2f5}
+body.emg .btn.sub{background:#3d1420;color:#ff8b96}
+body.emg .seg button{background:#26262f;color:#f2f2f5}
+body.emg .seg button.on{background:#ff3040;color:#fff;border-color:#ff3040}
+body.emg .subtabs button{background:#26262f;color:#f2f2f5}
+body.emg .subtabs button.on{background:#ff3040;color:#fff;border-color:#ff3040}
+body.emg .dept-chips button{background:#26262f;color:#f2f2f5}
+body.emg .bento-tile{background:#22222b;color:#f2f2f5}
+body.emg .chip{background:#26262f;color:#f2f2f5}
+body.emg .locked-box{background:#2b0006;color:#ff8b96}
+input[type=range]{touch-action:none}
+.emg-due{border-left:5px solid #ff3040;background:rgba(255,48,64,.12);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.emg-next{border-left:5px solid var(--accent);padding:8px 10px;margin-bottom:8px}
+.emg-later{padding:6px 10px;margin-bottom:4px;opacity:.75}
+.kv{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.kv .k{width:96px;flex:none;color:var(--muted);font-size:.88rem}
+.kv .v{flex:1}
+.pass-show{background:var(--bg-soft);border:1px dashed var(--accent);border-radius:10px;padding:14px;text-align:center;font-size:1.12rem;font-weight:800;letter-spacing:.04em;word-break:break-all}
+footer.app-footer{padding:18px;text-align:center;color:var(--muted);font-size:.78rem}
+</style>
+</head>
+<body>
+
+<!-- ローディング -->
+<div id="screen-loading" class="screen">
+  <div class="center-wrap" style="text-align:center">
+    <p style="font-size:1.1rem;font-weight:800">災害ナビ 管理運営サイト</p>
+    <p class="muted">読み込み中…</p>
+  </div>
+</div>
+
+<!-- 初期セットアップ -->
+<div id="screen-setup" class="screen hidden">
+  <div class="center-wrap">
+    <h1 class="app-title">初期セットアップ</h1>
+    <p class="sub-note">最初に代表アカウントを作成します。この作業は1回だけです。</p>
+    <div class="field"><label>代表の名前（表示名）</label><input type="text" id="setup-name" placeholder="例：ナビ代表"></div>
+    <div class="field"><label>ログインパスワード（8文字以上）</label><input type="password" id="setup-pass" autocomplete="new-password"></div>
+    <div class="field"><label>ログインパスワード（確認）</label><input type="password" id="setup-pass2" autocomplete="new-password"></div>
+    <hr class="hr">
+    <div class="field"><label>代表専用設定のパスワード（ログイン用とは別のもの）</label><input type="password" id="setup-admin-pass" autocomplete="new-password"></div>
+    <div class="field"><label>代表専用設定のパスワード（確認）</label><input type="password" id="setup-admin-pass2" autocomplete="new-password"></div>
+    <p class="err-msg" id="setup-err"></p>
+    <button class="btn" id="setup-btn">セットアップする</button>
+    <p class="small muted" style="margin-top:14px">パスワードはこの端末には保存されません。忘れないよう、必ず控えてください。</p>
+  </div>
+</div>
+
+<!-- ログイン -->
+<div id="screen-login" class="screen hidden">
+  <div class="center-wrap">
+    <h1 class="app-title">災害ナビ 管理運営サイト</h1>
+    <p class="sub-note">管理人専用です。名前を選んでパスワードを入力してください。</p>
+    <div id="login-locked" class="locked-box hidden">この端末は現在ご利用できません。代表に連絡して解除してもらってください。</div>
+    <div class="field"><label>名前</label><select id="login-name"></select></div>
+    <div class="field"><label>パスワード</label><input type="password" id="login-pass" autocomplete="current-password"></div>
+    <p class="err-msg" id="login-err"></p>
+    <button class="btn" id="login-btn">ログイン</button>
+    <p class="attempts" id="login-attempts"></p>
+  </div>
+</div>
+
+<!-- アプリ本体 -->
+<div id="screen-app" class="screen hidden">
+  <header class="app-header">
+    <span class="ttl">災害ナビ 管理運営</span>
+    <span id="hdr-emg" class="chip hidden" style="background:#fdeef1;color:var(--danger);border-color:#f3c3cd">緊急モード中</span>
+    <button class="icon-btn bordered pressable hidden" id="hdr-emg-btn" title="緊急モード">🚨</button>
+    <button class="my-avatar pressable" id="hdr-avatar" title="マイページ">？</button>
+    <button class="icon-btn bordered pressable" id="hdr-settings" title="一般設定">⚙</button>
+  </header>
+  <nav class="subnav" id="main-nav"></nav>
+  <main class="page" id="page-root"></main>
+  <footer class="app-footer">災害ナビ 管理運営サイト <span id="footer-ver"></span></footer>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+
+<script>
+'use strict';
+/* ================= 基本設定 ================= */
+const APP_VERSION = '1.8.0';
+const APP_CHANGELOG = [
+  { v:'1.8.0', date:'2026-12-01', text:'ホームの「緊急時の運営」カードをメンションカードの下へ移動／活動状況グラフの状態文字を現在時刻の赤線の右側に表示／一般設定にライトモード・ダークモードを追加（ダークは背景が暗く文字は白）／プロフィール画像を代表がメンバー編集から端末の写真で設定できるように（自動圧縮・丸く表示。本人は変更不可）／運営連絡・意見・切符記録に20件ごとのページャーを追加／ホーム画面用のアプリアイコンを設定' },
+  { v:'1.7.0', date:'2026-11-30', text:'第7段階：緊急モードを追加。代表・総責任者が災害の種類を選んで開始すると、サイト全体が黒×赤の光る緊急デザインに切り替わり、ホームに「やるべきこと」のタイムライン（発災からの時間で自動で変わる／スライダーで前後の時間も確認可能）、活動可能な人、緊急用テンプレートが出る。時間予測の登録・編集は代表のみ可能／緊急ボタンは画面上のヘッダー（設定・アバターの左）へ移し、開始は説明＋種類選択＋「開始する」ボタンの画面からに変更／緊急モード時の白いボタン・入力欄の文字が見えない問題を修正／タイムラインのスライダーは指が範囲外に出ても長押し中は動き続けるようにし、時間の入力もスライダー式のシートに変更' },
+  { v:'1.6.0', date:'2026-11-30', text:'第6段階：切符記録を追加。段階は注意（黄）／警告（赤）／強制退会（紫）で、名前・別名・違反内容・対応内容・日時・対応した管理人・対象者タグ・申し送りメモを記録。名前で検索すると過去の記録と「次回は警告／強制退会」の目安がすぐ出る。段階・期間での絞り込み、タグ付きの関連マニュアル・テンプレート表示にも対応。権限は代表専用設定で1人ずつ「編集できる／見るだけ／見られない」を設定でき、管理人は最初は見られない。切符の記録・編集・削除と権限変更は編集履歴に残る／マニュアルとテンプレートを別々のカードに分け、追加・編集ボタンは各カードの右上の小さいボタンに集約／切符記録の検索は「条件検索」シートにまとめ（初期は全て・全期間）、並びは記録した順（新しい順）に変更' },
+  { v:'1.5.1', date:'2026-11-30', text:'課ページの各項目を線区切りから、ホームと同じ囲い（カード）形式に変更。ページ全体の大枠も外し、項目ごとに分かれて見えるようにした' },
+  { v:'1.5.0', date:'2026-11-30', text:'第5段階：課ページにマニュアル・テンプレートを追加。マニュアルは「# 見出し」で目次と折りたたみがつき、検索・課別表示・更新の運営連絡への掲載に対応。テンプレートは用途区分（緊急用／早めに出す情報／決められた時間に使う用）で並び替え・絞り込み、コピーしても改行・配置が変わらない形式にし、「LINEへ移動」ボタンを分けて設置／課ページをタブ切替から縦スクロール＋タブで自動スクロールに変更し、各項目に「もっと見る」を追加／入力欄の文字を16pxに固定してキーボード表示時の自動拡大を防止／活動状況グラフに1時間ごとの目盛りと薄い縦線を追加' },
+  { v:'1.4.0', date:'2026-11-30', text:'第4段階：課・担当ページ（紹介／名簿／スケジュール／タスク／引き継ぎ／課題・連絡）を実装／一般設定の色選択の不具合を修正・文字の大きさをスライダー化・バージョン履歴は最新のみ表示／タイムラインは線の中にアイコン／組織図はアイコン重ね表示＋課タップで詳細／注記を「？」ボタンに集約／活動状況と休止の予約を統合／ダッシュボードを弁当グリッド化／枠に薄い色をつけて区別しやすく改善／課ページは所属メンバーのタブとしてナビに追加し、所属していない課は開けない形に／プロフィールに年代・出身地を追加／活動状況ボタンの反応を改善し「活動休止」に改称、終了予定は「おおよそ」表記に／タブ名に絵文字を追加（メンション・名簿・組織図・代表専用設定・各課）／活動時間を曜日別ピッカー（30分単位）で設定可能に／活動状況タイムラインをバー形式に刷新し、絞り込み（全体・自分の課）と＋／−ズームを追加／メンション内のタブ名を運営連絡に戻した／活動状況が活動時間と連動し、時間外は「時間外」表示に／活動時間の設定をメンバー編集画面へ移設（本人は編集不可）／代表の課タブを「担当課」に変更／アカウント発行できない不具合を修正／活動時間は1日に複数区間を設定可能にし、平日・土日・全曜日への一括設定を追加／活動状況グラフを細いバー＋横スクロール（1週間分）＋光る現在線に刷新し、初期表示を自分の課に／名簿・組織図をタブで切り替え／メンバー詳細から相談を開始できる導線と、メンション各項目の詳しい説明を追加' },
+  { v:'1.3.0', date:'2026-11-30', text:'第3段階：運営連絡・意見交換（運営連絡／意見・提案／相談・問い合わせ／内部通報）を実装／ホームの重要なお知らせとマイページの新着連絡を連携／代表専用設定にダッシュボード（期間別の利用状況）を追加' },
+  { v:'1.2.0', date:'2026-11-30', text:'第2段階：ホームに活動状況タイムライン（今から明日24時まで）を実装／休止の予約・終了後の再開／延長確認・状況確認中への自動切替・活動再開の1日表示を追加／担当切り替えで担当ページへ移動／色の選択をカラーピッカーのみに統一／バージョン表記を3つの数字に変更' },
+  { v:'1.1.0', date:'2026-11-30', text:'モーダルを中央表示に変更（入力欄のあるものは少し上）／組織図はアイコンのみの表示にし、タップで詳細表示／代表のみ所属を空にできるように／自己紹介を本人が変更できるように' },
+  {v:'1.0.0', date:'2026-11-30', text:'第1段階を公開：ログイン（不正試行ロック付き）、管理人名簿・組織図、代表専用設定（メンバー管理・ロック解除・編集履歴）、一般設定'}
+];
+const FB_CONFIG = { apiKey: 'AIzaSyARffQJjzvLvSgIYSXpkqRzsypdd2fubk8', projectId: 'saigai-navi-admin' };
+const AUTH_DOMAIN_EMAIL = 'saigai-navi.internal';
+
+const DEPTS = [
+  {name:'地震課', color:'#BC1A33', emoji:'🛘'},
+  {name:'津波課', color:'#7B46AC', emoji:'🌊'},
+  {name:'台風課', color:'#F6A3B8', emoji:'🌪️'},
+  {name:'大雨課', color:'#1C529D', emoji:'☔️'},
+  {name:'噴火課', color:'#714B34', emoji:'🌋'},
+  {name:'Jアラート課', color:'#ECB200', emoji:'🚨'},
+  {name:'運行課', color:'#1E7C51', emoji:'🚃'},
+  {name:'防災課', color:'#00A1BF', emoji:'📢'},
+  {name:'クイズ課', color:'#007FC4', emoji:'🔥'},
+  {name:'リクルーター課', color:'#797979', emoji:'👤'}
+];
+function deptLabel(name){ const d = DEPTS.find(x => x.name === name); return (d && d.emoji ? d.emoji : '') + name; }
+const WEEKDAY_NAMES = ['日','月','火','水','木','金','土'];
+const WEEKDAY_ORDER = [1,2,3,4,5,6,0];
+function timeOpts(sel, allow24){
+  let o = '';
+  for(let h = 0; h < 24; h++){ for(const mi of [0, 30]){ const t = String(h).padStart(2, '0') + ':' + (mi ? '30' : '00'); o += '<option value="' + t + '"' + (sel === t ? ' selected' : '') + '>' + h + ':' + (mi ? '30' : '00') + '</option>'; } }
+  if(allow24) o += '<option value="24:00"' + (sel === '24:00' ? ' selected' : '') + '>24:00</option>';
+  return o;
+}
+function activityHoursText(m){
+  if(hasSchedule(m)) return [1, 2, 3, 4, 5, 6, 0].filter(d => dayRanges(m, d).length).map(d => WEEKDAY_NAMES[d] + ' ' + dayRanges(m, d).map(r => fmtT(r.s) + '〜' + fmtT(r.e)).join('、')).join(' ／ ');
+  return m.activityHours || '未設定';
+}
+const AGE_GROUPS = ['10代','20代','30代','40代','50代','60代','70代','80代以上'];
+const PREFECTURES = ['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];
+const ROLES = {representative:'代表', chief:'総責任者', leader:'担当責任者', member:'管理人'};
+const STATUSES = {active:'活動中', resting:'休止中', resumed:'活動再開', checking:'状況確認中', out:'時間外'};
+const REST_REASONS = ['体調不良','仕事・学業の都合','家庭の事情','旅行・外出','端末・通信環境の問題','その他'];
+
+/* ================= 安全な保存（例外安全） ================= */
+const _memFallback = {};
+const store = {
+  get(k){ try{ const v = localStorage.getItem(k); return v===null ? (_memFallback[k] ?? null) : v; }catch(e){ return _memFallback[k] ?? null; } },
+  set(k,v){ _memFallback[k]=v; try{ localStorage.setItem(k,v); }catch(e){} },
+  del(k){ delete _memFallback[k]; try{ localStorage.removeItem(k); }catch(e){} }
+};
+function loadJSON(k, def){ try{ const v = store.get(k); return v ? JSON.parse(v) : def; }catch(e){ return def; } }
+function saveJSON(k, v){ store.set(k, JSON.stringify(v)); }
+
+/* ================= ユーティリティ ================= */
+const $ = s => document.querySelector(s);
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function genId(p){ return p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function hashPass(s){ let h1=0xdeadbeef, h2=0x41c6ce57; const str='sn::'+s; for(let i=0;i<str.length;i++){ const ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); } h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0'); }
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; $('#toast-root').appendChild(t); setTimeout(()=>t.remove(), 2600); }
+function fmtDT(ts){ if(!ts) return ''; const d=new Date(ts); return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function deptColor(name){ const d=DEPTS.find(x=>x.name===name); return d?d.color:'#797979'; }
+function genPassword(){ const chars='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'; let p=''; for(let i=0;i<20;i++){ p+=chars[Math.floor(Math.random()*chars.length)]; if(i%6===5 && i<19) p+='-'; } return p; }
+
+/* モーダル */
+function openModal(html, opts){
+  const root=$('#modal-root');
+  root.innerHTML='<div class="modal-bg'+(opts && opts.kb ? ' kb' : '')+'"><div class="modal modal-wrap"><button class="x pressable" id="modal-x">✕</button>'+html+'</div></div>';
+  root.querySelector('.modal-bg').addEventListener('click', e=>{ if(e.target.classList.contains('modal-bg')) closeModal(); });
+  $('#modal-x').onclick=closeModal;
+}
+function closeModal(){ $('#modal-root').innerHTML=''; }
+const helpTexts = [];
+function helpify(container){
+  if(!container || !container.querySelectorAll) return;
+  container.querySelectorAll('.blk-note').forEach(n => {
+    const text = (n.textContent || '').trim();
+    if(!text) { n.remove(); return; }
+    const idx = helpTexts.push(text) - 1;
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'help-btn'; btn.textContent = '？';
+    btn.setAttribute('aria-label', '説明を見る');
+    btn.onclick = e => { e.stopPropagation(); showHelp('説明', helpTexts[idx]); };
+    const scope = n.parentElement;
+    const head = scope ? scope.querySelector(':scope > h2, :scope > h3') : null;
+    if(head){ head.appendChild(btn); n.remove(); }
+    else n.replaceWith(btn);
+  });
+}
+function showHelp(title, text){ openModal('<h3>'+esc(title)+'</h3><p style="white-space:pre-wrap">'+esc(text)+'</p><button class="btn" onclick="void(0)" id="help-ok">閉じる</button>'); $('#help-ok').onclick=closeModal; }
+function askConfirm(msg){
+  return new Promise(res=>{
+    openModal('<h3>確認</h3><p>'+esc(msg)+'</p><div style="display:flex;gap:8px"><button class="btn ghost" id="cf-no">キャンセル</button><button class="btn danger" id="cf-yes">実行する</button></div>');
+    $('#cf-no').onclick=()=>{ closeModal(); res(false); };
+    $('#cf-yes').onclick=()=>{ closeModal(); res(true); };
+  });
+}
+/* ================= Firebase REST ================= */
+const FS_BASE = () => 'https://firestore.googleapis.com/v1/projects/'+FB_CONFIG.projectId+'/databases/(default)/documents';
+function emailOf(loginId){ return loginId + '@' + AUTH_DOMAIN_EMAIL; }
+
+async function authCall(path, body){
+  const r = await fetch('https://identitytoolkit.googleapis.com/v1/'+path+'?key='+FB_CONFIG.apiKey, {
+    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+  });
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok){ const code = (j.error && j.error.message) || 'AUTH_ERROR'; const e = new Error(code); e.code = code; throw e; }
+  return j;
+}
+async function authSignUp(email, password){ return authCall('accounts:signUp', {email, password, returnSecureToken:true}); }
+async function authSignIn(email, password){ return authCall('accounts:signInWithPassword', {email, password, returnSecureToken:true}); }
+async function authRefresh(refreshToken){
+  const r = await fetch('https://securetoken.googleapis.com/v1/token?key='+FB_CONFIG.apiKey, {
+    method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(refreshToken)
+  });
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error('REFRESH_FAILED');
+  return { idToken:j.id_token, refreshToken:j.refresh_token, uid:j.user_id, expiresAt: Date.now() + (parseInt(j.expires_in,10)-60)*1000 };
+}
+
+/* Firestore 値の相互変換 */
+function fsEnc(v){
+  if(v === null || v === undefined) return {nullValue:null};
+  if(typeof v === 'string') return {stringValue:v};
+  if(typeof v === 'boolean') return {booleanValue:v};
+  if(typeof v === 'number'){ return Number.isInteger(v) ? {integerValue:String(v)} : {doubleValue:v}; }
+  if(Array.isArray(v)) return {arrayValue:{values:v.map(fsEnc)}};
+  if(typeof v === 'object'){ const f={}; for(const k of Object.keys(v)) f[k]=fsEnc(v[k]); return {mapValue:{fields:f}}; }
+  return {stringValue:String(v)};
+}
+function fsDec(v){
+  if(!v || typeof v !== 'object') return null;
+  if('stringValue' in v) return v.stringValue;
+  if('integerValue' in v) return parseInt(v.integerValue,10);
+  if('doubleValue' in v) return v.doubleValue;
+  if('booleanValue' in v) return v.booleanValue;
+  if('nullValue' in v) return null;
+  if('timestampValue' in v) return v.timestampValue;
+  if('arrayValue' in v) return ((v.arrayValue && v.arrayValue.values) || []).map(fsDec);
+  if('mapValue' in v){ const f=(v.mapValue && v.mapValue.fields) || {}; const o={}; for(const k of Object.keys(f)) o[k]=fsDec(f[k]); return o; }
+  return null;
+}
+function fsDocToObj(doc){
+  const o = {}; const f = doc.fields || {};
+  for(const k of Object.keys(f)) o[k] = fsDec(f[k]);
+  o._id = doc.name.split('/').pop();
+  return o;
+}
+function fsFields(data){ const f={}; for(const k of Object.keys(data)){ if(k.startsWith('_')) continue; f[k]=fsEnc(data[k]); } return f; }
+
+let session = null; // {uid, loginId, idToken, refreshToken, expiresAt}
+function saveSession(){ if(session) saveJSON('sn_session', session); else store.del('sn_session'); }
+async function validToken(){
+  if(!session) return null;
+  if(Date.now() > session.expiresAt){
+    try{ const r = await authRefresh(session.refreshToken); session.idToken=r.idToken; session.refreshToken=r.refreshToken; session.expiresAt=r.expiresAt; saveSession(); }
+    catch(e){ session=null; saveSession(); return null; }
+  }
+  return session.idToken;
+}
+async function fsReq(method, path, body, useAuth=true){
+  const headers = {'Content-Type':'application/json'};
+  if(useAuth){ const t = await validToken(); if(t) headers['Authorization'] = 'Bearer '+t; }
+  const r = await fetch(FS_BASE()+'/'+path, {method, headers, body: body ? JSON.stringify(body) : undefined});
+  if(r.status === 404) return null;
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok){ const e = new Error((j.error && j.error.message) || ('HTTP '+r.status)); e.status = r.status; throw e; }
+  return j;
+}
+async function fsGet(path, useAuth=true){ const j = await fsReq('GET', path, null, useAuth); return j ? fsDocToObj(j) : null; }
+async function fsList(coll, useAuth=true){
+  const j = await fsReq('GET', coll+'?pageSize=300', null, useAuth);
+  if(!j || !j.documents) return [];
+  return j.documents.map(fsDocToObj);
+}
+async function fsSet(path, data){ return fsReq('PATCH', path+'?'+Object.keys(fsFields(data)).map(k=>'updateMask.fieldPaths='+encodeURIComponent(k)).join('&'), {fields: fsFields(data)}); }
+async function fsCreate(coll, docId, data){ return fsReq('POST', coll+'?documentId='+encodeURIComponent(docId), {fields: fsFields(data)}); }
+async function fsUpdate(path, data){ return fsSet(path, data); }
+async function fsDelete(path){ return fsReq('DELETE', path); }
+
+async function audit(action, detail){
+  if(!session) return;
+  try{
+    await fsCreate('auditLog', genId('log'), {
+      at: Date.now(), actorLoginId: session.loginId, actorName: (me && me.name) || '',
+      action, detail: String(detail || '')
+    });
+  }catch(e){ /* 履歴の失敗で本体を止めない */ }
+}
+/* ================= アプリ状態 ================= */
+let me = null;            // 自分のメンバー情報
+let notices = [], opinions = [], consults = [], reports = [];
+let commsTab = 'notices';
+let tickets = [];
+let emgPlans = {}, emgPlansLoaded = false, emgType = null, emgPreviewMin = null;
+let tkQuery = '', tkStageF = '', tkPeriod = 0;
+let dashDays = 7;
+let myFreshAll = false;
+let members = [];         // 全メンバー
+let siteConfig = { emergencyOn:false, checkTimeoutHours:24 };
+let roster = null;        // ログイン前の名前一覧
+let currentPage = 'home';
+let currentDept = null;
+let adminUnlocked = false;
+
+function showScreen(id){
+  ['screen-loading','screen-setup','screen-login','screen-app'].forEach(s=>{
+    document.getElementById(s).classList.toggle('hidden', s !== id);
+  });
+}
+
+/* ================= 端末ロック（不正試行対策） ================= */
+function deviceId(){
+  let d = store.get('sn_device_id');
+  if(!d){ d = genId('dev'); store.set('sn_device_id', d); }
+  return d;
+}
+async function loadLock(){
+  const path = 'deviceLocks/'+deviceId();
+  let doc = null;
+  try{ doc = await fsGet(path, false); }catch(e){}
+  if(!doc) doc = { fails:{}, namesTried:[], totalFails:0, lockedAll:false };
+  doc.fails = doc.fails || {}; doc.namesTried = doc.namesTried || [];
+  return doc;
+}
+async function saveLock(doc){
+  doc.updatedAt = Date.now();
+  try{ await fsReq('PATCH', 'deviceLocks/'+deviceId(), {fields: fsFields(doc)}, false); }catch(e){}
+}
+function remainingFor(lock, loginId){ return Math.max(0, 10 - (lock.fails[loginId] || 0)); }
+
+/* ================= 起動 ================= */
+async function boot(){
+  applyLocalSettings();
+  session = loadJSON('sn_session', null);
+  // ロスター取得（ログイン前でも読める）
+  try{ roster = await fsGet('meta/roster', false); }catch(e){ roster = null; }
+  if(!roster || !Array.isArray(roster.members) || roster.members.length === 0){
+    showScreen('screen-setup');
+    return;
+  }
+  if(session){
+    const ok = await restoreSession();
+    if(ok){ enterApp(); return; }
+  }
+  await renderLogin();
+}
+async function restoreSession(){
+  try{
+    const t = await validToken();
+    if(!t || !session) return false;
+    const myDoc = await fsGet('members/'+session.loginId);
+    if(!myDoc || myDoc.active === false){ session=null; saveSession(); return false; }
+    me = myDoc;
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ================= 初期セットアップ ================= */
+$('#setup-btn').addEventListener('click', async ()=>{
+  const name = $('#setup-name').value.trim();
+  const p1 = $('#setup-pass').value, p2 = $('#setup-pass2').value;
+  const a1 = $('#setup-admin-pass').value, a2 = $('#setup-admin-pass2').value;
+  const err = $('#setup-err');
+  err.textContent = '';
+  if(!name){ err.textContent = '名前を入力してください'; return; }
+  if(p1.length < 8){ err.textContent = 'ログインパスワードは8文字以上にしてください'; return; }
+  if(p1 !== p2){ err.textContent = 'ログインパスワードが一致しません'; return; }
+  if(a1.length < 4){ err.textContent = '代表専用パスワードは4文字以上にしてください'; return; }
+  if(a1 !== a2){ err.textContent = '代表専用パスワードが一致しません'; return; }
+  const btn = $('#setup-btn'); btn.disabled = true; btn.textContent = '作成中…';
+  try{
+    const loginId = genId('m');
+    const res = await authSignUp(emailOf(loginId), p1);
+    session = { uid: res.localId, loginId, idToken: res.idToken, refreshToken: res.refreshToken, expiresAt: Date.now() + (parseInt(res.expiresIn,10)-60)*1000 };
+    saveSession();
+    const now = Date.now();
+    me = { loginId, uid: res.localId, name, role:'representative', active:true,
+      affiliations:[{dept:'クイズ課', team:''},{dept:'リクルーター課', team:''}],
+      iconColor:'#BC1A33', activityHours:'', intro:'', status:'active',
+      statusReason:'', statusReasonVis:'all', statusUntil:0, createdAt:now, updatedAt:now };
+    await fsCreate('authMap', res.localId, {loginId});
+    await fsCreate('members', loginId, me);
+    await fsCreate('meta', 'config', { emergencyOn:false, checkTimeoutHours:24, createdAt:now });
+    await fsCreate('meta', 'adminGate', { hash: hashPass(a1) });
+    await fsCreate('meta', 'roster', { members:[{loginId, name}] });
+    await fsCreate('meta', 'bootstrap', { doneAt: now, by: loginId });
+    roster = { members:[{loginId, name}] };
+    await audit('setup', '初期セットアップで代表アカウントを作成');
+    toast('セットアップが完了しました');
+    enterApp();
+  }catch(e){
+    err.textContent = '作成に失敗しました（'+ (e.code || e.message || '通信エラー') +'）。通信環境を確認してもう一度お試しください。';
+    btn.disabled = false; btn.textContent = 'セットアップする';
+  }
+});
+
+/* ================= ログイン ================= */
+async function renderLogin(){
+  showScreen('screen-login');
+  const sel = $('#login-name');
+  sel.innerHTML = roster.members.map(m=>'<option value="'+esc(m.loginId)+'">'+esc(m.name)+'</option>').join('');
+  const lock = await loadLock();
+  updateLoginLockUI(lock);
+  sel.onchange = ()=> updateLoginLockUI(lock);
+  $('#login-btn').onclick = ()=> doLogin(lock);
+  $('#login-pass').onkeydown = e=>{ if(e.key==='Enter') doLogin(lock); };
+}
+function updateLoginLockUI(lock){
+  const loginId = $('#login-name').value;
+  const lockedAll = !!lock.lockedAll;
+  const nameLocked = (lock.fails[loginId] || 0) >= 10;
+  $('#login-locked').classList.toggle('hidden', !(lockedAll || nameLocked));
+  $('#login-locked').textContent = lockedAll
+    ? 'この端末は現在ご利用できません。代表に連絡して解除してもらってください。'
+    : 'この名前はこの端末でロックされています。代表に連絡して解除してもらってください。';
+  $('#login-btn').disabled = lockedAll || nameLocked;
+  $('#login-attempts').textContent = (lockedAll || nameLocked) ? '' :
+    'パスワードの入力は、あと ' + remainingFor(lock, loginId) + ' 回まで可能です';
+}
+async function doLogin(lock){
+  const loginId = $('#login-name').value;
+  const pass = $('#login-pass').value;
+  const err = $('#login-err'); err.textContent = '';
+  if(!pass){ err.textContent = 'パスワードを入力してください'; return; }
+  const btn = $('#login-btn'); btn.disabled = true; btn.textContent = '確認中…';
+  try{
+    const res = await authSignIn(emailOf(loginId), pass);
+    session = { uid: res.localId, loginId, idToken: res.idToken, refreshToken: res.refreshToken, expiresAt: Date.now() + (parseInt(res.expiresIn,10)-60)*1000 };
+    saveSession();
+    const myDoc = await fsGet('members/'+loginId);
+    if(!myDoc || myDoc.active === false){
+      session = null; saveSession();
+      err.textContent = 'このアカウントは現在利用できません。代表に確認してください。';
+      btn.disabled = false; btn.textContent = 'ログイン';
+      return;
+    }
+    me = myDoc;
+    // 成功したらこの名前の失敗カウントをリセット
+    lock.fails[loginId] = 0;
+    lock.namesTried = lock.namesTried.filter(x=>x !== loginId);
+    lock.totalFails = Object.values(lock.fails).reduce((a,b)=>a+b, 0);
+    await saveLock(lock);
+    await audit('login', 'ログイン');
+    enterApp();
+  }catch(e){
+    // 失敗カウントを加算
+    lock.fails[loginId] = (lock.fails[loginId] || 0) + 1;
+    if(!lock.namesTried.includes(loginId)) lock.namesTried.push(loginId);
+    lock.totalFails = Object.values(lock.fails).reduce((a,b)=>a+b, 0);
+    if(lock.namesTried.length >= 3 && lock.totalFails >= 5) lock.lockedAll = true;
+    await saveLock(lock);
+    err.textContent = 'パスワードが違います';
+    btn.disabled = false; btn.textContent = 'ログイン';
+    updateLoginLockUI(lock);
+  }
+}
+async function doLogout(){
+  try{ await audit('logout', 'ログアウト'); }catch(e){}
+  session = null; me = null; members = []; adminUnlocked = false;
+  saveSession();
+  await renderLogin();
+}
+/* ================= アプリ本体 ================= */
+async function loadAll(){
+  members = await fsList('members');
+  members = members.filter(m=>m.active !== false);
+  const cfg = await fsGet('meta/config');
+  if(cfg) siteConfig = Object.assign(siteConfig, cfg);
+}
+async function loadComms(){
+  try{ notices = await fsList('notices'); }catch(e){ notices = []; }
+  try{ opinions = await fsList('opinions'); }catch(e){ opinions = []; }
+  try{ consults = await fsList('consults'); }catch(e){ consults = []; }
+  if(me && me.role === 'representative'){ try{ reports = await fsList('reports'); }catch(e){ reports = []; } }
+}
+function visibleToMe(doc){ return !!me && (doc.visibleTo || []).includes(me.loginId); }
+function repLoginId(){ const r = members.find(m=>m.role==='representative'); return r ? r.loginId : null; }
+function expandVisible(targetIds){
+  const set = new Set([me.loginId]);
+  const rep = repLoginId(); if(rep) set.add(rep);
+  (targetIds || []).forEach(id => set.add(id));
+  return [...set];
+}
+function membersOfDepts(depts){ return members.filter(m => (m.affiliations || []).some(a => depts.includes(a.dept))).map(m => m.loginId); }
+function unreadNoticeCount(){
+  return notices.filter(n => visibleToMe(n) && n.authorId !== me.loginId && !((n.reads || {})[me.loginId])).length;
+}
+async function enterApp(){
+  showScreen('screen-app');
+  await loadAll();
+  me = members.find(m=>m.loginId === session.loginId) || me;
+  commsTab = 'notices'; myFreshAll = false;
+  await loadComms();
+  await loadDeptData();
+  try{
+    const s = localSettings();
+    if(!s.lastActivePush || Date.now() - s.lastActivePush > 3 * 3600000){
+      s.lastActivePush = Date.now(); saveJSON('sn_local', s);
+      me.lastActiveAt = Date.now();
+      fsUpdate('members/' + me.loginId, { lastActiveAt: Date.now() }).catch(()=>{});
+    }
+  }catch(e){}
+  renderHeader(); renderNav();
+  goPage('home');
+  $('#footer-ver').textContent = 'Ver.'+APP_VERSION;
+}
+function renderHeader(){
+  const av = $('#hdr-avatar');
+  if(me.iconImage){ av.innerHTML = '<img src="' + me.iconImage + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">'; av.style.background = 'transparent'; }
+  else { av.textContent = (me.name || '？').slice(0,1); av.style.background = me.iconColor || '#797979'; }
+  av.onclick = ()=> goPage('mypage');
+  $('#hdr-settings').onclick = openSettings;
+  $('#hdr-emg').classList.toggle('hidden', !siteConfig.emergencyOn);
+  document.body.classList.toggle('emg', !!siteConfig.emergencyOn);
+  const eb2 = $('#hdr-emg-btn');
+  if(eb2){ eb2.classList.toggle('hidden', !canToggleEmg()); eb2.style.boxShadow = siteConfig.emergencyOn ? '0 0 10px rgba(255,48,64,.85)' : ''; eb2.style.borderColor = siteConfig.emergencyOn ? '#ff3040' : ''; eb2.onclick = () => { if(siteConfig.emergencyOn) openEmgStatus(); else openEmgStart(); }; }
+}
+function navItems(){
+  const items = [
+    {id:'home', label:'ホーム'},
+    {id:'roster', label:'🪪名簿・組織図'},
+    {id:'comms', label:'💬メンション'},
+    {id:'tickets', label:'🎫切符記録'}
+  ];
+  if(me.role === 'representative'){
+    const first = (me.affiliations || [])[0];
+    items.push({id:'dept', dept: first ? first.dept : 'クイズ課', label:'担当課'});
+  }else{
+    const seen = new Set();
+    (me.affiliations || []).forEach(a => { if(!seen.has(a.dept)){ seen.add(a.dept); items.push({id:'dept', dept:a.dept, label:deptLabel(a.dept)}); } });
+  }
+  if(me.role === 'representative') items.push({id:'admin', label:'🔐代表専用設定'});
+  return items;
+}
+function renderNav(){
+  $('#main-nav').innerHTML = navItems().map(i =>
+    '<button data-page="' + i.id + '"' + (i.dept ? ' data-dept="' + esc(i.dept) + '"' : '') + ' class="' + ((currentPage === i.id && (!i.dept || (currentDept && currentDept.dept === i.dept))) ? 'on' : '') + '">' + esc(i.label) + '</button>').join('');
+  document.querySelectorAll('#main-nav button').forEach(b => { b.onclick = () => { if(b.dataset.dept){ currentDept = { dept: b.dataset.dept, team: '' }; deptTab = 'intro'; goPage('dept'); } else goPage(b.dataset.page); }; });
+}
+function goPage(p){
+  currentPage = p;
+  renderNav();
+  const root = $('#page-root');
+  if(p==='home') renderHome(root);
+  else if(p==='roster') renderRosterPage(root);
+  else if(p==='mypage') renderMyPage(root);
+  else if(p==='dept') renderDeptPage(root);
+  else if(p==='comms') renderComms(root);
+  else if(p==='tickets') renderTicketsPage(root);
+  else if(p==='admin') renderAdminGate(root);
+  window.scrollTo(0,0);
+}
+const fmtT = t => { const p = String(t || '').split(':'); return (parseInt(p[0], 10) || 0) + ':' + String(parseInt(p[1], 10) || 0).padStart(2, '0'); };
+function dayRanges(m, dayIdx){
+  const v = (m.activitySchedule || {})[dayIdx];
+  if(!v) return [];
+  if(Array.isArray(v)) return v.filter(r => r && r.s);
+  if(v.s) return [v];
+  return [];
+}
+function hasSchedule(m){ for(let d = 0; d < 7; d++) if(dayRanges(m, d).length) return true; return false; }
+function withinActivityHours(m, now){
+  if(!hasSchedule(m)) return null;
+  const d = new Date(now);
+  const mins = d.getHours() * 60 + d.getMinutes();
+  const toMin = t => { const p = String(t || '').split(':'); return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0); };
+  const covers = (r, mm) => { const s = toMin(r.s), e = toMin(r.e); if(e > s) return mm >= s && mm < e; return mm >= s || mm < e; };
+  for(const r of dayRanges(m, d.getDay())) if(covers(r, mins)) return true;
+  for(const r of dayRanges(m, (d.getDay() + 6) % 7)){ if(toMin(r.e) <= toMin(r.s) && mins < toMin(r.e)) return true; }
+  return false;
+}
+function effStatus(m, now){
+  now = now || Date.now();
+  const st = m.status || 'active';
+  if(st === 'resumed') return (m.resumedAt && now - m.resumedAt < 86400000) ? 'resumed' : (withinActivityHours(m, now) === false ? 'out' : 'active');
+  if(st === 'resting'){
+    if(m.statusUntil && now >= m.statusUntil){
+      const limit = (siteConfig.checkTimeoutHours || 24) * 3600000;
+      return now >= m.statusUntil + limit ? 'checking' : 'resting-ended';
+    }
+    return 'resting';
+  }
+  if(st === 'checking') return 'checking';
+  const r = (m.reservations || []).find(r => r.startAt <= now && now < r.endAt);
+  if(r) return 'resting';
+  if(withinActivityHours(m, now) === false) return 'out';
+  return 'active';
+}
+function avaHtml(m, style){
+  const st = style || '';
+  if(m && m.iconImage) return '<span class="avatar-sm" style="' + st + 'overflow:hidden"><img src="' + m.iconImage + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></span>';
+  return '<span class="avatar-sm" style="background:' + esc((m && m.iconColor) || '#797979') + ';' + st + '">' + esc(((m && m.name) || '？').slice(0, 1)) + '</span>';
+}
+function statusChip(m){
+  let st = effStatus(m);
+  if(st === 'resting-ended') st = 'resting';
+  return '<span class="dot '+esc(st)+'"></span>'+esc(STATUSES[st] || st);
+}
+function restIntervals(m, w0, w1){
+  const ivs = [];
+  if((m.status || 'active') === 'resting'){
+    ivs.push([w0, m.statusUntil ? Math.min(Math.max(m.statusUntil, w0), w1) : w1]);
+  }
+  (m.reservations || []).forEach(r => { const a = Math.max(r.startAt, w0), b = Math.min(r.endAt, w1); if(b > a) ivs.push([a, b]); });
+  return ivs.filter(iv => iv[1] > iv[0]);
+}
+function myRestEnded(){
+  return !!me && (me.status || 'active') === 'resting' && !!me.statusUntil && Date.now() >= me.statusUntil;
+}
+function restEndedBoxHTML(){
+  return '<div class="alert-box"><b>休止の終了予定を過ぎました</b>' +
+    '<p class="small" style="margin:6px 0">活動を再開するか、休止を延長するか選んでください。このまま答えないと、' + (siteConfig.checkTimeoutHours || 24) + '時間後に「状況確認中」になります。</p>' +
+    '<div style="display:flex;gap:8px"><button class="btn js-resume" style="flex:1">活動を再開する</button><button class="btn ghost js-extend" style="flex:1">延長する</button></div></div>';
+}
+async function resumeMyActivity(){
+  await saveMyStatus({status:'resumed', resumedAt: Date.now(), statusReason:'', statusReasonVis:'all', statusUntil:0, statusNote:''});
+}
+function roleChip(m){ return '<span class="chip role-'+(m.role==='representative'?'rep':m.role==='chief'?'chief':m.role==='leader'?'leader':'')+'">'+esc(ROLES[m.role]||m.role)+'</span>'; }
+function affilText(m){ return (m.affiliations||[]).map(a=>a.dept+(a.team?'・'+a.team:'')).join('、') || '未所属'; }
+
+/* ---------- ホーム ---------- */
+let tlFilter = 'mine';
+function renderHome(root){
+  const now = Date.now();
+  const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
+  const w0 = dayStart.getTime();
+  const spanMs = 7 * 86400000;
+  const w1 = w0 + spanMs;
+  const pct = t => ((t - w0) / spanMs * 100);
+  const order = {checking:0, resting:1, 'resting-ended':1, resumed:2, active:3, out:4};
+  const myDepts = [...new Set((me.affiliations || []).map(a => a.dept))];
+  const shown = tlFilter === 'mine' ? members.filter(m => m.loginId === me.loginId || (m.affiliations || []).some(a => myDepts.includes(a.dept))) : members;
+  const sorted = [...shown].sort((a, b) => ((order[effStatus(a)] ?? 3) - (order[effStatus(b)] ?? 3)) || (a.name || '').localeCompare(b.name || '', 'ja'));
+  const hexA = (hex, a) => { const h = String(hex || '#797979').replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16); return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
+  const toMin = t => { const p = String(t || '').split(':'); return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0); };
+  const actSegs = m => {
+    if(!hasSchedule(m)) return [[w0, w1]];
+    const segs = [];
+    for(let dOff = 0; dOff < 7; dOff++){
+      const base = w0 + dOff * 86400000;
+      const dow = new Date(base).getDay();
+      dayRanges(m, dow).forEach(r => {
+        let a = base + toMin(r.s) * 60000, b = base + toMin(r.e) * 60000;
+        if(b <= a) b += 86400000;
+        segs.push([Math.max(a, w0), Math.min(b, w1)]);
+      });
+    }
+    return segs.filter(s => s[1] > s[0]);
+  };
+  let ticks = '';
+  { let lastDay = ''; for(let t = w0; t < w1; t += 3600000){ const dt = new Date(t); const day = (dt.getMonth() + 1) + '/' + dt.getDate(); const lab = (day !== lastDay ? day + ' ' : '') + dt.getHours() + ':00'; lastDay = day; ticks += '<span style="left:' + pct(t).toFixed(2) + '%">' + lab + '</span>'; } }
+  const rows = sorted.map(m => {
+    const col = m.iconColor || '#797979';
+    const npct = pct(now);
+    const stPos = npct <= 78 ? 'left:calc(' + npct.toFixed(2) + '% + 6px)' : 'left:calc(' + npct.toFixed(2) + '% - 6px);transform:translate(-100%,-50%)';
+    const segs = actSegs(m).map(s => '<div class="tl2-seg" style="left:' + pct(s[0]).toFixed(2) + '%;width:' + Math.max(pct(s[1]) - pct(s[0]), 0.6).toFixed(2) + '%;background:' + hexA(col, 0.9) + '"></div>').join('');
+    const rests = restIntervals(m, w0, w1).map(iv => '<div class="tl2-rest" style="left:' + pct(iv[0]).toFixed(2) + '%;width:' + Math.max(pct(iv[1]) - pct(iv[0]), 0.6).toFixed(2) + '%"></div>').join('');
+    const eff = effStatus(m); const effK = eff === 'resting-ended' ? 'resting' : eff;
+    return '<div class="tl2-row" data-tl="' + esc(m.loginId) + '">' +
+      '<span class="tl2-ava">' + avaHtml(m) + '</span>' +
+      '<span class="tl2-track"><span class="tl2-bar" style="background:' + hexA(col, 0.22) + '">' + segs + rests +
+      '<span class="tl2-status" style="' + stPos + '"><span class="dot ' + effK + '"></span>' + esc(STATUSES[effK] || '') + '</span></span></span></div>';
+  }).join('');
+  const nd = new Date(now);
+  const nowLab = nd.getHours() + ':' + String(nd.getMinutes()).padStart(2, '0');
+  const tlHtml = '<div class="tl-ctrl"><div class="seg tl-seg"><button data-tlf="all" class="' + (tlFilter === 'all' ? 'on' : '') + '">全体（' + members.length + '人）</button><button data-tlf="mine" class="' + (tlFilter === 'mine' ? 'on' : '') + '">自分の課（' + shown.length + '人）</button></div><span class="grow"></span>' +
+    '<button class="chip" id="tl-prev" aria-label="前へ">◀</button><button class="chip" id="tl-next" aria-label="次へ">▶</button></div>' +
+    '<div class="tl2-scroll" id="tl-scroll"><div class="tl2-inner">' +
+    '<div class="tl2-grid"></div>' +
+    '<div class="tl2-head"><span class="tl2-ava"></span><span class="tl2-track tl2-ticks">' + ticks + '</span></div>' +
+    rows +
+    '<div class="tl2-nowline" style="left:calc(40px + (100% - 40px) * ' + (pct(now) / 100).toFixed(4) + ')"><span class="tl2-nowlab">' + nowLab + '</span></div>' +
+    '</div></div>';
+  root.innerHTML =
+    (siteConfig.emergencyOn ? '<div class="emg-banner">🚨 緊急モード中：' + esc(emgTypeLabel(siteConfig.emergencyType)) + '（' + esc(fmtDT(siteConfig.emergencyStartedAt)) + ' 開始／' + esc(siteConfig.emergencyBy || '') + '）</div>' : '') +
+    (myRestEnded() ? restEndedBoxHTML() : '') +
+    '<section class="blk"><h2>管理人の活動状況</h2><p class="blk-note">色が濃い部分が活動時間、薄い部分が時間外、斜線が休止の時間帯です。目盛りは1時間ごとで、薄い縦線も1時間の目安です。最初は6時間分が見えていて、横にスクロールすると1週間分まで見られます。光っている赤い線が今の時刻です。バーをタップするとその人の詳細が見られます。</p>' +
+    (members.length ? tlHtml : '<p class="muted">メンバーがまだいません。</p>') +
+    '</section>' +
+    '<section class="blk"><h2>重要なお知らせ</h2>' +
+    (()=>{ const imp = notices.filter(n => visibleToMe(n) && n.important).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 3);
+      return imp.length ? imp.map(n => '<button class="list-row pressable" data-home-nt="' + esc(n._id) + '"><span class="grow"><b>' + esc(n.title) + '</b><br><span class="small muted">' + esc(n.authorName || '') + '／' + esc(fmtDate(n.createdAt)) + '</span></span>' + (n.authorId !== me.loginId && !((n.reads || {})[me.loginId]) ? '<span class="unread-dot"></span>' : '') + '</button>').join('') : '<p class="muted">重要なお知らせはありません。</p>'; })() +
+    '</section>' +
+    '<section class="blk"><h2>全体スケジュール</h2>' +
+    (()=>{ const ups = deptSchedules.filter(s => (s.endAt || s.startAt || 0) >= now).sort((a, b) => (a.startAt || 0) - (b.startAt || 0)).slice(0, 5);
+      return ups.length ? ups.map(s => '<button class="list-row pressable" data-home-sch="' + esc(s._id) + '"><span class="dot" style="background:' + deptColor(s.dept) + '"></span><span class="grow"><b>' + esc(s.title) + '</b><br><span class="small muted">' + esc(s.dept) + '／' + esc(fmtDT(s.startAt)) + '</span></span></button>').join('') : '<p class="muted">近い予定はありません。</p>'; })() +
+    '</section>' +
+    '<section class="blk"><h2>担当タスク</h2>' +
+    (()=>{ const mine = deptTasks.filter(t => (t.assigneeIds || []).includes(me.loginId) && t.status !== '完了').sort((a, b) => (a.dueAt || 9007199254740991) - (b.dueAt || 9007199254740991)).slice(0, 5);
+      return mine.length ? mine.map(t => '<button class="list-row pressable" data-home-task="' + esc(t._id) + '"><span class="dot" style="background:' + deptColor(t.dept) + '"></span><span class="grow"><b>' + esc(t.title) + '</b><br><span class="small muted">' + esc(t.dept) + (t.dueAt ? '／期限 ' + esc(fmtDate(t.dueAt)) : '') + '</span></span><span class="chip">' + esc(t.status || '未着手') + '</span></button>').join('') : '<p class="muted">担当タスクはありません。</p>'; })() +
+    '</section>' +
+    '<section class="blk"><h2>💬メンション</h2>' +
+    '<p>未読の運営連絡： <b>' + unreadNoticeCount() + '件</b>／新しい意見・提案（7日以内）： <b>' + opinions.filter(o => visibleToMe(o) && (o.createdAt || 0) > Date.now() - 7 * 86400000).length + '件</b></p>' +
+    '<button class="btn sub" id="home-comms">メンションを開く</button></section>' +
+    emgHomeHtml();
+  document.querySelectorAll('[data-home-nt]').forEach(b => { b.onclick = () => { commsTab = 'notices'; goPage('comms'); setTimeout(() => openNotice(b.dataset.homeNt), 60); }; });
+  const hc = $('#home-comms'); if(hc) hc.onclick = () => goPage('comms');
+  document.querySelectorAll('[data-home-sch]').forEach(b => { b.onclick = () => { const s = deptSchedules.find(x => x._id === b.dataset.homeSch); if(s) openScheduleDetail(s._id, s.dept); }; });
+  document.querySelectorAll('[data-home-task]').forEach(b => { b.onclick = () => { const t = deptTasks.find(x => x._id === b.dataset.homeTask); if(t){ currentDept = { dept: t.dept, team: '' }; deptTab = 'tasks'; goPage('dept'); } }; });
+  document.querySelectorAll('[data-tl]').forEach(r => { r.onclick = () => showMemberDetail(r.dataset.tl); });
+  document.querySelectorAll('[data-tlf]').forEach(b => { b.onclick = () => { tlFilter = b.dataset.tlf; renderHome(root); }; });
+  bindEmgHome();
+  if(!emgPlansLoaded && (siteConfig.emergencyOn || me.role === 'representative')){ loadEmgPlans().then(() => { if(currentPage === 'home') renderHome($('#page-root')); }); }
+  const sc = $('#tl-scroll');
+  if(sc && sc.clientWidth > 0){
+    const inner = sc.querySelector('.tl2-inner');
+    inner.style.width = (sc.clientWidth * 28) + 'px';
+    sc.scrollLeft = Math.max(0, (now - w0) / spanMs * sc.clientWidth * 28 - sc.clientWidth * 0.25);
+    const pv = $('#tl-prev'); if(pv) pv.onclick = () => sc.scrollBy({ left: -sc.clientWidth, behavior: 'smooth' });
+    const nx = $('#tl-next'); if(nx) nx.onclick = () => sc.scrollBy({ left: sc.clientWidth, behavior: 'smooth' });
+  }
+  const rb = root.querySelector('.js-resume'); if(rb) rb.onclick = async () => { await resumeMyActivity(); };
+  const eb = root.querySelector('.js-extend'); if(eb) eb.onclick = () => goPage('mypage');
+  helpify(root);
+}
+
+
+/* ---------- 名簿・組織図 ---------- */
+let rosterFilter = { q:'', dept:'', status:'' };
+let rosterTab = 'org';
+function renderRosterPage(root){
+  const chiefs = members.filter(m=>m.role==='chief');
+  const rep = members.find(m=>m.role==='representative');
+  const avaSpan = (m)=> '<span class="org-ava">' + avaHtml(m) + '</span>';
+  let org = '<section class="blk"><h2>組織図</h2><p class="blk-note">課の枠をタップすると、その課の詳細と所属者の詳細が見られます。</p>';
+  if(rep){
+    org += '<div class="org-frame" data-org-frame="rep"><div class="org-avatars">' + avaSpan(rep) + '</div><p class="small muted" style="text-align:center;margin:0 0 4px">代表</p></div>';
+  }
+  if(chiefs.length){
+    org += '<div class="org-line"></div><div class="org-frame" data-org-frame="chiefs"><div class="org-avatars">' + chiefs.map(avaSpan).join('') + '</div><p class="small muted" style="text-align:center;margin:0 0 4px">総責任者</p></div>';
+  }
+  org += '<div class="org-line"></div>';
+  for(const d of DEPTS){
+    const inDept = members.filter(m=>(m.affiliations||[]).some(a=>a.dept===d.name));
+    org += '<div class="dept-box" data-dept-open="'+esc(d.name)+'"><div class="dept-head" style="background:'+d.color+'">'+esc(deptLabel(d.name))+'（'+inDept.length+'人）</div><div class="dept-body">';
+    if(!inDept.length) org += '<p class="small muted" style="margin:6px 0">所属者はまだいません</p>';
+    else org += '<div class="org-avatars" style="justify-content:flex-start">' + inDept.map(avaSpan).join('') + '</div>';
+    org += '</div></div>';
+  }
+  org += '</section>';
+
+  let list = '<section class="blk"><h2>管理人名簿</h2>' +
+    '<div class="search-row"><input type="text" id="rq" placeholder="名前で検索" value="'+esc(rosterFilter.q)+'">' +
+    '<select id="rdept"><option value="">全ての課</option>' + DEPTS.map(d=>'<option '+(rosterFilter.dept===d.name?'selected':'')+' value="'+esc(d.name)+'">'+esc(d.name)+'</option>').join('') + '</select>' +
+    '<select id="rstatus"><option value="">全ての状態</option>' + Object.keys(STATUSES).map(s=>'<option '+(rosterFilter.status===s?'selected':'')+' value="'+s+'">'+STATUSES[s]+'</option>').join('') + '</select></div>' +
+    '<div id="roster-list"></div></section>';
+  const tabsHtml = '<div class="subtabs"><button data-rtab="org" class="' + (rosterTab === 'org' ? 'on' : '') + '">組織図</button><button data-rtab="list" class="' + (rosterTab === 'list' ? 'on' : '') + '">名簿</button></div>';
+  root.innerHTML = tabsHtml + (rosterTab === 'org' ? org : list);
+  document.querySelectorAll('[data-rtab]').forEach(b => { b.onclick = () => { rosterTab = b.dataset.rtab; renderRosterPage(root); }; });
+  document.querySelectorAll('[data-dept-open]').forEach(b => { b.onclick = () => openDeptDetail(b.dataset.deptOpen); });
+  document.querySelectorAll('[data-org-frame]').forEach(b => { b.onclick = () => openOrgFrame(b.dataset.orgFrame); });
+  const drawList = ()=>{
+    const q = rosterFilter.q.trim();
+    const rows = members.filter(m=>{
+      if(q && !(m.name||'').includes(q)) return false;
+      if(rosterFilter.dept && !(m.affiliations||[]).some(a=>a.dept===rosterFilter.dept)) return false;
+      if(rosterFilter.status){ let es = effStatus(m); if(es === 'resting-ended') es = 'resting'; if(es !== rosterFilter.status) return false; }
+      return true;
+    });
+    $('#roster-list').innerHTML = rows.length ? rows.map(m=>
+      '<button class="list-row pressable" data-login="'+esc(m.loginId)+'">' + avaHtml(m) +
+      '<span class="grow"><b>'+esc(m.name)+'</b> '+roleChip(m)+'<br><span class="small muted">'+esc(affilText(m))+'</span></span>' +
+      '<span class="small">'+statusChip(m)+'</span></button>').join('')
+      : '<p class="muted">該当するメンバーがいません。</p>';
+    document.querySelectorAll('#roster-list [data-login]').forEach(b=>{ b.onclick = ()=> showMemberDetail(b.dataset.login); });
+  };
+  if(rosterTab === 'list'){
+    drawList();
+    $('#rq').oninput = e=>{ rosterFilter.q = e.target.value; drawList(); };
+    $('#rdept').onchange = e=>{ rosterFilter.dept = e.target.value; drawList(); };
+    $('#rstatus').onchange = e=>{ rosterFilter.status = e.target.value; drawList(); };
+  }
+  helpify(root);
+}
+function openDeptDetail(deptName){
+  const inDept = members.filter(m => (m.affiliations || []).some(a => a.dept === deptName));
+  openModal('<h3><span class="dot" style="background:' + deptColor(deptName) + '"></span>' + esc(deptLabel(deptName)) + '（' + inDept.length + '人）</h3>' +
+    (inDept.length ? inDept.map(m => '<button class="list-row pressable" data-od-login="' + esc(m.loginId) + '">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '</span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">所属者はまだいません。</p>') +
+    (canOpenDept(deptName) ? '<button class="btn" id="od-gopage" style="margin-top:12px">この課のページを開く</button>' : '<p class="muted" style="margin-top:10px">この課のページは所属メンバーだけが見られます。</p>'));
+  document.querySelectorAll('[data-od-login]').forEach(b => { b.onclick = () => showMemberDetail(b.dataset.odLogin); });
+  const gp = $('#od-gopage'); if(gp) gp.onclick = () => { closeModal(); currentDept = { dept: deptName, team: '' }; deptTab = 'intro'; goPage('dept'); };
+}
+function openOrgFrame(kind){
+  if(kind === 'rep'){
+    const rep = members.find(m => m.role === 'representative');
+    if(rep) showMemberDetail(rep.loginId);
+    return;
+  }
+  const chiefs = members.filter(m => m.role === 'chief');
+  openModal('<h3>総責任者（' + chiefs.length + '人）</h3>' +
+    (chiefs.length ? chiefs.map(m => '<button class="list-row pressable" data-od-login="' + esc(m.loginId) + '">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b></span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">総責任者はまだいません。</p>'));
+  document.querySelectorAll('[data-od-login]').forEach(b => { b.onclick = () => showMemberDetail(b.dataset.odLogin); });
+}
+function showMemberDetail(loginId){
+  const m = members.find(x=>x.loginId===loginId);
+  if(!m) return;
+  const st = m.status || 'active';
+  let html = '<h3>'+esc(m.name)+' '+roleChip(m)+'</h3>' +
+    '<div class="kv"><span class="k">所属</span><span class="v">'+esc(affilText(m))+'</span></div>' +
+    '<div class="kv"><span class="k">活動状況</span><span class="v">'+statusChip(m)+'</span></div>';
+  if(st === 'resting'){
+    html += '<div class="kv"><span class="k">休止理由</span><span class="v">' +
+      ((m.statusReasonVis === 'rep' && me.role !== 'representative') ? '（代表のみ閲覧可）' : esc(m.statusReason || '')) + '</span></div>';
+    if(m.statusUntil) html += '<div class="kv"><span class="k">終了予定</span><span class="v">' + (m.statusNote ? esc(m.statusNote) + '（' + esc(fmtDT(m.statusUntil)) + 'ごろ）' : esc(fmtDT(m.statusUntil))) + '</span></div>';
+  }
+  const upcoming = (m.reservations || []).filter(r => r.endAt > Date.now()).sort((a, b) => a.startAt - b.startAt);
+  if(upcoming.length) html += '<div class="kv"><span class="k">休止の予約</span><span class="v">' + upcoming.map(r => esc(fmtDT(r.startAt)) + ' 〜 ' + esc(fmtDT(r.endAt))).join('<br>') + '</span></div>';
+  html += '<div class="kv"><span class="k">活動時間</span><span class="v">'+esc(activityHoursText(m))+'</span></div>' +
+    '<div class="kv"><span class="k">自己紹介</span><span class="v" style="white-space:pre-wrap">'+esc(m.intro || '')+'</span></div>' +
+    (m.ageGroup ? '<div class="kv"><span class="k">年代</span><span class="v">' + esc(m.ageGroup) + '</span></div>' : '') +
+    (m.prefecture ? '<div class="kv"><span class="k">出身地</span><span class="v">' + esc(m.prefecture) + '</span></div>' : '');
+  if(m.loginId !== me.loginId && m.role !== 'representative') html += '<button class="btn" id="md-consult" style="margin-top:14px">この人に相談・問い合わせする</button>';
+  if(me.role === 'representative') html += '<button class="btn sub" id="md-edit" style="margin-top:14px">代表として編集する</button>';
+  openModal(html);
+  const cb2 = $('#md-consult'); if(cb2) cb2.onclick = () => openConsultForm(m.loginId);
+  const eb = $('#md-edit'); if(eb) eb.onclick = ()=>{ closeModal(); goPage('admin'); setTimeout(()=> openMemberEditor(m), 50); };
+}
+
+/* ---------- 課・担当ページ ---------- */
+const DEPT_TABS = [
+  {id:'intro', label:'紹介'},
+  {id:'members', label:'名簿'},
+  {id:'schedule', label:'スケジュール'},
+  {id:'tasks', label:'タスク'},
+  {id:'manual', label:'マニュアル'},
+  {id:'handover', label:'引き継ぎ'},
+  {id:'board', label:'課題・連絡'}
+];
+let deptTab = 'intro';
+let deptInfo = {};
+let deptSchedules = [], deptTasks = [], deptHandovers = [], deptBoards = [];
+let manuals = [], templates = [];
+let manualQuery = '', tplQuery = '', tplCatFilter = '';
+const TPL_CATS = ['緊急用', '早めに出す情報', '決められた時間に使う用', 'その他'];
+let taskMineOnly = false;
+
+async function loadDeptData(){
+  try{ const pages = await fsList('deptPages'); deptInfo = {}; pages.forEach(p => { if(p.dept) deptInfo[p.dept] = p; }); }catch(e){}
+  try{ deptSchedules = await fsList('deptSchedules'); }catch(e){ deptSchedules = []; }
+  try{ deptTasks = await fsList('deptTasks'); }catch(e){ deptTasks = []; }
+  try{ deptHandovers = await fsList('deptHandovers'); }catch(e){ deptHandovers = []; }
+  try{ deptBoards = await fsList('deptBoards'); }catch(e){ deptBoards = []; }
+  try{ manuals = await fsList('manuals'); }catch(e){ manuals = []; }
+  try{ templates = await fsList('templates'); }catch(e){ templates = []; }
+}
+function deptDocId(dept){ const i = DEPTS.findIndex(d => d.name === dept); return 'dept_' + (i >= 0 ? i : 'x'); }
+function isDeptMember(dept){ return (me.affiliations || []).some(a => a.dept === dept); }
+function canOpenDept(dept){ return me.role === 'representative' || me.role === 'chief' || isDeptMember(dept); }
+function canEditDept(dept){
+  if(me.role === 'representative' || me.role === 'chief') return true;
+  return me.role === 'leader' && isDeptMember(dept);
+}
+function deptHiddenTabs(dept){ return (deptInfo[dept] && deptInfo[dept].hiddenTabs) || []; }
+function memberName(id){ const m = members.find(x => x.loginId === id); return m ? m.name : ''; }
+
+async function renderDeptPage(root){
+  const d = currentDept || (me.affiliations || [])[0] || null;
+  if(!d){ root.innerHTML = '<section class="blk"><h2>担当ページ</h2><p class="muted">所属がありません。</p></section>'; return; }
+  const dept = d.dept;
+  if(!canOpenDept(dept)){
+    const mine = (me.affiliations || [])[0];
+    root.innerHTML = '<section class="blk"><h2>' + esc(deptLabel(dept)) + '</h2><p class="muted">この課のページは所属メンバーだけが見られます。</p>' +
+      (mine ? '<button class="btn" id="dept-goto-mine">' + esc(deptLabel(mine.dept)) + 'のページへ</button>' : '') + '</section>';
+    const gm = $('#dept-goto-mine'); if(gm) gm.onclick = () => { currentDept = { dept: mine.dept, team: '' }; deptTab = 'intro'; renderDeptPage(root); };
+    return;
+  }
+  const hidden = deptHiddenTabs(dept);
+  const tabs = DEPT_TABS.filter(t => !hidden.includes(t.id));
+  if(!tabs.some(t => t.id === deptTab)) deptTab = 'intro';
+  const inDept = members.filter(m => (m.affiliations || []).some(a => a.dept === dept));
+  root.innerHTML =
+    '<div class="dept-chips">' + DEPTS.filter(dd => canOpenDept(dd.name)).map(dd => '<button data-dchip="' + esc(dd.name) + '" class="' + (dd.name === dept ? 'on' : '') + '" style="' + (dd.name === dept ? 'background:' + dd.color + ';border-color:' + dd.color : '') + '">' + esc(deptLabel(dd.name)) + '</button>').join('') + '</div>' +
+    '<section class="blk"><h2><span class="dot" style="background:' + deptColor(dept) + '"></span>' + esc(deptLabel(dept)) + '</h2>' +
+    '<p class="small muted" style="margin:0 0 8px">メンバー ' + inDept.length + '人' + (isDeptMember(dept) ? '／あなたの所属です' : '') + '</p>' +
+    (me.role === 'representative' ? '<button class="btn small ghost" id="dept-tabset" style="margin-bottom:10px">表示するタブの設定</button>' : '') +
+    '</section>' +
+    '<div class="subtabs dept-subtabs">' + tabs.map(t => '<button data-dtab="' + t.id + '" class="' + (deptTab === t.id ? 'on' : '') + '">' + t.label + '</button>').join('') + '</div>' +
+    '<div id="dept-body"><p class="muted">読み込み中…</p></div>' +
+    '<button class="btn ghost" id="dept-back">マイページに戻る</button>';
+  document.querySelectorAll('[data-dchip]').forEach(b => { b.onclick = () => { currentDept = { dept: b.dataset.dchip, team: '' }; deptTab = 'intro'; renderDeptPage(root); }; });
+  document.querySelectorAll('[data-dtab]').forEach(b => { b.onclick = () => { deptTab = b.dataset.dtab; document.querySelectorAll('[data-dtab]').forEach(x => x.classList.toggle('on', x === b)); const el = document.querySelector('#dsec-' + deptTab); if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+  $('#dept-back').onclick = () => goPage('mypage');
+  const ts = $('#dept-tabset'); if(ts) ts.onclick = () => openDeptTabSettings(dept);
+  await loadDeptData();
+  drawDeptBody(dept);
+  if(deptTab !== 'intro'){ const el = document.querySelector('#dsec-' + deptTab); if(el) setTimeout(() => el.scrollIntoView(), 60); }
+  helpify(root);
+}
+let deptExpand = {};
+function moreBtn(key, total, cap){
+  if(total <= cap) return '';
+  return '<button class="btn small ghost" data-more="' + esc(key) + '" style="margin-top:6px">' + (deptExpand[key] ? '閉じる' : 'もっと見る（あと' + (total - cap) + '件）') + '</button>';
+}
+function capList(key, list, cap){ return deptExpand[key] ? list : list.slice(0, cap); }
+function bindMore(body, tab, dept){
+  body.querySelectorAll('[data-more]').forEach(b => { b.onclick = () => { const k = b.dataset.more; deptExpand[k] = !deptExpand[k]; drawDeptSection(tab, dept); }; });
+}
+function drawDeptBody(dept){
+  const body = $('#dept-body'); if(!body) return;
+  const hidden = deptHiddenTabs(dept);
+  const tabs = DEPT_TABS.filter(t => !hidden.includes(t.id));
+  const secs = [];
+  tabs.forEach(t => { if(t.id === 'manual'){ secs.push({ id:'manual', label:'マニュアル' }); secs.push({ id:'template', label:'テンプレート' }); } else secs.push({ id: t.id, label: t.label }); });
+  body.innerHTML = secs.map(t => '<div class="dept-sec" id="dsec-' + t.id + '"><div class="dept-sec-head"><h3 class="dept-sec-title">' + esc(t.label) + '</h3><span class="dept-sec-act" id="dact-' + t.id + '"></span></div><div id="dbody-' + t.id + '"></div></div>').join('');
+  secs.forEach(t => drawDeptSection(t.id, dept));
+}
+function drawDeptSection(tab, dept){
+  const body = $('#dbody-' + tab); if(!body) return;
+  const inDept = members.filter(m => (m.affiliations || []).some(a => a.dept === dept));
+  if(tab === 'intro'){
+    const intro = (deptInfo[dept] && deptInfo[dept].intro) || '';
+    const longIntro = intro.length > 150;
+    const shownIntro = longIntro && !deptExpand.intro ? intro.slice(0, 150) + '…' : intro;
+    const actI = $('#dact-intro'); if(actI) actI.innerHTML = canEditDept(dept) ? '<button class="btn small sub" id="di-edit">編集</button>' : '';
+    body.innerHTML = (intro ? '<p style="white-space:pre-wrap">' + esc(shownIntro) + '</p>' : '<p class="muted">紹介文はまだ設定されていません。</p>') +
+      (longIntro ? '<button class="btn small ghost" data-more="intro">' + (deptExpand.intro ? '閉じる' : 'もっと見る') + '</button>' : '');
+    const eb = $('#di-edit'); if(eb) eb.onclick = () => openDeptIntroEditor(dept);
+  }
+  else if(tab === 'members'){
+    body.innerHTML = (inDept.length ? capList('members', inDept, 5).map(m => '<button class="list-row pressable" data-dm="' + esc(m.loginId) + '">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '</span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">メンバーがいません。</p>') + moreBtn('members', inDept.length, 5);
+    document.querySelectorAll('[data-dm]').forEach(b => { b.onclick = () => showMemberDetail(b.dataset.dm); });
+  }
+  else if(tab === 'schedule'){
+    const list = deptSchedules.filter(s => s.dept === dept).sort((a, b) => (a.startAt || 0) - (b.startAt || 0));
+    const actS = $('#dact-schedule'); if(actS) actS.innerHTML = canEditDept(dept) ? '<button class="btn small sub" id="ds-new">＋ 追加</button>' : '';
+    body.innerHTML = "" +
+      (list.length ? capList('schedule', list, 3).map(s => '<button class="list-row pressable" data-ds="' + esc(s._id) + '"><span class="grow"><b>' + esc(s.title) + '</b><br><span class="small muted">' + esc(fmtDT(s.startAt)) + (s.endAt ? ' 〜 ' + esc(fmtDT(s.endAt)) : '') + '</span></span></button>').join('') : '<p class="muted">予定はまだありません。</p>') + moreBtn('schedule', list.length, 3);
+    const nb = $('#ds-new'); if(nb) nb.onclick = () => openScheduleForm(dept);
+    document.querySelectorAll('[data-ds]').forEach(b => { b.onclick = () => openScheduleDetail(b.dataset.ds, dept); });
+  }
+  else if(tab === 'tasks'){
+    let list = deptTasks.filter(t => t.dept === dept);
+    if(taskMineOnly) list = list.filter(t => (t.assigneeIds || []).includes(me.loginId));
+    list.sort((a, b) => ((a.status === '完了') - (b.status === '完了')) || ((a.dueAt || 9007199254740991) - (b.dueAt || 9007199254740991)));
+    const actT = $('#dact-tasks'); if(actT) actT.innerHTML = canEditDept(dept) ? '<button class="btn small sub" id="dt-new">＋ 追加</button>' : '';
+    body.innerHTML = "" +
+      '<div class="seg" style="margin-bottom:12px"><button id="dt-f-all" class="' + (!taskMineOnly ? 'on' : '') + '">課全体</button><button id="dt-f-mine" class="' + (taskMineOnly ? 'on' : '') + '">自分宛て</button></div>' +
+      (list.length ? capList('tasks', list, 3).map(t => '<button class="list-row pressable" data-dt="' + esc(t._id) + '"><span class="grow"><b>' + esc(t.title) + '</b><br><span class="small muted">担当： ' + esc((t.assigneeIds || []).map(memberName).filter(Boolean).join('、') || 'なし') + (t.dueAt ? '／期限 ' + esc(fmtDate(t.dueAt)) : '') + '</span></span><span class="chip">' + esc(t.status || '未着手') + '</span></button>').join('') : '<p class="muted">タスクはまだありません。</p>') + moreBtn('tasks', list.length, 3);
+    const nb = $('#dt-new'); if(nb) nb.onclick = () => openTaskForm(dept);
+    $('#dt-f-all').onclick = () => { taskMineOnly = false; drawDeptSection('tasks', dept); };
+    $('#dt-f-mine').onclick = () => { taskMineOnly = true; drawDeptSection('tasks', dept); };
+    document.querySelectorAll('[data-dt]').forEach(b => { b.onclick = () => openTaskDetail(b.dataset.dt, dept); });
+  }
+  else if(tab === 'manual'){
+    drawManualSection(body, dept);
+  }
+  else if(tab === 'template'){
+    drawTemplateSection(body, dept);
+  }
+  else if(tab === 'handover'){
+    const list = deptHandovers.filter(h => h.dept === dept).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const actH = $('#dact-handover'); if(actH) actH.innerHTML = (isDeptMember(dept) || canEditDept(dept)) ? '<button class="btn small sub" id="dh-new">＋ 追加</button>' : '';
+    body.innerHTML = "" +
+      (list.length ? capList('handover', list, 3).map(h => '<button class="list-row pressable" data-dh="' + esc(h._id) + '"><span class="grow"><b>' + esc(h.title) + '</b><br><span class="small muted">' + esc(h.authorName || '') + '／' + esc(fmtDate(h.createdAt)) + '</span></span></button>').join('') : '<p class="muted">引き継ぎはまだありません。</p>') + moreBtn('handover', list.length, 3);
+    const nb = $('#dh-new'); if(nb) nb.onclick = () => openHandoverForm(dept);
+    document.querySelectorAll('[data-dh]').forEach(b => { b.onclick = () => openHandoverDetail(b.dataset.dh, dept); });
+  }
+  else if(tab === 'board'){
+    const list = deptBoards.filter(x => x.dept === dept).sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+    const actB = $('#dact-board'); if(actB) actB.innerHTML = (isDeptMember(dept) || canEditDept(dept)) ? '<button class="btn small sub" id="db-new">＋ 追加</button>' : '';
+    body.innerHTML = "" +
+      (list.length ? capList('board', list, 3).map(x => '<button class="list-row pressable" data-db="' + esc(x._id) + '"><span class="grow"><b>' + esc(x.title) + '</b><br><span class="small muted">' + esc(x.authorName || '') + '／' + esc(fmtDate(x.createdAt)) + '／コメント ' + ((x.comments || []).length) + '件</span></span></button>').join('') : '<p class="muted">課題・連絡はまだありません。</p>') + moreBtn('board', list.length, 3);
+    const nb = $('#db-new'); if(nb) nb.onclick = () => openBoardForm(dept);
+    document.querySelectorAll('[data-db]').forEach(b => { b.onclick = () => openBoardDetail(b.dataset.db, dept); });
+  }
+  bindMore(body, tab, dept);
+}
+
+/* ---------- マニュアル・テンプレート（第5段階） ---------- */
+function canEditManual(dept){
+  if(me.role === 'representative' || me.role === 'chief') return true;
+  if(dept === '共通') return false;
+  return canEditDept(dept);
+}
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); toast('コピーしました'); return; }catch(e){}
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('コピーしました'); }catch(e){ toast('コピーできませんでした'); }
+  ta.remove();
+}
+function drawManualSection(body, dept){
+  const act = $('#dact-manual'); if(act) act.innerHTML = canEditManual(dept) ? '<button class="btn small sub" id="mn-new">＋ 追加</button>' : '';
+  const q = manualQuery.trim();
+  const list = manuals.filter(x => x.dept === dept || x.dept === '共通')
+    .filter(x => !q || (x.title || '').includes(q) || (x.body || '').includes(q) || (x.tags || '').includes(q))
+    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  body.innerHTML =
+    '<p class="blk-note">マニュアルは「# 見出し」で区切ると、目次と折りたたみが自動でつきます。新しい順に表示されます。編集できるのは代表・総責任者・その課の担当責任者です。</p>' +
+    '<div class="search-row"><input type="text" id="mn-q" placeholder="タイトル・本文・タグで検索" value="' + esc(manualQuery) + '"></div>' +
+    (list.length ? capList('manual', list, 3).map(x => '<button class="list-row pressable" data-mn="' + esc(x._id) + '"><span class="grow"><b>' + esc(x.title) + '</b><br><span class="small muted">' + esc(x.authorName || '') + '／' + esc(fmtDate(x.updatedAt || x.createdAt)) + '</span></span><span class="chip">' + esc(x.dept) + '</span></button>').join('') : '<p class="muted">マニュアルはまだありません。</p>') + moreBtn('manual', list.length, 3);
+  const nb = $('#mn-new'); if(nb) nb.onclick = () => openManualForm(dept, null);
+  const qi = $('#mn-q'); if(qi) qi.oninput = e => { manualQuery = e.target.value; const pos = e.target.selectionStart; drawManualSection(body, dept); const nq = $('#mn-q'); if(nq){ nq.focus(); try{ nq.setSelectionRange(pos, pos); }catch(err){} } };
+  document.querySelectorAll('[data-mn]').forEach(b => { b.onclick = () => openManual(b.dataset.mn, dept); });
+  bindMore(body, 'manual', dept);
+}
+function drawTemplateSection(body, dept){
+  const act = $('#dact-template'); if(act) act.innerHTML = canEditManual(dept) ? '<button class="btn small sub" id="tp-new">＋ 追加</button>' : '';
+  const q = tplQuery.trim();
+  const catOrder = c => { const i = TPL_CATS.indexOf(c); return i < 0 ? 9 : i; };
+  const list = templates.filter(x => x.dept === dept || x.dept === '共通')
+    .filter(x => !tplCatFilter || x.category === tplCatFilter)
+    .filter(x => !q || (x.title || '').includes(q) || (x.body || '').includes(q) || (x.tags || '').includes(q))
+    .sort((a, b) => (catOrder(a.category) - catOrder(b.category)) || ((a.order || 0) - (b.order || 0)) || ((b.updatedAt || 0) - (a.updatedAt || 0)));
+  body.innerHTML =
+    '<p class="blk-note">テンプレートは、コピーしても改行や配置が一切変わりません。用途区分の順（緊急用→早めに出す情報→決められた時間に使う用→その他）に並びます。</p>' +
+    '<div class="search-row"><input type="text" id="tp-q" placeholder="タイトル・本文・タグで検索" value="' + esc(tplQuery) + '"><select id="tp-cat"><option value="">全ての用途</option>' + TPL_CATS.map(c => '<option ' + (tplCatFilter === c ? 'selected' : '') + ' value="' + c + '">' + c + '</option>').join('') + '</select></div>' +
+    (list.length ? capList('template', list, 3).map(x => '<button class="list-row pressable" data-tp="' + esc(x._id) + '"><span class="grow"><b>' + esc(x.title) + '</b><br><span class="small muted">' + esc(x.authorName || '') + '／' + esc(fmtDate(x.updatedAt || x.createdAt)) + '</span></span><span class="chip">' + esc(x.category || 'その他') + '</span><span class="chip">' + esc(x.dept) + '</span></button>').join('') : '<p class="muted">テンプレートはまだありません。</p>') + moreBtn('template', list.length, 3);
+  const nb = $('#tp-new'); if(nb) nb.onclick = () => openTemplateForm(dept, null);
+  const qi = $('#tp-q'); if(qi) qi.oninput = e => { tplQuery = e.target.value; const pos = e.target.selectionStart; drawTemplateSection(body, dept); const nq = $('#tp-q'); if(nq){ nq.focus(); try{ nq.setSelectionRange(pos, pos); }catch(err){} } };
+  const cs = $('#tp-cat'); if(cs) cs.onchange = e => { tplCatFilter = e.target.value; drawTemplateSection(body, dept); };
+  document.querySelectorAll('[data-tp]').forEach(b => { b.onclick = () => openTemplate(b.dataset.tp, dept); });
+  bindMore(body, 'template', dept);
+}
+function parseManualSections(bodyText){
+  const lines = String(bodyText || '').split('\n');
+  const secs = []; let cur = { title: '', lines: [] };
+  for(const ln of lines){
+    if(/^#\s+/.test(ln)){ if(cur.title || cur.lines.length) secs.push(cur); cur = { title: ln.replace(/^#\s+/, '').trim(), lines: [] }; }
+    else cur.lines.push(ln);
+  }
+  if(cur.title || cur.lines.length) secs.push(cur);
+  return secs.map(s => ({ title: s.title, text: s.lines.join('\n').trim() }));
+}
+function openManual(id, dept){
+  const m = manuals.find(x => x._id === id); if(!m) return;
+  const secs = parseManualSections(m.body);
+  const secBodyHtml = text => text.split('\n').map(ln => /^##\s+/.test(ln) ? '<b>' + esc(ln.replace(/^##\s+/, '')) + '</b>' : esc(ln)).join('\n');
+  let html = '<h3>' + esc(m.title) + '</h3>' +
+    '<p class="small muted">' + esc(m.dept) + '／' + esc(m.authorName || '') + '／' + esc(fmtDate(m.updatedAt || m.createdAt)) + ' 更新' + (m.tags ? '／タグ： ' + esc(m.tags) : '') + '</p>';
+  const titled = secs.map((s, i) => ({ s, i })).filter(x => x.s.title);
+  if(titled.length) html += '<div class="mn-toc">' + titled.map(x => '<button class="chip" data-mn-jump="' + x.i + '">' + esc(x.s.title) + '</button>').join('') + '</div>';
+  html += secs.map((s, i) =>
+    '<div class="mn-sec">' + (s.title ? '<button class="mn-sec-head" data-mn-tog="' + i + '">' + esc(s.title) + ' <span class="small muted">（タップで開閉）</span></button>' : '') +
+    '<div class="mn-sec-body" id="mn-sec-' + i + '"' + (s.title && i > 0 ? ' style="display:none"' : '') + '>' + secBodyHtml(s.text || '（本文なし）') + '</div></div>').join('');
+  if(canPostNotice()) html += '<button class="btn sub" id="mn-post" style="margin-top:10px">運営連絡に掲載する</button>';
+  if(canEditManual(m.dept)) html += '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" id="mn-edit" style="flex:1">編集する</button><button class="btn danger" id="mn-del" style="flex:1">削除する</button></div>';
+  openModal(html, {kb:true});
+  document.querySelectorAll('[data-mn-tog]').forEach(b => { b.onclick = () => { const el = $('#mn-sec-' + b.dataset.mnTog); if(el) el.style.display = el.style.display === 'none' ? '' : 'none'; }; });
+  document.querySelectorAll('[data-mn-jump]').forEach(b => { b.onclick = () => { const el = $('#mn-sec-' + b.dataset.mnJump); if(el){ el.style.display = ''; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }; });
+  const pb = $('#mn-post'); if(pb) pb.onclick = () => postManualNotice(m);
+  const eb = $('#mn-edit'); if(eb) eb.onclick = () => openManualForm(dept, m);
+  const db = $('#mn-del'); if(db) db.onclick = async () => { if(!(await askConfirm('このマニュアルを削除しますか？'))) return; try{ await fsDelete('manuals/' + id); manuals = manuals.filter(x => x._id !== id); await audit('manual-delete', 'マニュアルを削除: ' + m.title); closeModal(); toast('削除しました'); drawDeptBody(dept); }catch(e){ toast('削除に失敗しました'); } };
+}
+async function postManualNotice(m){
+  if(!(await askConfirm('このマニュアルの更新を運営連絡に掲載しますか？'))) return;
+  const all = m.dept === '共通';
+  const visibleTo = all ? members.map(x => x.loginId) : expandVisible(membersOfDepts([m.dept]));
+  const doc = { title: '【マニュアル】' + m.title + ' を更新しました', body: 'マニュアル「' + m.title + '」（' + m.dept + '）を作成・更新しました。課ページの「マニュアル」タブから確認してください。', authorId: me.loginId, authorName: me.name, targetType: all ? 'all' : 'depts', visibleTo, important: false, needRead: false, reads: {}, createdAt: Date.now(), updatedAt: Date.now() };
+  try{
+    const id = genId('n');
+    await fsCreate('notices', id, doc); doc._id = id; notices.push(doc);
+    await audit('manual-notice', 'マニュアルを運営連絡に掲載: ' + m.title);
+    toast('運営連絡に掲載しました');
+  }catch(e){ toast('掲載に失敗しました'); }
+}
+function manualDeptOptions(selDept, pageDept){
+  const opts = (me.role === 'representative' || me.role === 'chief') ? ['共通', ...DEPTS.map(d => d.name)] : [pageDept];
+  return opts.map(d => '<option value="' + esc(d) + '" ' + (d === selDept ? 'selected' : '') + '>' + esc(d) + '</option>').join('');
+}
+function openManualForm(dept, existing){
+  const m = existing || { title: '', dept, tags: '', body: '' };
+  openModal('<h3>' + (existing ? 'マニュアルを編集' : 'マニュアルを追加') + '</h3>' +
+    '<div class="field"><label>題名</label><input type="text" id="mf-title" value="' + esc(m.title) + '"></div>' +
+    '<div class="field"><label>分類（課）</label><select id="mf-dept">' + manualDeptOptions(m.dept, dept) + '</select></div>' +
+    '<div class="field"><label>タグ（検索用・任意）</label><input type="text" id="mf-tags" value="' + esc(m.tags || '') + '" placeholder="例：地震 発生時 初動"></div>' +
+    '<div class="field"><label>本文</label><textarea id="mf-body" rows="12">' + esc(m.body || '') + '</textarea><p class="small muted" style="margin-top:4px">「# 見出し」で区切ると目次と折りたたみがつきます。「## 小見出し」も使えます。</p></div>' +
+    '<p class="err-msg" id="mf-err"></p>' +
+    '<button class="btn" id="mf-save">保存する</button>', {kb:true});
+  $('#mf-save').onclick = async () => {
+    const title = $('#mf-title').value.trim();
+    const err = $('#mf-err');
+    if(!title){ err.textContent = '題名を入力してください'; return; }
+    const data = { title, dept: $('#mf-dept').value, tags: $('#mf-tags').value.trim(), body: $('#mf-body').value, updatedAt: Date.now() };
+    try{
+      if(existing){
+        await fsUpdate('manuals/' + existing._id, data);
+        Object.assign(existing, data);
+        await audit('manual-edit', 'マニュアルを編集: ' + title);
+      }else{
+        const id = genId('mn');
+        const doc = Object.assign({}, data, { authorId: me.loginId, authorName: me.name, createdAt: Date.now() });
+        await fsCreate('manuals', id, doc); doc._id = id; manuals.push(doc);
+        await audit('manual-add', 'マニュアルを追加: ' + title);
+      }
+      closeModal(); toast('保存しました'); drawDeptBody(dept);
+    }catch(e){ err.textContent = '保存に失敗しました'; }
+  };
+}
+function openTemplate(id, dept){
+  const t = templates.find(x => x._id === id); if(!t) return;
+  const lineUrl = 'https://line.me/R/msg/text/?' + encodeURIComponent(t.body || '');
+  let html = '<h3>' + esc(t.title) + '</h3>' +
+    '<p class="small muted">' + esc(t.category || 'その他') + '／' + esc(t.dept) + '／' + esc(t.authorName || '') + '／' + esc(fmtDate(t.updatedAt || t.createdAt)) + ' 更新' + (t.tags ? '／タグ： ' + esc(t.tags) : '') + '</p>' +
+    '<div class="tpl-full">' + esc(t.body || '') + '</div>' +
+    '<div style="display:flex;gap:8px"><button class="btn" id="tp-copy" style="flex:1">コピーする</button>' +
+    '<a class="btn sub" href="' + lineUrl + '" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;line-height:2.4">LINEへ移動</a></div>';
+  if(canEditManual(t.dept)) html += '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" id="tp-edit" style="flex:1">編集する</button><button class="btn danger" id="tp-del" style="flex:1">削除する</button></div>';
+  openModal(html, {kb:true});
+  $('#tp-copy').onclick = () => copyText(t.body || '');
+  const eb = $('#tp-edit'); if(eb) eb.onclick = () => openTemplateForm(dept, t);
+  const db = $('#tp-del'); if(db) db.onclick = async () => { if(!(await askConfirm('このテンプレートを削除しますか？'))) return; try{ await fsDelete('templates/' + id); templates = templates.filter(x => x._id !== id); await audit('template-delete', 'テンプレートを削除: ' + t.title); closeModal(); toast('削除しました'); drawDeptBody(dept); }catch(e){ toast('削除に失敗しました'); } };
+}
+function openTemplateForm(dept, existing){
+  const t = existing || { title: '', dept, category: '早めに出す情報', order: 0, tags: '', body: '' };
+  openModal('<h3>' + (existing ? 'テンプレートを編集' : 'テンプレートを追加') + '</h3>' +
+    '<div class="field"><label>題名</label><input type="text" id="tf-title" value="' + esc(t.title) + '"></div>' +
+    '<div class="field"><label>用途区分</label><select id="tf-cat">' + TPL_CATS.map(c => '<option ' + (t.category === c ? 'selected' : '') + ' value="' + c + '">' + c + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label>分類（課）</label><select id="tf-dept">' + manualDeptOptions(t.dept, dept) + '</select></div>' +
+    '<div class="field"><label>掲載順（同じ用途区分の中で、数字が小さい順に並びます）</label><input type="number" id="tf-order" value="' + (t.order || 0) + '"></div>' +
+    '<div class="field"><label>タグ（検索用・任意）</label><input type="text" id="tf-tags" value="' + esc(t.tags || '') + '" placeholder="例：地震 速報"></div>' +
+    '<div class="field"><label>本文</label><textarea id="tf-body" rows="10" style="font-family:ui-monospace,Menlo,monospace">' + esc(t.body || '') + '</textarea><p class="small muted" style="margin-top:4px">改行・配置は、コピーしたときにそのまま保持されます。</p></div>' +
+    '<p class="err-msg" id="tf-err"></p>' +
+    '<button class="btn" id="tf-save">保存する</button>', {kb:true});
+  $('#tf-save').onclick = async () => {
+    const title = $('#tf-title').value.trim();
+    const err = $('#tf-err');
+    if(!title){ err.textContent = '題名を入力してください'; return; }
+    const data = { title, category: $('#tf-cat').value, dept: $('#tf-dept').value, order: parseInt($('#tf-order').value, 10) || 0, tags: $('#tf-tags').value.trim(), body: $('#tf-body').value, updatedAt: Date.now() };
+    try{
+      if(existing){
+        await fsUpdate('templates/' + existing._id, data);
+        Object.assign(existing, data);
+        await audit('template-edit', 'テンプレートを編集: ' + title);
+      }else{
+        const id = genId('tp');
+        const doc = Object.assign({}, data, { authorId: me.loginId, authorName: me.name, createdAt: Date.now() });
+        await fsCreate('templates', id, doc); doc._id = id; templates.push(doc);
+        await audit('template-add', 'テンプレートを追加: ' + title);
+      }
+      closeModal(); toast('保存しました'); drawDeptBody(dept);
+    }catch(e){ err.textContent = '保存に失敗しました'; }
+  };
+}
+
+function openDeptTabSettings(dept){
+  const hidden = deptHiddenTabs(dept);
+  const targets = DEPT_TABS.filter(t => !['intro', 'members'].includes(t.id));
+  openModal('<h3>表示するタブの設定（' + esc(dept) + '）</h3>' +
+    '<p class="small muted">紹介と名簿は常に表示されます。不要なタブはオフにできます。</p>' +
+    targets.map(t => '<label class="check-row"><input type="checkbox" data-ts-tab="' + t.id + '" ' + (hidden.includes(t.id) ? '' : 'checked') + '><span>' + t.label + '</span></label>').join('') +
+    '<button class="btn" id="ts-save" style="margin-top:12px">保存する</button>');
+  $('#ts-save').onclick = async () => {
+    const newHidden = targets.filter(t => { const c = document.querySelector('[data-ts-tab="' + t.id + '"]'); return c && !c.checked; }).map(t => t.id);
+    const doc = Object.assign({}, deptInfo[dept] || {}, { dept, hiddenTabs: newHidden, updatedAt: Date.now() });
+    try{ await fsSet('deptPages/' + deptDocId(dept), doc); deptInfo[dept] = doc; await audit('dept-tabset', dept + 'の表示タブを変更'); closeModal(); toast('保存しました'); renderDeptPage($('#page-root')); }catch(e){ toast('保存に失敗しました'); }
+  };
+}
+function openDeptIntroEditor(dept){
+  const intro = (deptInfo[dept] && deptInfo[dept].intro) || '';
+  openModal('<h3>紹介文の編集（' + esc(dept) + '）</h3>' +
+    '<div class="field"><label>役割・業務内容・ルールなど</label><textarea id="di-text" rows="9">' + esc(intro) + '</textarea></div>' +
+    '<button class="btn" id="di-save">保存する</button>', {kb:true});
+  $('#di-save').onclick = async () => {
+    const doc = Object.assign({}, deptInfo[dept] || {}, { dept, intro: $('#di-text').value, updatedAt: Date.now(), updatedBy: me.name });
+    try{ await fsSet('deptPages/' + deptDocId(dept), doc); deptInfo[dept] = doc; await audit('dept-intro', dept + 'の紹介文を編集'); closeModal(); toast('保存しました'); drawDeptBody(dept); }catch(e){ toast('保存に失敗しました'); }
+  };
+}
+function openScheduleForm(dept){
+  openModal('<h3>予定を追加（' + esc(dept) + '）</h3>' +
+    '<div class="field"><label>タイトル</label><input type="text" id="dsf-title"></div>' +
+    '<div class="field"><label>開始日時</label><input type="datetime-local" id="dsf-start"></div>' +
+    '<div class="field"><label>終了日時（任意）</label><input type="datetime-local" id="dsf-end"></div>' +
+    '<div class="field"><label>内容</label><textarea id="dsf-body" rows="5"></textarea></div>' +
+    '<p class="err-msg" id="dsf-err"></p>' +
+    '<button class="btn" id="dsf-save">追加する</button>', {kb:true});
+  $('#dsf-save').onclick = async () => {
+    const title = $('#dsf-title').value.trim(), sVal = $('#dsf-start').value, eVal = $('#dsf-end').value;
+    const err = $('#dsf-err');
+    if(!title || !sVal){ err.textContent = 'タイトルと開始日時を入れてください'; return; }
+    const doc = { dept, title, startAt: new Date(sVal).getTime(), endAt: eVal ? new Date(eVal).getTime() : 0, body: $('#dsf-body').value.trim(), authorId: me.loginId, authorName: me.name, createdAt: Date.now() };
+    try{ const id = genId('ds'); await fsCreate('deptSchedules', id, doc); doc._id = id; deptSchedules.push(doc); await audit('dept-schedule', dept + 'の予定を追加: ' + title); closeModal(); toast('追加しました'); drawDeptBody(dept); }catch(e){ err.textContent = '追加に失敗しました'; }
+  };
+}
+function openScheduleDetail(id, dept){
+  const s = deptSchedules.find(x => x._id === id); if(!s) return;
+  let html = '<h3>' + esc(s.title) + '</h3>' +
+    '<p class="small muted">' + esc(fmtDT(s.startAt)) + (s.endAt ? ' 〜 ' + esc(fmtDT(s.endAt)) : '') + '<br>登録： ' + esc(s.authorName || '') + '</p>' +
+    '<p style="white-space:pre-wrap">' + esc(s.body || '') + '</p>';
+  if(s.authorId === me.loginId || canEditDept(dept)) html += '<hr class="hr"><button class="btn danger" id="ds-del">この予定を削除する</button>';
+  openModal(html);
+  const del = $('#ds-del'); if(del) del.onclick = async () => { if(!(await askConfirm('この予定を削除しますか？'))) return; try{ await fsDelete('deptSchedules/' + id); deptSchedules = deptSchedules.filter(x => x._id !== id); await audit('dept-schedule-delete', dept + 'の予定を削除: ' + s.title); closeModal(); toast('削除しました'); drawDeptBody(dept); }catch(e){ toast('削除に失敗しました'); } };
+}
+function openTaskForm(dept){
+  const inDept = members.filter(m => (m.affiliations || []).some(a => a.dept === dept));
+  openModal('<h3>タスクを追加（' + esc(dept) + '）</h3>' +
+    '<div class="field"><label>タイトル</label><input type="text" id="dtf-title"></div>' +
+    '<div class="field"><label>内容</label><textarea id="dtf-body" rows="5"></textarea></div>' +
+    '<div class="field"><label>期限（任意）</label><input type="date" id="dtf-due"></div>' +
+    '<div class="field"><label>担当者</label>' + (inDept.map(m => '<label class="check-row"><input type="checkbox" data-dtf-asn="' + esc(m.loginId) + '"><span>' + esc(m.name) + '</span></label>').join('') || '<p class="small muted">この課のメンバーがいません</p>') + '</div>' +
+    '<p class="err-msg" id="dtf-err"></p>' +
+    '<button class="btn" id="dtf-save">追加する</button>', {kb:true});
+  $('#dtf-save').onclick = async () => {
+    const title = $('#dtf-title').value.trim();
+    const err = $('#dtf-err');
+    if(!title){ err.textContent = 'タイトルを入れてください'; return; }
+    const dueVal = $('#dtf-due').value;
+    const doc = { dept, title, body: $('#dtf-body').value.trim(), assigneeIds: [...document.querySelectorAll('[data-dtf-asn]:checked')].map(x => x.dataset.dtfAsn), dueAt: dueVal ? new Date(dueVal + 'T23:59:59').getTime() : 0, status: '未着手', authorId: me.loginId, authorName: me.name, createdAt: Date.now(), updatedAt: Date.now() };
+    try{ const id = genId('tk'); await fsCreate('deptTasks', id, doc); doc._id = id; deptTasks.push(doc); await audit('dept-task', dept + 'のタスクを追加: ' + title); closeModal(); toast('追加しました'); drawDeptBody(dept); }catch(e){ err.textContent = '追加に失敗しました'; }
+  };
+}
+function openTaskDetail(id, dept){
+  const t = deptTasks.find(x => x._id === id); if(!t) return;
+  const canTouch = canEditDept(dept) || (t.assigneeIds || []).includes(me.loginId);
+  let html = '<h3>' + esc(t.title) + '</h3>' +
+    '<p class="small muted">担当： ' + esc((t.assigneeIds || []).map(memberName).filter(Boolean).join('、') || 'なし') + (t.dueAt ? '<br>期限： ' + esc(fmtDate(t.dueAt)) : '') + '<br>登録： ' + esc(t.authorName || '') + '</p>' +
+    '<p style="white-space:pre-wrap">' + esc(t.body || '') + '</p><hr class="hr">' +
+    '<div class="field"><label>状態</label><div class="seg" id="dt-status">' + ['未着手', '進行中', '完了'].map(s => '<button data-st2="' + s + '" class="' + ((t.status || '未着手') === s ? 'on' : '') + '">' + s + '</button>').join('') + '</div></div>';
+  if(t.authorId === me.loginId || canEditDept(dept)) html += '<hr class="hr"><button class="btn danger" id="dt-del">このタスクを削除する</button>';
+  openModal(html);
+  document.querySelectorAll('#dt-status button').forEach(b => { b.onclick = async () => {
+    if(!canTouch){ toast('状態を変更できるのは担当者と責任者です'); return; }
+    try{ await fsUpdate('deptTasks/' + id, { status: b.dataset.st2, updatedAt: Date.now() }); t.status = b.dataset.st2; t.updatedAt = Date.now(); await audit('dept-task-status', dept + 'のタスクの状態を「' + b.dataset.st2 + '」に変更: ' + t.title); openTaskDetail(id, dept); drawDeptBody(dept); }catch(e){ toast('保存に失敗しました'); }
+  }; });
+  const del = $('#dt-del'); if(del) del.onclick = async () => { if(!(await askConfirm('このタスクを削除しますか？'))) return; try{ await fsDelete('deptTasks/' + id); deptTasks = deptTasks.filter(x => x._id !== id); await audit('dept-task-delete', dept + 'のタスクを削除: ' + t.title); closeModal(); toast('削除しました'); drawDeptBody(dept); }catch(e){ toast('削除に失敗しました'); } };
+}
+function openHandoverForm(dept){
+  openModal('<h3>引き継ぎを書く（' + esc(dept) + '）</h3>' +
+    '<div class="field"><label>タイトル</label><input type="text" id="dhf-title"></div>' +
+    '<div class="field"><label>内容</label><textarea id="dhf-body" rows="7"></textarea></div>' +
+    '<p class="err-msg" id="dhf-err"></p>' +
+    '<button class="btn" id="dhf-save">保存する</button>', {kb:true});
+  $('#dhf-save').onclick = async () => {
+    const title = $('#dhf-title').value.trim(), text = $('#dhf-body').value.trim();
+    const err = $('#dhf-err');
+    if(!title || !text){ err.textContent = 'タイトルと内容を入力してください'; return; }
+    const doc = { dept, title, body: text, authorId: me.loginId, authorName: me.name, createdAt: Date.now(), updatedAt: Date.now() };
+    try{ const id = genId('dh'); await fsCreate('deptHandovers', id, doc); doc._id = id; deptHandovers.push(doc); await audit('dept-handover', dept + 'の引き継ぎを追加: ' + title); closeModal(); toast('保存しました'); drawDeptBody(dept); }catch(e){ err.textContent = '保存に失敗しました'; }
+  };
+}
+function openHandoverDetail(id, dept){
+  const h = deptHandovers.find(x => x._id === id); if(!h) return;
+  let html = '<h3>' + esc(h.title) + '</h3>' +
+    '<p class="small muted">' + esc(h.authorName || '') + '／' + esc(fmtDate(h.createdAt)) + '</p>' +
+    '<p style="white-space:pre-wrap">' + esc(h.body) + '</p>';
+  if(h.authorId === me.loginId || me.role === 'representative') html += '<hr class="hr"><button class="btn danger" id="dh-del">この引き継ぎを削除する</button>';
+  openModal(html);
+  const del = $('#dh-del'); if(del) del.onclick = async () => { if(!(await askConfirm('この引き継ぎを削除しますか？'))) return; try{ await fsDelete('deptHandovers/' + id); deptHandovers = deptHandovers.filter(x => x._id !== id); closeModal(); toast('削除しました'); drawDeptBody(dept); }catch(e){ toast('削除に失敗しました'); } };
+}
+function openBoardForm(dept){
+  openModal('<h3>課題・連絡を投稿（' + esc(dept) + '）</h3>' +
+    '<div class="field"><label>タイトル</label><input type="text" id="dbf-title"></div>' +
+    '<div class="field"><label>内容</label><textarea id="dbf-body" rows="6"></textarea></div>' +
+    '<p class="err-msg" id="dbf-err"></p>' +
+    '<button class="btn" id="dbf-save">投稿する</button>', {kb:true});
+  $('#dbf-save').onclick = async () => {
+    const title = $('#dbf-title').value.trim(), text = $('#dbf-body').value.trim();
+    const err = $('#dbf-err');
+    if(!title || !text){ err.textContent = 'タイトルと内容を入力してください'; return; }
+    const doc = { dept, title, body: text, authorId: me.loginId, authorName: me.name, comments: [], createdAt: Date.now(), updatedAt: Date.now() };
+    try{ const id = genId('db'); await fsCreate('deptBoards', id, doc); doc._id = id; deptBoards.push(doc); await audit('dept-board', dept + 'の課題・連絡を投稿: ' + title); closeModal(); toast('投稿しました'); drawDeptBody(dept); }catch(e){ err.textContent = '投稿に失敗しました'; }
+  };
+}
+function openBoardDetail(id, dept){
+  const x = deptBoards.find(v => v._id === id); if(!x) return;
+  const cmts = (x.comments || []).map(c => '<div class="list-row"><span class="grow"><b>' + esc(c.byName) + '</b> <span class="small muted">' + esc(fmtDate(c.at)) + '</span><br><span style="white-space:pre-wrap">' + esc(c.text) + '</span></span></div>').join('');
+  let html = '<h3>' + esc(x.title) + '</h3>' +
+    '<p class="small muted">' + esc(x.authorName || '') + '／' + esc(fmtDate(x.createdAt)) + '</p>' +
+    '<p style="white-space:pre-wrap">' + esc(x.body) + '</p><hr class="hr">' +
+    '<h3 style="font-size:.95rem">コメント</h3>' + (cmts || '<p class="muted small">コメントはまだありません。</p>');
+  if(isDeptMember(dept) || canEditDept(dept)) html += '<div class="field" style="margin-top:10px"><textarea id="db-cmt" rows="3" placeholder="コメントを書く"></textarea></div><button class="btn sub" id="db-cmt-save">コメントする</button>';
+  if(x.authorId === me.loginId || me.role === 'representative') html += '<hr class="hr"><button class="btn danger" id="db-del">この投稿を削除する</button>';
+  openModal(html, {kb:true});
+  const cs = $('#db-cmt-save'); if(cs) cs.onclick = async () => {
+    const t = $('#db-cmt').value.trim(); if(!t) return;
+    const comments = [...(x.comments || []), { byId: me.loginId, byName: me.name, text: t, at: Date.now() }];
+    try{ await fsUpdate('deptBoards/' + id, { comments, updatedAt: Date.now() }); x.comments = comments; x.updatedAt = Date.now(); openBoardDetail(id, dept); drawDeptBody(dept); }catch(e){ toast('送信に失敗しました'); }
+  };
+  const del = $('#db-del'); if(del) del.onclick = async () => { if(!(await askConfirm('この投稿を削除しますか？'))) return; try{ await fsDelete('deptBoards/' + id); deptBoards = deptBoards.filter(v => v._id !== id); closeModal(); toast('削除しました'); drawDeptBody(dept); }catch(e){ toast('削除に失敗しました'); } };
+}
+
+/* ---------- マイページ ---------- */
+function renderMyPage(root){
+  const m = me;
+  const st = m.status || 'active';
+  root.innerHTML =
+    '<section class="blk"><h2>マイ情報</h2>' +
+    '<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">' + avaHtml(m, 'width:52px;height:52px;font-size:1.3rem;') +
+    '<div><b style="font-size:1.1rem">'+esc(m.name)+'</b> '+roleChip(m)+'<br><span class="small muted">'+esc(affilText(m))+'</span></div></div>' +
+    '<div class="kv"><span class="k">活動時間</span><span class="v">'+esc(activityHoursText(m))+'</span></div>' +
+    '<div class="kv"><span class="k">自己紹介</span><span class="v" style="white-space:pre-wrap">'+esc(m.intro || '')+'</span></div>' +
+    '<div class="kv"><span class="k">年代</span><span class="v">' + esc(m.ageGroup || '未選択') + '</span></div>' +
+    '<div class="kv"><span class="k">出身地</span><span class="v">' + esc(m.prefecture || '未選択') + '</span></div>' +
+    '<button class="btn small sub" id="intro-edit" style="margin:6px 0 10px">プロフィールを変更する</button>' +
+    '<p class="small muted">名前・所属・アイコンなどの変更は代表が行います（プロフィールと活動時間は自分で変更できます）。</p></section>' +
+    '<section class="blk"><h2>活動状況・休止の予約</h2><p class="blk-note">自分の状況は自分で変更できます。先の日付の休止は「休止の予約」からあらかじめ登録でき、予約の時間になると自動で休止中になります。</p>' +
+    (myRestEnded() ? restEndedBoxHTML() : '') +
+    '<p>現在： <b>'+statusChip(m)+'</b></p>' +
+    (st==='resting' && m.statusUntil ? '<p class="small muted">終了予定： '+(m.statusNote ? esc(m.statusNote)+'（'+esc(fmtDT(m.statusUntil))+'ごろ）' : esc(fmtDT(m.statusUntil)))+'</p>' : '') +
+    '<div class="seg" id="st-seg">' +
+      '<button data-st="active" class="'+(['active','resumed','out'].includes(effStatus(m))?'on':'')+'">活動中にする</button>' +
+      '<button data-st="resting" class="'+((st==='resting' || ['resting','checking'].includes(effStatus(m)))?'on':'')+'">活動休止</button>' +
+    '</div>' +
+    '<div id="rest-form" class="'+(st==='resting'?'':'hidden')+'" style="margin-top:14px">' +
+      '<div class="field"><label>休止の理由</label><select id="rest-reason">' + REST_REASONS.map(r=>'<option '+(m.statusReason===r?'selected':'')+'>'+r+'</option>').join('') + '</select></div>' +
+      '<div class="field"><label>理由の公開範囲</label><select id="rest-vis"><option value="all" '+(m.statusReasonVis!=='rep'?'selected':'')+'>全員に表示</option><option value="rep" '+(m.statusReasonVis==='rep'?'selected':'')+'>代表のみ</option></select></div>' +
+      '<div class="field"><label>終了予定</label><div class="seg" id="rest-end-mode"><button data-em="dt" class="on">日時で指定</button><button data-em="days">おおよそ</button></div></div>' +
+      '<div class="field" id="rest-until-wrap"><label>終了予定（空欄なら未定）</label><input type="datetime-local" id="rest-until" value="'+(m.statusUntil ? new Date(m.statusUntil - new Date().getTimezoneOffset()*60000).toISOString().slice(0,16) : '')+'"></div>' +
+      '<div class="field hidden" id="rest-days-wrap"><label>何日以内に戻るか（おおよそ）</label><input type="number" id="rest-days" min="1" max="60" value="3"></div>' +
+      '<button class="btn" id="rest-save">休止を保存する</button>' +
+    '</div>' +
+    '<hr class="hr"><h3 style="font-size:.95rem;margin:0 0 8px">休止の予約</h3>' +
+    '<div id="my-resv">' +
+    (((m.reservations||[]).filter(r=>r.endAt > Date.now()).sort((a,b)=>a.startAt-b.startAt).map(r=>'<div class="list-row"><span class="grow"><b>'+esc(fmtDT(r.startAt))+' 〜 '+esc(fmtDT(r.endAt))+'</b><br><span class="small muted">'+esc(r.reason||'')+'</span></span><button class="btn small danger" data-resv-del="'+esc(r.id)+'">削除</button></div>').join('')) || '<p class="muted small">予約はありません。</p>') +
+    '</div>' +
+      '<div class="field"><label>開始日時</label><input type="datetime-local" id="res-start"></div>' +
+      '<div class="field"><label>終了日時</label><input type="datetime-local" id="res-end"></div>' +
+      '<div class="field"><label>理由</label><select id="res-reason">' + REST_REASONS.map(r=>'<option>'+r+'</option>').join('') + '</select></div>' +
+      '<div class="field"><label>理由の公開範囲</label><select id="res-vis"><option value="all">全員に表示</option><option value="rep">代表のみ</option></select></div>' +
+      '<p class="err-msg" id="res-err"></p>' +
+      '<button class="btn sub" id="res-add">予約を追加する</button></section>' +
+    '<section class="blk"><h2>新着連絡</h2>' +
+    (()=>{ const fresh = [
+        ...notices.filter(visibleToMe).map(n => ({ kind:'運営連絡', id:n._id, title:n.title, at:n.createdAt || 0, unread: n.authorId !== me.loginId && !((n.reads || {})[me.loginId]) })),
+        ...consults.filter(visibleToMe).map(c => ({ kind:'相談', id:c._id, title:c.title, at:c.createdAt || 0, unread:false }))
+      ].sort((a, b) => b.at - a.at);
+      if(!fresh.length) return '<p class="muted">新着連絡はありません。</p>';
+      const shown = myFreshAll ? fresh.slice(0, 10) : fresh.slice(0, 3);
+      return shown.map(f => '<button class="list-row pressable" data-fresh="' + f.kind + ':' + esc(f.id) + '">' + (f.unread ? '<span class="unread-dot"></span>' : '') + '<span class="grow"><b>' + esc(f.title) + '</b><br><span class="small muted">' + f.kind + '／' + esc(fmtDate(f.at)) + '</span></span></button>').join('') +
+        (fresh.length > 3 ? '<button class="btn small ghost" id="fresh-more" style="margin-top:8px">' + (myFreshAll ? '閉じる' : 'もっと見る') + '</button>' : '');
+    })() +
+    '</section>' +
+    '<section class="blk"><h2>今日やること</h2><p class="muted">タスク機能は第4段階で実装します。</p></section>' +
+    '<section class="blk"><h2>担当切り替え</h2><p class="blk-note">タップすると、その担当のページへ移動します。</p>' +
+    ((m.affiliations||[]).map((a,i)=>{ const key = a.dept+'|'+(a.team||''); const curKey = localSettings().currentAffil || ((m.affiliations||[])[0] ? (m.affiliations[0].dept+'|'+(m.affiliations[0].team||'')) : ''); return '<button class="list-row pressable" data-affil-go="'+i+'"><span class="dot" style="background:'+deptColor(a.dept)+'"></span><span class="grow"><b>'+esc(a.dept)+'</b>'+(a.team?' <span class="muted small">'+esc(a.team)+'</span>':'')+'</span>'+(curKey===key?'<span class="chip">選択中</span>':'')+'</button>'; }).join('') || '<p class="muted">所属がありません。</p>') +
+    '</section>' +
+    '<hr class="hr"><button class="btn ghost" id="logout-btn">ログアウト</button>';
+  document.querySelectorAll('#st-seg button').forEach(b=>{
+    b.onclick = async ()=>{
+      if(b.dataset.st === 'active'){
+        if((me.status||'active') === 'resting'){ await resumeMyActivity(); }
+        else if((me.status||'active') === 'resumed'){ await saveMyStatus({status:'active', resumedAt:0}); }
+        else if(effStatus(me) === 'resting'){ toast('いまは休止の予約の時間帯です。活動するには予約を削除してください'); }
+        else if(effStatus(me) === 'out'){ toast('いまは活動時間の時間外です'); }
+        else { toast('すでに活動中です'); }
+      }else{
+        document.querySelectorAll('#st-seg button').forEach(x=>x.classList.toggle('on', x===b));
+        $('#rest-form').classList.remove('hidden');
+        const rf = $('#rest-form'); if(rf && rf.scrollIntoView) rf.scrollIntoView({ behavior:'smooth', block:'center' });
+      }
+    };
+  });
+  let endMode = 'dt';
+  document.querySelectorAll('#rest-end-mode button').forEach(b=>{
+    b.onclick = ()=>{
+      endMode = b.dataset.em;
+      document.querySelectorAll('#rest-end-mode button').forEach(x=>x.classList.toggle('on', x===b));
+      $('#rest-until-wrap').classList.toggle('hidden', endMode !== 'dt');
+      $('#rest-days-wrap').classList.toggle('hidden', endMode !== 'days');
+    };
+  });
+  const rs = $('#rest-save');
+  if(rs) rs.onclick = async ()=>{
+    let until = 0, note = '';
+    if(endMode === 'days'){
+      const dnum = Math.max(1, Math.min(60, parseInt($('#rest-days').value, 10) || 3));
+      until = Date.now() + dnum * 86400000;
+      note = 'おおよそ' + dnum + '日以内';
+    }else{
+      const untilVal = $('#rest-until').value;
+      until = untilVal ? new Date(untilVal).getTime() : 0;
+    }
+    await saveMyStatus({
+      status:'resting',
+      statusReason: $('#rest-reason').value,
+      statusReasonVis: $('#rest-vis').value,
+      statusUntil: until,
+      statusNote: note,
+      resumedAt: 0
+    });
+  };
+  const rb2 = root.querySelector('.js-resume'); if(rb2) rb2.onclick = async ()=>{ await resumeMyActivity(); };
+  const eb2 = root.querySelector('.js-extend'); if(eb2) eb2.onclick = ()=>{ const f = $('#rest-form'); if(f){ f.classList.remove('hidden'); if(f.scrollIntoView) f.scrollIntoView({behavior:'smooth'}); } };
+  const ra = $('#res-add');
+  if(ra) ra.onclick = async ()=>{
+    const sVal = $('#res-start').value, eVal = $('#res-end').value;
+    const err = $('#res-err');
+    if(!sVal || !eVal){ err.textContent = '開始日時と終了日時を入れてください'; return; }
+    const s = new Date(sVal).getTime(), e = new Date(eVal).getTime();
+    if(!(e > s)){ err.textContent = '終了日時は開始日時より後にしてください'; return; }
+    const list = (me.reservations || []).filter(r=>r.endAt > Date.now());
+    list.push({ id: genId('r'), startAt: s, endAt: e, reason: $('#res-reason').value, reasonVis: $('#res-vis').value, createdAt: Date.now() });
+    await saveMyPatch({ reservations: list }, '休止の予約を追加');
+  };
+  document.querySelectorAll('[data-resv-del]').forEach(b=>{
+    b.onclick = async ()=>{
+      const list = (me.reservations || []).filter(r=>r.id !== b.dataset.resvDel);
+      await saveMyPatch({ reservations: list }, '休止の予約を削除');
+    };
+  });
+  document.querySelectorAll('[data-affil-go]').forEach(b=>{
+    b.onclick = ()=>{
+      const a = (me.affiliations || [])[parseInt(b.dataset.affilGo, 10)];
+      if(!a) return;
+      const s = localSettings(); s.currentAffil = a.dept + '|' + (a.team || ''); saveJSON('sn_local', s);
+      currentDept = { dept: a.dept, team: a.team || '' };
+      goPage('dept');
+    };
+  });
+  document.querySelectorAll('[data-fresh]').forEach(b => { b.onclick = () => {
+    const [kind, id] = b.dataset.fresh.split(':');
+    if(kind === '運営連絡'){ commsTab = 'notices'; goPage('comms'); setTimeout(() => openNotice(id), 60); }
+    else { commsTab = 'consults'; goPage('comms'); setTimeout(() => openConsult(id), 60); }
+  }; });
+  const fm = $('#fresh-more'); if(fm) fm.onclick = () => { myFreshAll = !myFreshAll; renderMyPage($('#page-root')); };
+  const ie = $('#intro-edit');
+  if(ie) ie.onclick = ()=>{
+    const ageOpts = '<option value="">未選択</option>' + AGE_GROUPS.map(a => '<option value="' + a + '"' + (m.ageGroup === a ? ' selected' : '') + '>' + a + '</option>').join('');
+    const prefOpts = '<option value="">未選択</option>' + PREFECTURES.map(p => '<option value="' + p + '"' + (m.prefecture === p ? ' selected' : '') + '>' + p + '</option>').join('');
+    openModal('<h3>プロフィールを変更</h3>' +
+      '<div class="field"><label>年代</label><select id="pf-age">' + ageOpts + '</select></div>' +
+      '<div class="field"><label>出身地（都道府県）</label><select id="pf-pref">' + prefOpts + '</select></div>' +
+      '<div class="field"><label>自己紹介</label><textarea id="intro-text" rows="5">' + esc(m.intro || '') + '</textarea></div>' +
+      '<p class="err-msg" id="intro-err"></p><button class="btn" id="intro-save">保存する</button>', {kb:true});
+    $('#intro-save').onclick = async ()=>{
+      const patch = { intro: $('#intro-text').value, ageGroup: $('#pf-age').value, prefecture: $('#pf-pref').value, updatedAt: Date.now() };
+      try{
+        await fsUpdate('members/' + me.loginId, patch);
+        Object.assign(me, patch);
+        const idx = members.findIndex(x => x.loginId === me.loginId);
+        if(idx >= 0) Object.assign(members[idx], patch);
+        await audit('intro', 'プロフィールを変更');
+        closeModal(); toast('保存しました'); renderMyPage($('#page-root'));
+      }catch(e){ const er = $('#intro-err'); if(er) er.textContent = '保存に失敗しました'; }
+    };
+  };
+  $('#logout-btn').onclick = doLogout;
+  helpify(root);
+}
+async function saveMyStatus(patch){
+  await saveMyPatch(patch, '活動状況を「' + (STATUSES[patch.status] || patch.status) + '」に変更');
+}
+async function saveMyPatch(patch, auditText){
+  patch.updatedAt = Date.now();
+  try{
+    await fsUpdate('members/' + me.loginId, patch);
+    Object.assign(me, patch);
+    const idx = members.findIndex(x => x.loginId === me.loginId);
+    if(idx >= 0) Object.assign(members[idx], patch);
+    if(auditText) await audit('status', auditText);
+    toast('保存しました');
+    goPage(currentPage);
+  }catch(e){ toast('保存に失敗しました'); }
+}
+/* ---------- 代表専用設定 ---------- */
+
+/* ================= 緊急モード ================= */
+const EMG_TYPES = [
+  { id:'quake', label:'大地震などによる緊急安全確保' },
+  { id:'tsunami', label:'津波警報以上' },
+  { id:'eruption', label:'大噴火' },
+  { id:'typhoon', label:'台風接近による暴風特別警報' },
+  { id:'rain', label:'大雨による大雨特別警報' },
+  { id:'snow', label:'大雪特別警報' },
+  { id:'safety', label:'緊急安全確保の全般' },
+  { id:'civil', label:'国民保護情報' }
+];
+function emgTypeLabel(id){ const t = EMG_TYPES.find(x => x.id === id); return t ? t.label : '緊急'; }
+function canToggleEmg(){ return me && (me.role === 'representative' || me.role === 'chief'); }
+function emgElapsedMin(){ return siteConfig.emergencyStartedAt ? Math.max(0, Math.floor((Date.now() - siteConfig.emergencyStartedAt) / 60000)) : 0; }
+function fmtElapsed(min){ if(min < 60) return min + '分'; const h = Math.floor(min / 60), m = min % 60; return h + '時間' + (m ? m + '分' : ''); }
+function emgTimeLabel(atMin){ if(!atMin) return '発災直後'; if(atMin < 60) return atMin + '分後'; const h = Math.floor(atMin / 60), m = atMin % 60; return h + '時間' + (m ? m + '分' : '') + '後'; }
+async function loadEmgPlans(){
+  try{ const docs = await fsList('emergencyPlans'); emgPlans = {}; docs.forEach(d => { emgPlans[d._id] = d.items || []; }); }catch(e){ emgPlans = {}; }
+  if(!templates.length){ try{ templates = await fsList('templates'); }catch(e){} }
+  emgPlansLoaded = true;
+}
+async function setEmergency(on, type){
+  const cfg = on ? { emergencyOn: true, emergencyType: type, emergencyStartedAt: Date.now(), emergencyBy: me.name }
+                 : { emergencyOn: false, emergencyType: '', emergencyStartedAt: 0, emergencyBy: '' };
+  await fsUpdate('meta/config', cfg);
+  Object.assign(siteConfig, cfg);
+  renderHeader();
+  await audit(on ? '緊急モードを開始' : '緊急モードを終了', on ? emgTypeLabel(type) : '');
+}
+function openEmgStart(){
+  openModal('<h3>🚨 緊急モード</h3>' +
+    '<p class="small">大きな災害が起きたときの運営モードです。開始すると、サイト全体が黒×赤の緊急デザインに切り替わり、ホームに災害の種類ごとの「やるべきこと」タイムラインが出ます。対応が終わったら、必ずこのボタンから終了してください。</p>' +
+    '<div class="field"><label>災害の種類</label>' + EMG_TYPES.map((t, i) => '<label class="check-row"><input type="radio" name="emg-type" value="' + t.id + '" ' + (i === 0 ? 'checked' : '') + '><span>' + esc(t.label) + '</span></label>').join('') + '</div>' +
+    '<button class="btn danger" id="emg-start-btn">開始する</button>');
+  $('#emg-start-btn').onclick = async () => {
+    const r = document.querySelector('input[name="emg-type"]:checked');
+    const type = r ? r.value : 'quake';
+    closeModal();
+    try{ await setEmergency(true, type); emgType = type; emgPreviewMin = null; goPage('home'); toast('緊急モードを開始しました'); }
+    catch(e){ toast('開始に失敗しました'); }
+  };
+}
+function openEmgStatus(){
+  openModal('<h3>🚨 緊急モード中</h3>' +
+    '<p class="small">種類：<b>' + esc(emgTypeLabel(siteConfig.emergencyType)) + '</b><br>開始：' + esc(fmtDT(siteConfig.emergencyStartedAt)) + '（' + esc(siteConfig.emergencyBy || '') + '）<br>発災から <b>' + esc(fmtElapsed(emgElapsedMin())) + '</b> 経過しています。</p>' +
+    '<button class="btn danger" id="emg-end-btn">緊急モードを終了する</button>');
+  $('#emg-end-btn').onclick = async () => {
+    if(!(await askConfirm('緊急モードを終了しますか？'))) return;
+    closeModal();
+    try{ await setEmergency(false, ''); emgPreviewMin = null; goPage('home'); toast('緊急モードを終了しました'); }
+    catch(e){ toast('終了に失敗しました'); }
+  };
+}
+function emgHomeHtml(){
+  if(!siteConfig.emergencyOn){
+    return '<section class="blk"><h2>緊急時の運営</h2><p class="blk-note">大きな災害が起きたときに、代表または総責任者が緊急モードを開始します。開始するとサイト全体が緊急用デザインに切り替わり、ホームに災害種別のタイムライン（時間ごとの「やるべきこと」）が出ます。</p>' +
+      '<p class="muted small">現在、緊急モードはオフです。開始は画面上の 🚨 ボタンから行います（代表・総責任者のみ）。</p>' +
+      (me.role === 'representative' ? '<div style="margin-top:12px"><div class="field"><label>時間予測を編集する災害の種類</label><select id="emg-prep-type">' + EMG_TYPES.map(t => '<option value="' + t.id + '">' + esc(t.label) + '</option>').join('') + '</select></div><button class="btn sub" id="emg-prep-edit">時間予測を編集する</button></div>' : '') +
+      '</section>';
+  }
+  if(emgType == null) emgType = siteConfig.emergencyType || 'safety';
+  const actives = members.filter(m => effStatus(m) === 'active');
+  const emgTpls = templates.filter(t => t.category === '緊急用');
+  return '<section class="blk"><div class="sec-head-row"><h2>⏱ やるべきこと（タイムライン）</h2>' +
+    (me.role === 'representative' ? '<button class="btn small sub" id="emg-edit">時間予測を編集</button>' : '') + '</div>' +
+    '<div id="emg-tl-body">' + emgTimelineHtml() + '</div>' +
+    '</section>' +
+    '<section class="blk"><h2>活動可能な人</h2>' + (actives.length ? actives.map(m => '<div class="list-row">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b><br><span class="small muted">' + esc(affilText(m)) + '</span></span>' + statusChip(m) + '</div>').join('') : '<p class="muted">いま活動中の人はいません。</p>') + '</section>' +
+    '<section class="blk"><h2>緊急用テンプレート</h2>' + (emgTpls.length ? emgTpls.map(t => '<button class="list-row pressable" data-emg-tpl="' + esc(t._id) + '"><span class="grow"><b>' + esc(t.title) + '</b><br><span class="small muted">' + esc(t.dept || '') + '</span></span></button>').join('') : '<p class="muted">緊急用のテンプレートはまだありません。各課のテンプレートに「緊急用」の用途で登録すると、ここに出ます。</p>') + '</section>';
+}
+function emgTimelineHtml(){
+  const type = emgType || siteConfig.emergencyType || 'safety';
+  const items = (emgPlans[type] || []).slice().sort((a, b) => (a.atMin || 0) - (b.atMin || 0));
+  const live = emgElapsedMin();
+  const T = emgPreviewMin != null ? emgPreviewMin : live;
+  const due = items.filter(i => (i.atMin || 0) <= T);
+  const upcoming = items.filter(i => (i.atMin || 0) > T);
+  const next = upcoming[0];
+  const tplName = id => { const t = templates.find(x => x._id === id); return t ? t.title : ''; };
+  const itemRow = (i, cls) => '<div class="' + cls + '"><b>' + esc(emgTimeLabel(i.atMin || 0)) + '</b>：' + esc(i.text || '') +
+    (i.templateId ? ' <button class="btn small sub" data-emg-usetpl="' + esc(i.templateId) + '">テンプレート：' + esc(tplName(i.templateId)) + '</button>' : '') + '</div>';
+  let h = '<div class="seg" style="flex-wrap:wrap;margin-bottom:10px">' + EMG_TYPES.map(t => '<button data-emgt="' + t.id + '" class="' + (type === t.id ? 'on' : '') + '">' + esc(t.label) + '</button>').join('') + '</div>';
+  h += '<p class="small">発災から <b>' + esc(fmtElapsed(live)) + '</b> 経過' + (emgPreviewMin != null ? '（プレビュー表示：' + esc(fmtElapsed(T)) + ' の時点）' : '') + '</p>';
+  h += '<div class="field"><label>前後の時間を確認する（スライダーを動かすと、その時点の「やるべきこと」が見られます）</label><input type="range" id="emg-scrub" min="0" max="720" step="10" value="' + Math.min(T, 720) + '"><div style="display:flex;justify-content:space-between" class="small muted"><span>発災直後</span><span id="emg-scrub-lab">' + esc(fmtElapsed(T)) + '</span><span>12時間後</span></div></div>';
+  if(emgPreviewMin != null) h += '<button class="btn small ghost" id="emg-live">現在の時間に戻す</button>';
+  if(!items.length) h += '<p class="muted">この種類の時間予測はまだ登録されていません。' + (me.role === 'representative' ? '「時間予測を編集」から登録できます。' : '') + '</p>';
+  if(due.length) h += '<h4 style="margin:12px 0 6px">今やること</h4>' + due.map(i => itemRow(i, 'emg-due')).join('');
+  if(next) h += '<h4 style="margin:12px 0 6px">この後</h4>' + itemRow(next, 'emg-next') + '<p class="small muted">（あと ' + esc(fmtElapsed((next.atMin || 0) - T)) + '）</p>' + upcoming.slice(1).map(i => itemRow(i, 'emg-later')).join('');
+  return h;
+}
+function bindEmgHome(){
+  const pe = $('#emg-prep-edit'); if(pe) pe.onclick = () => openEmgPlanEditor($('#emg-prep-type').value);
+  const ed = $('#emg-edit'); if(ed) ed.onclick = () => openEmgPlanEditor(emgType || siteConfig.emergencyType || 'safety');
+  const drawTl = () => { const b = $('#emg-tl-body'); if(b){ b.innerHTML = emgTimelineHtml(); bindEmgHome(); } };
+  document.querySelectorAll('[data-emgt]').forEach(b => { b.onclick = () => { emgType = b.dataset.emgt; drawTl(); }; });
+  const scr = $('#emg-scrub');
+  if(scr){
+    const applyScr = v => { emgPreviewMin = Math.max(0, Math.min(720, Math.round((v || 0) / 10) * 10)); scr.value = emgPreviewMin; const lab = $('#emg-scrub-lab'); if(lab) lab.textContent = fmtElapsed(emgPreviewMin); clearTimeout(scr._t); scr._t = setTimeout(drawTl, 250); };
+    scr.addEventListener('input', e => applyScr(parseInt(e.target.value, 10) || 0));
+    scr.addEventListener('pointerdown', e => { try{ scr.setPointerCapture(e.pointerId); }catch(err){} });
+    scr.addEventListener('pointermove', e => { if(!e.buttons) return; const r = scr.getBoundingClientRect(); if(r.width > 0) applyScr(((e.clientX - r.left) / r.width) * 720); });
+  }
+  const lv = $('#emg-live'); if(lv) lv.onclick = () => { emgPreviewMin = null; drawTl(); };
+  document.querySelectorAll('[data-emg-usetpl]').forEach(b => { b.onclick = () => { const t = templates.find(x => x._id === b.dataset.emgUsetpl); if(t) openTemplate(t._id, t.dept || '共通'); }; });
+  document.querySelectorAll('[data-emg-tpl]').forEach(b => { b.onclick = () => { const t = templates.find(x => x._id === b.dataset.emgTpl); if(t) openTemplate(t._id, t.dept || '共通'); }; });
+}
+function openEmgPlanEditor(type){
+  const items = (emgPlans[type] || []).slice().sort((a, b) => (a.atMin || 0) - (b.atMin || 0));
+  openModal('<h3>時間予測の編集</h3><p class="small muted">' + esc(emgTypeLabel(type)) + ' のときに、発災からの時間ごとにやるべきことです。</p>' +
+    (items.length ? items.map((i, ix) => '<div class="list-row"><span class="grow"><b>' + esc(emgTimeLabel(i.atMin || 0)) + '</b><br><span class="small">' + esc(i.text || '') + '</span></span><button class="btn small sub" data-emgi-edit="' + ix + '">編集</button><button class="btn small danger" data-emgi-del="' + ix + '">削除</button></div>').join('') : '<p class="muted">まだ登録がありません。</p>') +
+    '<button class="btn" id="emgi-new" style="margin-top:10px">＋ やるべきことを追加する</button>');
+  const sorted = items;
+  document.querySelectorAll('[data-emgi-edit]').forEach(b => { b.onclick = () => openEmgItemForm(type, sorted[parseInt(b.dataset.emgiEdit, 10)]); });
+  document.querySelectorAll('[data-emgi-del]').forEach(b => { b.onclick = async () => {
+    if(!(await askConfirm('この項目を削除しますか？'))) return;
+    const target = sorted[parseInt(b.dataset.emgiDel, 10)];
+    const nextItems = (emgPlans[type] || []).filter(x => x !== target);
+    try{ await fsUpdate('emergencyPlans/' + type, { items: nextItems }); emgPlans[type] = nextItems; await audit('緊急時間予測を削除', emgTypeLabel(type) + '／' + emgTimeLabel(target.atMin || 0)); openEmgPlanEditor(type); if(currentPage === 'home') goPage('home'); }
+    catch(e){ toast('削除に失敗しました'); }
+  }; });
+  $('#emgi-new').onclick = () => openEmgItemForm(type, null);
+}
+function openEmgItemForm(type, existing){
+  const it = existing || { atMin: 0, text: '', templateId: '' };
+  openModal('<h3>' + (existing ? 'やるべきことを編集' : 'やるべきことを追加') + '</h3>' +
+    '<div class="field"><label>発災からの時間</label><div style="display:flex;gap:8px;align-items:center"><b id="emgif-at-label" style="flex:1">' + emgTimeLabel(it.atMin || 0) + '</b><button class="btn small sub" id="emgif-at-btn" type="button">時間を選ぶ</button></div>' +
+    '<div id="emgif-sheet" class="hidden" style="background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px">' +
+    '<div class="field"><label>時間：<b id="emgif-sh-h-lab">' + Math.floor((it.atMin || 0) / 60) + '時間</b></label><input type="range" id="emgif-sh-h" min="0" max="72" step="1" value="' + Math.floor((it.atMin || 0) / 60) + '"></div>' +
+    '<div class="field"><label>分：<b id="emgif-sh-m-lab">' + ((it.atMin || 0) % 60) + '分</b></label><input type="range" id="emgif-sh-m" min="0" max="59" step="5" value="' + ((it.atMin || 0) % 60) + '"></div>' +
+    '<button class="btn small" id="emgif-sh-ok" type="button">決定する</button></div></div>' +
+    '<div class="field"><label>やるべきこと</label><textarea id="emgif-text" rows="3" placeholder="例：◯◯情報を出す／この担当は待機">' + esc(it.text || '') + '</textarea></div>' +
+    '<div class="field"><label>使うテンプレート（任意）</label><select id="emgif-tpl"><option value="">なし</option>' + templates.map(t => '<option value="' + esc(t._id) + '" ' + (it.templateId === t._id ? 'selected' : '') + '>' + esc(t.title) + '（' + esc(t.category || '') + '／' + esc(t.dept || '') + '）</option>').join('') + '</select></div>' +
+    '<p class="err-msg" id="emgif-err"></p>' +
+    '<button class="btn" id="emgif-save">保存する</button>');
+  let emgifMin = it.atMin || 0;
+  const atBtn = $('#emgif-at-btn');
+  if(atBtn) atBtn.onclick = () => { $('#emgif-sheet').classList.toggle('hidden'); };
+  const shH = $('#emgif-sh-h'), shM = $('#emgif-sh-m');
+  const shUpd = () => { const h = parseInt(shH.value, 10) || 0, m = parseInt(shM.value, 10) || 0; emgifMin = h * 60 + m; $('#emgif-sh-h-lab').textContent = h + '時間'; $('#emgif-sh-m-lab').textContent = m + '分'; $('#emgif-at-label').textContent = emgTimeLabel(emgifMin); };
+  if(shH) shH.addEventListener('input', shUpd);
+  if(shM) shM.addEventListener('input', shUpd);
+  const shOk = $('#emgif-sh-ok'); if(shOk) shOk.onclick = () => { $('#emgif-sheet').classList.add('hidden'); };
+  $('#emgif-save').onclick = async () => {
+    const atMin = emgifMin;
+    const text = $('#emgif-text').value.trim();
+    if(!text){ $('#emgif-err').textContent = 'やるべきことを入れてください。'; return; }
+    const data = { atMin, text, templateId: $('#emgif-tpl').value || '' };
+    let nextItems = (emgPlans[type] || []).slice();
+    if(existing){ const ix = nextItems.indexOf(existing); if(ix >= 0) nextItems[ix] = data; } else nextItems.push(data);
+    nextItems.sort((a, b) => (a.atMin || 0) - (b.atMin || 0));
+    try{ await fsUpdate('emergencyPlans/' + type, { items: nextItems }); emgPlans[type] = nextItems; await audit(existing ? '緊急時間予測を編集' : '緊急時間予測を追加', emgTypeLabel(type) + '／' + emgTimeLabel(atMin) + '：' + text); openEmgPlanEditor(type); if(currentPage === 'home') goPage('home'); toast('保存しました'); }
+    catch(e){ $('#emgif-err').textContent = '保存に失敗しました。'; }
+  };
+}
+
+/* ================= 切符記録 ================= */
+const TK_STAGES = [
+  { id:'notice', label:'注意', cls:'tk-notice' },
+  { id:'warning', label:'警告', cls:'tk-warning' },
+  { id:'ban', label:'強制退会', cls:'tk-ban' }
+];
+function tkStageOf(id){ return TK_STAGES.find(s => s.id === id) || TK_STAGES[0]; }
+function ticketAccess(){
+  if(!me) return 'none';
+  if(me.role === 'representative') return 'edit';
+  if(me.ticketAccess) return me.ticketAccess;
+  return (me.role === 'chief' || me.role === 'leader') ? 'edit' : 'none';
+}
+function tkPermLabel(m){
+  const v = m.ticketAccess || ((m.role === 'chief' || m.role === 'leader') ? 'edit' : 'none');
+  return v === 'edit' ? '編集できる' : v === 'view' ? '見るだけ' : '見られない';
+}
+function personTickets(name){
+  const nm = String(name || '').trim(); if(!nm) return [];
+  const splitA = s => String(s || '').split(/[、,・\s]+/).filter(Boolean);
+  return tickets.filter(t => t.name === nm || splitA(t.aliases).includes(nm));
+}
+function nextStageHint(list){
+  if(!list.length) return 'まだ記録がありません（次回は注意から）';
+  if(list.some(t => t.stage === 'ban')) return '強制退会の記録があります';
+  if(list.some(t => t.stage === 'warning') || list.length >= 2) return '次回は強制退会の目安です（基本は3回目で強制退会）';
+  return '次回は警告の目安です';
+}
+async function renderTicketsPage(root){
+  const acc = ticketAccess();
+  if(acc === 'none'){
+    root.innerHTML = '<section class="blk"><h2>🎫切符記録</h2><p>担当のみ閲覧可能です。</p><p class="small muted">切符記録は、権限を持つ担当だけが見られる場所です。必要な場合は代表に相談してください。</p></section>';
+    helpify(root); return;
+  }
+  root.innerHTML = '<section class="blk"><div class="sec-head-row"><h2>🎫切符記録</h2>' + (acc === 'edit' ? '<button class="btn small sub" id="tk-new">＋ 記録</button>' : '') + '</div>' +
+    '<p class="blk-note">オープンチャットでの違反対応の記録です。新しい順（記録した順）に並びます。新しい切符を記録するときは、名前を入れると過去の記録と「次回の目安」が出ます。段階は注意（黄）→警告（赤）→強制退会（紫）で、基本は3回目で強制退会です。</p>' +
+    '<button class="btn sub" id="tk-filter" style="width:100%">🔍 条件検索：' + esc(tkFilterSummary()) + '</button>' +
+    '<div id="tk-list" style="margin-top:12px"><p class="muted small">読み込み中…</p></div></section>' +
+    '<section class="blk"><h2>関連マニュアル・テンプレート</h2><p class="blk-note">タグに「切符」と付いたマニュアル・テンプレートがここに出ます。</p><div id="tk-related"><p class="muted small">読み込み中…</p></div></section>';
+  helpify(root);
+  const nb = $('#tk-new'); if(nb) nb.onclick = () => openTicketForm(null);
+  const fb = $('#tk-filter'); if(fb) fb.onclick = () => openTicketFilter();
+  try{ tickets = await fsList('tickets'); }catch(e){ tickets = []; }
+  drawTicketList();
+  try{
+    if(!manuals.length){ try{ manuals = await fsList('manuals'); }catch(e){} }
+    if(!templates.length){ try{ templates = await fsList('templates'); }catch(e){} }
+    const rel = x => (x.tags || []).some(t => String(t).includes('切符')) || String(x.title || '').includes('切符');
+    const rm = manuals.filter(rel), rt = templates.filter(rel);
+    const relBox = $('#tk-related'); if(!relBox) return;
+    relBox.innerHTML = (rm.length || rt.length) ?
+      rm.map(x => '<button class="list-row pressable" data-rm="' + esc(x._id) + '"><span class="grow"><b>📖 ' + esc(x.title) + '</b><br><span class="small muted">マニュアル／' + esc(x.dept || '共通') + '</span></span></button>').join('') +
+      rt.map(x => '<button class="list-row pressable" data-rt="' + esc(x._id) + '"><span class="grow"><b>📄 ' + esc(x.title) + '</b><br><span class="small muted">テンプレート／' + esc(x.category || '') + '</span></span></button>').join('')
+      : '<p class="muted small">まだありません。マニュアルやテンプレートに「切符」のタグを付けると表示されます。</p>';
+    document.querySelectorAll('[data-rm]').forEach(b => { b.onclick = () => openManual(b.dataset.rm, '共通'); });
+    document.querySelectorAll('[data-rt]').forEach(b => { b.onclick = () => openTemplate(b.dataset.rt, '共通'); });
+  }catch(e){}
+}
+function tkFilterSummary(){
+  const s = tkStageF ? tkStageOf(tkStageF).label : '全て';
+  const p = tkPeriod ? ({ 7:'1週間以内', 14:'2週間以内', 30:'1か月以内', 90:'3か月以内' })[tkPeriod] : '全期間';
+  return (tkQuery.trim() ? '「' + tkQuery.trim() + '」・' : '') + s + '・' + p;
+}
+function openTicketFilter(){
+  let st = tkStageF, pd = tkPeriod;
+  openModal('<h3>条件検索</h3>' +
+    '<div class="field"><label>名前・別名</label><input type="text" id="tkq-q" value="' + esc(tkQuery) + '" placeholder="名前・別名で検索"></div>' +
+    '<div class="field"><label>段階</label><div class="seg" id="tkq-stage">' + [['','全て'],['notice','注意'],['warning','警告'],['ban','強制退会']].map(([v, l]) => '<button data-s="' + v + '" class="' + (st === v ? 'on' : '') + '">' + l + '</button>').join('') + '</div></div>' +
+    '<div class="field"><label>期間</label><div class="seg" id="tkq-period">' + [[0,'全期間'],[7,'1週間以内'],[14,'2週間以内'],[30,'1か月以内'],[90,'3か月以内']].map(([v, l]) => '<button data-p="' + v + '" class="' + (pd === v ? 'on' : '') + '">' + l + '</button>').join('') + '</div></div>' +
+    '<button class="btn" id="tkq-apply">この条件で見る</button>' +
+    '<button class="btn ghost" id="tkq-reset" style="margin-top:8px">条件をリセット（全て・全期間）</button>');
+  document.querySelectorAll('#tkq-stage button').forEach(b => { b.onclick = () => { st = b.dataset.s; document.querySelectorAll('#tkq-stage button').forEach(x => x.classList.toggle('on', x === b)); }; });
+  document.querySelectorAll('#tkq-period button').forEach(b => { b.onclick = () => { pd = parseInt(b.dataset.p, 10) || 0; document.querySelectorAll('#tkq-period button').forEach(x => x.classList.toggle('on', x === b)); }; });
+  const apply = () => { const fb2 = $('#tk-filter'); if(fb2) fb2.textContent = '🔍 条件検索：' + tkFilterSummary(); drawTicketList(); };
+  $('#tkq-apply').onclick = () => { tkQuery = $('#tkq-q').value; tkStageF = st; tkPeriod = pd; pagerState.tk = 1; closeModal(); apply(); };
+  $('#tkq-reset').onclick = () => { tkQuery = ''; tkStageF = ''; tkPeriod = 0; pagerState.tk = 1; closeModal(); apply(); };
+}
+function drawTicketList(){
+  const box = $('#tk-list'); if(!box) return;
+  const q = tkQuery.trim();
+  let list = tickets.slice().sort((a, b) => (b.createdAt || b.occurredAt || 0) - (a.createdAt || a.occurredAt || 0));
+  if(q) list = list.filter(t => (t.name || '').includes(q) || (t.aliases || '').includes(q));
+  if(tkStageF) list = list.filter(t => t.stage === tkStageF);
+  if(tkPeriod) list = list.filter(t => (t.occurredAt || 0) >= Date.now() - tkPeriod * 86400000);
+  box.innerHTML = list.length ? pageSlice('tk', list, 20).map(t => { const st = tkStageOf(t.stage); return '<button class="list-row pressable" data-tk="' + esc(t._id) + '"><span class="tk-chip ' + st.cls + '">' + st.label + '</span><span class="grow"><b>' + esc(t.name || '') + '</b><br><span class="small muted">' + esc(fmtDT(t.occurredAt)) + '／' + esc(String(t.violation || '').slice(0, 40)) + '</span></span></button>'; }).join('') + pagerHtml('tk', list.length, 20) : '<p class="muted">記録がありません。</p>';
+  document.querySelectorAll('[data-tk]').forEach(b => { b.onclick = () => openTicket(b.dataset.tk); });
+  bindPager(box, drawTicketList);
+}
+function openTicket(id){
+  const t = tickets.find(x => x._id === id); if(!t) return;
+  const st = tkStageOf(t.stage);
+  const acc = ticketAccess();
+  const hist = personTickets(t.name);
+  openModal('<h3><span class="tk-chip ' + st.cls + '">' + st.label + '</span> ' + esc(t.name || '') + '</h3>' +
+    (t.aliases ? '<p class="small muted">過去の別名：' + esc(t.aliases) + '</p>' : '') +
+    '<p class="small muted">' + esc(fmtDT(t.occurredAt)) + '／対応した管理人：' + esc(t.handlerName || '') + '</p>' +
+    '<h4>違反内容</h4><p style="white-space:pre-wrap">' + esc(t.violation || '') + '</p>' +
+    '<h4>対応内容</h4><p style="white-space:pre-wrap">' + esc(t.response || '') + '</p>' +
+    ((t.profileTags || []).length ? '<p>' + t.profileTags.map(x => '<span class="chip">' + esc(x) + '</span>').join(' ') + '</p>' : '') +
+    (t.memo ? '<h4>補足・申し送り</h4><p style="white-space:pre-wrap">' + esc(t.memo) + '</p>' : '') +
+    '<div class="small" style="background:#f4f6fb;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px">この人の記録は ' + hist.length + ' 件あります。<b>' + esc(nextStageHint(hist)) + '</b></div>' +
+    (acc === 'edit' ? '<hr class="hr"><button class="btn sub" id="tk-edit">編集する</button>' : '') +
+    (me.role === 'representative' ? '<button class="btn danger" id="tk-del" style="margin-top:8px">この記録を削除する</button>' : ''));
+  const eb = $('#tk-edit'); if(eb) eb.onclick = () => openTicketForm(t);
+  const db = $('#tk-del'); if(db) db.onclick = async () => {
+    if(!(await askConfirm('この切符記録を削除しますか？'))) return;
+    try{ await fsDelete('tickets/' + t._id); tickets = tickets.filter(x => x._id !== t._id); await audit('切符記録を削除', t.name + '／' + st.label); closeModal(); drawTicketList(); toast('削除しました'); }
+    catch(e){ toast('削除に失敗しました'); }
+  };
+}
+function openTicketForm(existing){
+  const t = existing || { name:'', aliases:'', stage:'notice', violation:'', response:'', memo:'', profileTags:[], occurredAt: Date.now() };
+  const tags = (siteConfig.ticketTags || []);
+  const localVal = ts => new Date((ts || Date.now()) - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  openModal('<h3>' + (existing ? '切符記録を編集' : '切符を記録する') + '</h3>' +
+    '<div class="field"><label>名前（オープンチャットの表示名）</label><input type="text" id="tkf-name" value="' + esc(t.name || '') + '" placeholder="表示名"></div>' +
+    '<div id="tkf-history"></div>' +
+    '<div class="field"><label>過去の別名・以前の名前（任意）</label><input type="text" id="tkf-aliases" value="' + esc(t.aliases || '') + '" placeholder="、で区切って入力"></div>' +
+    '<div class="field"><label>段階</label><select id="tkf-stage">' + TK_STAGES.map(s => '<option value="' + s.id + '" ' + (t.stage === s.id ? 'selected' : '') + '>' + s.label + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label>日時</label><input type="datetime-local" id="tkf-at" value="' + localVal(t.occurredAt) + '"></div>' +
+    '<div class="field"><label>違反内容（詳しく書いてください）</label><textarea id="tkf-violation" rows="4">' + esc(t.violation || '') + '</textarea></div>' +
+    '<div class="field"><label>対応内容</label><textarea id="tkf-response" rows="3">' + esc(t.response || '') + '</textarea></div>' +
+    (tags.length ? '<div class="field"><label>対象者のタグ（代表が用意したものから選択）</label>' + tags.map(x => '<label class="check-row"><input type="checkbox" data-tktag="' + esc(x) + '" ' + ((t.profileTags || []).includes(x) ? 'checked' : '') + '><span>' + esc(x) + '</span></label>').join('') + '</div>' : '') +
+    '<div class="field"><label>補足・申し送りメモ</label><textarea id="tkf-memo" rows="2">' + esc(t.memo || '') + '</textarea></div>' +
+    '<p class="err-msg" id="tkf-err"></p>' +
+    '<button class="btn" id="tkf-save">' + (existing ? '保存する' : '記録する') + '</button>');
+  const updHist = () => {
+    const nm = $('#tkf-name').value.trim();
+    const box = $('#tkf-history'); if(!box) return;
+    if(!nm){ box.innerHTML = ''; return; }
+    const hist = personTickets(nm).filter(x => !existing || x._id !== existing._id);
+    box.innerHTML = '<div class="small" style="background:#f4f6fb;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px">' +
+      (hist.length ? '過去の記録 ' + hist.length + ' 件：' + hist.map(h => esc(tkStageOf(h.stage).label) + '（' + esc(fmtDate(h.occurredAt)) + '）').join('、') + '<br><b>' + esc(nextStageHint(hist)) + '</b>' : 'この名前の過去の記録はありません。') + '</div>';
+  };
+  $('#tkf-name').addEventListener('input', updHist); updHist();
+  $('#tkf-save').onclick = async () => {
+    const name = $('#tkf-name').value.trim();
+    if(!name){ $('#tkf-err').textContent = '名前を入れてください。'; return; }
+    const data = { name, aliases: $('#tkf-aliases').value.trim(), stage: $('#tkf-stage').value,
+      occurredAt: new Date($('#tkf-at').value).getTime() || Date.now(),
+      violation: $('#tkf-violation').value, response: $('#tkf-response').value, memo: $('#tkf-memo').value,
+      profileTags: Array.from(document.querySelectorAll('[data-tktag]:checked')).map(x => x.dataset.tktag),
+      handlerName: me.name, updatedAt: Date.now() };
+    try{
+      if(existing){ await fsUpdate('tickets/' + existing._id, data); Object.assign(existing, data); await audit('切符記録を編集', name + '／' + tkStageOf(data.stage).label); }
+      else { data.authorId = me.loginId; data.createdAt = Date.now(); const id = genId('tk'); await fsCreate('tickets', id, data); tickets.unshift(Object.assign({ _id: id }, data)); await audit('切符を記録', name + '／' + tkStageOf(data.stage).label); }
+      closeModal(); drawTicketList(); toast('記録しました');
+    }catch(e){ $('#tkf-err').textContent = '保存に失敗しました。'; }
+  };
+}
+
+function renderAdminGate(root){
+  if(me.role !== 'representative'){ root.innerHTML = '<p class="muted">この画面は代表のみ利用できます。</p>'; return; }
+  if(adminUnlocked){ renderAdmin(root); return; }
+  root.innerHTML = '<section class="blk"><h2>代表専用設定</h2>' +
+    '<p class="blk-note">通常のログインとは別のパスワードで保護されています。</p>' +
+    '<div class="field"><label>代表専用パスワード</label><input type="password" id="gate-pass"></div>' +
+    '<p class="err-msg" id="gate-err"></p>' +
+    '<button class="btn" id="gate-btn">開く</button></section>';
+  $('#gate-btn').onclick = async ()=>{
+    try{
+      const g = await fsGet('meta/adminGate');
+      if(g && g.hash === hashPass($('#gate-pass').value)){ adminUnlocked = true; renderAdmin(root); }
+      else $('#gate-err').textContent = 'パスワードが違います';
+    }catch(e){ $('#gate-err').textContent = '確認に失敗しました'; }
+  };
+}
+function dashBuckets(items, days){
+  const out = [];
+  if(days <= 31){
+    for(let i = days - 1; i >= 0; i--){ const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); out.push({ start: d.getTime(), label: (d.getMonth() + 1) + '/' + d.getDate(), count: 0 }); }
+  }else if(days <= 180){
+    const n = Math.ceil(days / 7);
+    for(let i = n - 1; i >= 0; i--){ const d = new Date(Date.now() - i * 7 * 86400000); out.push({ start: Date.now() - (i + 1) * 7 * 86400000, label: (d.getMonth() + 1) + '/' + d.getDate() + 'の週', count: 0 }); }
+  }else{
+    for(let i = 11; i >= 0; i--){ const d = new Date(); d.setDate(1); d.setHours(0, 0, 0, 0); d.setMonth(d.getMonth() - i); out.push({ start: d.getTime(), label: (d.getMonth() + 1) + '月', count: 0 }); }
+  }
+  items.forEach(a => { for(let i = out.length - 1; i >= 0; i--){ if((a.at || 0) >= out[i].start){ out[i].count++; break; } } });
+  return out;
+}
+async function drawDashboard(){
+  const body = $('#dash-body'); if(!body) return;
+  let logs = [], ns = [], os = [], cs = [], rs = [];
+  try{ logs = await fsList('auditLog'); }catch(e){}
+  try{ ns = await fsList('notices'); }catch(e){}
+  try{ os = await fsList('opinions'); }catch(e){}
+  try{ cs = await fsList('consults'); }catch(e){}
+  try{ rs = await fsList('reports'); }catch(e){}
+  if(!$('#dash-body')) return;
+  const since = Date.now() - dashDays * 86400000;
+  const inP = ts => (ts || 0) >= since;
+  const ops = logs.filter(a => inP(a.at));
+  const activeUsers = members.filter(m => inP(m.lastActiveAt)).length;
+  const statusOps = ops.filter(a => a.action === 'status' && !String(a.detail || '').includes('予約')).length;
+  const resvOps = ops.filter(a => a.action === 'status' && String(a.detail || '').includes('予約')).length;
+  const cN = ns.filter(n => inP(n.createdAt)).length, cO = os.filter(o => inP(o.createdAt)).length, cC = cs.filter(c => inP(c.createdAt)).length, cR = rs.filter(r => inP(r.createdAt)).length;
+  const newMembers = members.filter(m => inP(m.createdAt)).length;
+  const buckets = dashBuckets(ops, dashDays);
+  const max = Math.max(1, ...buckets.map(b => b.count));
+  const bars = '<div class="dash-bars">' + buckets.map(b => '<div class="dash-bar" style="height:' + Math.max(4, Math.round(b.count / max * 64)) + 'px" title="' + esc(b.label) + '：' + b.count + '件"></div>').join('') + '</div>' +
+    '<div style="display:flex;justify-content:space-between" class="small muted"><span>' + esc(buckets[0].label) + '</span><span>' + esc(buckets[buckets.length - 1].label) + '</span></div>';
+  body.innerHTML =
+    '<div class="bento">' +
+    '<div class="bento-tile wide"><div class="small muted">活動した人数</div><div class="dash-num big">' + activeUsers + '人</div><div class="small muted">全メンバー ' + members.length + '人中</div></div>' +
+    '<div class="bento-tile alt"><div class="small muted">操作の回数</div><div class="dash-num">' + ops.length + '回</div><div class="small muted">編集履歴の記録数</div></div>' +
+    '<div class="bento-tile alt"><div class="small muted">投稿の数</div><div class="dash-num">' + (cN + cO + cC + cR) + '件</div><div class="small muted">連絡 ' + cN + '／意見 ' + cO + '／相談 ' + cC + '／通報 ' + cR + '</div></div>' +
+    '<div class="bento-tile wide"><div class="small muted">操作の回数の推移（' + (dashDays <= 31 ? '日別' : dashDays <= 180 ? '週別' : '月別') + '）</div>' + bars + '</div>' +
+    '<div class="bento-tile"><div class="small muted">活動状況の変更</div><div class="dash-num">' + statusOps + '回</div></div>' +
+    '<div class="bento-tile"><div class="small muted">休止の予約</div><div class="dash-num">' + resvOps + '件</div></div>' +
+    '<div class="bento-tile alt"><div class="small muted">新しく増えたメンバー</div><div class="dash-num">' + newMembers + '人</div><div class="small muted">期間内の登録</div></div>' +
+    '<div class="bento-tile alt"><div class="small muted">現在のメンバー数</div><div class="dash-num">' + members.length + '人</div><div class="small muted">無効化を除く</div></div>' +
+    '</div>';
+}
+async function renderAdmin(root){
+  root.innerHTML =
+    '<section class="blk"><h2>ダッシュボード</h2><p class="blk-note">みんながどれくらい使っているかの数字です。期間を切り替えて見られます。</p>' +
+    '<div class="seg" id="dash-period">' + [['1日',1],['7日',7],['1か月',30],['3か月',90],['6か月',180],['1年',365]].map(([l, d]) => '<button data-d="' + d + '" class="' + (dashDays === d ? 'on' : '') + '">' + l + '</button>').join('') + '</div>' +
+    '<div id="dash-body"><p class="muted small">読み込み中…</p></div></section>' +
+    '<section class="blk"><h2>メンバー管理</h2><p class="blk-note">アカウントの発行・プロフィール編集は代表のみ行えます。</p>' +
+    '<button class="btn" id="adm-add">＋ メンバーを追加（アカウント発行）</button>' +
+    '<div id="adm-members" style="margin-top:10px">' +
+    members.map(m=>'<div class="list-row">' + avaHtml(m) +
+      '<span class="grow"><b>'+esc(m.name)+'</b> '+roleChip(m)+'<br><span class="small muted">'+esc(affilText(m))+'</span></span>' +
+      '<button class="btn small sub" data-edit="'+esc(m.loginId)+'">編集</button></div>').join('') +
+    '</div></section>' +
+    '<section class="blk"><h2>活動状況の設定</h2><p class="blk-note">休止の終了予定を過ぎても本人が「再開／延長」を選ばない場合、何時間後に「状況確認中」へ切り替えるかを設定します。</p>' +
+    '<div class="field"><label>状況確認中への切替</label><select id="cfg-check-hours"><option value="24" ' + (siteConfig.checkTimeoutHours === 36 ? '' : 'selected') + '>24時間後</option><option value="36" ' + (siteConfig.checkTimeoutHours === 36 ? 'selected' : '') + '>36時間後</option></select></div>' +
+    '<button class="btn sub" id="cfg-save">設定を保存する</button></section>' +
+    '<section class="blk"><h2>端末ロックの解除</h2><p class="blk-note">パスワードを間違えてロックされた端末は、ここから解除できます。</p><div id="adm-locks"><p class="muted small">読み込み中…</p></div></section>' +
+    '<section class="blk"><h2>切符記録の権限</h2><p class="blk-note">切符記録を「編集できる／見るだけ／見られない」を設定します。代表・総責任者・担当責任者は最初から「編集できる」、管理人は最初は「見られない」です。メンバーにチェックを入れて、権限を選んで「反映する」を押すと、まとめて変更できます（すぐに反映されます）。</p>' +
+    '<div>' + members.filter(m => m.role !== 'representative').map(m => '<label class="check-row"><input type="checkbox" data-tkp="' + esc(m.loginId) + '"><span>' + esc(m.name) + '（現在：' + esc(tkPermLabel(m)) + '）</span></label>').join('') + '</div>' +
+    '<div class="seg" id="adm-tkperm-seg" style="margin:10px 0"><button data-v="edit">編集できる</button><button data-v="view" class="on">見るだけ</button><button data-v="none">見られない</button></div>' +
+    '<button class="btn sub" id="adm-tkperm-apply">チェックした人に反映する</button></section>' +
+    '<section class="blk"><h2>切符の対象者タグ</h2><p class="blk-note">切符を記録するときに付けられる、対象者の特徴タグです（例：常連／新規／再三の注意あり など）。ここで用意したものだけが選べます。</p>' +
+    '<div id="adm-tktags">' + ((siteConfig.ticketTags || []).length ? siteConfig.ticketTags.map(x => '<span class="chip">' + esc(x) + ' <a href="#" data-tktag-del="' + esc(x) + '" style="color:#c00;text-decoration:none">×</a></span>').join(' ') : '<span class="small muted">まだタグがありません。</span>') + '</div>' +
+    '<div class="field" style="margin-top:10px"><input type="text" id="adm-tktag-new" placeholder="新しいタグ"></div>' +
+    '<button class="btn sub" id="adm-tktag-add">タグを追加する</button></section>' +
+    '<section class="blk"><h2>編集履歴</h2><p class="blk-note">誰が・いつ・何をしたかの記録です。削除・変更はできません。</p><button class="btn small ghost" id="adm-audit-toggle" style="margin-bottom:8px">開く</button><div id="adm-audit" class="hidden"><p class="muted small">読み込み中…</p></div></section>' +
+    '<section class="blk"><h2>データ管理</h2><p class="blk-note">エクスポート／インポートは第8段階で本格実装します。現時点ではメンバー情報の書き出しのみ可能です。</p>' +
+    '<button class="btn ghost" id="adm-export">メンバー情報を書き出す（JSON）</button></section>';
+  $('#adm-add').onclick = ()=> openMemberEditor(null);
+  const cfgBtn = $('#cfg-save');
+  if(cfgBtn) cfgBtn.onclick = async ()=>{
+    const v = parseInt($('#cfg-check-hours').value, 10) || 24;
+    try{
+      await fsUpdate('meta/config', { checkTimeoutHours: v });
+      siteConfig.checkTimeoutHours = v;
+      await audit('config', '状況確認中への切替を' + v + '時間後に設定');
+      toast('保存しました');
+    }catch(e){ toast('保存に失敗しました'); }
+  };
+  document.querySelectorAll('#dash-period button').forEach(b => { b.onclick = () => { dashDays = parseInt(b.dataset.d, 10); document.querySelectorAll('#dash-period button').forEach(x => x.classList.toggle('on', x === b)); drawDashboard(); }; });
+  drawDashboard();
+  document.querySelectorAll('[data-edit]').forEach(b=>{ b.onclick = ()=> openMemberEditor(members.find(m=>m.loginId===b.dataset.edit)); });
+  // ロック一覧
+  try{
+    const locks = await fsList('deviceLocks');
+    const locked = locks.filter(l=>l.lockedAll || Object.values(l.fails||{}).some(v=>v>=10));
+    $('#adm-locks').innerHTML = locked.length ? locked.map(l=>
+      '<div class="list-row"><span class="grow"><b>'+esc(l._id)+'</b><br><span class="small muted">失敗合計 '+(l.totalFails||0)+' 回／対象名前 '+(l.namesTried||[]).length+' 件'+(l.lockedAll?'／端末ロック中':'')+'</span></span>' +
+      '<button class="btn small danger" data-unlock="'+esc(l._id)+'">解除する</button></div>').join('')
+      : '<p class="muted small">ロックされている端末はありません。</p>';
+    document.querySelectorAll('[data-unlock]').forEach(b=>{ b.onclick = async ()=>{
+      if(!(await askConfirm('この端末のロックを解除しますか？'))) return;
+      await fsDelete('deviceLocks/'+b.dataset.unlock);
+      await audit('unlock', '端末ロックを解除: '+b.dataset.unlock);
+      toast('解除しました'); renderAdmin($('#page-root'));
+    };});
+  }catch(e){ $('#adm-locks').innerHTML = '<p class="muted small">読み込めませんでした。</p>'; }
+  let tkPermVal = 'view';
+  document.querySelectorAll('#adm-tkperm-seg button').forEach(b => { b.onclick = () => { tkPermVal = b.dataset.v; document.querySelectorAll('#adm-tkperm-seg button').forEach(x => x.classList.toggle('on', x === b)); }; });
+  const tpa = $('#adm-tkperm-apply'); if(tpa) tpa.onclick = async () => {
+    const ids = Array.from(document.querySelectorAll('[data-tkp]:checked')).map(x => x.dataset.tkp);
+    if(!ids.length){ toast('メンバーを選んでください'); return; }
+    try{
+      for(const id of ids){ await fsUpdate('members/' + id, { ticketAccess: tkPermVal }); const mm = members.find(x => x.loginId === id); if(mm) mm.ticketAccess = tkPermVal; }
+      await audit('切符権限を変更', ids.length + '人に「' + tkPermVal + '」を設定');
+      toast('反映しました'); renderAdmin($('#page-root'));
+    }catch(e){ toast('反映に失敗しました'); }
+  };
+  const tta = $('#adm-tktag-add'); if(tta) tta.onclick = async () => {
+    const v = $('#adm-tktag-new').value.trim(); if(!v) return;
+    const tags = Array.from(new Set([].concat(siteConfig.ticketTags || [], [v])));
+    try{ await fsUpdate('meta/config', { ticketTags: tags }); siteConfig.ticketTags = tags; await audit('切符タグを追加', v); renderAdmin($('#page-root')); }
+    catch(e){ toast('追加に失敗しました'); }
+  };
+  document.querySelectorAll('[data-tktag-del]').forEach(a => { a.onclick = async (e) => {
+    e.preventDefault();
+    const tags = (siteConfig.ticketTags || []).filter(x => x !== a.dataset.tktagDel);
+    try{ await fsUpdate('meta/config', { ticketTags: tags }); siteConfig.ticketTags = tags; await audit('切符タグを削除', a.dataset.tktagDel); renderAdmin($('#page-root')); }
+    catch(err){ toast('削除に失敗しました'); }
+  }; });
+  const at2 = $('#adm-audit-toggle'); if(at2) at2.onclick = () => { const a = $('#adm-audit'); const opened = a.classList.toggle('hidden') === false; at2.textContent = opened ? '閉じる' : '開く'; };
+  helpify(root);
+  // 編集履歴
+  try{
+    const logs = await fsList('auditLog');
+    logs.sort((a,b)=>(b.at||0)-(a.at||0));
+    $('#adm-audit').innerHTML = logs.slice(0,100).map(l=>
+      '<div class="list-row"><span class="grow"><b>'+esc(l.actorName||'')+'</b> <span class="small">'+esc(l.action||'')+'</span><br>' +
+      '<span class="small muted">'+esc(fmtDT(l.at))+'／'+esc(l.detail||'')+'</span></span></div>').join('') || '<p class="muted small">履歴はまだありません。</p>';
+  }catch(e){ $('#adm-audit').innerHTML = '<p class="muted small">読み込めませんでした。</p>'; }
+  $('#adm-export').onclick = async ()=>{
+    const data = { exportedAt: new Date().toISOString(), members };
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'saigai-navi-members.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=> URL.revokeObjectURL(a.href), 4000);
+    toast('書き出しました');
+  };
+}
+
+/* メンバー編集モーダル（新規発行も兼ねる） */
+function openMemberEditor(m){
+  const isNew = !m;
+  m = m || { name:'', role:'member', iconColor:'#006CBA', activityHours:'', activitySchedule:{}, intro:'', affiliations:[{dept:'地震課', team:''}] };
+  const affilRows = (affs)=> affs.length ? affs.map((a,i)=>
+    '<div class="affil-row"><select data-affil-dept="'+i+'">' + DEPTS.map(d=>'<option '+(a.dept===d.name?'selected':'')+' value="'+esc(d.name)+'">'+esc(d.name)+'</option>').join('') + '</select>' +
+    '<input type="text" data-affil-team="'+i+'" placeholder="担当名（任意）" value="'+esc(a.team||'')+'">' +
+    '<button class="btn small ghost" data-affil-del="'+i+'">✕</button></div>').join('')
+    : '<p class="small muted" style="margin:2px 0 8px">所属なし（行がありません）</p>';
+  openModal('<h3>'+(isNew?'メンバーを追加':'メンバーを編集')+'</h3>' +
+    '<div class="field"><label>名前（表示名）</label><input type="text" id="me-name" value="'+esc(m.name)+'"></div>' +
+    '<div class="field"><label>役職</label><select id="me-role">' + Object.keys(ROLES).map(r=>'<option value="'+r+'" '+(m.role===r?'selected':'')+'>'+ROLES[r]+'</option>').join('') + '</select></div>' +
+    '<div class="field"><label>アイコンの色</label><div style="display:flex;align-items:center;gap:10px"><input type="color" id="me-color" value="'+esc(m.iconColor||'#006CBA')+'"><span class="small muted">タップして色を選べます</span></div></div>' +
+    '<div class="field"><label>アイコン画像（任意）</label><div style="display:flex;gap:10px;align-items:center"><span id="me-icon-prev">' + avaHtml(m) + '</span><input type="file" id="me-icon-file" accept="image/*" style="flex:1"></div>' +
+    '<div style="margin-top:6px"><button class="btn small ghost" id="me-icon-del" type="button">画像を削除する</button></div>' +
+    '<p class="small muted" style="margin-top:4px">端末の写真から選べます。画像は自動で小さく圧縮して保存します（128×128・約10KB）。丸く表示されます。設定できるのは代表だけです。</p></div>' +
+    '<div class="field"><label>所属（課・担当）</label><div id="me-affils">'+affilRows(isNew ? (m.affiliations||[]) : (m.affiliations||[]))+'</div>' +
+    '<button class="btn small ghost" id="me-affil-add">＋ 所属を追加（兼務）</button><p class="small muted" style="margin-top:6px">所属を空にできるのは代表のみです。</p></div>' +
+    '<div class="field"><label>活動時間（曜日別・30分単位）</label>' +
+    '<div class="sched-tpl"><p class="small muted" style="margin:0 0 6px">まとめて設定：時間を入れて対象を選ぶと、その曜日に同じ時間が入ります。1日に何回かに分かれる場合は「＋ 時間を追加」で増やせます。</p>' +
+    '<div id="meah-tpl-rows"></div>' +
+    '<button class="btn small ghost" id="meah-tpl-add" type="button">＋ 時間を追加</button>' +
+    '<div class="sched-apply"><select id="meah-tpl-target"><option value="all">全曜日</option><option value="weekday">平日（月〜金）</option><option value="weekend">土日</option></select>' +
+    '<button class="btn small sub" id="meah-tpl-apply" type="button">この時間で設定する</button></div></div>' +
+    '<div id="meah-days"></div></div>' +
+    '<div class="field"><label>自己紹介</label><textarea id="me-intro">'+esc(m.intro||'')+'</textarea></div>' +
+    '<p class="err-msg" id="me-err"></p>' +
+    '<button class="btn" id="me-save">'+(isNew?'アカウントを発行する':'保存する')+'</button>' +
+    (isNew ? '' : '<hr class="hr"><button class="btn sub" id="me-reissue">パスワードを再発行する</button>' +
+      (m.loginId !== me.loginId ? '<button class="btn danger" id="me-deactivate" style="margin-top:8px">このメンバーを無効化する</button>' : '')), {kb:true});
+  let meIconImage = m.iconImage || '';
+  const iconFile = $('#me-icon-file');
+  if(iconFile) iconFile.onchange = ()=>{
+    const f = iconFile.files && iconFile.files[0]; if(!f) return;
+    const rd = new FileReader();
+    rd.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        try{
+          const cv = document.createElement('canvas'); cv.width = 128; cv.height = 128;
+          const ctx = cv.getContext('2d');
+          const sc = Math.max(128 / img.width, 128 / img.height);
+          const w = img.width * sc, h = img.height * sc;
+          ctx.drawImage(img, (128 - w) / 2, (128 - h) / 2, w, h);
+          meIconImage = cv.toDataURL('image/jpeg', 0.82);
+          $('#me-icon-prev').innerHTML = avaHtml({ iconImage: meIconImage, name: '？' });
+          toast('画像を設定しました（保存ボタンで確定します）');
+        }catch(e){ toast('画像の読み込みに失敗しました'); }
+      };
+      img.onerror = ()=> toast('画像の読み込みに失敗しました');
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+  };
+  const iconDel = $('#me-icon-del');
+  if(iconDel) iconDel.onclick = ()=>{ meIconImage = ''; $('#me-icon-prev').innerHTML = avaHtml({ name: $('#me-name').value || '？', iconColor: $('#me-color').value }); toast('画像を削除します（保存ボタンで確定します）'); };
+  const readAffils = ()=>{
+    const out = [];
+    document.querySelectorAll('#me-affils .affil-row').forEach(row=>{
+      const dept = row.querySelector('select').value;
+      const team = row.querySelector('input').value.trim();
+      out.push({dept, team});
+    });
+    return out;
+  };
+  const bindAffil = ()=>{
+    document.querySelectorAll('[data-affil-del]').forEach(b=>{ b.onclick = ()=>{ const rows = readAffils(); rows.splice(parseInt(b.dataset.affilDel,10),1); $('#me-affils').innerHTML = affilRows(rows); bindAffil(); }; });
+  };
+  bindAffil();
+  const normRanges = v => { if(!v) return []; if(Array.isArray(v)) return v.filter(r => r && r.s).map(r => ({ s: r.s, e: r.e || '00:00' })); if(v.s) return [{ s: v.s, e: v.e || '00:00' }]; return []; };
+  const schedState = {}; for(let dd = 0; dd < 7; dd++) schedState[dd] = normRanges((m.activitySchedule || {})[dd]);
+  let tplState = [{ s: '09:00', e: '17:00' }];
+  const renderSched = () => {
+    $('#meah-tpl-rows').innerHTML = tplState.map((r, i) =>
+      '<div class="ah-row"><select data-tpl-s="' + i + '">' + timeOpts(r.s, false) + '</select><span>〜</span><select data-tpl-e="' + i + '">' + timeOpts(r.e, true) + '</select>' +
+      (tplState.length > 1 ? '<button class="btn small ghost" data-tpl-del="' + i + '" type="button">✕</button>' : '') + '</div>').join('');
+    $('#meah-days').innerHTML = WEEKDAY_ORDER.map(d =>
+      '<div class="sched-day"><div class="sched-day-head"><span>' + WEEKDAY_NAMES[d] + '曜日</span><button class="btn small ghost" data-day-add="' + d + '" type="button">＋ 時間を追加</button></div>' +
+      (schedState[d].length ? schedState[d].map((r, i) =>
+        '<div class="ah-row"><select data-day-s="' + d + '" data-idx="' + i + '">' + timeOpts(r.s, false) + '</select><span>〜</span><select data-day-e="' + d + '" data-idx="' + i + '">' + timeOpts(r.e, true) + '</select><button class="btn small ghost" data-day-del="' + d + '" data-idx="' + i + '" type="button">✕</button></div>').join('')
+        : '<p class="small muted" style="margin:2px 0 6px">休み（時間なし）</p>') +
+      '</div>').join('');
+    bindSched();
+  };
+  const bindSched = () => {
+    document.querySelectorAll('[data-tpl-s]').forEach(s => { s.onchange = () => { tplState[+s.dataset.tplS].s = s.value; }; });
+    document.querySelectorAll('[data-tpl-e]').forEach(s => { s.onchange = () => { tplState[+s.dataset.tplE].e = s.value; }; });
+    document.querySelectorAll('[data-tpl-del]').forEach(b => { b.onclick = () => { tplState.splice(+b.dataset.tplDel, 1); renderSched(); }; });
+    document.querySelectorAll('[data-day-s]').forEach(s => { s.onchange = () => { schedState[s.dataset.dayS][+s.dataset.idx].s = s.value; }; });
+    document.querySelectorAll('[data-day-e]').forEach(s => { s.onchange = () => { schedState[s.dataset.dayE][+s.dataset.idx].e = s.value; }; });
+    document.querySelectorAll('[data-day-del]').forEach(b => { b.onclick = () => { schedState[b.dataset.dayDel].splice(+b.dataset.idx, 1); renderSched(); }; });
+    document.querySelectorAll('[data-day-add]').forEach(b => { b.onclick = () => { schedState[b.dataset.dayAdd].push({ s: '09:00', e: '17:00' }); renderSched(); }; });
+    $('#meah-tpl-add').onclick = () => { tplState.push({ s: '09:00', e: '17:00' }); renderSched(); };
+    $('#meah-tpl-apply').onclick = () => {
+      const t = $('#meah-tpl-target').value;
+      const targets = t === 'all' ? [0, 1, 2, 3, 4, 5, 6] : t === 'weekday' ? [1, 2, 3, 4, 5] : [0, 6];
+      targets.forEach(d => { schedState[d] = tplState.map(r => ({ s: r.s, e: r.e })); });
+      renderSched(); toast('設定しました');
+    };
+  };
+  renderSched();
+  const readMeah = () => { const out = {}; for(let dd = 0; dd < 7; dd++) if(schedState[dd].length) out[dd] = schedState[dd]; return out; };
+  $('#me-affil-add').onclick = ()=>{ const rows = readAffils(); rows.push({dept:'地震課', team:''}); $('#me-affils').innerHTML = affilRows(rows); bindAffil(); };
+  $('#me-save').onclick = async ()=>{
+    const name = $('#me-name').value.trim();
+    const err = $('#me-err');
+    if(!name){ err.textContent = '名前を入力してください'; return; }
+    const roleVal = $('#me-role').value;
+    const affils = readAffils();
+    if(!affils.length && roleVal !== 'representative'){ err.textContent = '所属を1つ以上設定してください（所属を空にできるのは代表のみです）'; return; }
+    const data = { name, role: roleVal, iconColor: $('#me-color').value, iconImage: meIconImage, activityHours: (m.activityHours || ''), activitySchedule: readMeah(), intro: $('#me-intro').value, affiliations: affils, updatedAt: Date.now() };
+    const btn = $('#me-save'); btn.disabled = true;
+    try{
+      if(isNew){
+        const loginId = genId('m');
+        const password = genPassword();
+        const res = await authSignUp(emailOf(loginId), password);
+        const newMember = Object.assign({}, data, { loginId, uid: res.localId, active:true, status:'active', statusReason:'', statusReasonVis:'all', statusUntil:0, createdAt: Date.now() });
+        await fsCreate('authMap', res.localId, {loginId});
+        await fsCreate('members', loginId, newMember);
+        roster.members.push({loginId, name});
+        await fsUpdate('meta/roster', { members: roster.members });
+        await audit('member-add', 'メンバーを追加: '+name);
+        members.push(newMember);
+        openModal('<h3>アカウントを発行しました</h3><p><b>'+esc(name)+'</b> さんのログイン用パスワードです。本人にだけ伝えてください。</p>' +
+          '<div class="pass-show">'+esc(password)+'</div>' +
+          '<p class="small muted" style="margin-top:10px">このパスワードは、この画面を閉じると二度と表示できません。必ず控えてから閉じてください。</p>' +
+          '<button class="btn" id="pw-copy" style="margin-bottom:8px">パスワードをコピー</button>' +
+          '<button class="btn ghost" id="pw-close">控えたので閉じる</button>');
+        $('#pw-copy').onclick = async ()=>{ try{ await navigator.clipboard.writeText(password); toast('コピーしました'); }catch(e){ toast('コピーできませんでした'); } };
+        $('#pw-close').onclick = ()=>{ closeModal(); renderAdmin($('#page-root')); };
+      }else{
+        await fsUpdate('members/'+m.loginId, data);
+        const idx = roster.members.findIndex(x=>x.loginId===m.loginId);
+        if(idx>=0){ roster.members[idx].name = name; await fsUpdate('meta/roster', { members: roster.members }); }
+        await audit('member-edit', 'メンバーを編集: '+name);
+        await loadAll(); closeModal(); toast('保存しました'); renderAdmin($('#page-root'));
+      }
+    }catch(e){ err.textContent = '失敗しました（'+(e.code||e.message||'')+'）'; btn.disabled = false; }
+  };
+  const re = $('#me-reissue');
+  if(re) re.onclick = async ()=>{
+    if(!(await askConfirm(m.name+' さんのパスワードを再発行しますか？今までのパスワードは使えなくなります。'))) return;
+    try{
+      const newLoginId = genId('m');
+      const password = genPassword();
+      const res = await authSignUp(emailOf(newLoginId), password);
+      const data = Object.assign({}, m, { loginId:newLoginId, uid:res.localId, updatedAt:Date.now() });
+      delete data._id;
+      await fsCreate('authMap', res.localId, {loginId:newLoginId});
+      await fsCreate('members', newLoginId, data);
+      await fsDelete('members/'+m.loginId);
+      const idx = roster.members.findIndex(x=>x.loginId===m.loginId);
+      if(idx>=0) roster.members[idx] = {loginId:newLoginId, name:m.name};
+      await fsUpdate('meta/roster', { members: roster.members });
+      await audit('member-reissue', 'パスワードを再発行: '+m.name);
+      await loadAll();
+      openModal('<h3>再発行しました</h3><p><b>'+esc(m.name)+'</b> さんの新しいパスワードです。</p><div class="pass-show">'+esc(password)+'</div>' +
+        '<p class="small muted" style="margin-top:10px">この画面を閉じると二度と表示できません。</p><button class="btn" id="pw-close2">控えたので閉じる</button>');
+      $('#pw-close2').onclick = ()=>{ closeModal(); renderAdmin($('#page-root')); };
+    }catch(e){ toast('再発行に失敗しました'); }
+  };
+  const de = $('#me-deactivate');
+  if(de) de.onclick = async ()=>{
+    if(!(await askConfirm(m.name+' さんを無効化しますか？ログインできなくなります。'))) return;
+    await fsUpdate('members/'+m.loginId, { active:false, updatedAt:Date.now() });
+    roster.members = roster.members.filter(x=>x.loginId!==m.loginId);
+    await fsUpdate('meta/roster', { members: roster.members });
+    await audit('member-deactivate', 'メンバーを無効化: '+m.name);
+    await loadAll(); closeModal(); toast('無効化しました'); renderAdmin($('#page-root'));
+  };
+}
+
+
+/* ---------- 運営連絡・意見交換 ---------- */
+const OPINION_STATUSES = ['確認待ち','検討中','実行中','保留','完了'];
+function fmtDate(ts){ if(!ts) return ''; const d = new Date(ts); return (d.getMonth()+1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
+function canPostNotice(){ return ['representative','chief','leader'].includes(me.role); }
+
+async function renderComms(root){
+  const tabs = [
+    {id:'notices', label:'運営連絡' + (unreadNoticeCount() ? '（' + unreadNoticeCount() + '）' : '')},
+    {id:'opinions', label:'意見・提案'},
+    {id:'consults', label:'相談・問い合わせ'},
+    {id:'reports', label:'内部通報'}
+  ];
+  root.innerHTML = '<div class="subtabs">' + tabs.map(t => '<button data-ct="' + t.id + '" class="' + (commsTab === t.id ? 'on' : '') + '">' + esc(t.label) + '</button>').join('') + '</div><div id="comms-body"><p class="muted">読み込み中…</p></div>';
+  document.querySelectorAll('[data-ct]').forEach(b => { b.onclick = () => { commsTab = b.dataset.ct; renderComms(root); }; });
+  await loadComms();
+  drawCommsBody();
+}
+function drawCommsBody(){
+  const body = $('#comms-body'); if(!body) return;
+  setTimeout(() => helpify(body), 0);
+  if(commsTab === 'notices') drawNotices(body);
+  else if(commsTab === 'opinions') drawOpinions(body);
+  else if(commsTab === 'consults') drawConsults(body);
+  else drawReports(body);
+  // サブタブの未読表示を最新化
+  document.querySelectorAll('[data-ct="notices"]').forEach(b => { b.textContent = '運営連絡' + (unreadNoticeCount() ? '（' + unreadNoticeCount() + '）' : ''); });
+}
+function refreshComms(){ const root = $('#page-root'); if(root && currentPage === 'comms') renderComms(root); }
+
+/* --- 運営連絡 --- */
+let pagerState = {};
+function pageSlice(key, list, per){
+  const pages = Math.max(1, Math.ceil(list.length / per));
+  const cur = Math.min(pagerState[key] || 1, pages);
+  pagerState[key] = cur;
+  return list.slice((cur - 1) * per, cur * per);
+}
+function pagerHtml(key, total, per){
+  const pages = Math.max(1, Math.ceil(total / per));
+  if(pages <= 1) return '';
+  const cur = Math.min(pagerState[key] || 1, pages);
+  return '<div class="pager"><button class="btn small ghost" data-pg="' + key + ':-1" ' + (cur <= 1 ? 'disabled' : '') + '>← 前へ</button><span class="small">' + cur + ' / ' + pages + ' ページ（全' + total + '件）</span><button class="btn small ghost" data-pg="' + key + ':1" ' + (cur >= pages ? 'disabled' : '') + '>次へ →</button></div>';
+}
+function bindPager(scope, redraw){
+  scope.querySelectorAll('[data-pg]').forEach(b => { b.onclick = ()=>{ const p = b.dataset.pg.split(':'); pagerState[p[0]] = Math.max(1, (pagerState[p[0]] || 1) + parseInt(p[1], 10)); redraw(); }; });
+}
+function drawNotices(body){
+  const list = notices.filter(visibleToMe).sort((a, b) => (b.important ? 1 : 0) - (a.important ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0));
+  body.innerHTML = '<p class="blk-note">運営連絡は、責任者（代表・総責任者・担当責任者）から全員へのお知らせです。例：「明日のクイズは台風のため中止します」「新しいマニュアルを追加しました」「来週の担当を変更しました」など。重要な連絡はホームの「重要なお知らせ」にも表示されます。「既読確認を必須にする」をつけると、誰が読んだか・まだ読んでいないかが分かります。投稿できるのは代表・総責任者・担当責任者だけです。</p>' +
+    (canPostNotice() ? '<button class="btn" id="nt-new" style="margin-bottom:12px">＋ 運営連絡を投稿する</button>' : '') +
+    (list.length ? pageSlice('nt', list, 20).map(n => {
+      const unread = n.authorId !== me.loginId && !((n.reads || {})[me.loginId]);
+      return '<button class="list-row pressable" data-nt="' + esc(n._id) + '">' + (unread ? '<span class="unread-dot"></span>' : '') +
+        '<span class="grow"><b>' + esc(n.title) + '</b> ' + (n.important ? '<span class="badge-imp">重要</span>' : '') + '<br><span class="small muted">' + esc(n.authorName || '') + '／' + esc(fmtDate(n.createdAt)) + '</span></span>' +
+        (n.needRead ? '<span class="small muted">既読 ' + Object.keys(n.reads || {}).length + '/' + (n.visibleTo || []).length + '</span>' : '') + '</button>';
+    }).join('') + pagerHtml('nt', list.length, 20) : '<p class="muted">運営連絡はまだありません。</p>');
+  const nb = $('#nt-new'); if(nb) nb.onclick = openNoticeForm;
+  document.querySelectorAll('[data-nt]').forEach(b => { b.onclick = () => openNotice(b.dataset.nt); });
+  bindPager(body, () => drawCommsBody());
+}
+function openNoticeForm(){
+  openModal('<h3>運営連絡を投稿</h3>' +
+    '<div class="field"><label>タイトル</label><input type="text" id="nf-title"></div>' +
+    '<div class="field"><label>本文</label><textarea id="nf-body" rows="6"></textarea></div>' +
+    '<label class="check-row"><input type="checkbox" id="nf-important"><span>重要な連絡にする（上に表示されます）</span></label>' +
+    '<label class="check-row"><input type="checkbox" id="nf-needread"><span>既読確認を必須にする</span></label>' +
+    '<div class="field" style="margin-top:12px"><label>公開対象</label><div class="seg" id="nf-target"><button data-t="all" class="on">全員</button><button data-t="depts">担当で選ぶ</button><button data-t="members">個人で選ぶ</button></div></div>' +
+    '<div id="nf-depts" class="hidden">' + DEPTS.map(d => '<label class="check-row"><input type="checkbox" data-nf-dept="' + esc(d.name) + '"><span>' + esc(d.name) + '</span></label>').join('') + '</div>' +
+    '<div id="nf-members" class="hidden">' + members.filter(m => m.loginId !== me.loginId).map(m => '<label class="check-row"><input type="checkbox" data-nf-member="' + esc(m.loginId) + '"><span>' + esc(m.name) + '（' + esc(affilText(m)) + '）</span></label>').join('') + '</div>' +
+    '<p class="err-msg" id="nf-err"></p>' +
+    '<button class="btn" id="nf-save">投稿する</button>', {kb:true});
+  let target = 'all';
+  document.querySelectorAll('#nf-target button').forEach(b => { b.onclick = () => {
+    target = b.dataset.t;
+    document.querySelectorAll('#nf-target button').forEach(x => x.classList.toggle('on', x === b));
+    $('#nf-depts').classList.toggle('hidden', target !== 'depts');
+    $('#nf-members').classList.toggle('hidden', target !== 'members');
+  }; });
+  $('#nf-save').onclick = async () => {
+    const title = $('#nf-title').value.trim(), text = $('#nf-body').value.trim();
+    const err = $('#nf-err');
+    if(!title || !text){ err.textContent = 'タイトルと本文を入力してください'; return; }
+    let targetIds = [];
+    if(target === 'all') targetIds = members.map(m => m.loginId);
+    else if(target === 'depts'){
+      const ds = [...document.querySelectorAll('[data-nf-dept]:checked')].map(x => x.dataset.nfDept);
+      if(!ds.length){ err.textContent = '担当を1つ以上選んでください'; return; }
+      targetIds = membersOfDepts(ds);
+    }else{
+      targetIds = [...document.querySelectorAll('[data-nf-member]:checked')].map(x => x.dataset.nfMember);
+      if(!targetIds.length){ err.textContent = '対象を1人以上選んでください'; return; }
+    }
+    const doc = { title, body: text, authorId: me.loginId, authorName: me.name, targetType: target, visibleTo: expandVisible(targetIds), important: $('#nf-important').checked, needRead: $('#nf-needread').checked, reads: {}, createdAt: Date.now(), updatedAt: Date.now() };
+    try{
+      const id = genId('n');
+      await fsCreate('notices', id, doc);
+      doc._id = id; notices.push(doc);
+      await audit('notice', '運営連絡を投稿: ' + title);
+      closeModal(); toast('投稿しました'); drawCommsBody();
+    }catch(e){ err.textContent = '投稿に失敗しました'; }
+  };
+}
+async function openNotice(id){
+  const n = notices.find(x => x._id === id); if(!n) return;
+  if(n.authorId !== me.loginId && !((n.reads || {})[me.loginId])){
+    const reads = Object.assign({}, n.reads || {}); reads[me.loginId] = Date.now();
+    try{ await fsUpdate('notices/' + id, { reads }); n.reads = reads; }catch(e){}
+  }
+  const targets = (n.visibleTo || []).map(id2 => { const mm = members.find(x => x.loginId === id2); return mm ? mm.name : ''; }).filter(Boolean);
+  const readNames = Object.keys(n.reads || {}).map(id2 => { const mm = members.find(x => x.loginId === id2); return mm ? mm.name : ''; }).filter(Boolean);
+  const unreadNames = targets.filter(nm => !readNames.includes(nm));
+  let html = '<h3>' + esc(n.title) + ' ' + (n.important ? '<span class="badge-imp">重要</span>' : '') + '</h3>' +
+    '<p class="small muted">' + esc(n.authorName || '') + '／' + esc(fmtDate(n.createdAt)) + '</p>' +
+    '<p style="white-space:pre-wrap">' + esc(n.body) + '</p>';
+  if(n.needRead){
+    html += '<hr class="hr"><p class="small"><b>既読状況： ' + readNames.length + ' / ' + targets.length + ' 人</b></p>';
+    if(n.authorId === me.loginId || me.role === 'representative'){
+      html += '<p class="small muted">既読： ' + (readNames.join('、') || 'なし') + '</p>' +
+        (unreadNames.length ? '<p class="small muted">未読： ' + unreadNames.join('、') + '</p>' : '');
+    }
+  }
+  if(n.authorId === me.loginId || me.role === 'representative') html += '<hr class="hr"><button class="btn danger" id="nt-del">この連絡を削除する</button>';
+  openModal(html);
+  const del = $('#nt-del'); if(del) del.onclick = async () => {
+    if(!(await askConfirm('この運営連絡を削除しますか？'))) return;
+    try{ await fsDelete('notices/' + id); notices = notices.filter(x => x._id !== id); await audit('notice-delete', '運営連絡を削除: ' + n.title); closeModal(); toast('削除しました'); drawCommsBody(); }catch(e){ toast('削除に失敗しました'); }
+  };
+  drawCommsBody();
+}
+
+/* --- 意見・提案 --- */
+function drawOpinions(body){
+  const list = opinions.filter(visibleToMe).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  body.innerHTML = '<p class="blk-note">意見・提案は、誰でも気軽に改善のアイデアを出せる場所です。例：「クイズに新しいジャンルを追加したい」「マニュアルのこの部分が分かりにくい」「連絡の方法をこう変えませんか」など。公開範囲は「全体に公開」「課内のみ」「代表のみ」から選べます。コメントで話し合い、代表が「確認待ち／検討中／採用／見送り」などの状態をつけます。</p>' +
+    '<button class="btn" id="op-new" style="margin-bottom:12px">＋ 意見・提案を投稿する</button>' +
+    (list.length ? pageSlice('op', list, 20).map(o => '<button class="list-row pressable" data-op="' + esc(o._id) + '"><span class="grow"><b>' + esc(o.title) + '</b><br><span class="small muted">' + esc(o.authorName || '') + '／' + esc(fmtDate(o.createdAt)) + '／コメント ' + ((o.comments || []).length) + '件</span></span><span class="chip">' + esc(o.status || '確認待ち') + '</span></button>').join('') + pagerHtml('op', list.length, 20) : '<p class="muted">意見・提案はまだありません。</p>');
+  $('#op-new').onclick = openOpinionForm;
+  document.querySelectorAll('[data-op]').forEach(b => { b.onclick = () => openOpinion(b.dataset.op); });
+  bindPager(body, () => drawCommsBody());
+}
+function openOpinionForm(){
+  openModal('<h3>意見・提案を投稿</h3>' +
+    '<div class="field"><label>タイトル</label><input type="text" id="of-title"></div>' +
+    '<div class="field"><label>内容</label><textarea id="of-body" rows="6"></textarea></div>' +
+    '<div class="field"><label>公開範囲</label><div class="seg" id="of-vis"><button data-t="all" class="on">全員に表示</button><button data-t="depts">担当に表示</button><button data-t="rep">代表のみ</button></div></div>' +
+    '<div id="of-depts" class="hidden">' + DEPTS.map(d => '<label class="check-row"><input type="checkbox" data-of-dept="' + esc(d.name) + '"><span>' + esc(d.name) + '</span></label>').join('') + '</div>' +
+    '<p class="err-msg" id="of-err"></p>' +
+    '<button class="btn" id="of-save">投稿する</button>', {kb:true});
+  let vis = 'all';
+  document.querySelectorAll('#of-vis button').forEach(b => { b.onclick = () => {
+    vis = b.dataset.t;
+    document.querySelectorAll('#of-vis button').forEach(x => x.classList.toggle('on', x === b));
+    $('#of-depts').classList.toggle('hidden', vis !== 'depts');
+  }; });
+  $('#of-save').onclick = async () => {
+    const title = $('#of-title').value.trim(), text = $('#of-body').value.trim();
+    const err = $('#of-err');
+    if(!title || !text){ err.textContent = 'タイトルと内容を入力してください'; return; }
+    let targetIds = [];
+    if(vis === 'all') targetIds = members.map(m => m.loginId);
+    else if(vis === 'depts'){
+      const ds = [...document.querySelectorAll('[data-of-dept]:checked')].map(x => x.dataset.ofDept);
+      if(!ds.length){ err.textContent = '担当を1つ以上選んでください'; return; }
+      targetIds = membersOfDepts(ds);
+    }
+    const doc = { title, body: text, authorId: me.loginId, authorName: me.name, visType: vis, visibleTo: expandVisible(targetIds), status: '確認待ち', comments: [], createdAt: Date.now(), updatedAt: Date.now() };
+    try{
+      const id = genId('o');
+      await fsCreate('opinions', id, doc);
+      doc._id = id; opinions.push(doc);
+      await audit('opinion', '意見・提案を投稿: ' + title);
+      closeModal(); toast('投稿しました'); drawCommsBody();
+    }catch(e){ err.textContent = '投稿に失敗しました'; }
+  };
+}
+function openOpinion(id){
+  const o = opinions.find(x => x._id === id); if(!o) return;
+  const cmts = (o.comments || []).map(c => '<div class="list-row"><span class="grow"><b>' + esc(c.byName) + '</b> <span class="small muted">' + esc(fmtDate(c.at)) + '</span><br><span style="white-space:pre-wrap">' + esc(c.text) + '</span></span></div>').join('');
+  let html = '<h3>' + esc(o.title) + '</h3>' +
+    '<p class="small muted">' + esc(o.authorName || '') + '／' + esc(fmtDate(o.createdAt)) + '／状態： <b>' + esc(o.status || '確認待ち') + '</b></p>' +
+    '<p style="white-space:pre-wrap">' + esc(o.body) + '</p><hr class="hr">' +
+    '<h3 style="font-size:.95rem">コメント</h3>' + (cmts || '<p class="muted small">コメントはまだありません。</p>') +
+    '<div class="field" style="margin-top:10px"><textarea id="op-cmt" rows="3" placeholder="コメントを書く"></textarea></div>' +
+    '<button class="btn sub" id="op-cmt-save">コメントする</button>';
+  if(me.role === 'representative'){
+    html += '<hr class="hr"><div class="field"><label>ステータス（代表のみ変更できます）</label><select id="op-status">' + OPINION_STATUSES.map(s => '<option ' + (o.status === s ? 'selected' : '') + '>' + s + '</option>').join('') + '</select></div><button class="btn" id="op-status-save">ステータスを保存する</button>';
+  }
+  if(o.authorId === me.loginId || me.role === 'representative') html += '<hr class="hr"><button class="btn danger" id="op-del">この投稿を削除する</button>';
+  openModal(html, {kb:true});
+  $('#op-cmt-save').onclick = async () => {
+    const t = $('#op-cmt').value.trim(); if(!t) return;
+    const comments = [...(o.comments || []), { byId: me.loginId, byName: me.name, text: t, at: Date.now() }];
+    try{ await fsUpdate('opinions/' + id, { comments, updatedAt: Date.now() }); o.comments = comments; await audit('opinion-comment', '意見・提案にコメント: ' + o.title); openOpinion(id); drawCommsBody(); }catch(e){ toast('送信に失敗しました'); }
+  };
+  const ss = $('#op-status-save'); if(ss) ss.onclick = async () => {
+    const st = $('#op-status').value;
+    try{ await fsUpdate('opinions/' + id, { status: st, updatedAt: Date.now() }); o.status = st; await audit('opinion-status', '意見・提案の状態を「' + st + '」に変更: ' + o.title); toast('保存しました'); openOpinion(id); drawCommsBody(); }catch(e){ toast('保存に失敗しました'); }
+  };
+  const del = $('#op-del'); if(del) del.onclick = async () => {
+    if(!(await askConfirm('この意見・提案を削除しますか？'))) return;
+    try{ await fsDelete('opinions/' + id); opinions = opinions.filter(x => x._id !== id); await audit('opinion-delete', '意見・提案を削除: ' + o.title); closeModal(); toast('削除しました'); drawCommsBody(); }catch(e){ toast('削除に失敗しました'); }
+  };
+}
+
+/* --- 相談・問い合わせ --- */
+function drawConsults(body){
+  const list = consults.filter(visibleToMe).sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+  body.innerHTML = '<button class="btn" id="cs-new" style="margin-bottom:12px">＋ 相談・問い合わせをする</button>' +
+    '<p class="blk-note">相談・問い合わせは、特定の相手にだけ相談したいときに使います。内容は、あなた・相談先・代表だけが見られます（他の管理人には見えません）。例：「担当を交代してほしい」「活動時間を変更してほしい」「この対応で合っているか確認したい」など。相談先は複数選べます。ホームの活動状況や名簿でその人のバーを押して「この人に相談・問い合わせする」からも送れます。</p>' +
+    (list.length ? list.map(c => '<button class="list-row pressable" data-cs="' + esc(c._id) + '"><span class="grow"><b>' + esc(c.title) + '</b><br><span class="small muted">' + esc(c.authorName || '') + '／' + esc(fmtDate(c.createdAt)) + '／やり取り ' + ((c.comments || []).length) + '件</span></span><span class="chip">' + esc(c.status || '対応中') + '</span></button>').join('') : '<p class="muted">相談・問い合わせはまだありません。</p>');
+  $('#cs-new').onclick = openConsultForm;
+  document.querySelectorAll('[data-cs]').forEach(b => { b.onclick = () => openConsult(b.dataset.cs); });
+}
+function openConsultForm(presetId){
+  openModal('<h3>相談・問い合わせ</h3>' +
+    '<div class="field"><label>件名</label><input type="text" id="cf-title"></div>' +
+    '<div class="field"><label>内容</label><textarea id="cf-body" rows="6"></textarea></div>' +
+    '<div class="field"><label>相談先（複数選べます）</label>' +
+    members.filter(m => m.loginId !== me.loginId && m.role !== 'representative').map(m => '<label class="check-row"><input type="checkbox" data-cf-to="' + esc(m.loginId) + '"' + (presetId === m.loginId ? ' checked' : '') + '><span>' + esc(m.name) + '（' + esc(affilText(m)) + '）</span></label>').join('') +
+    '<p class="small muted" style="margin-top:6px">代表には常に共有されます。</p></div>' +
+    '<p class="err-msg" id="cf-err"></p>' +
+    '<button class="btn" id="cf-save">送信する</button>' + (presetId ? '<button class="btn ghost" id="cf-back" style="margin-top:8px">戻る</button>' : ''), {kb:true});
+  const bk = $('#cf-back'); if(bk) bk.onclick = () => showMemberDetail(presetId);
+  $('#cf-save').onclick = async () => {
+    const title = $('#cf-title').value.trim(), text = $('#cf-body').value.trim();
+    const err = $('#cf-err');
+    if(!title || !text){ err.textContent = '件名と内容を入力してください'; return; }
+    const toIds = [...document.querySelectorAll('[data-cf-to]:checked')].map(x => x.dataset.cfTo);
+    if(!toIds.length){ err.textContent = '相談先を1人以上選んでください'; return; }
+    const doc = { title, body: text, authorId: me.loginId, authorName: me.name, toIds, visibleTo: expandVisible(toIds), status: '対応中', comments: [], createdAt: Date.now(), updatedAt: Date.now() };
+    try{
+      const id = genId('c');
+      await fsCreate('consults', id, doc);
+      doc._id = id; consults.push(doc);
+      await audit('consult', '相談・問い合わせを送信: ' + title);
+      closeModal(); toast('送信しました'); if(presetId){ showMemberDetail(presetId); } else { drawCommsBody(); }
+    }catch(e){ err.textContent = '送信に失敗しました'; }
+  };
+}
+function openConsult(id){
+  const c = consults.find(x => x._id === id); if(!c) return;
+  const cmts = (c.comments || []).map(cm => '<div class="list-row"><span class="grow"><b>' + esc(cm.byName) + '</b> <span class="small muted">' + esc(fmtDate(cm.at)) + '</span><br><span style="white-space:pre-wrap">' + esc(cm.text) + '</span></span></div>').join('');
+  let html = '<h3>' + esc(c.title) + '</h3>' +
+    '<p class="small muted">' + esc(c.authorName || '') + '／' + esc(fmtDate(c.createdAt)) + '／状態： <b>' + esc(c.status || '対応中') + '</b></p>' +
+    '<p style="white-space:pre-wrap">' + esc(c.body) + '</p><hr class="hr">' +
+    '<h3 style="font-size:.95rem">やり取り</h3>' + (cmts || '<p class="muted small">返信はまだありません。</p>') +
+    '<div class="field" style="margin-top:10px"><textarea id="cs-cmt" rows="3" placeholder="返信を書く"></textarea></div>' +
+    '<button class="btn sub" id="cs-cmt-save">返信する</button>' +
+    '<hr class="hr"><button class="btn" id="cs-status">' + ((c.status === '完了') ? '対応中に戻す' : '対応完了にする') + '</button>';
+  openModal(html, {kb:true});
+  $('#cs-cmt-save').onclick = async () => {
+    const t = $('#cs-cmt').value.trim(); if(!t) return;
+    const comments = [...(c.comments || []), { byId: me.loginId, byName: me.name, text: t, at: Date.now() }];
+    try{ await fsUpdate('consults/' + id, { comments, updatedAt: Date.now() }); c.comments = comments; c.updatedAt = Date.now(); openConsult(id); drawCommsBody(); }catch(e){ toast('送信に失敗しました'); }
+  };
+  $('#cs-status').onclick = async () => {
+    const st = c.status === '完了' ? '対応中' : '完了';
+    try{ await fsUpdate('consults/' + id, { status: st, updatedAt: Date.now() }); c.status = st; await audit('consult-status', '相談の状態を「' + st + '」に変更: ' + c.title); toast('保存しました'); openConsult(id); drawCommsBody(); }catch(e){ toast('保存に失敗しました'); }
+  };
+}
+
+/* --- 内部通報 --- */
+function drawReports(body){
+  if(me.role !== 'representative'){
+    body.innerHTML = '<section class="blk" style="border:none;padding:0"><h2>内部通報</h2>' +
+      '<p class="blk-note">内部通報は、表では言いにくい問題を代表にだけ伝えるための仕組みです。例：パワハラ・セクハラなどのハラスメント、ルール違反、不正な編集、個人情報の漏えいなど。内容は代表だけが見られます。他の管理人には、通報したこと自体も含めて一切表示されません。送信したあと、自分の通報をここで確認することはできません。</p>' +
+      '<div class="field"><label>件名</label><input type="text" id="rp-title"></div>' +
+      '<div class="field"><label>内容</label><textarea id="rp-body" rows="7"></textarea></div>' +
+      '<p class="err-msg" id="rp-err"></p>' +
+      '<button class="btn" id="rp-send">代表へ送信する</button>' +
+      '<p class="small muted" id="rp-done" style="margin-top:10px"></p></section>';
+    $('#rp-send').onclick = async () => {
+      const title = $('#rp-title').value.trim(), text = $('#rp-body').value.trim();
+      const err = $('#rp-err');
+      if(!title || !text){ err.textContent = '件名と内容を入力してください'; return; }
+      try{
+        await fsCreate('reports', genId('rp'), { title, body: text, authorId: me.loginId, authorName: me.name, status: '未対応', createdAt: Date.now(), updatedAt: Date.now() });
+        await audit('report', '内部通報を送信');
+        $('#rp-title').value = ''; $('#rp-body').value = '';
+        $('#rp-done').textContent = '送信しました。代表が確認します。';
+        toast('送信しました');
+      }catch(e){ err.textContent = '送信に失敗しました'; }
+    };
+    return;
+  }
+  const list = [...reports].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  body.innerHTML = '<p class="blk-note">内部通報は代表のみ閲覧できます。</p>' +
+    (list.length ? list.map(r => '<button class="list-row pressable" data-rp="' + esc(r._id) + '"><span class="grow"><b>' + esc(r.title) + '</b><br><span class="small muted">' + esc(r.authorName || '') + '／' + esc(fmtDate(r.createdAt)) + '</span></span><span class="chip">' + esc(r.status || '未対応') + '</span></button>').join('') : '<p class="muted">内部通報はまだありません。</p>');
+  document.querySelectorAll('[data-rp]').forEach(b => { b.onclick = () => openReport(b.dataset.rp); });
+}
+function openReport(id){
+  const r = reports.find(x => x._id === id); if(!r) return;
+  openModal('<h3>' + esc(r.title) + '</h3>' +
+    '<p class="small muted">通報者： ' + esc(r.authorName || '') + '／' + esc(fmtDate(r.createdAt)) + '</p>' +
+    '<p style="white-space:pre-wrap">' + esc(r.body) + '</p><hr class="hr">' +
+    '<div class="field"><label>対応状況</label><select id="rp-status">' + ['未対応','対応中','完了'].map(s => '<option ' + (r.status === s ? 'selected' : '') + '>' + s + '</option>').join('') + '</select></div>' +
+    '<button class="btn" id="rp-save">保存する</button>');
+  $('#rp-save').onclick = async () => {
+    const st = $('#rp-status').value;
+    try{ await fsUpdate('reports/' + id, { status: st, updatedAt: Date.now() }); r.status = st; await audit('report-status', '内部通報の状態を「' + st + '」に変更'); toast('保存しました'); closeModal(); drawCommsBody(); }catch(e){ toast('保存に失敗しました'); }
+  };
+}
+
+
+/* ---------- 一般設定 ---------- */
+function localSettings(){ return loadJSON('sn_local', { fontSize:16, fontWeight:400, accent:'#1C529D', press:true }); }
+function applyLocalSettings(){
+  const s = localSettings();
+  document.documentElement.style.setProperty('--fs', s.fontSize+'px');
+  document.documentElement.style.setProperty('--fw', s.fontWeight);
+  document.documentElement.style.setProperty('--accent', s.accent);
+  document.body.classList.toggle('dark', s.theme === 'dark');
+}
+function openSettings(){
+  const s = localSettings();
+  const latest = APP_CHANGELOG[0];
+  const rest = APP_CHANGELOG.slice(1);
+  openModal('<h3>一般設定</h3>' +
+    '<div class="field"><label>画面の明るさ</label><div class="seg" id="set-theme"><button data-th="light" class="' + (s.theme === 'dark' ? '' : 'on') + '">ライトモード</button><button data-th="dark" class="' + (s.theme === 'dark' ? 'on' : '') + '">ダークモード</button></div><p class="small muted" style="margin-top:4px">ダークモードでは背景が暗くなり、文字は白で表示されます。この端末にだけ保存されます。</p></div>' +
+    '<div class="field"><label>文字の大きさ： <b id="set-fs-val">' + s.fontSize + 'px</b></label><input type="range" id="set-fs-range" min="14" max="22" step="1" value="' + s.fontSize + '"><div style="display:flex;justify-content:space-between" class="small muted"><span>小さい</span><span>大きい</span></div></div>' +
+    '<div class="field"><label>文字の太さ</label><div class="seg" id="set-fw">' +
+      '<button data-v="400" class="' + (s.fontWeight===400?'on':'') + '">標準</button><button data-v="700" class="' + (s.fontWeight===700?'on':'') + '">太字</button></div></div>' +
+    '<div class="field"><label>アクセントカラー</label><div style="display:flex;align-items:center;gap:10px"><input type="color" id="set-ac-input" value="' + esc(s.accent) + '"><span class="small" id="set-ac-val">' + esc(s.accent) + '</span></div><p class="small muted" style="margin-top:4px">タップして色を選ぶと、その場で画面に反映されます</p></div>' +
+    '<p class="blk-note">設定はこの端末にだけ保存されます。</p>' +
+    '<hr class="hr"><div class="field"><label>バージョン履歴（Ver.' + APP_VERSION + '）</label>' +
+    '<p class="small" style="margin:4px 0"><b>Ver.' + esc(latest.v) + '</b>（' + esc(latest.date) + '）' + esc(latest.text) + '</p>' +
+    (rest.length ? '<div id="set-hist" class="hidden">' + rest.map(c => '<p class="small" style="margin:4px 0"><b>Ver.' + esc(c.v) + '</b>（' + esc(c.date) + '）' + esc(c.text) + '</p>').join('') + '</div><button class="btn small ghost" id="set-hist-btn">もっと見る</button>' : '') + '</div>' +
+    '<button class="btn" id="set-close">閉じる</button>');
+  const upd = (fn)=>{ const cur = localSettings(); fn(cur); saveJSON('sn_local', cur); applyLocalSettings(); };
+  const range = $('#set-fs-range');
+  range.addEventListener('input', e => { const v = parseInt(e.target.value, 10); $('#set-fs-val').textContent = v + 'px'; upd(c => c.fontSize = v); });
+  document.querySelectorAll('#set-fw button').forEach(b => { b.onclick = () => { upd(c => c.fontWeight = parseInt(b.dataset.v, 10)); document.querySelectorAll('#set-fw button').forEach(x => x.classList.toggle('on', x === b)); }; });
+  document.querySelectorAll('#set-theme button').forEach(b => { b.onclick = () => { upd(c => c.theme = b.dataset.th); document.querySelectorAll('#set-theme button').forEach(x => x.classList.toggle('on', x === b)); }; });
+  const ac = $('#set-ac-input');
+  const applyAccent = e => { upd(c => c.accent = e.target.value); const lbl = $('#set-ac-val'); if(lbl) lbl.textContent = e.target.value; };
+  ac.addEventListener('input', applyAccent);
+  ac.addEventListener('change', applyAccent);
+  const hb = $('#set-hist-btn');
+  if(hb) hb.onclick = () => { const h = $('#set-hist'); const open = h.classList.toggle('hidden') === false; hb.textContent = open ? '閉じる' : 'もっと見る'; };
+  $('#set-close').onclick = closeModal;
+  helpify($('#modal-root'));
+}
+
+/* ================= 開始 ================= */
+boot().catch(e=>{ console.error(e); showScreen('screen-login'); });
+</script>
+</body>
+</html>
