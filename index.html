@@ -24,7 +24,7 @@ html{font-size:var(--fs)}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg);font-weight:var(--fw);line-height:1.6}
 button{font-family:inherit;font-size:1rem;cursor:pointer;border:none;background:none;color:inherit}
 button:active,.pressable:active{transform:scale(.96)}
-input,select,textarea{font-family:inherit;font-size:1rem;font-weight:var(--fw);color:var(--ink)}
+input,select,textarea{font-family:inherit;font-size:16px;font-weight:var(--fw);color:var(--ink)}
 .hidden{display:none!important}
 
 /* ---------- 共通 ---------- */
@@ -87,6 +87,16 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
 .sched-apply{display:flex;gap:8px;margin-top:8px}.sched-apply select{flex:1}
 .sched-day{border-top:1px solid var(--line);padding:8px 0 2px}
 .sched-day-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-weight:700}
+.tpl-full{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;word-break:break-all}
+.mn-sec{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.mn-sec-head{width:100%;text-align:left;background:var(--accent-soft);padding:10px 12px;font-weight:700;border:none;font-size:.92rem;color:var(--text)}
+.mn-sec-body{padding:10px 12px;white-space:pre-wrap;font-size:.9rem}
+.mn-toc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.dept-sec{border-top:1px solid var(--line);padding-top:14px;margin-top:16px;scroll-margin-top:108px}
+.dept-sec:first-child{border-top:none;padding-top:0;margin-top:0}
+.dept-sec-title{font-size:1.02rem;margin:0 0 10px}
+.dept-subtabs{position:sticky;top:57px;z-index:30;background:#fff;padding:6px 0}
+.tl2-grid{position:absolute;left:40px;right:0;top:0;bottom:0;background-image:repeating-linear-gradient(90deg,rgba(128,128,128,.16) 0,rgba(128,128,128,.16) 1px,transparent 1px,transparent calc(100%/168));pointer-events:none}
 .list-row{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px solid var(--line);width:100%;text-align:left}
 .list-row .grow{flex:1;min-width:0}
 .avatar-sm{width:38px;height:38px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
@@ -236,8 +246,9 @@ footer.app-footer{padding:18px;text-align:center;color:var(--muted);font-size:.7
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 const APP_CHANGELOG = [
+  { v:'1.5.0', date:'2026-11-30', text:'第5段階：課ページにマニュアル・テンプレートを追加。マニュアルは「# 見出し」で目次と折りたたみがつき、検索・課別表示・更新の運営連絡への掲載に対応。テンプレートは用途区分（緊急用／早めに出す情報／決められた時間に使う用）で並び替え・絞り込み、コピーしても改行・配置が変わらない形式にし、「LINEへ移動」ボタンを分けて設置／課ページをタブ切替から縦スクロール＋タブで自動スクロールに変更し、各項目に「もっと見る」を追加／入力欄の文字を16pxに固定してキーボード表示時の自動拡大を防止／活動状況グラフに1時間ごとの目盛りと薄い縦線を追加' },
   { v:'1.4.0', date:'2026-11-30', text:'第4段階：課・担当ページ（紹介／名簿／スケジュール／タスク／引き継ぎ／課題・連絡）を実装／一般設定の色選択の不具合を修正・文字の大きさをスライダー化・バージョン履歴は最新のみ表示／タイムラインは線の中にアイコン／組織図はアイコン重ね表示＋課タップで詳細／注記を「？」ボタンに集約／活動状況と休止の予約を統合／ダッシュボードを弁当グリッド化／枠に薄い色をつけて区別しやすく改善／課ページは所属メンバーのタブとしてナビに追加し、所属していない課は開けない形に／プロフィールに年代・出身地を追加／活動状況ボタンの反応を改善し「活動休止」に改称、終了予定は「おおよそ」表記に／タブ名に絵文字を追加（メンション・名簿・組織図・代表専用設定・各課）／活動時間を曜日別ピッカー（30分単位）で設定可能に／活動状況タイムラインをバー形式に刷新し、絞り込み（全体・自分の課）と＋／−ズームを追加／メンション内のタブ名を運営連絡に戻した／活動状況が活動時間と連動し、時間外は「時間外」表示に／活動時間の設定をメンバー編集画面へ移設（本人は編集不可）／代表の課タブを「担当課」に変更／アカウント発行できない不具合を修正／活動時間は1日に複数区間を設定可能にし、平日・土日・全曜日への一括設定を追加／活動状況グラフを細いバー＋横スクロール（1週間分）＋光る現在線に刷新し、初期表示を自分の課に／名簿・組織図をタブで切り替え／メンバー詳細から相談を開始できる導線と、メンション各項目の詳しい説明を追加' },
   { v:'1.3.0', date:'2026-11-30', text:'第3段階：運営連絡・意見交換（運営連絡／意見・提案／相談・問い合わせ／内部通報）を実装／ホームの重要なお知らせとマイページの新着連絡を連携／代表専用設定にダッシュボード（期間別の利用状況）を追加' },
   { v:'1.2.0', date:'2026-11-30', text:'第2段階：ホームに活動状況タイムライン（今から明日24時まで）を実装／休止の予約・終了後の再開／延長確認・状況確認中への自動切替・活動再開の1日表示を追加／担当切り替えで担当ページへ移動／色の選択をカラーピッカーのみに統一／バージョン表記を3つの数字に変更' },
@@ -773,7 +784,7 @@ function renderHome(root){
     return segs.filter(s => s[1] > s[0]);
   };
   let ticks = '';
-  { let lastDay = ''; for(let t = w0; t < w1; t += 6 * 3600000){ const dt = new Date(t); const day = (dt.getMonth() + 1) + '/' + dt.getDate(); const lab = (day !== lastDay ? day + ' ' : '') + dt.getHours() + ':00'; lastDay = day; ticks += '<span style="left:' + pct(t).toFixed(2) + '%">' + lab + '</span>'; } }
+  { let lastDay = ''; for(let t = w0; t < w1; t += 3600000){ const dt = new Date(t); const day = (dt.getMonth() + 1) + '/' + dt.getDate(); const lab = (day !== lastDay ? day + ' ' : '') + dt.getHours() + ':00'; lastDay = day; ticks += '<span style="left:' + pct(t).toFixed(2) + '%">' + lab + '</span>'; } }
   const rows = sorted.map(m => {
     const col = m.iconColor || '#797979';
     const segs = actSegs(m).map(s => '<div class="tl2-seg" style="left:' + pct(s[0]).toFixed(2) + '%;width:' + Math.max(pct(s[1]) - pct(s[0]), 0.6).toFixed(2) + '%;background:' + hexA(col, 0.9) + '"></div>').join('');
@@ -789,6 +800,7 @@ function renderHome(root){
   const tlHtml = '<div class="tl-ctrl"><div class="seg tl-seg"><button data-tlf="all" class="' + (tlFilter === 'all' ? 'on' : '') + '">全体（' + members.length + '人）</button><button data-tlf="mine" class="' + (tlFilter === 'mine' ? 'on' : '') + '">自分の課（' + shown.length + '人）</button></div><span class="grow"></span>' +
     '<button class="chip" id="tl-prev" aria-label="前へ">◀</button><button class="chip" id="tl-next" aria-label="次へ">▶</button></div>' +
     '<div class="tl2-scroll" id="tl-scroll"><div class="tl2-inner">' +
+    '<div class="tl2-grid"></div>' +
     '<div class="tl2-head"><span class="tl2-ava"></span><span class="tl2-track tl2-ticks">' + ticks + '</span></div>' +
     rows +
     '<div class="tl2-nowline" style="left:calc(40px + (100% - 40px) * ' + (pct(now) / 100).toFixed(4) + ')"><span class="tl2-nowlab">' + nowLab + '</span></div>' +
@@ -796,7 +808,7 @@ function renderHome(root){
   root.innerHTML =
     (siteConfig.emergencyOn ? '<div class="emg-banner">⚠ 緊急モード中です（緊急時の運営は第7段階で本格実装します）</div>' : '') +
     (myRestEnded() ? restEndedBoxHTML() : '') +
-    '<section class="blk"><h2>管理人の活動状況</h2><p class="blk-note">色が濃い部分が活動時間、薄い部分が時間外、斜線が休止の時間帯です。最初は6時間分が見えていて、横にスクロールすると1週間分まで見られます。光っている赤い線が今の時刻です。バーをタップするとその人の詳細が見られます。</p>' +
+    '<section class="blk"><h2>管理人の活動状況</h2><p class="blk-note">色が濃い部分が活動時間、薄い部分が時間外、斜線が休止の時間帯です。目盛りは1時間ごとで、薄い縦線も1時間の目安です。最初は6時間分が見えていて、横にスクロールすると1週間分まで見られます。光っている赤い線が今の時刻です。バーをタップするとその人の詳細が見られます。</p>' +
     (members.length ? tlHtml : '<p class="muted">メンバーがまだいません。</p>') +
     '</section>' +
     '<section class="blk"><h2>緊急時の運営</h2><p class="muted">緊急モードと災害種別タイムラインは第7段階で実装します。</p></section>' +
@@ -949,6 +961,9 @@ const DEPT_TABS = [
 let deptTab = 'intro';
 let deptInfo = {};
 let deptSchedules = [], deptTasks = [], deptHandovers = [], deptBoards = [];
+let manuals = [], templates = [];
+let manualKind = 'manual', manualQuery = '', tplQuery = '', tplCatFilter = '';
+const TPL_CATS = ['緊急用', '早めに出す情報', '決められた時間に使う用', 'その他'];
 let taskMineOnly = false;
 
 async function loadDeptData(){
@@ -957,6 +972,8 @@ async function loadDeptData(){
   try{ deptTasks = await fsList('deptTasks'); }catch(e){ deptTasks = []; }
   try{ deptHandovers = await fsList('deptHandovers'); }catch(e){ deptHandovers = []; }
   try{ deptBoards = await fsList('deptBoards'); }catch(e){ deptBoards = []; }
+  try{ manuals = await fsList('manuals'); }catch(e){ manuals = []; }
+  try{ templates = await fsList('templates'); }catch(e){ templates = []; }
 }
 function deptDocId(dept){ const i = DEPTS.findIndex(d => d.name === dept); return 'dept_' + (i >= 0 ? i : 'x'); }
 function isDeptMember(dept){ return (me.affiliations || []).some(a => a.dept === dept); }
@@ -988,67 +1005,259 @@ async function renderDeptPage(root){
     '<section class="blk"><h2><span class="dot" style="background:' + deptColor(dept) + '"></span>' + esc(deptLabel(dept)) + '</h2>' +
     '<p class="small muted" style="margin:0 0 8px">メンバー ' + inDept.length + '人' + (isDeptMember(dept) ? '／あなたの所属です' : '') + '</p>' +
     (me.role === 'representative' ? '<button class="btn small ghost" id="dept-tabset" style="margin-bottom:10px">表示するタブの設定</button>' : '') +
-    '<div class="subtabs">' + tabs.map(t => '<button data-dtab="' + t.id + '" class="' + (deptTab === t.id ? 'on' : '') + '">' + t.label + '</button>').join('') + '</div>' +
+    '<div class="subtabs dept-subtabs">' + tabs.map(t => '<button data-dtab="' + t.id + '" class="' + (deptTab === t.id ? 'on' : '') + '">' + t.label + '</button>').join('') + '</div>' +
     '<div id="dept-body"><p class="muted">読み込み中…</p></div></section>' +
     '<button class="btn ghost" id="dept-back">マイページに戻る</button>';
   document.querySelectorAll('[data-dchip]').forEach(b => { b.onclick = () => { currentDept = { dept: b.dataset.dchip, team: '' }; deptTab = 'intro'; renderDeptPage(root); }; });
-  document.querySelectorAll('[data-dtab]').forEach(b => { b.onclick = () => { deptTab = b.dataset.dtab; renderDeptPage(root); }; });
+  document.querySelectorAll('[data-dtab]').forEach(b => { b.onclick = () => { deptTab = b.dataset.dtab; document.querySelectorAll('[data-dtab]').forEach(x => x.classList.toggle('on', x === b)); const el = document.querySelector('#dsec-' + deptTab); if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
   $('#dept-back').onclick = () => goPage('mypage');
   const ts = $('#dept-tabset'); if(ts) ts.onclick = () => openDeptTabSettings(dept);
   await loadDeptData();
   drawDeptBody(dept);
+  if(deptTab !== 'intro'){ const el = document.querySelector('#dsec-' + deptTab); if(el) setTimeout(() => el.scrollIntoView(), 60); }
   helpify(root);
+}
+let deptExpand = {};
+function moreBtn(key, total, cap){
+  if(total <= cap) return '';
+  return '<button class="btn small ghost" data-more="' + esc(key) + '" style="margin-top:6px">' + (deptExpand[key] ? '閉じる' : 'もっと見る（あと' + (total - cap) + '件）') + '</button>';
+}
+function capList(key, list, cap){ return deptExpand[key] ? list : list.slice(0, cap); }
+function bindMore(body, tab, dept){
+  body.querySelectorAll('[data-more]').forEach(b => { b.onclick = () => { const k = b.dataset.more; deptExpand[k] = !deptExpand[k]; drawDeptSection(tab, dept); }; });
 }
 function drawDeptBody(dept){
   const body = $('#dept-body'); if(!body) return;
+  const hidden = deptHiddenTabs(dept);
+  const tabs = DEPT_TABS.filter(t => !hidden.includes(t.id));
+  body.innerHTML = tabs.map(t => '<div class="dept-sec" id="dsec-' + t.id + '"><h3 class="dept-sec-title">' + esc(t.label) + '</h3><div id="dbody-' + t.id + '"></div></div>').join('');
+  tabs.forEach(t => drawDeptSection(t.id, dept));
+}
+function drawDeptSection(tab, dept){
+  const body = $('#dbody-' + tab); if(!body) return;
   const inDept = members.filter(m => (m.affiliations || []).some(a => a.dept === dept));
-  if(deptTab === 'intro'){
+  if(tab === 'intro'){
     const intro = (deptInfo[dept] && deptInfo[dept].intro) || '';
-    body.innerHTML = (intro ? '<p style="white-space:pre-wrap">' + esc(intro) + '</p>' : '<p class="muted">紹介文はまだ設定されていません。</p>') +
+    const longIntro = intro.length > 150;
+    const shownIntro = longIntro && !deptExpand.intro ? intro.slice(0, 150) + '…' : intro;
+    body.innerHTML = (intro ? '<p style="white-space:pre-wrap">' + esc(shownIntro) + '</p>' : '<p class="muted">紹介文はまだ設定されていません。</p>') +
+      (longIntro ? '<button class="btn small ghost" data-more="intro">' + (deptExpand.intro ? '閉じる' : 'もっと見る') + '</button>' : '') +
       (canEditDept(dept) ? '<button class="btn sub" id="di-edit" style="margin-top:10px">紹介文を編集する</button>' : '');
     const eb = $('#di-edit'); if(eb) eb.onclick = () => openDeptIntroEditor(dept);
   }
-  else if(deptTab === 'members'){
-    body.innerHTML = inDept.length ? inDept.map(m => '<button class="list-row pressable" data-dm="' + esc(m.loginId) + '"><span class="avatar-sm" style="background:' + esc(m.iconColor || '#797979') + '">' + esc((m.name || '？').slice(0, 1)) + '</span><span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '</span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">メンバーがいません。</p>';
+  else if(tab === 'members'){
+    body.innerHTML = (inDept.length ? capList('members', inDept, 5).map(m => '<button class="list-row pressable" data-dm="' + esc(m.loginId) + '"><span class="avatar-sm" style="background:' + esc(m.iconColor || '#797979') + '">' + esc((m.name || '？').slice(0, 1)) + '</span><span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '</span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">メンバーがいません。</p>') + moreBtn('members', inDept.length, 5);
     document.querySelectorAll('[data-dm]').forEach(b => { b.onclick = () => showMemberDetail(b.dataset.dm); });
   }
-  else if(deptTab === 'schedule'){
+  else if(tab === 'schedule'){
     const list = deptSchedules.filter(s => s.dept === dept).sort((a, b) => (a.startAt || 0) - (b.startAt || 0));
     body.innerHTML = (canEditDept(dept) ? '<button class="btn" id="ds-new" style="margin-bottom:12px">＋ 予定を追加する</button>' : '') +
-      (list.length ? list.map(s => '<button class="list-row pressable" data-ds="' + esc(s._id) + '"><span class="grow"><b>' + esc(s.title) + '</b><br><span class="small muted">' + esc(fmtDT(s.startAt)) + (s.endAt ? ' 〜 ' + esc(fmtDT(s.endAt)) : '') + '</span></span></button>').join('') : '<p class="muted">予定はまだありません。</p>');
+      (list.length ? capList('schedule', list, 3).map(s => '<button class="list-row pressable" data-ds="' + esc(s._id) + '"><span class="grow"><b>' + esc(s.title) + '</b><br><span class="small muted">' + esc(fmtDT(s.startAt)) + (s.endAt ? ' 〜 ' + esc(fmtDT(s.endAt)) : '') + '</span></span></button>').join('') : '<p class="muted">予定はまだありません。</p>') + moreBtn('schedule', list.length, 3);
     const nb = $('#ds-new'); if(nb) nb.onclick = () => openScheduleForm(dept);
     document.querySelectorAll('[data-ds]').forEach(b => { b.onclick = () => openScheduleDetail(b.dataset.ds, dept); });
   }
-  else if(deptTab === 'tasks'){
+  else if(tab === 'tasks'){
     let list = deptTasks.filter(t => t.dept === dept);
     if(taskMineOnly) list = list.filter(t => (t.assigneeIds || []).includes(me.loginId));
     list.sort((a, b) => ((a.status === '完了') - (b.status === '完了')) || ((a.dueAt || 9007199254740991) - (b.dueAt || 9007199254740991)));
     body.innerHTML = (canEditDept(dept) ? '<button class="btn" id="dt-new" style="margin-bottom:12px">＋ タスクを追加する</button>' : '') +
       '<div class="seg" style="margin-bottom:12px"><button id="dt-f-all" class="' + (!taskMineOnly ? 'on' : '') + '">課全体</button><button id="dt-f-mine" class="' + (taskMineOnly ? 'on' : '') + '">自分宛て</button></div>' +
-      (list.length ? list.map(t => '<button class="list-row pressable" data-dt="' + esc(t._id) + '"><span class="grow"><b>' + esc(t.title) + '</b><br><span class="small muted">担当： ' + esc((t.assigneeIds || []).map(memberName).filter(Boolean).join('、') || 'なし') + (t.dueAt ? '／期限 ' + esc(fmtDate(t.dueAt)) : '') + '</span></span><span class="chip">' + esc(t.status || '未着手') + '</span></button>').join('') : '<p class="muted">タスクはまだありません。</p>');
+      (list.length ? capList('tasks', list, 3).map(t => '<button class="list-row pressable" data-dt="' + esc(t._id) + '"><span class="grow"><b>' + esc(t.title) + '</b><br><span class="small muted">担当： ' + esc((t.assigneeIds || []).map(memberName).filter(Boolean).join('、') || 'なし') + (t.dueAt ? '／期限 ' + esc(fmtDate(t.dueAt)) : '') + '</span></span><span class="chip">' + esc(t.status || '未着手') + '</span></button>').join('') : '<p class="muted">タスクはまだありません。</p>') + moreBtn('tasks', list.length, 3);
     const nb = $('#dt-new'); if(nb) nb.onclick = () => openTaskForm(dept);
-    $('#dt-f-all').onclick = () => { taskMineOnly = false; drawDeptBody(dept); };
-    $('#dt-f-mine').onclick = () => { taskMineOnly = true; drawDeptBody(dept); };
+    $('#dt-f-all').onclick = () => { taskMineOnly = false; drawDeptSection('tasks', dept); };
+    $('#dt-f-mine').onclick = () => { taskMineOnly = true; drawDeptSection('tasks', dept); };
     document.querySelectorAll('[data-dt]').forEach(b => { b.onclick = () => openTaskDetail(b.dataset.dt, dept); });
   }
-  else if(deptTab === 'manual'){
-    body.innerHTML = '<p class="muted">マニュアル・テンプレートは第5段階で実装します。</p>';
+  else if(tab === 'manual'){
+    drawManualTab(body, dept);
   }
-  else if(deptTab === 'handover'){
+  else if(tab === 'handover'){
     const list = deptHandovers.filter(h => h.dept === dept).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     body.innerHTML = ((isDeptMember(dept) || canEditDept(dept)) ? '<button class="btn" id="dh-new" style="margin-bottom:12px">＋ 引き継ぎを書く</button>' : '') +
-      (list.length ? list.map(h => '<button class="list-row pressable" data-dh="' + esc(h._id) + '"><span class="grow"><b>' + esc(h.title) + '</b><br><span class="small muted">' + esc(h.authorName || '') + '／' + esc(fmtDate(h.createdAt)) + '</span></span></button>').join('') : '<p class="muted">引き継ぎはまだありません。</p>');
+      (list.length ? capList('handover', list, 3).map(h => '<button class="list-row pressable" data-dh="' + esc(h._id) + '"><span class="grow"><b>' + esc(h.title) + '</b><br><span class="small muted">' + esc(h.authorName || '') + '／' + esc(fmtDate(h.createdAt)) + '</span></span></button>').join('') : '<p class="muted">引き継ぎはまだありません。</p>') + moreBtn('handover', list.length, 3);
     const nb = $('#dh-new'); if(nb) nb.onclick = () => openHandoverForm(dept);
     document.querySelectorAll('[data-dh]').forEach(b => { b.onclick = () => openHandoverDetail(b.dataset.dh, dept); });
   }
-  else if(deptTab === 'board'){
+  else if(tab === 'board'){
     const list = deptBoards.filter(x => x.dept === dept).sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
     body.innerHTML = ((isDeptMember(dept) || canEditDept(dept)) ? '<button class="btn" id="db-new" style="margin-bottom:12px">＋ 課題・連絡を投稿する</button>' : '') +
-      (list.length ? list.map(x => '<button class="list-row pressable" data-db="' + esc(x._id) + '"><span class="grow"><b>' + esc(x.title) + '</b><br><span class="small muted">' + esc(x.authorName || '') + '／' + esc(fmtDate(x.createdAt)) + '／コメント ' + ((x.comments || []).length) + '件</span></span></button>').join('') : '<p class="muted">課題・連絡はまだありません。</p>');
+      (list.length ? capList('board', list, 3).map(x => '<button class="list-row pressable" data-db="' + esc(x._id) + '"><span class="grow"><b>' + esc(x.title) + '</b><br><span class="small muted">' + esc(x.authorName || '') + '／' + esc(fmtDate(x.createdAt)) + '／コメント ' + ((x.comments || []).length) + '件</span></span></button>').join('') : '<p class="muted">課題・連絡はまだありません。</p>') + moreBtn('board', list.length, 3);
     const nb = $('#db-new'); if(nb) nb.onclick = () => openBoardForm(dept);
     document.querySelectorAll('[data-db]').forEach(b => { b.onclick = () => openBoardDetail(b.dataset.db, dept); });
   }
+  bindMore(body, tab, dept);
 }
+
+/* ---------- マニュアル・テンプレート（第5段階） ---------- */
+function canEditManual(dept){
+  if(me.role === 'representative' || me.role === 'chief') return true;
+  if(dept === '共通') return false;
+  return canEditDept(dept);
+}
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); toast('コピーしました'); return; }catch(e){}
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('コピーしました'); }catch(e){ toast('コピーできませんでした'); }
+  ta.remove();
+}
+function drawManualTab(body, dept){
+  const head = '<div class="seg" style="margin-bottom:12px"><button data-mk="manual" class="' + (manualKind === 'manual' ? 'on' : '') + '">マニュアル</button><button data-mk="template" class="' + (manualKind === 'template' ? 'on' : '') + '">テンプレート</button></div>';
+  if(manualKind === 'manual'){
+    const q = manualQuery.trim();
+    const list = manuals.filter(x => x.dept === dept || x.dept === '共通')
+      .filter(x => !q || (x.title || '').includes(q) || (x.body || '').includes(q) || (x.tags || '').includes(q))
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    body.innerHTML = head +
+      '<p class="blk-note">マニュアルは「# 見出し」で区切ると、目次と折りたたみが自動でつきます。新しい順に表示されます。編集できるのは代表・総責任者・その課の担当責任者です。</p>' +
+      '<div class="search-row"><input type="text" id="mn-q" placeholder="タイトル・本文・タグで検索" value="' + esc(manualQuery) + '"></div>' +
+      (canEditManual(dept) ? '<button class="btn" id="mn-new" style="margin-bottom:12px">＋ マニュアルを追加する</button>' : '') +
+      (list.length ? capList('manual:manual', list, 3).map(x => '<button class="list-row pressable" data-mn="' + esc(x._id) + '"><span class="grow"><b>' + esc(x.title) + '</b><br><span class="small muted">' + esc(x.authorName || '') + '／' + esc(fmtDate(x.updatedAt || x.createdAt)) + '</span></span><span class="chip">' + esc(x.dept) + '</span></button>').join('') : '<p class="muted">マニュアルはまだありません。</p>') + moreBtn('manual:manual', list.length, 3);
+    const nb = $('#mn-new'); if(nb) nb.onclick = () => openManualForm(dept, null);
+    const qi = $('#mn-q'); if(qi) qi.oninput = e => { manualQuery = e.target.value; const pos = e.target.selectionStart; drawManualTab(body, dept); const nq = $('#mn-q'); if(nq){ nq.focus(); try{ nq.setSelectionRange(pos, pos); }catch(err){} } };
+    document.querySelectorAll('[data-mn]').forEach(b => { b.onclick = () => openManual(b.dataset.mn, dept); });
+  } else {
+    const q = tplQuery.trim();
+    const catOrder = c => { const i = TPL_CATS.indexOf(c); return i < 0 ? 9 : i; };
+    const list = templates.filter(x => x.dept === dept || x.dept === '共通')
+      .filter(x => !tplCatFilter || x.category === tplCatFilter)
+      .filter(x => !q || (x.title || '').includes(q) || (x.body || '').includes(q) || (x.tags || '').includes(q))
+      .sort((a, b) => (catOrder(a.category) - catOrder(b.category)) || ((a.order || 0) - (b.order || 0)) || ((b.updatedAt || 0) - (a.updatedAt || 0)));
+    body.innerHTML = head +
+      '<p class="blk-note">テンプレートは、コピーしても改行や配置が一切変わりません。用途区分の順（緊急用→早めに出す情報→決められた時間に使う用→その他）に並びます。</p>' +
+      '<div class="search-row"><input type="text" id="tp-q" placeholder="タイトル・本文・タグで検索" value="' + esc(tplQuery) + '"><select id="tp-cat"><option value="">全ての用途</option>' + TPL_CATS.map(c => '<option ' + (tplCatFilter === c ? 'selected' : '') + ' value="' + c + '">' + c + '</option>').join('') + '</select></div>' +
+      (canEditManual(dept) ? '<button class="btn" id="tp-new" style="margin-bottom:12px">＋ テンプレートを追加する</button>' : '') +
+      (list.length ? capList('manual:template', list, 3).map(x => '<button class="list-row pressable" data-tp="' + esc(x._id) + '"><span class="grow"><b>' + esc(x.title) + '</b><br><span class="small muted">' + esc(x.authorName || '') + '／' + esc(fmtDate(x.updatedAt || x.createdAt)) + '</span></span><span class="chip">' + esc(x.category || 'その他') + '</span><span class="chip">' + esc(x.dept) + '</span></button>').join('') : '<p class="muted">テンプレートはまだありません。</p>') + moreBtn('manual:template', list.length, 3);
+    const nb = $('#tp-new'); if(nb) nb.onclick = () => openTemplateForm(dept, null);
+    const qi = $('#tp-q'); if(qi) qi.oninput = e => { tplQuery = e.target.value; const pos = e.target.selectionStart; drawManualTab(body, dept); const nq = $('#tp-q'); if(nq){ nq.focus(); try{ nq.setSelectionRange(pos, pos); }catch(err){} } };
+    const cs = $('#tp-cat'); if(cs) cs.onchange = e => { tplCatFilter = e.target.value; drawManualTab(body, dept); };
+    document.querySelectorAll('[data-tp]').forEach(b => { b.onclick = () => openTemplate(b.dataset.tp, dept); });
+  }
+  document.querySelectorAll('[data-mk]').forEach(b => { b.onclick = () => { manualKind = b.dataset.mk; drawManualTab(body, dept); }; });
+  bindMore(body, 'manual', dept);
+}
+function parseManualSections(bodyText){
+  const lines = String(bodyText || '').split('\n');
+  const secs = []; let cur = { title: '', lines: [] };
+  for(const ln of lines){
+    if(/^#\s+/.test(ln)){ if(cur.title || cur.lines.length) secs.push(cur); cur = { title: ln.replace(/^#\s+/, '').trim(), lines: [] }; }
+    else cur.lines.push(ln);
+  }
+  if(cur.title || cur.lines.length) secs.push(cur);
+  return secs.map(s => ({ title: s.title, text: s.lines.join('\n').trim() }));
+}
+function openManual(id, dept){
+  const m = manuals.find(x => x._id === id); if(!m) return;
+  const secs = parseManualSections(m.body);
+  const secBodyHtml = text => text.split('\n').map(ln => /^##\s+/.test(ln) ? '<b>' + esc(ln.replace(/^##\s+/, '')) + '</b>' : esc(ln)).join('\n');
+  let html = '<h3>' + esc(m.title) + '</h3>' +
+    '<p class="small muted">' + esc(m.dept) + '／' + esc(m.authorName || '') + '／' + esc(fmtDate(m.updatedAt || m.createdAt)) + ' 更新' + (m.tags ? '／タグ： ' + esc(m.tags) : '') + '</p>';
+  const titled = secs.map((s, i) => ({ s, i })).filter(x => x.s.title);
+  if(titled.length) html += '<div class="mn-toc">' + titled.map(x => '<button class="chip" data-mn-jump="' + x.i + '">' + esc(x.s.title) + '</button>').join('') + '</div>';
+  html += secs.map((s, i) =>
+    '<div class="mn-sec">' + (s.title ? '<button class="mn-sec-head" data-mn-tog="' + i + '">' + esc(s.title) + ' <span class="small muted">（タップで開閉）</span></button>' : '') +
+    '<div class="mn-sec-body" id="mn-sec-' + i + '"' + (s.title && i > 0 ? ' style="display:none"' : '') + '>' + secBodyHtml(s.text || '（本文なし）') + '</div></div>').join('');
+  if(canPostNotice()) html += '<button class="btn sub" id="mn-post" style="margin-top:10px">運営連絡に掲載する</button>';
+  if(canEditManual(m.dept)) html += '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" id="mn-edit" style="flex:1">編集する</button><button class="btn danger" id="mn-del" style="flex:1">削除する</button></div>';
+  openModal(html, {kb:true});
+  document.querySelectorAll('[data-mn-tog]').forEach(b => { b.onclick = () => { const el = $('#mn-sec-' + b.dataset.mnTog); if(el) el.style.display = el.style.display === 'none' ? '' : 'none'; }; });
+  document.querySelectorAll('[data-mn-jump]').forEach(b => { b.onclick = () => { const el = $('#mn-sec-' + b.dataset.mnJump); if(el){ el.style.display = ''; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }; });
+  const pb = $('#mn-post'); if(pb) pb.onclick = () => postManualNotice(m);
+  const eb = $('#mn-edit'); if(eb) eb.onclick = () => openManualForm(dept, m);
+  const db = $('#mn-del'); if(db) db.onclick = async () => { if(!(await askConfirm('このマニュアルを削除しますか？'))) return; try{ await fsDelete('manuals/' + id); manuals = manuals.filter(x => x._id !== id); await audit('manual-delete', 'マニュアルを削除: ' + m.title); closeModal(); toast('削除しました'); drawDeptBody(dept); }catch(e){ toast('削除に失敗しました'); } };
+}
+async function postManualNotice(m){
+  if(!(await askConfirm('このマニュアルの更新を運営連絡に掲載しますか？'))) return;
+  const all = m.dept === '共通';
+  const visibleTo = all ? members.map(x => x.loginId) : expandVisible(membersOfDepts([m.dept]));
+  const doc = { title: '【マニュアル】' + m.title + ' を更新しました', body: 'マニュアル「' + m.title + '」（' + m.dept + '）を作成・更新しました。課ページの「マニュアル」タブから確認してください。', authorId: me.loginId, authorName: me.name, targetType: all ? 'all' : 'depts', visibleTo, important: false, needRead: false, reads: {}, createdAt: Date.now(), updatedAt: Date.now() };
+  try{
+    const id = genId('n');
+    await fsCreate('notices', id, doc); doc._id = id; notices.push(doc);
+    await audit('manual-notice', 'マニュアルを運営連絡に掲載: ' + m.title);
+    toast('運営連絡に掲載しました');
+  }catch(e){ toast('掲載に失敗しました'); }
+}
+function manualDeptOptions(selDept, pageDept){
+  const opts = (me.role === 'representative' || me.role === 'chief') ? ['共通', ...DEPTS.map(d => d.name)] : [pageDept];
+  return opts.map(d => '<option value="' + esc(d) + '" ' + (d === selDept ? 'selected' : '') + '>' + esc(d) + '</option>').join('');
+}
+function openManualForm(dept, existing){
+  const m = existing || { title: '', dept, tags: '', body: '' };
+  openModal('<h3>' + (existing ? 'マニュアルを編集' : 'マニュアルを追加') + '</h3>' +
+    '<div class="field"><label>題名</label><input type="text" id="mf-title" value="' + esc(m.title) + '"></div>' +
+    '<div class="field"><label>分類（課）</label><select id="mf-dept">' + manualDeptOptions(m.dept, dept) + '</select></div>' +
+    '<div class="field"><label>タグ（検索用・任意）</label><input type="text" id="mf-tags" value="' + esc(m.tags || '') + '" placeholder="例：地震 発生時 初動"></div>' +
+    '<div class="field"><label>本文</label><textarea id="mf-body" rows="12">' + esc(m.body || '') + '</textarea><p class="small muted" style="margin-top:4px">「# 見出し」で区切ると目次と折りたたみがつきます。「## 小見出し」も使えます。</p></div>' +
+    '<p class="err-msg" id="mf-err"></p>' +
+    '<button class="btn" id="mf-save">保存する</button>', {kb:true});
+  $('#mf-save').onclick = async () => {
+    const title = $('#mf-title').value.trim();
+    const err = $('#mf-err');
+    if(!title){ err.textContent = '題名を入力してください'; return; }
+    const data = { title, dept: $('#mf-dept').value, tags: $('#mf-tags').value.trim(), body: $('#mf-body').value, updatedAt: Date.now() };
+    try{
+      if(existing){
+        await fsUpdate('manuals/' + existing._id, data);
+        Object.assign(existing, data);
+        await audit('manual-edit', 'マニュアルを編集: ' + title);
+      }else{
+        const id = genId('mn');
+        const doc = Object.assign({}, data, { authorId: me.loginId, authorName: me.name, createdAt: Date.now() });
+        await fsCreate('manuals', id, doc); doc._id = id; manuals.push(doc);
+        await audit('manual-add', 'マニュアルを追加: ' + title);
+      }
+      closeModal(); toast('保存しました'); drawDeptBody(dept);
+    }catch(e){ err.textContent = '保存に失敗しました'; }
+  };
+}
+function openTemplate(id, dept){
+  const t = templates.find(x => x._id === id); if(!t) return;
+  const lineUrl = 'https://line.me/R/msg/text/?' + encodeURIComponent(t.body || '');
+  let html = '<h3>' + esc(t.title) + '</h3>' +
+    '<p class="small muted">' + esc(t.category || 'その他') + '／' + esc(t.dept) + '／' + esc(t.authorName || '') + '／' + esc(fmtDate(t.updatedAt || t.createdAt)) + ' 更新' + (t.tags ? '／タグ： ' + esc(t.tags) : '') + '</p>' +
+    '<div class="tpl-full">' + esc(t.body || '') + '</div>' +
+    '<div style="display:flex;gap:8px"><button class="btn" id="tp-copy" style="flex:1">コピーする</button>' +
+    '<a class="btn sub" href="' + lineUrl + '" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;line-height:2.4">LINEへ移動</a></div>';
+  if(canEditManual(t.dept)) html += '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" id="tp-edit" style="flex:1">編集する</button><button class="btn danger" id="tp-del" style="flex:1">削除する</button></div>';
+  openModal(html, {kb:true});
+  $('#tp-copy').onclick = () => copyText(t.body || '');
+  const eb = $('#tp-edit'); if(eb) eb.onclick = () => openTemplateForm(dept, t);
+  const db = $('#tp-del'); if(db) db.onclick = async () => { if(!(await askConfirm('このテンプレートを削除しますか？'))) return; try{ await fsDelete('templates/' + id); templates = templates.filter(x => x._id !== id); await audit('template-delete', 'テンプレートを削除: ' + t.title); closeModal(); toast('削除しました'); drawDeptBody(dept); }catch(e){ toast('削除に失敗しました'); } };
+}
+function openTemplateForm(dept, existing){
+  const t = existing || { title: '', dept, category: '早めに出す情報', order: 0, tags: '', body: '' };
+  openModal('<h3>' + (existing ? 'テンプレートを編集' : 'テンプレートを追加') + '</h3>' +
+    '<div class="field"><label>題名</label><input type="text" id="tf-title" value="' + esc(t.title) + '"></div>' +
+    '<div class="field"><label>用途区分</label><select id="tf-cat">' + TPL_CATS.map(c => '<option ' + (t.category === c ? 'selected' : '') + ' value="' + c + '">' + c + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label>分類（課）</label><select id="tf-dept">' + manualDeptOptions(t.dept, dept) + '</select></div>' +
+    '<div class="field"><label>掲載順（同じ用途区分の中で、数字が小さい順に並びます）</label><input type="number" id="tf-order" value="' + (t.order || 0) + '"></div>' +
+    '<div class="field"><label>タグ（検索用・任意）</label><input type="text" id="tf-tags" value="' + esc(t.tags || '') + '" placeholder="例：地震 速報"></div>' +
+    '<div class="field"><label>本文</label><textarea id="tf-body" rows="10" style="font-family:ui-monospace,Menlo,monospace">' + esc(t.body || '') + '</textarea><p class="small muted" style="margin-top:4px">改行・配置は、コピーしたときにそのまま保持されます。</p></div>' +
+    '<p class="err-msg" id="tf-err"></p>' +
+    '<button class="btn" id="tf-save">保存する</button>', {kb:true});
+  $('#tf-save').onclick = async () => {
+    const title = $('#tf-title').value.trim();
+    const err = $('#tf-err');
+    if(!title){ err.textContent = '題名を入力してください'; return; }
+    const data = { title, category: $('#tf-cat').value, dept: $('#tf-dept').value, order: parseInt($('#tf-order').value, 10) || 0, tags: $('#tf-tags').value.trim(), body: $('#tf-body').value, updatedAt: Date.now() };
+    try{
+      if(existing){
+        await fsUpdate('templates/' + existing._id, data);
+        Object.assign(existing, data);
+        await audit('template-edit', 'テンプレートを編集: ' + title);
+      }else{
+        const id = genId('tp');
+        const doc = Object.assign({}, data, { authorId: me.loginId, authorName: me.name, createdAt: Date.now() });
+        await fsCreate('templates', id, doc); doc._id = id; templates.push(doc);
+        await audit('template-add', 'テンプレートを追加: ' + title);
+      }
+      closeModal(); toast('保存しました'); drawDeptBody(dept);
+    }catch(e){ err.textContent = '保存に失敗しました'; }
+  };
+}
+
 function openDeptTabSettings(dept){
   const hidden = deptHiddenTabs(dept);
   const targets = DEPT_TABS.filter(t => !['intro', 'members'].includes(t.id));
