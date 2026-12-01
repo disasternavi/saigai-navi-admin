@@ -202,6 +202,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .affil-row select{flex:1;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff}
 .affil-row input{flex:1;padding:10px;border:1px solid var(--line);border-radius:9px}
 .emg-banner{background:#20060a;color:#ffb3c0;border:1px solid var(--danger);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-weight:700}
+.faq-body{padding:10px 12px;background:var(--bg-soft);border-radius:10px;margin:2px 0 10px;line-height:1.65}
 .pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
 body.dark{--ink:#f2f2f5;--muted:#b9b9c6;--line:#3a3a46;background:#101014}
 body.dark header.app-header{background:#16161c;color:#f2f2f5}
@@ -317,8 +318,9 @@ footer.app-footer{padding:18px;text-align:center;color:var(--muted);font-size:.7
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.9.0';
 const APP_CHANGELOG = [
+  { v:'1.9.0', date:'2026-12-01', text:'第8段階：よくある質問（FAQ）を追加（下のタブバーから開く。追加・編集・削除は代表のみ）／データのエクスポート・インポートを本格実装（代表専用設定のデータ管理から、全データのバックアップ書き出しと復元が可能。パスワードは含まれない）／マイページの「今日のやること」に担当タスクが表示されるよう修正（第4段階のまま残っていた案内文を実データに差し替え）' },
   { v:'1.8.0', date:'2026-12-01', text:'ホームの「緊急時の運営」カードをメンションカードの下へ移動／活動状況グラフの状態文字を現在時刻の赤線の右側に表示／一般設定にライトモード・ダークモードを追加（ダークは背景が暗く文字は白）／プロフィール画像を代表がメンバー編集から端末の写真で設定できるように（自動圧縮・丸く表示。本人は変更不可）／運営連絡・意見・切符記録に20件ごとのページャーを追加／ホーム画面用のアプリアイコンを設定／ヘッダーのプロフィールアイコンの形を修正／ナビを刷新（上のサブタブ＝ホーム・メンション・担当課・切符記録、下のタブバー＝ホーム・名簿・組織図・マイ情報・一般設定）／メンバー詳細の名前の左にプロフィール画像を追加／モーダルが左右にスライドする問題を修正／活動時間の「まとめて設定」はボタンで開く形に変更／アプリアイコンを新しい画像に差し替え' },
   { v:'1.7.0', date:'2026-11-30', text:'第7段階：緊急モードを追加。代表・総責任者が災害の種類を選んで開始すると、サイト全体が黒×赤の光る緊急デザインに切り替わり、ホームに「やるべきこと」のタイムライン（発災からの時間で自動で変わる／スライダーで前後の時間も確認可能）、活動可能な人、緊急用テンプレートが出る。時間予測の登録・編集は代表のみ可能／緊急ボタンは画面上のヘッダー（設定・アバターの左）へ移し、開始は説明＋種類選択＋「開始する」ボタンの画面からに変更／緊急モード時の白いボタン・入力欄の文字が見えない問題を修正／タイムラインのスライダーは指が範囲外に出ても長押し中は動き続けるようにし、時間の入力もスライダー式のシートに変更' },
   { v:'1.6.0', date:'2026-11-30', text:'第6段階：切符記録を追加。段階は注意（黄）／警告（赤）／強制退会（紫）で、名前・別名・違反内容・対応内容・日時・対応した管理人・対象者タグ・申し送りメモを記録。名前で検索すると過去の記録と「次回は警告／強制退会」の目安がすぐ出る。段階・期間での絞り込み、タグ付きの関連マニュアル・テンプレート表示にも対応。権限は代表専用設定で1人ずつ「編集できる／見るだけ／見られない」を設定でき、管理人は最初は見られない。切符の記録・編集・削除と権限変更は編集履歴に残る／マニュアルとテンプレートを別々のカードに分け、追加・編集ボタンは各カードの右上の小さいボタンに集約／切符記録の検索は「条件検索」シートにまとめ（初期は全て・全期間）、並びは記録した順（新しい順）に変更' },
@@ -499,6 +501,29 @@ async function fsList(coll, useAuth=true){
 async function fsSet(path, data){ return fsReq('PATCH', path+'?'+Object.keys(fsFields(data)).map(k=>'updateMask.fieldPaths='+encodeURIComponent(k)).join('&'), {fields: fsFields(data)}); }
 async function fsCreate(coll, docId, data){ return fsReq('POST', coll+'?documentId='+encodeURIComponent(docId), {fields: fsFields(data)}); }
 async function fsUpdate(path, data){ return fsSet(path, data); }
+async function fsPut(path, data){ return fsReq('PATCH', path, {fields: fsFields(data)}); }
+const BACKUP_COLLS = ['members','notices','opinions','consults','reports','deptPages','deptSchedules','deptTasks','deptHandovers','deptBoards','manuals','templates','tickets','emergencyPlans','faqs','auditLog','authMap'];
+async function exportAllData(){
+  const out = { app:'saigai-navi-admin', version: APP_VERSION, exportedAt: new Date().toISOString(), collections:{}, meta:{} };
+  for(const c of BACKUP_COLLS){
+    const docs = await fsList(c);
+    out.collections[c] = docs.map(d => { const o = Object.assign({}, d); const id = o._id; delete o._id; return { id, data:o }; });
+  }
+  for(const k of ['roster','config','adminGate']){
+    const d = await fsGet('meta/' + k);
+    if(d){ const o = Object.assign({}, d); delete o._id; out.meta[k] = o; }
+  }
+  return out;
+}
+async function importAllData(payload){
+  let count = 0;
+  for(const c of BACKUP_COLLS){
+    const arr = (payload.collections || {})[c] || [];
+    for(const item of arr){ if(item && item.id && item.data){ await fsPut(c + '/' + item.id, item.data); count++; } }
+  }
+  if(payload.meta){ for(const k of ['roster','config','adminGate']){ if(payload.meta[k]){ await fsPut('meta/' + k, payload.meta[k]); count++; } } }
+  return count;
+}
 async function fsDelete(path){ return fsReq('DELETE', path); }
 
 async function audit(action, detail){
@@ -716,6 +741,7 @@ async function enterApp(){
   commsTab = 'notices'; myFreshAll = false;
   await loadComms();
   await loadDeptData();
+  await loadFaqs();
   try{
     const s = localSettings();
     if(!s.lastActivePush || Date.now() - s.lastActivePush > 3 * 3600000){
@@ -765,7 +791,8 @@ function renderNav(){
       {id:'home', icon:'🏠', label:'ホーム'},
       {id:'roster', icon:'🪪', label:'名簿・組織図'},
       {id:'mypage', icon:'👤', label:'マイ情報'},
-      {id:'settings', icon:'⚙', label:'一般設定'}
+      {id:'settings', icon:'⚙', label:'一般設定'},
+      {id:'faq', icon:'❓', label:'FAQ'}
     ];
     if(me && me.role === 'representative') items.push({id:'admin', icon:'🔐', label:'代表専用設定'});
     bn.innerHTML = items.map(i => '<button data-bnav="' + i.id + '" class="' + (currentPage === i.id ? 'on' : '') + '"><span class="bnav-ic">' + i.icon + '</span>' + esc(i.label) + '</button>').join('');
@@ -783,6 +810,7 @@ function goPage(p){
   else if(p==='comms') renderComms(root);
   else if(p==='tickets') renderTicketsPage(root);
   else if(p==='admin') renderAdminGate(root);
+  else if(p==='faq') renderFaqPage(root);
   window.scrollTo(0,0);
 }
 const fmtT = t => { const p = String(t || '').split(':'); return (parseInt(p[0], 10) || 0) + ':' + String(parseInt(p[1], 10) || 0).padStart(2, '0'); };
@@ -1069,6 +1097,8 @@ let manualQuery = '', tplQuery = '', tplCatFilter = '';
 const TPL_CATS = ['緊急用', '早めに出す情報', '決められた時間に使う用', 'その他'];
 let taskMineOnly = false;
 
+let faqs = [];
+async function loadFaqs(){ try{ faqs = await fsList('faqs'); }catch(e){ faqs = []; } }
 async function loadDeptData(){
   try{ const pages = await fsList('deptPages'); deptInfo = {}; pages.forEach(p => { if(p.dept) deptInfo[p.dept] = p; }); }catch(e){}
   try{ deptSchedules = await fsList('deptSchedules'); }catch(e){ deptSchedules = []; }
@@ -1556,7 +1586,10 @@ function renderMyPage(root){
         (fresh.length > 3 ? '<button class="btn small ghost" id="fresh-more" style="margin-top:8px">' + (myFreshAll ? '閉じる' : 'もっと見る') + '</button>' : '');
     })() +
     '</section>' +
-    '<section class="blk"><h2>今日やること</h2><p class="muted">タスク機能は第4段階で実装します。</p></section>' +
+    '<section class="blk"><h2>今日やること</h2>' +
+    (()=>{ const mine = deptTasks.filter(t => (t.assigneeIds || []).includes(me.loginId) && t.status !== '完了').sort((a, b) => (a.dueAt || 9007199254740991) - (b.dueAt || 9007199254740991)).slice(0, 5);
+      return mine.length ? mine.map(t => '<button class="list-row pressable" data-my-task="' + esc(t._id) + '"><span class="dot" style="background:' + deptColor(t.dept) + '"></span><span class="grow"><b>' + esc(t.title) + '</b><br><span class="small muted">' + esc(t.dept) + (t.dueAt ? '／期限 ' + esc(fmtDate(t.dueAt)) : '') + '</span></span><span class="chip">' + esc(t.status || '未着手') + '</span></button>').join('') : '<p class="muted">担当中のタスクはありません。</p>'; })() +
+    '</section>' +
     '<section class="blk"><h2>担当切り替え</h2><p class="blk-note">タップすると、その担当のページへ移動します。</p>' +
     ((m.affiliations||[]).map((a,i)=>{ const key = a.dept+'|'+(a.team||''); const curKey = localSettings().currentAffil || ((m.affiliations||[])[0] ? (m.affiliations[0].dept+'|'+(m.affiliations[0].team||'')) : ''); return '<button class="list-row pressable" data-affil-go="'+i+'"><span class="dot" style="background:'+deptColor(a.dept)+'"></span><span class="grow"><b>'+esc(a.dept)+'</b>'+(a.team?' <span class="muted small">'+esc(a.team)+'</span>':'')+'</span>'+(curKey===key?'<span class="chip">選択中</span>':'')+'</button>'; }).join('') || '<p class="muted">所属がありません。</p>') +
     '</section>' +
@@ -1639,6 +1672,7 @@ function renderMyPage(root){
     else { commsTab = 'consults'; goPage('comms'); setTimeout(() => openConsult(id), 60); }
   }; });
   const fm = $('#fresh-more'); if(fm) fm.onclick = () => { myFreshAll = !myFreshAll; renderMyPage($('#page-root')); };
+  document.querySelectorAll('[data-my-task]').forEach(b => { b.onclick = () => { const t = deptTasks.find(x => x._id === b.dataset.myTask); if(t){ currentDept = { dept: t.dept, team: '' }; deptTab = 'tasks'; goPage('dept'); } }; });
   const ie = $('#intro-edit');
   if(ie) ie.onclick = ()=>{
     const ageOpts = '<option value="">未選択</option>' + AGE_GROUPS.map(a => '<option value="' + a + '"' + (m.ageGroup === a ? ' selected' : '') + '>' + a + '</option>').join('');
@@ -1863,6 +1897,48 @@ function nextStageHint(list){
   if(list.some(t => t.stage === 'warning') || list.length >= 2) return '次回は強制退会の目安です（基本は3回目で強制退会）';
   return '次回は警告の目安です';
 }
+let faqCatF = '';
+let faqOpen = '';
+function renderFaqPage(root){
+  const isRep = me.role === 'representative';
+  const cats = [...new Set(faqs.map(f => f.category || 'その他'))];
+  const list = faqs.filter(f => !faqCatF || (f.category || 'その他') === faqCatF).slice().sort((a, b) => String(a.category || '').localeCompare(String(b.category || '')) || (a.createdAt || 0) - (b.createdAt || 0));
+  root.innerHTML = '<section class="blk"><div class="sec-head-row"><h2 style="margin:0">❓ よくある質問（FAQ）</h2>' +
+    (isRep ? '<button class="btn small sub" id="faq-new">＋ 追加</button>' : '') + '</div>' +
+    '<p class="blk-note">困ったときに見る場所です。質問をタップすると説明が開きます。追加・編集・削除は代表のみ可能です。</p>' +
+    (cats.length > 1 ? '<div class="dept-chips" style="margin-bottom:10px"><button data-faqcat="" class="' + (!faqCatF ? 'on' : '') + '"' + (!faqCatF ? ' style="background:var(--accent);border-color:var(--accent)"' : '') + '>すべて</button>' + cats.map(c => '<button data-faqcat="' + esc(c) + '" class="' + (faqCatF === c ? 'on' : '') + '"' + (faqCatF === c ? ' style="background:var(--accent);border-color:var(--accent)"' : '') + '>' + esc(c) + '</button>').join('') + '</div>' : '') +
+    (list.length ? list.map(f => '<button class="list-row pressable" data-faq="' + esc(f._id) + '"><span class="grow"><b>' + esc(f.title) + '</b><br><span class="small muted">' + esc(f.category || 'その他') + '</span></span><span class="small muted">' + (faqOpen === f._id ? '▲' : '▼') + '</span></button>' +
+      (faqOpen === f._id ? '<div class="faq-body">' + esc(f.body || '').replace(/\n/g, '<br>') + (isRep ? '<div style="margin-top:10px;display:flex;gap:8px"><button class="btn small sub" data-faq-edit="' + esc(f._id) + '">編集</button><button class="btn small danger" data-faq-del="' + esc(f._id) + '">削除</button></div>' : '') + '</div>' : '')).join('') : '<p class="muted">FAQはまだありません。</p>') +
+    '</section>';
+  const nb = $('#faq-new'); if(nb) nb.onclick = () => openFaqForm(null);
+  root.querySelectorAll('[data-faqcat]').forEach(b => { b.onclick = () => { faqCatF = b.dataset.faqcat; renderFaqPage(root); }; });
+  root.querySelectorAll('[data-faq]').forEach(b => { b.onclick = () => { faqOpen = faqOpen === b.dataset.faq ? '' : b.dataset.faq; renderFaqPage(root); }; });
+  root.querySelectorAll('[data-faq-edit]').forEach(b => { b.onclick = () => openFaqForm(faqs.find(x => x._id === b.dataset.faqEdit)); });
+  root.querySelectorAll('[data-faq-del]').forEach(b => { b.onclick = async () => { const f = faqs.find(x => x._id === b.dataset.faqDel); if(!f) return; if(!(await askConfirm('「' + f.title + '」を削除しますか？'))) return; try{ await fsDelete('faqs/' + f._id); await audit('faq-delete', 'FAQを削除: ' + f.title); faqs = faqs.filter(x => x._id !== f._id); faqOpen = ''; renderFaqPage(root); toast('削除しました'); }catch(e){ toast('削除に失敗しました'); } }; });
+}
+function openFaqForm(f){
+  const isNew = !f;
+  f = f || { category:'', title:'', body:'' };
+  const cats = [...new Set(faqs.map(x => x.category || ''))].filter(Boolean);
+  openModal('<h3>' + (isNew ? 'FAQを追加' : 'FAQを編集') + '</h3>' +
+    '<div class="field"><label>項目（カテゴリ）</label><input type="text" id="fq-cat" list="fq-cat-list" value="' + esc(f.category || '') + '" placeholder="例：ログイン・活動状況・切符記録"><datalist id="fq-cat-list">' + cats.map(c => '<option value="' + esc(c) + '">').join('') + '</datalist></div>' +
+    '<div class="field"><label>題名（質問）</label><input type="text" id="fq-title" value="' + esc(f.title || '') + '"></div>' +
+    '<div class="field"><label>説明（答え）</label><textarea id="fq-body" rows="6">' + esc(f.body || '') + '</textarea></div>' +
+    '<p class="err-msg" id="fq-err"></p>' +
+    '<button class="btn" id="fq-save">' + (isNew ? '追加する' : '保存する') + '</button>', {kb:true});
+  $('#fq-save').onclick = async () => {
+    const category = $('#fq-cat').value.trim() || 'その他';
+    const title = $('#fq-title').value.trim();
+    const body = $('#fq-body').value;
+    if(!title){ $('#fq-err').textContent = '題名を入力してください'; return; }
+    const btn = $('#fq-save'); btn.disabled = true;
+    try{
+      if(isNew){ const id = genId('faq'); const data = { category, title, body, authorId: me.loginId, createdAt: Date.now() }; await fsCreate('faqs', id, data); faqs.push(Object.assign({ _id: id }, data)); await audit('faq-add', 'FAQを追加: ' + title); }
+      else { const data = { category, title, body }; await fsUpdate('faqs/' + f._id, data); Object.assign(f, data); await audit('faq-edit', 'FAQを編集: ' + title); }
+      closeModal(); renderFaqPage($('#page-root')); toast('保存しました');
+    }catch(e){ $('#fq-err').textContent = '保存に失敗しました'; btn.disabled = false; }
+  };
+}
 async function renderTicketsPage(root){
   const acc = ticketAccess();
   if(acc === 'none'){
@@ -2073,8 +2149,10 @@ async function renderAdmin(root){
     '<div class="field" style="margin-top:10px"><input type="text" id="adm-tktag-new" placeholder="新しいタグ"></div>' +
     '<button class="btn sub" id="adm-tktag-add">タグを追加する</button></section>' +
     '<section class="blk"><h2>編集履歴</h2><p class="blk-note">誰が・いつ・何をしたかの記録です。削除・変更はできません。</p><button class="btn small ghost" id="adm-audit-toggle" style="margin-bottom:8px">開く</button><div id="adm-audit" class="hidden"><p class="muted small">読み込み中…</p></div></section>' +
-    '<section class="blk"><h2>データ管理</h2><p class="blk-note">エクスポート／インポートは第8段階で本格実装します。現時点ではメンバー情報の書き出しのみ可能です。</p>' +
-    '<button class="btn ghost" id="adm-export">メンバー情報を書き出す（JSON）</button></section>';
+    '<section class="blk"><h2>データ管理</h2><p class="blk-note">サイト全体のデータを1つのファイルに書き出すバックアップと、そのファイルからの復元ができます。復元すると、現在のデータがファイルの内容で上書きされます。メンバーのパスワード自体はファイルに含まれません（ログインは今のアカウントのまま使えて、データだけが戻ります）。</p>' +
+    '<button class="btn" id="adm-export">全データを書き出す（バックアップ）</button>' +
+    '<div class="field" style="margin-top:16px"><label>バックアップから復元する</label><input type="file" id="adm-import-file" accept=".json,application/json"></div>' +
+    '<button class="btn ghost" id="adm-import-btn">選んだファイルで復元する</button></section>';
   $('#adm-add').onclick = ()=> openMemberEditor(null);
   const cfgBtn = $('#cfg-save');
   if(cfgBtn) cfgBtn.onclick = async ()=>{
@@ -2138,14 +2216,51 @@ async function renderAdmin(root){
       '<span class="small muted">'+esc(fmtDT(l.at))+'／'+esc(l.detail||'')+'</span></span></div>').join('') || '<p class="muted small">履歴はまだありません。</p>';
   }catch(e){ $('#adm-audit').innerHTML = '<p class="muted small">読み込めませんでした。</p>'; }
   $('#adm-export').onclick = async ()=>{
-    const data = { exportedAt: new Date().toISOString(), members };
-    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'saigai-navi-members.json';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=> URL.revokeObjectURL(a.href), 4000);
-    toast('書き出しました');
+    const btn = $('#adm-export'); btn.disabled = true;
+    try{
+      const data = await exportAllData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const now = new Date();
+      a.download = 'saigai-navi-backup-' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=> URL.revokeObjectURL(a.href), 4000);
+      await audit('data-export', '全データをバックアップ書き出し');
+      toast('書き出しました');
+    }catch(e){ toast('書き出しに失敗しました'); }
+    btn.disabled = false;
+  };
+  const impBtn = $('#adm-import-btn');
+  if(impBtn) impBtn.onclick = ()=>{
+    const inp = $('#adm-import-file');
+    const f = inp && inp.files && inp.files[0];
+    if(!f){ toast('先にファイルを選んでください'); return; }
+    const rd = new FileReader();
+    rd.onload = ()=>{
+      let payload = null;
+      try{ payload = JSON.parse(rd.result); }catch(e){ toast('ファイルの形式が正しくありません'); return; }
+      if(!payload || payload.app !== 'saigai-navi-admin' || !payload.collections){ toast('このサイトのバックアップファイルではありません'); return; }
+      const counts = Object.keys(payload.collections).map(k => k + '：' + (payload.collections[k] || []).length + '件').join('／');
+      openModal('<h3>バックアップから復元</h3>' +
+        '<p class="small">書き出した日時：' + esc(payload.exportedAt || '不明') + '</p>' +
+        '<p class="small">' + esc(counts) + '</p>' +
+        '<p class="small" style="color:var(--danger)"><b>復元すると、現在のデータがこのファイルの内容で上書きされます。</b>元に戻せません。必要な場合は、先に今のデータを書き出してから復元してください。</p>' +
+        '<button class="btn danger" id="adm-import-go">この内容で復元する</button>');
+      $('#adm-import-go').onclick = async ()=>{
+        const gb = $('#adm-import-go'); gb.disabled = true; gb.textContent = '復元中…';
+        try{
+          const n = await importAllData(payload);
+          await audit('data-import', 'バックアップから復元（' + n + '件）');
+          closeModal();
+          await loadAll(); await loadComms(); await loadDeptData(); await loadFaqs();
+          me = members.find(m => m.loginId === session.loginId) || me;
+          renderAdmin($('#page-root'));
+          toast('復元しました（' + n + '件）');
+        }catch(e){ toast('復元に失敗しました'); gb.disabled = false; gb.textContent = 'この内容で復元する'; }
+      };
+    };
+    rd.readAsText(f);
   };
 }
 
