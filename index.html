@@ -133,6 +133,8 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
 /* 組織図 */
 .org-rep{display:flex;justify-content:center;margin:6px 0 2px}
 .org-card{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;text-align:center;min-width:170px}
+.org-group{border:2px solid;border-radius:14px;padding:10px;margin-bottom:12px}
+.org-group-head{font-weight:800;text-align:center;margin:0 0 8px;font-size:1.02rem}
 .org-card .nm{font-weight:800}
 .org-line{width:2px;height:16px;background:var(--line);margin:0 auto}
 .org-chiefs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:4px}
@@ -327,8 +329,9 @@ footer.app-footer{padding:18px;text-align:center;color:var(--muted);font-size:.7
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.10.1';
+const APP_VERSION = '1.11.0';
 const APP_CHANGELOG = [
+  { v:'1.11.0', date:'2026-12-01', text:'組織を変更：クイズ課とリクルーター課を「管理課」の管轄に移し、クイズ部・リクルーター部に改称。新たにコンプラ部（ルールについて考えたり、違反切符などを交付する部）を追加。組織図では管理課の枠の中に3つの部を表示。既存の所属・タスク・予定・マニュアルなどのデータは自動で新しい名称に置き換え（データを残したまま移行）。切符記録の権限は今まで通り代表が1人ずつ設定' },
   { v:'1.10.1', date:'2026-12-01', text:'モーダルなどで入力欄を押すと画面が自動で拡大してしまい、下のボタンに届かなくなる問題への対策：入力中だけ自動拡大を止め（入力していないときのピンチ拡大は今まで通り）、モーダル内の入力欄は見える位置に自動でスクロールするよう改善' },
   { v:'1.10.0', date:'2026-12-01', text:'通知バッジを追加：自分あて・担当あてのメンション（運営連絡／意見・提案／相談・問い合わせ、代表は内部通報も）の未読件数を上の「💬メンション」タブに数字で表示し、内容を見るたびに減って全て見ると消える。各サブタブには通知ドット（押すと消える）も表示／自分あての新しいタスクがあると担当課タブにドットを表示／マイ情報に「端末データの移行」を追加（この端末だけの設定をファイルで書き出し・読み込み可能に）' },
   { v:'1.9.1', date:'2026-12-01', text:'リンクをLINEなどで送ったときのプレビューを変更：サイト名を「管理運営サイト｜災害ナビ」にし、メイン画像を街の風景の画像に差し替え（ホーム画面のアイコンは今まで通り）' },
@@ -356,10 +359,43 @@ const DEPTS = [
   {name:'Jアラート課', color:'#ECB200', emoji:'🚨'},
   {name:'運行課', color:'#1E7C51', emoji:'🚃'},
   {name:'防災課', color:'#00A1BF', emoji:'📢'},
-  {name:'クイズ課', color:'#007FC4', emoji:'🔥'},
-  {name:'リクルーター課', color:'#797979', emoji:'👤'}
+  {name:'クイズ部', color:'#007FC4', emoji:'🔥', group:'管理課'},
+  {name:'リクルーター部', color:'#797979', emoji:'👤', group:'管理課'},
+  {name:'コンプラ部', color:'#9A7B2D', emoji:'⚖️', group:'管理課'}
 ];
-function deptLabel(name){ const d = DEPTS.find(x => x.name === name); return (d && d.emoji ? d.emoji : '') + name; }
+const DEPT_GROUP_COLORS = { '管理課':'#9A7B2D' };
+const DEPT_RENAME = { 'クイズ課':'クイズ部', 'リクルーター課':'リクルーター部' };
+function normDept(n){ return DEPT_RENAME[n] || n; }
+let deptMigrationChanges = [];
+function normalizeDeptData(){
+  deptMigrationChanges = [];
+  members.forEach(m => {
+    let ch = false;
+    (m.affiliations || []).forEach(a => { const nd = normDept(a.dept); if(nd !== a.dept){ a.dept = nd; ch = true; } });
+    if(m.role === 'representative' && (m.affiliations || []).some(a => a.dept === 'クイズ部' || a.dept === 'リクルーター部') && !(m.affiliations || []).some(a => a.dept === 'コンプラ部')){ m.affiliations.push({ dept:'コンプラ部', team:'' }); ch = true; }
+    if(ch) deptMigrationChanges.push({ path:'members/' + m.loginId, patch:{ affiliations: m.affiliations } });
+  });
+  [['deptSchedules', deptSchedules], ['deptTasks', deptTasks], ['deptHandovers', deptHandovers], ['deptBoards', deptBoards], ['manuals', manuals], ['templates', templates]].forEach(([coll, list]) => {
+    (list || []).forEach(x => { if(x.dept){ const nd = normDept(x.dept); if(nd !== x.dept){ x.dept = nd; deptMigrationChanges.push({ path: coll + '/' + x._id, patch:{ dept: nd } }); } } });
+  });
+  Object.keys(deptInfo).forEach(k => { const nk = normDept(k); if(nk !== k){ const p = deptInfo[k]; p.dept = nk; deptInfo[nk] = p; delete deptInfo[k]; deptMigrationChanges.push({ path:'deptPages/' + p._id, patch:{ dept: nk } }); } });
+  const s = localSettings();
+  if(s.currentAffil){ const parts = String(s.currentAffil).split('|'); if(DEPT_RENAME[parts[0]]){ s.currentAffil = DEPT_RENAME[parts[0]] + '|' + (parts[1] || ''); saveJSON('sn_local', s); } }
+}
+async function persistDeptMigration(){
+  if(!me || me.role !== 'representative') return;
+  if(deptMigrationChanges.length){
+    try{
+      for(const ch of deptMigrationChanges) await fsUpdate(ch.path, ch.patch);
+      await audit('dept-rename', '組織変更：クイズ課→クイズ部、リクルーター課→リクルーター部（管理課の部へ移行）');
+    }catch(e){}
+    deptMigrationChanges = [];
+  }
+  if(!siteConfig.deptRenameDone){
+    try{ await fsUpdate('meta/config', { deptRenameDone:true }); siteConfig.deptRenameDone = true; }catch(e){}
+  }
+}
+function deptLabel(name){ name = normDept(name); const d = DEPTS.find(x => x.name === name); return (d && d.emoji ? d.emoji : '') + name; }
 const WEEKDAY_NAMES = ['日','月','火','水','木','金','土'];
 const WEEKDAY_ORDER = [1,2,3,4,5,6,0];
 function timeOpts(sel, allow24){
@@ -395,7 +431,7 @@ function genId(p){ return p + '_' + Date.now().toString(36) + Math.random().toSt
 function hashPass(s){ let h1=0xdeadbeef, h2=0x41c6ce57; const str='sn::'+s; for(let i=0;i<str.length;i++){ const ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); } h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0'); }
 function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; $('#toast-root').appendChild(t); setTimeout(()=>t.remove(), 2600); }
 function fmtDT(ts){ if(!ts) return ''; const d=new Date(ts); return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
-function deptColor(name){ const d=DEPTS.find(x=>x.name===name); return d?d.color:'#797979'; }
+function deptColor(name){ const d=DEPTS.find(x=>x.name===normDept(name)); return d?d.color:'#797979'; }
 function genPassword(){ const chars='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'; let p=''; for(let i=0;i<20;i++){ p+=chars[Math.floor(Math.random()*chars.length)]; if(i%6===5 && i<19) p+='-'; } return p; }
 
 /* モーダル */
@@ -636,7 +672,7 @@ $('#setup-btn').addEventListener('click', async ()=>{
     saveSession();
     const now = Date.now();
     me = { loginId, uid: res.localId, name, role:'representative', active:true,
-      affiliations:[{dept:'クイズ課', team:''},{dept:'リクルーター課', team:''}],
+      affiliations:[{dept:'クイズ部', team:''},{dept:'リクルーター部', team:''},{dept:'コンプラ部', team:''}],
       iconColor:'#BC1A33', activityHours:'', intro:'', status:'active',
       statusReason:'', statusReasonVis:'all', statusUntil:0, createdAt:now, updatedAt:now };
     await fsCreate('authMap', res.localId, {loginId});
@@ -813,6 +849,9 @@ async function enterApp(){
   await loadComms();
   await loadDeptData();
   await loadFaqs();
+  normalizeDeptData();
+  me = members.find(m=>m.loginId === session.loginId) || me;
+  await persistDeptMigration();
   try{
     const s = localSettings();
     if(!s.lastActivePush || Date.now() - s.lastActivePush > 3 * 3600000){
@@ -844,7 +883,7 @@ function navItems(){
   ];
   if(me.role === 'representative'){
     const first = (me.affiliations || [])[0];
-    items.push({id:'dept', dept: first ? first.dept : 'クイズ課', label:'担当課'});
+    items.push({id:'dept', dept: first ? first.dept : 'クイズ部', label:'担当課'});
   }else{
     const seen = new Set();
     (me.affiliations || []).forEach(a => { if(!seen.has(a.dept)){ seen.add(a.dept); items.push({id:'dept', dept:a.dept, label:deptLabel(a.dept)}); } });
@@ -1064,13 +1103,17 @@ function renderRosterPage(root){
     org += '<div class="org-line"></div><div class="org-frame" data-org-frame="chiefs"><div class="org-avatars">' + chiefs.map(avaSpan).join('') + '</div><p class="small muted" style="text-align:center;margin:0 0 4px">総責任者</p></div>';
   }
   org += '<div class="org-line"></div>';
+  let groupOpen = false;
   for(const d of DEPTS){
+    if(d.group && !groupOpen){ org += '<div class="org-group" style="border-color:' + (DEPT_GROUP_COLORS[d.group] || '#797979') + '"><p class="org-group-head" style="color:' + (DEPT_GROUP_COLORS[d.group] || '#797979') + '">' + esc(d.group) + '</p>'; groupOpen = true; }
+    else if(!d.group && groupOpen){ org += '</div>'; groupOpen = false; }
     const inDept = members.filter(m=>(m.affiliations||[]).some(a=>a.dept===d.name));
     org += '<div class="dept-box" data-dept-open="'+esc(d.name)+'"><div class="dept-head" style="background:'+d.color+'">'+esc(deptLabel(d.name))+'（'+inDept.length+'人）</div><div class="dept-body">';
     if(!inDept.length) org += '<p class="small muted" style="margin:6px 0">所属者はまだいません</p>';
     else org += '<div class="org-avatars" style="justify-content:flex-start">' + inDept.map(avaSpan).join('') + '</div>';
     org += '</div></div>';
   }
+  if(groupOpen) org += '</div>';
   org += '</section>';
 
   let list = '<section class="blk"><h2>管理人名簿</h2>' +
