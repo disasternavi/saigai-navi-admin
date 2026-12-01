@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1C529D">
 <title>災害ナビ 管理運営サイト</title>
 <style>
 :root{
@@ -52,7 +56,14 @@ header.app-header{position:sticky;top:0;z-index:40;background:#fff;border-bottom
 header.app-header .ttl{font-weight:800;font-size:1.02rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex:none}
 .icon-btn.bordered{border:1px solid var(--line)}
-.my-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex:none;font-size:1.05rem}
+.my-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex:none;font-size:1.05rem;overflow:hidden;background-size:cover;background-position:center;padding:0}
+#bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;background:#fff;border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px 6px;font-size:.68rem;font-weight:600;color:var(--muted);background:none;border:none;cursor:pointer}
+#bottom-nav button .bnav-ic{font-size:1.25rem;line-height:1.15}
+#bottom-nav button.on{color:var(--accent);font-weight:800}
+#screen-app{padding-bottom:76px}
+body.dark #bottom-nav{background:#16161c}
+body.emg #bottom-nav{background:#15151b}
 nav.subnav{display:flex;gap:4px;padding:8px 10px 0;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:57px;z-index:39;overflow-x:auto}
 nav.subnav button{padding:8px 12px;border-radius:9px 9px 0 0;font-size:.92rem;white-space:nowrap;color:var(--muted);border-bottom:3px solid transparent}
 nav.subnav button.on{color:var(--accent);font-weight:800;border-bottom-color:var(--accent)}
@@ -126,7 +137,11 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
 
 /* モーダル */
 .modal-bg{position:fixed;inset:0;background:rgba(20,24,32,.5);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px}
-.modal{background:#fff;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;border-radius:16px;padding:18px}
+.modal{background:#fff;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;overflow-x:hidden;border-radius:16px;padding:18px;touch-action:pan-y}
+.modal-bg{overflow:hidden;touch-action:pan-y}
+.modal img,.modal table{max-width:100%}
+.pass-show{overflow-wrap:anywhere}
+.affil-row>*{min-width:0}
 .modal-bg.kb{align-items:flex-start;padding-top:9dvh}
 .org-avatars{display:flex;flex-wrap:wrap;gap:0;justify-content:center;padding:6px 0}
 .org-ava{width:54px;height:54px;border-radius:50%;flex:none;margin-left:-38px}
@@ -187,6 +202,26 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .affil-row select{flex:1;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff}
 .affil-row input{flex:1;padding:10px;border:1px solid var(--line);border-radius:9px}
 .emg-banner{background:#20060a;color:#ffb3c0;border:1px solid var(--danger);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-weight:700}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+body.dark{--ink:#f2f2f5;--muted:#b9b9c6;--line:#3a3a46;background:#101014}
+body.dark header.app-header{background:#16161c;color:#f2f2f5}
+body.dark nav.subnav{background:#16161c}
+body.dark section.blk{background:#1c1c22;border-color:var(--line);color:#f2f2f5}
+body.dark .dept-sec{background:#1c1c22;color:#f2f2f5}
+body.dark .dept-subtabs{background:#101014}
+body.dark .modal{background:#1f1f26;color:#f2f2f5}
+body.dark .org-card{background:#1c1c22;color:#f2f2f5}
+body.dark .tl2-ava{background:#1c1c22}
+body.dark .list-row{color:#f2f2f5}
+body.dark input,body.dark select,body.dark textarea{background:#26262f;color:#f2f2f5}
+body.dark .btn.ghost{background:#26262f;color:#f2f2f5}
+body.dark .btn.sub{background:#2a2a35;color:#f2f2f5}
+body.dark .seg button{background:#26262f;color:#f2f2f5}
+body.dark .seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+body.dark .subtabs button{background:#26262f;color:#f2f2f5}
+body.dark .dept-chips button{background:#26262f;color:#f2f2f5}
+body.dark .bento-tile{background:#22222b;color:#f2f2f5}
+body.dark .chip{background:#26262f;color:#f2f2f5}
 body.emg{--accent:#ff3040;--ink:#f2f2f5;--muted:#b9b9c6;--line:#3d3d4c;--card:#1b1b23;background:#0d0d11}
 body.emg header.app-header{background:#15151b;color:#f2f2f5;border-bottom-color:#ff3040}
 body.emg nav.subnav{background:#15151b}
@@ -272,6 +307,7 @@ footer.app-footer{padding:18px;text-align:center;color:var(--muted);font-size:.7
   </header>
   <nav class="subnav" id="main-nav"></nav>
   <main class="page" id="page-root"></main>
+  <nav id="bottom-nav" class="hidden"></nav>
   <footer class="app-footer">災害ナビ 管理運営サイト <span id="footer-ver"></span></footer>
 </div>
 
@@ -281,8 +317,9 @@ footer.app-footer{padding:18px;text-align:center;color:var(--muted);font-size:.7
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.8.0';
 const APP_CHANGELOG = [
+  { v:'1.8.0', date:'2026-12-01', text:'ホームの「緊急時の運営」カードをメンションカードの下へ移動／活動状況グラフの状態文字を現在時刻の赤線の右側に表示／一般設定にライトモード・ダークモードを追加（ダークは背景が暗く文字は白）／プロフィール画像を代表がメンバー編集から端末の写真で設定できるように（自動圧縮・丸く表示。本人は変更不可）／運営連絡・意見・切符記録に20件ごとのページャーを追加／ホーム画面用のアプリアイコンを設定／ヘッダーのプロフィールアイコンの形を修正／ナビを刷新（上のサブタブ＝ホーム・メンション・担当課・切符記録、下のタブバー＝ホーム・名簿・組織図・マイ情報・一般設定）／メンバー詳細の名前の左にプロフィール画像を追加／モーダルが左右にスライドする問題を修正／活動時間の「まとめて設定」はボタンで開く形に変更／アプリアイコンを新しい画像に差し替え' },
   { v:'1.7.0', date:'2026-11-30', text:'第7段階：緊急モードを追加。代表・総責任者が災害の種類を選んで開始すると、サイト全体が黒×赤の光る緊急デザインに切り替わり、ホームに「やるべきこと」のタイムライン（発災からの時間で自動で変わる／スライダーで前後の時間も確認可能）、活動可能な人、緊急用テンプレートが出る。時間予測の登録・編集は代表のみ可能／緊急ボタンは画面上のヘッダー（設定・アバターの左）へ移し、開始は説明＋種類選択＋「開始する」ボタンの画面からに変更／緊急モード時の白いボタン・入力欄の文字が見えない問題を修正／タイムラインのスライダーは指が範囲外に出ても長押し中は動き続けるようにし、時間の入力もスライダー式のシートに変更' },
   { v:'1.6.0', date:'2026-11-30', text:'第6段階：切符記録を追加。段階は注意（黄）／警告（赤）／強制退会（紫）で、名前・別名・違反内容・対応内容・日時・対応した管理人・対象者タグ・申し送りメモを記録。名前で検索すると過去の記録と「次回は警告／強制退会」の目安がすぐ出る。段階・期間での絞り込み、タグ付きの関連マニュアル・テンプレート表示にも対応。権限は代表専用設定で1人ずつ「編集できる／見るだけ／見られない」を設定でき、管理人は最初は見られない。切符の記録・編集・削除と権限変更は編集履歴に残る／マニュアルとテンプレートを別々のカードに分け、追加・編集ボタンは各カードの右上の小さいボタンに集約／切符記録の検索は「条件検索」シートにまとめ（初期は全て・全期間）、並びは記録した順（新しい順）に変更' },
   { v:'1.5.1', date:'2026-11-30', text:'課ページの各項目を線区切りから、ホームと同じ囲い（カード）形式に変更。ページ全体の大枠も外し、項目ごとに分かれて見えるようにした' },
@@ -693,21 +730,20 @@ async function enterApp(){
 }
 function renderHeader(){
   const av = $('#hdr-avatar');
-  av.textContent = (me.name || '？').slice(0,1);
-  av.style.background = me.iconColor || '#797979';
+  if(me.iconImage){ av.textContent = ''; av.style.backgroundColor = 'transparent'; av.style.backgroundImage = 'url(' + me.iconImage + ')'; }
+  else { av.style.backgroundImage = 'none'; av.textContent = (me.name || '？').slice(0,1); av.style.backgroundColor = me.iconColor || '#797979'; }
   av.onclick = ()=> goPage('mypage');
   $('#hdr-settings').onclick = openSettings;
   $('#hdr-emg').classList.toggle('hidden', !siteConfig.emergencyOn);
   document.body.classList.toggle('emg', !!siteConfig.emergencyOn);
+  const bn2 = $('#bottom-nav'); if(bn2) bn2.classList.remove('hidden');
   const eb2 = $('#hdr-emg-btn');
   if(eb2){ eb2.classList.toggle('hidden', !canToggleEmg()); eb2.style.boxShadow = siteConfig.emergencyOn ? '0 0 10px rgba(255,48,64,.85)' : ''; eb2.style.borderColor = siteConfig.emergencyOn ? '#ff3040' : ''; eb2.onclick = () => { if(siteConfig.emergencyOn) openEmgStatus(); else openEmgStart(); }; }
 }
 function navItems(){
   const items = [
     {id:'home', label:'ホーム'},
-    {id:'roster', label:'🪪名簿・組織図'},
-    {id:'comms', label:'💬メンション'},
-    {id:'tickets', label:'🎫切符記録'}
+    {id:'comms', label:'💬メンション'}
   ];
   if(me.role === 'representative'){
     const first = (me.affiliations || [])[0];
@@ -716,13 +752,25 @@ function navItems(){
     const seen = new Set();
     (me.affiliations || []).forEach(a => { if(!seen.has(a.dept)){ seen.add(a.dept); items.push({id:'dept', dept:a.dept, label:deptLabel(a.dept)}); } });
   }
-  if(me.role === 'representative') items.push({id:'admin', label:'🔐代表専用設定'});
+  items.push({id:'tickets', label:'🎫切符記録'});
   return items;
 }
 function renderNav(){
   $('#main-nav').innerHTML = navItems().map(i =>
     '<button data-page="' + i.id + '"' + (i.dept ? ' data-dept="' + esc(i.dept) + '"' : '') + ' class="' + ((currentPage === i.id && (!i.dept || (currentDept && currentDept.dept === i.dept))) ? 'on' : '') + '">' + esc(i.label) + '</button>').join('');
   document.querySelectorAll('#main-nav button').forEach(b => { b.onclick = () => { if(b.dataset.dept){ currentDept = { dept: b.dataset.dept, team: '' }; deptTab = 'intro'; goPage('dept'); } else goPage(b.dataset.page); }; });
+  const bn = $('#bottom-nav');
+  if(bn){
+    const items = [
+      {id:'home', icon:'🏠', label:'ホーム'},
+      {id:'roster', icon:'🪪', label:'名簿・組織図'},
+      {id:'mypage', icon:'👤', label:'マイ情報'},
+      {id:'settings', icon:'⚙', label:'一般設定'}
+    ];
+    if(me && me.role === 'representative') items.push({id:'admin', icon:'🔐', label:'代表専用設定'});
+    bn.innerHTML = items.map(i => '<button data-bnav="' + i.id + '" class="' + (currentPage === i.id ? 'on' : '') + '"><span class="bnav-ic">' + i.icon + '</span>' + esc(i.label) + '</button>').join('');
+    bn.querySelectorAll('button').forEach(b => { b.onclick = () => { if(b.dataset.bnav === 'settings') openSettings(); else goPage(b.dataset.bnav); }; });
+  }
 }
 function goPage(p){
   currentPage = p;
@@ -772,6 +820,11 @@ function effStatus(m, now){
   if(r) return 'resting';
   if(withinActivityHours(m, now) === false) return 'out';
   return 'active';
+}
+function avaHtml(m, style){
+  const st = style || '';
+  if(m && m.iconImage) return '<span class="avatar-sm" style="' + st + 'overflow:hidden"><img src="' + m.iconImage + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></span>';
+  return '<span class="avatar-sm" style="background:' + esc((m && m.iconColor) || '#797979') + ';' + st + '">' + esc(((m && m.name) || '？').slice(0, 1)) + '</span>';
 }
 function statusChip(m){
   let st = effStatus(m);
@@ -833,13 +886,15 @@ function renderHome(root){
   { let lastDay = ''; for(let t = w0; t < w1; t += 3600000){ const dt = new Date(t); const day = (dt.getMonth() + 1) + '/' + dt.getDate(); const lab = (day !== lastDay ? day + ' ' : '') + dt.getHours() + ':00'; lastDay = day; ticks += '<span style="left:' + pct(t).toFixed(2) + '%">' + lab + '</span>'; } }
   const rows = sorted.map(m => {
     const col = m.iconColor || '#797979';
+    const npct = pct(now);
+    const stPos = npct <= 78 ? 'left:calc(' + npct.toFixed(2) + '% + 6px)' : 'left:calc(' + npct.toFixed(2) + '% - 6px);transform:translate(-100%,-50%)';
     const segs = actSegs(m).map(s => '<div class="tl2-seg" style="left:' + pct(s[0]).toFixed(2) + '%;width:' + Math.max(pct(s[1]) - pct(s[0]), 0.6).toFixed(2) + '%;background:' + hexA(col, 0.9) + '"></div>').join('');
     const rests = restIntervals(m, w0, w1).map(iv => '<div class="tl2-rest" style="left:' + pct(iv[0]).toFixed(2) + '%;width:' + Math.max(pct(iv[1]) - pct(iv[0]), 0.6).toFixed(2) + '%"></div>').join('');
     const eff = effStatus(m); const effK = eff === 'resting-ended' ? 'resting' : eff;
     return '<div class="tl2-row" data-tl="' + esc(m.loginId) + '">' +
-      '<span class="tl2-ava"><span class="avatar-sm" style="background:' + esc(col) + '">' + esc((m.name || '？').slice(0, 1)) + '</span></span>' +
+      '<span class="tl2-ava">' + avaHtml(m) + '</span>' +
       '<span class="tl2-track"><span class="tl2-bar" style="background:' + hexA(col, 0.22) + '">' + segs + rests +
-      '<span class="tl2-status"><span class="dot ' + effK + '"></span>' + esc(STATUSES[effK] || '') + '</span></span></span></div>';
+      '<span class="tl2-status" style="' + stPos + '"><span class="dot ' + effK + '"></span>' + esc(STATUSES[effK] || '') + '</span></span></span></div>';
   }).join('');
   const nd = new Date(now);
   const nowLab = nd.getHours() + ':' + String(nd.getMinutes()).padStart(2, '0');
@@ -857,7 +912,6 @@ function renderHome(root){
     '<section class="blk"><h2>管理人の活動状況</h2><p class="blk-note">色が濃い部分が活動時間、薄い部分が時間外、斜線が休止の時間帯です。目盛りは1時間ごとで、薄い縦線も1時間の目安です。最初は6時間分が見えていて、横にスクロールすると1週間分まで見られます。光っている赤い線が今の時刻です。バーをタップするとその人の詳細が見られます。</p>' +
     (members.length ? tlHtml : '<p class="muted">メンバーがまだいません。</p>') +
     '</section>' +
-    emgHomeHtml() +
     '<section class="blk"><h2>重要なお知らせ</h2>' +
     (()=>{ const imp = notices.filter(n => visibleToMe(n) && n.important).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 3);
       return imp.length ? imp.map(n => '<button class="list-row pressable" data-home-nt="' + esc(n._id) + '"><span class="grow"><b>' + esc(n.title) + '</b><br><span class="small muted">' + esc(n.authorName || '') + '／' + esc(fmtDate(n.createdAt)) + '</span></span>' + (n.authorId !== me.loginId && !((n.reads || {})[me.loginId]) ? '<span class="unread-dot"></span>' : '') + '</button>').join('') : '<p class="muted">重要なお知らせはありません。</p>'; })() +
@@ -872,7 +926,8 @@ function renderHome(root){
     '</section>' +
     '<section class="blk"><h2>💬メンション</h2>' +
     '<p>未読の運営連絡： <b>' + unreadNoticeCount() + '件</b>／新しい意見・提案（7日以内）： <b>' + opinions.filter(o => visibleToMe(o) && (o.createdAt || 0) > Date.now() - 7 * 86400000).length + '件</b></p>' +
-    '<button class="btn sub" id="home-comms">メンションを開く</button></section>';
+    '<button class="btn sub" id="home-comms">メンションを開く</button></section>' +
+    emgHomeHtml();
   document.querySelectorAll('[data-home-nt]').forEach(b => { b.onclick = () => { commsTab = 'notices'; goPage('comms'); setTimeout(() => openNotice(b.dataset.homeNt), 60); }; });
   const hc = $('#home-comms'); if(hc) hc.onclick = () => goPage('comms');
   document.querySelectorAll('[data-home-sch]').forEach(b => { b.onclick = () => { const s = deptSchedules.find(x => x._id === b.dataset.homeSch); if(s) openScheduleDetail(s._id, s.dept); }; });
@@ -901,7 +956,7 @@ let rosterTab = 'org';
 function renderRosterPage(root){
   const chiefs = members.filter(m=>m.role==='chief');
   const rep = members.find(m=>m.role==='representative');
-  const avaSpan = (m)=> '<span class="org-ava"><span class="avatar-sm" style="background:'+esc(m.iconColor||'#797979')+'">'+esc((m.name||'？').slice(0,1))+'</span></span>';
+  const avaSpan = (m)=> '<span class="org-ava">' + avaHtml(m) + '</span>';
   let org = '<section class="blk"><h2>組織図</h2><p class="blk-note">課の枠をタップすると、その課の詳細と所属者の詳細が見られます。</p>';
   if(rep){
     org += '<div class="org-frame" data-org-frame="rep"><div class="org-avatars">' + avaSpan(rep) + '</div><p class="small muted" style="text-align:center;margin:0 0 4px">代表</p></div>';
@@ -938,7 +993,7 @@ function renderRosterPage(root){
       return true;
     });
     $('#roster-list').innerHTML = rows.length ? rows.map(m=>
-      '<button class="list-row pressable" data-login="'+esc(m.loginId)+'"><span class="avatar-sm" style="background:'+esc(m.iconColor||'#797979')+'">'+esc((m.name||'？').slice(0,1))+'</span>' +
+      '<button class="list-row pressable" data-login="'+esc(m.loginId)+'">' + avaHtml(m) +
       '<span class="grow"><b>'+esc(m.name)+'</b> '+roleChip(m)+'<br><span class="small muted">'+esc(affilText(m))+'</span></span>' +
       '<span class="small">'+statusChip(m)+'</span></button>').join('')
       : '<p class="muted">該当するメンバーがいません。</p>';
@@ -955,7 +1010,7 @@ function renderRosterPage(root){
 function openDeptDetail(deptName){
   const inDept = members.filter(m => (m.affiliations || []).some(a => a.dept === deptName));
   openModal('<h3><span class="dot" style="background:' + deptColor(deptName) + '"></span>' + esc(deptLabel(deptName)) + '（' + inDept.length + '人）</h3>' +
-    (inDept.length ? inDept.map(m => '<button class="list-row pressable" data-od-login="' + esc(m.loginId) + '"><span class="avatar-sm" style="background:' + esc(m.iconColor || '#797979') + '">' + esc((m.name || '？').slice(0, 1)) + '</span><span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '</span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">所属者はまだいません。</p>') +
+    (inDept.length ? inDept.map(m => '<button class="list-row pressable" data-od-login="' + esc(m.loginId) + '">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '</span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">所属者はまだいません。</p>') +
     (canOpenDept(deptName) ? '<button class="btn" id="od-gopage" style="margin-top:12px">この課のページを開く</button>' : '<p class="muted" style="margin-top:10px">この課のページは所属メンバーだけが見られます。</p>'));
   document.querySelectorAll('[data-od-login]').forEach(b => { b.onclick = () => showMemberDetail(b.dataset.odLogin); });
   const gp = $('#od-gopage'); if(gp) gp.onclick = () => { closeModal(); currentDept = { dept: deptName, team: '' }; deptTab = 'intro'; goPage('dept'); };
@@ -968,14 +1023,14 @@ function openOrgFrame(kind){
   }
   const chiefs = members.filter(m => m.role === 'chief');
   openModal('<h3>総責任者（' + chiefs.length + '人）</h3>' +
-    (chiefs.length ? chiefs.map(m => '<button class="list-row pressable" data-od-login="' + esc(m.loginId) + '"><span class="avatar-sm" style="background:' + esc(m.iconColor || '#797979') + '">' + esc((m.name || '？').slice(0, 1)) + '</span><span class="grow"><b>' + esc(m.name) + '</b></span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">総責任者はまだいません。</p>'));
+    (chiefs.length ? chiefs.map(m => '<button class="list-row pressable" data-od-login="' + esc(m.loginId) + '">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b></span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">総責任者はまだいません。</p>'));
   document.querySelectorAll('[data-od-login]').forEach(b => { b.onclick = () => showMemberDetail(b.dataset.odLogin); });
 }
 function showMemberDetail(loginId){
   const m = members.find(x=>x.loginId===loginId);
   if(!m) return;
   const st = m.status || 'active';
-  let html = '<h3>'+esc(m.name)+' '+roleChip(m)+'</h3>' +
+  let html = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">' + avaHtml(m, 'width:46px;height:46px;font-size:1.15rem;') + '<h3 style="margin:0">'+esc(m.name)+' '+roleChip(m)+'</h3></div>' +
     '<div class="kv"><span class="k">所属</span><span class="v">'+esc(affilText(m))+'</span></div>' +
     '<div class="kv"><span class="k">活動状況</span><span class="v">'+statusChip(m)+'</span></div>';
   if(st === 'resting'){
@@ -1097,7 +1152,7 @@ function drawDeptSection(tab, dept){
     const eb = $('#di-edit'); if(eb) eb.onclick = () => openDeptIntroEditor(dept);
   }
   else if(tab === 'members'){
-    body.innerHTML = (inDept.length ? capList('members', inDept, 5).map(m => '<button class="list-row pressable" data-dm="' + esc(m.loginId) + '"><span class="avatar-sm" style="background:' + esc(m.iconColor || '#797979') + '">' + esc((m.name || '？').slice(0, 1)) + '</span><span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '</span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">メンバーがいません。</p>') + moreBtn('members', inDept.length, 5);
+    body.innerHTML = (inDept.length ? capList('members', inDept, 5).map(m => '<button class="list-row pressable" data-dm="' + esc(m.loginId) + '">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '</span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">メンバーがいません。</p>') + moreBtn('members', inDept.length, 5);
     document.querySelectorAll('[data-dm]').forEach(b => { b.onclick = () => showMemberDetail(b.dataset.dm); });
   }
   else if(tab === 'schedule'){
@@ -1456,7 +1511,7 @@ function renderMyPage(root){
   const st = m.status || 'active';
   root.innerHTML =
     '<section class="blk"><h2>マイ情報</h2>' +
-    '<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><span class="avatar-sm" style="width:52px;height:52px;font-size:1.3rem;background:'+esc(m.iconColor||'#797979')+'">'+esc((m.name||'？').slice(0,1))+'</span>' +
+    '<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">' + avaHtml(m, 'width:52px;height:52px;font-size:1.3rem;') +
     '<div><b style="font-size:1.1rem">'+esc(m.name)+'</b> '+roleChip(m)+'<br><span class="small muted">'+esc(affilText(m))+'</span></div></div>' +
     '<div class="kv"><span class="k">活動時間</span><span class="v">'+esc(activityHoursText(m))+'</span></div>' +
     '<div class="kv"><span class="k">自己紹介</span><span class="v" style="white-space:pre-wrap">'+esc(m.intro || '')+'</span></div>' +
@@ -1692,7 +1747,7 @@ function emgHomeHtml(){
     (me.role === 'representative' ? '<button class="btn small sub" id="emg-edit">時間予測を編集</button>' : '') + '</div>' +
     '<div id="emg-tl-body">' + emgTimelineHtml() + '</div>' +
     '</section>' +
-    '<section class="blk"><h2>活動可能な人</h2>' + (actives.length ? actives.map(m => '<div class="list-row"><span class="avatar-sm" style="background:' + esc(m.iconColor || '#797979') + '">' + esc((m.name || '？').slice(0, 1)) + '</span><span class="grow"><b>' + esc(m.name) + '</b><br><span class="small muted">' + esc(affilText(m)) + '</span></span>' + statusChip(m) + '</div>').join('') : '<p class="muted">いま活動中の人はいません。</p>') + '</section>' +
+    '<section class="blk"><h2>活動可能な人</h2>' + (actives.length ? actives.map(m => '<div class="list-row">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b><br><span class="small muted">' + esc(affilText(m)) + '</span></span>' + statusChip(m) + '</div>').join('') : '<p class="muted">いま活動中の人はいません。</p>') + '</section>' +
     '<section class="blk"><h2>緊急用テンプレート</h2>' + (emgTpls.length ? emgTpls.map(t => '<button class="list-row pressable" data-emg-tpl="' + esc(t._id) + '"><span class="grow"><b>' + esc(t.title) + '</b><br><span class="small muted">' + esc(t.dept || '') + '</span></span></button>').join('') : '<p class="muted">緊急用のテンプレートはまだありません。各課のテンプレートに「緊急用」の用途で登録すると、ここに出ます。</p>') + '</section>';
 }
 function emgTimelineHtml(){
@@ -1854,8 +1909,8 @@ function openTicketFilter(){
   document.querySelectorAll('#tkq-stage button').forEach(b => { b.onclick = () => { st = b.dataset.s; document.querySelectorAll('#tkq-stage button').forEach(x => x.classList.toggle('on', x === b)); }; });
   document.querySelectorAll('#tkq-period button').forEach(b => { b.onclick = () => { pd = parseInt(b.dataset.p, 10) || 0; document.querySelectorAll('#tkq-period button').forEach(x => x.classList.toggle('on', x === b)); }; });
   const apply = () => { const fb2 = $('#tk-filter'); if(fb2) fb2.textContent = '🔍 条件検索：' + tkFilterSummary(); drawTicketList(); };
-  $('#tkq-apply').onclick = () => { tkQuery = $('#tkq-q').value; tkStageF = st; tkPeriod = pd; closeModal(); apply(); };
-  $('#tkq-reset').onclick = () => { tkQuery = ''; tkStageF = ''; tkPeriod = 0; closeModal(); apply(); };
+  $('#tkq-apply').onclick = () => { tkQuery = $('#tkq-q').value; tkStageF = st; tkPeriod = pd; pagerState.tk = 1; closeModal(); apply(); };
+  $('#tkq-reset').onclick = () => { tkQuery = ''; tkStageF = ''; tkPeriod = 0; pagerState.tk = 1; closeModal(); apply(); };
 }
 function drawTicketList(){
   const box = $('#tk-list'); if(!box) return;
@@ -1864,8 +1919,9 @@ function drawTicketList(){
   if(q) list = list.filter(t => (t.name || '').includes(q) || (t.aliases || '').includes(q));
   if(tkStageF) list = list.filter(t => t.stage === tkStageF);
   if(tkPeriod) list = list.filter(t => (t.occurredAt || 0) >= Date.now() - tkPeriod * 86400000);
-  box.innerHTML = list.length ? list.map(t => { const st = tkStageOf(t.stage); return '<button class="list-row pressable" data-tk="' + esc(t._id) + '"><span class="tk-chip ' + st.cls + '">' + st.label + '</span><span class="grow"><b>' + esc(t.name || '') + '</b><br><span class="small muted">' + esc(fmtDT(t.occurredAt)) + '／' + esc(String(t.violation || '').slice(0, 40)) + '</span></span></button>'; }).join('') : '<p class="muted">記録がありません。</p>';
+  box.innerHTML = list.length ? pageSlice('tk', list, 20).map(t => { const st = tkStageOf(t.stage); return '<button class="list-row pressable" data-tk="' + esc(t._id) + '"><span class="tk-chip ' + st.cls + '">' + st.label + '</span><span class="grow"><b>' + esc(t.name || '') + '</b><br><span class="small muted">' + esc(fmtDT(t.occurredAt)) + '／' + esc(String(t.violation || '').slice(0, 40)) + '</span></span></button>'; }).join('') + pagerHtml('tk', list.length, 20) : '<p class="muted">記録がありません。</p>';
   document.querySelectorAll('[data-tk]').forEach(b => { b.onclick = () => openTicket(b.dataset.tk); });
+  bindPager(box, drawTicketList);
 }
 function openTicket(id){
   const t = tickets.find(x => x._id === id); if(!t) return;
@@ -2000,7 +2056,7 @@ async function renderAdmin(root){
     '<section class="blk"><h2>メンバー管理</h2><p class="blk-note">アカウントの発行・プロフィール編集は代表のみ行えます。</p>' +
     '<button class="btn" id="adm-add">＋ メンバーを追加（アカウント発行）</button>' +
     '<div id="adm-members" style="margin-top:10px">' +
-    members.map(m=>'<div class="list-row"><span class="avatar-sm" style="background:'+esc(m.iconColor||'#797979')+'">'+esc((m.name||'？').slice(0,1))+'</span>' +
+    members.map(m=>'<div class="list-row">' + avaHtml(m) +
       '<span class="grow"><b>'+esc(m.name)+'</b> '+roleChip(m)+'<br><span class="small muted">'+esc(affilText(m))+'</span></span>' +
       '<button class="btn small sub" data-edit="'+esc(m.loginId)+'">編集</button></div>').join('') +
     '</div></section>' +
@@ -2106,10 +2162,14 @@ function openMemberEditor(m){
     '<div class="field"><label>名前（表示名）</label><input type="text" id="me-name" value="'+esc(m.name)+'"></div>' +
     '<div class="field"><label>役職</label><select id="me-role">' + Object.keys(ROLES).map(r=>'<option value="'+r+'" '+(m.role===r?'selected':'')+'>'+ROLES[r]+'</option>').join('') + '</select></div>' +
     '<div class="field"><label>アイコンの色</label><div style="display:flex;align-items:center;gap:10px"><input type="color" id="me-color" value="'+esc(m.iconColor||'#006CBA')+'"><span class="small muted">タップして色を選べます</span></div></div>' +
+    '<div class="field"><label>アイコン画像（任意）</label><div style="display:flex;gap:10px;align-items:center"><span id="me-icon-prev">' + avaHtml(m) + '</span><input type="file" id="me-icon-file" accept="image/*" style="flex:1"></div>' +
+    '<div style="margin-top:6px"><button class="btn small ghost" id="me-icon-del" type="button">画像を削除する</button></div>' +
+    '<p class="small muted" style="margin-top:4px">端末の写真から選べます。画像は自動で小さく圧縮して保存します（128×128・約10KB）。丸く表示されます。設定できるのは代表だけです。</p></div>' +
     '<div class="field"><label>所属（課・担当）</label><div id="me-affils">'+affilRows(isNew ? (m.affiliations||[]) : (m.affiliations||[]))+'</div>' +
     '<button class="btn small ghost" id="me-affil-add">＋ 所属を追加（兼務）</button><p class="small muted" style="margin-top:6px">所属を空にできるのは代表のみです。</p></div>' +
     '<div class="field"><label>活動時間（曜日別・30分単位）</label>' +
-    '<div class="sched-tpl"><p class="small muted" style="margin:0 0 6px">まとめて設定：時間を入れて対象を選ぶと、その曜日に同じ時間が入ります。1日に何回かに分かれる場合は「＋ 時間を追加」で増やせます。</p>' +
+    '<button class="btn small sub" id="meah-tpl-toggle" type="button">まとめて設定する（複数曜日に一括）</button>' +
+    '<div class="sched-tpl hidden" id="meah-tpl-box" style="margin-top:8px"><p class="small muted" style="margin:0 0 6px">時間を入れて対象を選ぶと、その曜日に同じ時間が入ります。1日に何回かに分かれる場合は「＋ 時間を追加」で増やせます。</p>' +
     '<div id="meah-tpl-rows"></div>' +
     '<button class="btn small ghost" id="meah-tpl-add" type="button">＋ 時間を追加</button>' +
     '<div class="sched-apply"><select id="meah-tpl-target"><option value="all">全曜日</option><option value="weekday">平日（月〜金）</option><option value="weekend">土日</option></select>' +
@@ -2120,6 +2180,34 @@ function openMemberEditor(m){
     '<button class="btn" id="me-save">'+(isNew?'アカウントを発行する':'保存する')+'</button>' +
     (isNew ? '' : '<hr class="hr"><button class="btn sub" id="me-reissue">パスワードを再発行する</button>' +
       (m.loginId !== me.loginId ? '<button class="btn danger" id="me-deactivate" style="margin-top:8px">このメンバーを無効化する</button>' : '')), {kb:true});
+  let meIconImage = m.iconImage || '';
+  const iconFile = $('#me-icon-file');
+  if(iconFile) iconFile.onchange = ()=>{
+    const f = iconFile.files && iconFile.files[0]; if(!f) return;
+    const rd = new FileReader();
+    rd.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        try{
+          const cv = document.createElement('canvas'); cv.width = 128; cv.height = 128;
+          const ctx = cv.getContext('2d');
+          const sc = Math.max(128 / img.width, 128 / img.height);
+          const w = img.width * sc, h = img.height * sc;
+          ctx.drawImage(img, (128 - w) / 2, (128 - h) / 2, w, h);
+          meIconImage = cv.toDataURL('image/jpeg', 0.82);
+          $('#me-icon-prev').innerHTML = avaHtml({ iconImage: meIconImage, name: '？' });
+          toast('画像を設定しました（保存ボタンで確定します）');
+        }catch(e){ toast('画像の読み込みに失敗しました'); }
+      };
+      img.onerror = ()=> toast('画像の読み込みに失敗しました');
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+  };
+  const iconDel = $('#me-icon-del');
+  if(iconDel) iconDel.onclick = ()=>{ meIconImage = ''; $('#me-icon-prev').innerHTML = avaHtml({ name: $('#me-name').value || '？', iconColor: $('#me-color').value }); toast('画像を削除します（保存ボタンで確定します）'); };
+  const tplTg = $('#meah-tpl-toggle');
+  if(tplTg) tplTg.onclick = ()=>{ $('#meah-tpl-box').classList.toggle('hidden'); };
   const readAffils = ()=>{
     const out = [];
     document.querySelectorAll('#me-affils .affil-row').forEach(row=>{
@@ -2174,7 +2262,7 @@ function openMemberEditor(m){
     const roleVal = $('#me-role').value;
     const affils = readAffils();
     if(!affils.length && roleVal !== 'representative'){ err.textContent = '所属を1つ以上設定してください（所属を空にできるのは代表のみです）'; return; }
-    const data = { name, role: roleVal, iconColor: $('#me-color').value, activityHours: (m.activityHours || ''), activitySchedule: readMeah(), intro: $('#me-intro').value, affiliations: affils, updatedAt: Date.now() };
+    const data = { name, role: roleVal, iconColor: $('#me-color').value, iconImage: meIconImage, activityHours: (m.activityHours || ''), activitySchedule: readMeah(), intro: $('#me-intro').value, affiliations: affils, updatedAt: Date.now() };
     const btn = $('#me-save'); btn.disabled = true;
     try{
       if(isNew){
@@ -2268,18 +2356,35 @@ function drawCommsBody(){
 function refreshComms(){ const root = $('#page-root'); if(root && currentPage === 'comms') renderComms(root); }
 
 /* --- 運営連絡 --- */
+let pagerState = {};
+function pageSlice(key, list, per){
+  const pages = Math.max(1, Math.ceil(list.length / per));
+  const cur = Math.min(pagerState[key] || 1, pages);
+  pagerState[key] = cur;
+  return list.slice((cur - 1) * per, cur * per);
+}
+function pagerHtml(key, total, per){
+  const pages = Math.max(1, Math.ceil(total / per));
+  if(pages <= 1) return '';
+  const cur = Math.min(pagerState[key] || 1, pages);
+  return '<div class="pager"><button class="btn small ghost" data-pg="' + key + ':-1" ' + (cur <= 1 ? 'disabled' : '') + '>← 前へ</button><span class="small">' + cur + ' / ' + pages + ' ページ（全' + total + '件）</span><button class="btn small ghost" data-pg="' + key + ':1" ' + (cur >= pages ? 'disabled' : '') + '>次へ →</button></div>';
+}
+function bindPager(scope, redraw){
+  scope.querySelectorAll('[data-pg]').forEach(b => { b.onclick = ()=>{ const p = b.dataset.pg.split(':'); pagerState[p[0]] = Math.max(1, (pagerState[p[0]] || 1) + parseInt(p[1], 10)); redraw(); }; });
+}
 function drawNotices(body){
   const list = notices.filter(visibleToMe).sort((a, b) => (b.important ? 1 : 0) - (a.important ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0));
   body.innerHTML = '<p class="blk-note">運営連絡は、責任者（代表・総責任者・担当責任者）から全員へのお知らせです。例：「明日のクイズは台風のため中止します」「新しいマニュアルを追加しました」「来週の担当を変更しました」など。重要な連絡はホームの「重要なお知らせ」にも表示されます。「既読確認を必須にする」をつけると、誰が読んだか・まだ読んでいないかが分かります。投稿できるのは代表・総責任者・担当責任者だけです。</p>' +
     (canPostNotice() ? '<button class="btn" id="nt-new" style="margin-bottom:12px">＋ 運営連絡を投稿する</button>' : '') +
-    (list.length ? list.map(n => {
+    (list.length ? pageSlice('nt', list, 20).map(n => {
       const unread = n.authorId !== me.loginId && !((n.reads || {})[me.loginId]);
       return '<button class="list-row pressable" data-nt="' + esc(n._id) + '">' + (unread ? '<span class="unread-dot"></span>' : '') +
         '<span class="grow"><b>' + esc(n.title) + '</b> ' + (n.important ? '<span class="badge-imp">重要</span>' : '') + '<br><span class="small muted">' + esc(n.authorName || '') + '／' + esc(fmtDate(n.createdAt)) + '</span></span>' +
         (n.needRead ? '<span class="small muted">既読 ' + Object.keys(n.reads || {}).length + '/' + (n.visibleTo || []).length + '</span>' : '') + '</button>';
-    }).join('') : '<p class="muted">運営連絡はまだありません。</p>');
+    }).join('') + pagerHtml('nt', list.length, 20) : '<p class="muted">運営連絡はまだありません。</p>');
   const nb = $('#nt-new'); if(nb) nb.onclick = openNoticeForm;
   document.querySelectorAll('[data-nt]').forEach(b => { b.onclick = () => openNotice(b.dataset.nt); });
+  bindPager(body, () => drawCommsBody());
 }
 function openNoticeForm(){
   openModal('<h3>運営連絡を投稿</h3>' +
@@ -2356,9 +2461,10 @@ function drawOpinions(body){
   const list = opinions.filter(visibleToMe).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   body.innerHTML = '<p class="blk-note">意見・提案は、誰でも気軽に改善のアイデアを出せる場所です。例：「クイズに新しいジャンルを追加したい」「マニュアルのこの部分が分かりにくい」「連絡の方法をこう変えませんか」など。公開範囲は「全体に公開」「課内のみ」「代表のみ」から選べます。コメントで話し合い、代表が「確認待ち／検討中／採用／見送り」などの状態をつけます。</p>' +
     '<button class="btn" id="op-new" style="margin-bottom:12px">＋ 意見・提案を投稿する</button>' +
-    (list.length ? list.map(o => '<button class="list-row pressable" data-op="' + esc(o._id) + '"><span class="grow"><b>' + esc(o.title) + '</b><br><span class="small muted">' + esc(o.authorName || '') + '／' + esc(fmtDate(o.createdAt)) + '／コメント ' + ((o.comments || []).length) + '件</span></span><span class="chip">' + esc(o.status || '確認待ち') + '</span></button>').join('') : '<p class="muted">意見・提案はまだありません。</p>');
+    (list.length ? pageSlice('op', list, 20).map(o => '<button class="list-row pressable" data-op="' + esc(o._id) + '"><span class="grow"><b>' + esc(o.title) + '</b><br><span class="small muted">' + esc(o.authorName || '') + '／' + esc(fmtDate(o.createdAt)) + '／コメント ' + ((o.comments || []).length) + '件</span></span><span class="chip">' + esc(o.status || '確認待ち') + '</span></button>').join('') + pagerHtml('op', list.length, 20) : '<p class="muted">意見・提案はまだありません。</p>');
   $('#op-new').onclick = openOpinionForm;
   document.querySelectorAll('[data-op]').forEach(b => { b.onclick = () => openOpinion(b.dataset.op); });
+  bindPager(body, () => drawCommsBody());
 }
 function openOpinionForm(){
   openModal('<h3>意見・提案を投稿</h3>' +
@@ -2531,12 +2637,14 @@ function applyLocalSettings(){
   document.documentElement.style.setProperty('--fs', s.fontSize+'px');
   document.documentElement.style.setProperty('--fw', s.fontWeight);
   document.documentElement.style.setProperty('--accent', s.accent);
+  document.body.classList.toggle('dark', s.theme === 'dark');
 }
 function openSettings(){
   const s = localSettings();
   const latest = APP_CHANGELOG[0];
   const rest = APP_CHANGELOG.slice(1);
   openModal('<h3>一般設定</h3>' +
+    '<div class="field"><label>画面の明るさ</label><div class="seg" id="set-theme"><button data-th="light" class="' + (s.theme === 'dark' ? '' : 'on') + '">ライトモード</button><button data-th="dark" class="' + (s.theme === 'dark' ? 'on' : '') + '">ダークモード</button></div><p class="small muted" style="margin-top:4px">ダークモードでは背景が暗くなり、文字は白で表示されます。この端末にだけ保存されます。</p></div>' +
     '<div class="field"><label>文字の大きさ： <b id="set-fs-val">' + s.fontSize + 'px</b></label><input type="range" id="set-fs-range" min="14" max="22" step="1" value="' + s.fontSize + '"><div style="display:flex;justify-content:space-between" class="small muted"><span>小さい</span><span>大きい</span></div></div>' +
     '<div class="field"><label>文字の太さ</label><div class="seg" id="set-fw">' +
       '<button data-v="400" class="' + (s.fontWeight===400?'on':'') + '">標準</button><button data-v="700" class="' + (s.fontWeight===700?'on':'') + '">太字</button></div></div>' +
@@ -2550,6 +2658,7 @@ function openSettings(){
   const range = $('#set-fs-range');
   range.addEventListener('input', e => { const v = parseInt(e.target.value, 10); $('#set-fs-val').textContent = v + 'px'; upd(c => c.fontSize = v); });
   document.querySelectorAll('#set-fw button').forEach(b => { b.onclick = () => { upd(c => c.fontWeight = parseInt(b.dataset.v, 10)); document.querySelectorAll('#set-fw button').forEach(x => x.classList.toggle('on', x === b)); }; });
+  document.querySelectorAll('#set-theme button').forEach(b => { b.onclick = () => { upd(c => c.theme = b.dataset.th); document.querySelectorAll('#set-theme button').forEach(x => x.classList.toggle('on', x === b)); }; });
   const ac = $('#set-ac-input');
   const applyAccent = e => { upd(c => c.accent = e.target.value); const lbl = $('#set-ac-val'); if(lbl) lbl.textContent = e.target.value; };
   ac.addEventListener('input', applyAccent);
