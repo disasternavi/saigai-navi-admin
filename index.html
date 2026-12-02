@@ -248,6 +248,8 @@ body.dark .dept-sec{background:#1c1c22;color:#f2f2f5;box-shadow:none}
 body.dark .dept-subtabs{background:#26262f}
 body.dark .modal{background:#1f1f26;color:#f2f2f5}
 body.dark .org-card{background:#1c1c22;color:#f2f2f5}
+body.dark .dept-box{background:#1c1c22;color:#f2f2f5;box-shadow:none}
+body.dark .org-group{background:transparent}
 body.dark .tl2-ava{background:#1c1c22}
 body.dark .list-row{color:#f2f2f5}
 body.dark input,body.dark select,body.dark textarea{background:#26262f;color:#f2f2f5}
@@ -268,6 +270,8 @@ body.emg .dept-sec{background:#1b1b23;border-color:#ff3040;color:#f2f2f5;box-sha
 body.emg .dept-subtabs{background:#26262f}
 body.emg .modal{background:#1e1e27;color:#f2f2f5}
 body.emg .org-card{background:#1b1b23;color:#f2f2f5}
+body.emg .dept-box{background:#1b1b23;color:#f2f2f5;box-shadow:none}
+body.emg .org-group{background:transparent}
 body.emg .tl2-ava{background:#1b1b23}
 body.emg .list-row{color:#f2f2f5}
 body.emg .emg-banner{background:#2b0006;color:#ff6b7a;border:1.5px solid #ff3040;box-shadow:0 0 16px rgba(255,48,64,.6)}
@@ -298,6 +302,7 @@ footer.app-footer{padding:18px;text-align:center;color:var(--muted);font-size:.7
 <!-- ローディング -->
 <div id="screen-loading" class="screen">
   <div class="center-wrap" style="text-align:center">
+    <img src="splash-logo.jpg" alt="災害ナビ" style="width:160px;height:160px;border-radius:24px;object-fit:cover;display:block;margin:0 auto 14px">
     <p style="font-size:1.1rem;font-weight:800">災害ナビ 管理運営サイト</p>
     <p class="muted">読み込み中…</p>
   </div>
@@ -355,8 +360,9 @@ footer.app-footer{padding:18px;text-align:center;color:var(--muted);font-size:.7
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.14.0';
+const APP_VERSION = '1.15.0';
 const APP_CHANGELOG = [
+  { v:'1.15.0', date:'2026-12-02', text:'ホームの「全体スケジュール」を「担当スケジュール」に変更し、自分の所属課の予定だけを表示／活動状況は管理人を追加した順に並べ替え、見られる範囲を24時間前〜7日先に変更し、11人以上は「もっと見る」で表示／組織図のカードがダークモードで白くなる問題を修正／マイ情報の休止まわりを変更（「活動中にする」を廃止し「活動休止／休止予約」に。活動中はどちらも未選択の表示に）／担当課ページを再構成：紹介は課のカード内のみにし紹介タブを廃止、引き継ぎを削除、課題・連絡は「課題」として紹介の下（同じカード内）に移し記入は担当責任者・総責任者・代表のみに、マニュアルとテンプレートは最後のカードで切替表示に／内部通報の送信画面の表示崩れを修正し、説明文を管理者権限の悪用・不正な編集などの例に変更／読み込み画面にロゴを追加' },
   { v:'1.14.0', date:'2026-12-02', text:'上のタブと下のタブバーの透明度を上げ、後ろの内容が少し見えるように／タブは押したまま滑らせて離した位置のページへ移動できるように／担当課ページでタブを押したときにカード見出しが隠れないようスクロール位置を修正／活動状況は「全体（活動中のみ）」と課ごとの絞り込みに変更し、−／＋ボタンで4〜24時間の表示幅を変更可能に（見られる範囲は7日前〜24時間先まで）／ホームの各カードに説明を追加／タスクを改修：期限に時刻・開始日時（時刻が来ると自動で進行中）・開始前の表示（未着手／進行前）・繰り返し（毎日／毎週／毎月／毎年、完了すると次回分を自動作成）・スケジュール連携・カレンダー表示に対応し、チェックは課全体タスクは担当責任者、個人宛ては本人だけが可能に／スケジュールに担当者・タグ・カレンダー表示を追加／課ページ上部のカードに紹介文を表示' },
   { v:'1.13.0', date:'2026-12-02', text:'デザイン調整：上のタブと下のタブバーを、ヘッダーや画面端から離れた半透明の丸いバーに変更。画面内の選択タブは小さく連結した形に統一。担当課ページで読み込み中に課を切り替えると前の課に戻ることがある不具合を修正' },
   { v:'1.12.0', date:'2026-12-02', text:'デザイン刷新：グレーの背景に白いカードが浮く、余白の広い見やすいデザインに変更' },
@@ -925,7 +931,7 @@ function navItems(){
 function renderNav(){
   $('#main-nav').innerHTML = navItems().map(i =>
     '<button data-page="' + i.id + '"' + (i.dept ? ' data-dept="' + esc(i.dept) + '"' : '') + ' class="' + ((currentPage === i.id && (!i.dept || (currentDept && currentDept.dept === i.dept))) ? 'on' : '') + '">' + esc(i.label) + (i.id === 'comms' && mentionUnreadTotal() ? '<span class="nav-badge">' + mentionUnreadTotal() + '</span>' : '') + (i.id === 'dept' && deptHasNewTask(me && me.role === 'representative' ? null : i.dept) ? '<span class="nt-dot"></span>' : '') + '</button>').join('');
-  document.querySelectorAll('#main-nav button').forEach(b => { b.onclick = () => { if(b.dataset.dept){ currentDept = { dept: b.dataset.dept, team: '' }; deptTab = 'intro'; goPage('dept'); } else goPage(b.dataset.page); }; });
+  document.querySelectorAll('#main-nav button').forEach(b => { b.onclick = () => { if(b.dataset.dept){ currentDept = { dept: b.dataset.dept, team: '' }; deptTab = 'members'; goPage('dept'); } else goPage(b.dataset.page); }; });
   const bn = $('#bottom-nav');
   if(bn){
     const items = [
@@ -1038,13 +1044,13 @@ function affilText(m){ return (m.affiliations||[]).map(a=>a.dept+(a.team?'・'+a
 
 /* ---------- ホーム ---------- */
 let tlFilter = null;
+let tlExpanded = false;
 const TL_ZOOMS = [4, 6, 8, 12, 18, 24];
 let tlZoomIdx = 1;
 function renderHome(root){
   const now = Date.now();
-  const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
-  const w0 = dayStart.getTime() - 7 * 86400000;
-  const w1 = now + 24 * 3600000;
+  const w0 = now - 24 * 3600000;
+  const w1 = now + 7 * 86400000;
   const spanMs = w1 - w0;
   const spanHours = Math.max(1, Math.round(spanMs / 3600000));
   const pct = t => ((t - w0) / spanMs * 100);
@@ -1053,7 +1059,10 @@ function renderHome(root){
   if(tlFilter === null || (tlFilter !== 'all' && !myDepts.includes(tlFilter))) tlFilter = myDepts.length ? myDepts[0] : 'all';
   const actShown = members.filter(m => { const e = effStatus(m); return e === 'active' || e === 'resumed'; });
   const shown = tlFilter === 'all' ? actShown : members.filter(m => (m.affiliations || []).some(a => a.dept === tlFilter));
-  const sorted = [...shown].sort((a, b) => ((order[effStatus(a)] ?? 3) - (order[effStatus(b)] ?? 3)) || (a.name || '').localeCompare(b.name || '', 'ja'));
+  const addedIdx = new Map(); members.forEach((m, i) => addedIdx.set(m.loginId, i));
+  const sorted = [...shown].sort((a, b) => ((a.createdAt || 0) - (b.createdAt || 0)) || ((addedIdx.get(a.loginId) ?? 0) - (addedIdx.get(b.loginId) ?? 0)));
+  const TL_CAP = 10;
+  const visSorted = tlExpanded ? sorted : sorted.slice(0, TL_CAP);
   const hexA = (hex, a) => { const h = String(hex || '#797979').replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16); return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
   const toMin = t => { const p = String(t || '').split(':'); return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0); };
   const actSegs = m => {
@@ -1073,7 +1082,7 @@ function renderHome(root){
   };
   let ticks = '';
   { let lastDay = ''; for(let t = w0; t < w1; t += 3600000){ const dt = new Date(t); const day = (dt.getMonth() + 1) + '/' + dt.getDate(); const lab = (day !== lastDay ? day + ' ' : '') + dt.getHours() + ':00'; lastDay = day; ticks += '<span style="left:' + pct(t).toFixed(2) + '%">' + lab + '</span>'; } }
-  const rows = sorted.map(m => {
+  const rows = visSorted.map(m => {
     const col = m.iconColor || '#797979';
     const npct = pct(now);
     const stPos = npct <= 78 ? 'left:calc(' + npct.toFixed(2) + '% + 6px)' : 'left:calc(' + npct.toFixed(2) + '% - 6px);transform:translate(-100%,-50%)';
@@ -1094,19 +1103,20 @@ function renderHome(root){
     '<div class="tl2-head"><span class="tl2-ava"></span><span class="tl2-track tl2-ticks">' + ticks + '</span></div>' +
     rows +
     '<div class="tl2-nowline" style="left:calc(40px + (100% - 40px) * ' + (pct(now) / 100).toFixed(4) + ')"><span class="tl2-nowlab">' + nowLab + '</span></div>' +
-    '</div></div>';
+    '</div></div>' +
+    (sorted.length > TL_CAP ? '<button class="btn small ghost" id="tl-more" style="margin-top:8px">' + (tlExpanded ? '閉じる' : 'もっと見る（あと' + (sorted.length - TL_CAP) + '人）') + '</button>' : '');
   root.innerHTML =
     (siteConfig.emergencyOn ? '<div class="emg-banner">🚨 緊急モード中：' + esc(emgTypeLabel(siteConfig.emergencyType)) + '（' + esc(fmtDT(siteConfig.emergencyStartedAt)) + ' 開始／' + esc(siteConfig.emergencyBy || '') + '）</div>' : '') +
     (myRestEnded() ? restEndedBoxHTML() : '') +
-    '<section class="blk"><h2>管理人の活動状況</h2><p class="blk-note">色が濃い部分が活動時間、薄い部分が時間外、斜線が休止の時間帯です。目盛りは1時間ごとです。「全体」では今活動中の人だけを表示し、課を選ぶとその課の全員を表示します。−／＋ボタンで表示幅を4〜24時間のあいだで変えられます。見られる範囲は7日前から24時間先までです。光っている赤い線が今の時刻です。バーをタップするとその人の詳細が見られます。</p>' +
+    '<section class="blk"><h2>管理人の活動状況</h2><p class="blk-note">色が濃い部分が活動時間、薄い部分が時間外、斜線が休止の時間帯です。目盛りは1時間ごとです。「全体」では今活動中の人だけを表示し、課を選ぶとその課の全員を表示します。−／＋ボタンで表示幅を4〜24時間のあいだで変えられます。見られる範囲は24時間前から7日先までです。並び順は管理人を追加した順です。11人以上いる場合は「もっと見る」で全員表示できます。光っている赤い線が今の時刻です。バーをタップするとその人の詳細が見られます。</p>' +
     (members.length ? tlHtml : '<p class="muted">メンバーがまだいません。</p>') +
     '</section>' +
     '<section class="blk"><h2>重要なお知らせ</h2><p class="blk-note">あなたに関わる重要なお知らせだけを表示しています。</p>' +
     (()=>{ const imp = notices.filter(n => visibleToMe(n) && n.important).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 3);
       return imp.length ? imp.map(n => '<button class="list-row pressable" data-home-nt="' + esc(n._id) + '"><span class="grow"><b>' + esc(n.title) + '</b><br><span class="small muted">' + esc(n.authorName || '') + '／' + esc(fmtDate(n.createdAt)) + '</span></span>' + (n.authorId !== me.loginId && !((n.reads || {})[me.loginId]) ? '<span class="unread-dot"></span>' : '') + '</button>').join('') : '<p class="muted">重要なお知らせはありません。</p>'; })() +
     '</section>' +
-    '<section class="blk"><h2>全体スケジュール</h2><p class="blk-note">あなたが関わる予定だけを表示しています。</p>' +
-    (()=>{ const ups = deptSchedules.filter(s => (s.endAt || s.startAt || 0) >= now).sort((a, b) => (a.startAt || 0) - (b.startAt || 0)).slice(0, 5);
+    '<section class="blk"><h2>担当スケジュール</h2><p class="blk-note">あなたが関わる予定だけを表示しています。</p>' +
+    (()=>{ const ups = deptSchedules.filter(s => myDepts.includes(s.dept) && (s.endAt || s.startAt || 0) >= now).sort((a, b) => (a.startAt || 0) - (b.startAt || 0)).slice(0, 5);
       return ups.length ? ups.map(s => '<button class="list-row pressable" data-home-sch="' + esc(s._id) + '"><span class="dot" style="background:' + deptColor(s.dept) + '"></span><span class="grow"><b>' + esc(s.title) + '</b><br><span class="small muted">' + esc(s.dept) + '／' + esc(fmtDT(s.startAt)) + '</span></span></button>').join('') : '<p class="muted">近い予定はありません。</p>'; })() +
     '</section>' +
     '<section class="blk"><h2>担当タスク</h2><p class="blk-note">あなたが担当しているタスクだけを表示しています。</p>' +
@@ -1122,7 +1132,8 @@ function renderHome(root){
   document.querySelectorAll('[data-home-sch]').forEach(b => { b.onclick = () => { const s = deptSchedules.find(x => x._id === b.dataset.homeSch); if(s) openScheduleDetail(s._id, s.dept); }; });
   document.querySelectorAll('[data-home-task]').forEach(b => { b.onclick = () => { const t = deptTasks.find(x => x._id === b.dataset.homeTask); if(t){ currentDept = { dept: t.dept, team: '' }; deptTab = 'tasks'; goPage('dept'); } }; });
   document.querySelectorAll('[data-tl]').forEach(r => { r.onclick = () => showMemberDetail(r.dataset.tl); });
-  document.querySelectorAll('[data-tlf]').forEach(b => { b.onclick = () => { tlFilter = b.dataset.tlf; renderHome(root); }; });
+  document.querySelectorAll('[data-tlf]').forEach(b => { b.onclick = () => { tlFilter = b.dataset.tlf; tlExpanded = false; renderHome(root); }; });
+  const tmb = $('#tl-more'); if(tmb) tmb.onclick = () => { tlExpanded = !tlExpanded; renderHome(root); };
   bindEmgHome();
   if(!emgPlansLoaded && (siteConfig.emergencyOn || me.role === 'representative')){ loadEmgPlans().then(() => { if(currentPage === 'home') renderHome($('#page-root')); }); }
   const sc = $('#tl-scroll');
@@ -1215,7 +1226,7 @@ function openDeptDetail(deptName){
     (inDept.length ? inDept.map(m => '<button class="list-row pressable" data-od-login="' + esc(m.loginId) + '">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '</span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">所属者はまだいません。</p>') +
     (canOpenDept(deptName) ? '<button class="btn" id="od-gopage" style="margin-top:12px">この課のページを開く</button>' : '<p class="muted" style="margin-top:10px">この課のページは所属メンバーだけが見られます。</p>'));
   document.querySelectorAll('[data-od-login]').forEach(b => { b.onclick = () => showMemberDetail(b.dataset.odLogin); });
-  const gp = $('#od-gopage'); if(gp) gp.onclick = () => { closeModal(); currentDept = { dept: deptName, team: '' }; deptTab = 'intro'; goPage('dept'); };
+  const gp = $('#od-gopage'); if(gp) gp.onclick = () => { closeModal(); currentDept = { dept: deptName, team: '' }; deptTab = 'members'; goPage('dept'); };
 }
 function openOrgFrame(kind){
   if(kind === 'rep'){
@@ -1255,15 +1266,13 @@ function showMemberDetail(loginId){
 
 /* ---------- 課・担当ページ ---------- */
 const DEPT_TABS = [
-  {id:'intro', label:'紹介'},
   {id:'members', label:'名簿'},
   {id:'schedule', label:'スケジュール'},
   {id:'tasks', label:'タスク'},
-  {id:'manual', label:'マニュアル'},
-  {id:'handover', label:'引き継ぎ'},
-  {id:'board', label:'課題・連絡'}
+  {id:'manualtpl', label:'マニュアル・テンプレート'}
 ];
-let deptTab = 'intro';
+let deptTab = 'members';
+let mtTab = 'manual';
 let deptInfo = {};
 let deptSchedules = [], deptTasks = [], deptHandovers = [], deptBoards = [];
 let manuals = [], templates = [];
@@ -1301,31 +1310,32 @@ async function renderDeptPage(root){
     const mine = (me.affiliations || [])[0];
     root.innerHTML = '<section class="blk"><h2>' + esc(deptLabel(dept)) + '</h2><p class="muted">この課のページは所属メンバーだけが見られます。</p>' +
       (mine ? '<button class="btn" id="dept-goto-mine">' + esc(deptLabel(mine.dept)) + 'のページへ</button>' : '') + '</section>';
-    const gm = $('#dept-goto-mine'); if(gm) gm.onclick = () => { currentDept = { dept: mine.dept, team: '' }; deptTab = 'intro'; renderDeptPage(root); };
+    const gm = $('#dept-goto-mine'); if(gm) gm.onclick = () => { currentDept = { dept: mine.dept, team: '' }; deptTab = 'members'; renderDeptPage(root); };
     return;
   }
   const hidden = deptHiddenTabs(dept);
   const tabs = DEPT_TABS.filter(t => !hidden.includes(t.id));
-  if(!tabs.some(t => t.id === deptTab)) deptTab = 'intro';
+  if(!tabs.some(t => t.id === deptTab)) deptTab = 'members';
   const inDept = members.filter(m => (m.affiliations || []).some(a => a.dept === dept));
   root.innerHTML =
     '<div class="dept-chips">' + DEPTS.filter(dd => canOpenDept(dd.name)).map(dd => '<button data-dchip="' + esc(dd.name) + '" class="' + (dd.name === dept ? 'on' : '') + '" style="' + (dd.name === dept ? 'background:' + dd.color + ';border-color:' + dd.color : '') + '">' + esc(deptLabel(dd.name)) + '</button>').join('') + '</div>' +
     '<section class="blk"><h2><span class="dot" style="background:' + deptColor(dept) + '"></span>' + esc(deptLabel(dept)) + '</h2>' +
     '<p class="small muted" style="margin:0 0 8px">メンバー ' + inDept.length + '人' + (isDeptMember(dept) ? '／あなたの所属です' : '') + '</p>' +
     '<div id="dept-card-intro"></div>' +
+    '<div id="dept-card-board"></div>' +
     (me.role === 'representative' ? '<button class="btn small ghost" id="dept-tabset" style="margin-bottom:10px">表示するタブの設定</button>' : '') +
     '</section>' +
     '<div class="subtabs dept-subtabs">' + tabs.map(t => '<button data-dtab="' + t.id + '" class="' + (deptTab === t.id ? 'on' : '') + '">' + t.label + '</button>').join('') + '</div>' +
     '<div id="dept-body"><p class="muted">読み込み中…</p></div>' +
     '<button class="btn ghost" id="dept-back">マイページに戻る</button>';
-  document.querySelectorAll('[data-dchip]').forEach(b => { b.onclick = () => { currentDept = { dept: b.dataset.dchip, team: '' }; deptTab = 'intro'; renderDeptPage(root); }; });
+  document.querySelectorAll('[data-dchip]').forEach(b => { b.onclick = () => { currentDept = { dept: b.dataset.dchip, team: '' }; deptTab = 'members'; renderDeptPage(root); }; });
   document.querySelectorAll('[data-dtab]').forEach(b => { b.onclick = () => { deptTab = b.dataset.dtab; document.querySelectorAll('[data-dtab]').forEach(x => x.classList.toggle('on', x === b)); const el = document.querySelector('#dsec-' + deptTab); if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
   $('#dept-back').onclick = () => goPage('mypage');
   const ts = $('#dept-tabset'); if(ts) ts.onclick = () => openDeptTabSettings(dept);
   await loadDeptData();
   if(seq !== deptRenderSeq) return;
   drawDeptBody(dept);
-  if(deptTab !== 'intro'){ const el = document.querySelector('#dsec-' + deptTab); if(el) setTimeout(() => el.scrollIntoView(), 60); }
+  { const el = document.querySelector('#dsec-' + deptTab); if(el) setTimeout(() => el.scrollIntoView(), 60); }
   helpify(root);
 }
 let deptExpand = {};
@@ -1335,7 +1345,7 @@ function moreBtn(key, total, cap){
 }
 function capList(key, list, cap){ return deptExpand[key] ? list : list.slice(0, cap); }
 function bindMore(body, tab, dept){
-  body.querySelectorAll('[data-more]').forEach(b => { b.onclick = () => { const k = b.dataset.more; deptExpand[k] = !deptExpand[k]; drawDeptSection(tab, dept); }; });
+  body.querySelectorAll('[data-more]').forEach(b => { b.onclick = () => { const k = b.dataset.more; deptExpand[k] = !deptExpand[k]; drawDeptSection(document.querySelector('#dbody-' + tab) ? tab : 'manualtpl', dept); }; });
 }
 function drawDeptBody(dept){
   const ci = $('#dept-card-intro');
@@ -1348,24 +1358,27 @@ function drawDeptBody(dept){
   const body = $('#dept-body'); if(!body) return;
   const hidden = deptHiddenTabs(dept);
   const tabs = DEPT_TABS.filter(t => !hidden.includes(t.id));
-  const secs = [];
-  tabs.forEach(t => { if(t.id === 'manual'){ secs.push({ id:'manual', label:'マニュアル' }); secs.push({ id:'template', label:'テンプレート' }); } else secs.push({ id: t.id, label: t.label }); });
+  const secs = tabs.map(t => ({ id: t.id, label: t.label }));
   body.innerHTML = secs.map(t => '<div class="dept-sec" id="dsec-' + t.id + '"><div class="dept-sec-head"><h3 class="dept-sec-title">' + esc(t.label) + '</h3><span class="dept-sec-act" id="dact-' + t.id + '"></span></div><div id="dbody-' + t.id + '"></div></div>').join('');
   secs.forEach(t => drawDeptSection(t.id, dept));
+  drawDeptCardBoard(dept);
+}
+function canWriteBoard(dept){ return canEditDept(dept); }
+function drawDeptCardBoard(dept){
+  const el = $('#dept-card-board'); if(!el) return;
+  const list = deptBoards.filter(x => x.dept === dept).sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+  el.innerHTML = '<hr class="hr"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><h3 style="font-size:.95rem;margin:0">課題</h3><span class="grow"></span>' +
+    (canWriteBoard(dept) ? '<button class="btn small sub" id="db-new">＋ 追加</button>' : '') + '</div>' +
+    (list.length ? capList('board', list, 3).map(x => '<button class="list-row pressable" data-db="' + esc(x._id) + '"><span class="grow"><b>' + esc(x.title) + '</b><br><span class="small muted">' + esc(x.authorName || '') + '／' + esc(fmtDate(x.createdAt)) + '／コメント ' + ((x.comments || []).length) + '件</span></span></button>').join('') : '<p class="muted">課題はまだありません。</p>') +
+    (list.length > 3 ? '<button class="btn small ghost" data-board-more style="margin-top:6px">' + (deptExpand.board ? '閉じる' : 'もっと見る（あと' + (list.length - 3) + '件）') + '</button>' : '');
+  const nb = $('#db-new'); if(nb) nb.onclick = () => openBoardForm(dept);
+  el.querySelectorAll('[data-db]').forEach(b => { b.onclick = () => openBoardDetail(b.dataset.db, dept); });
+  const mb = el.querySelector('[data-board-more]'); if(mb) mb.onclick = () => { deptExpand.board = !deptExpand.board; drawDeptCardBoard(dept); };
 }
 function drawDeptSection(tab, dept){
   const body = $('#dbody-' + tab); if(!body) return;
   const inDept = members.filter(m => (m.affiliations || []).some(a => a.dept === dept));
-  if(tab === 'intro'){
-    const intro = (deptInfo[dept] && deptInfo[dept].intro) || '';
-    const longIntro = intro.length > 150;
-    const shownIntro = longIntro && !deptExpand.intro ? intro.slice(0, 150) + '…' : intro;
-    const actI = $('#dact-intro'); if(actI) actI.innerHTML = canEditDept(dept) ? '<button class="btn small sub" id="di-edit">編集</button>' : '';
-    body.innerHTML = (intro ? '<p style="white-space:pre-wrap">' + esc(shownIntro) + '</p>' : '<p class="muted">紹介文はまだ設定されていません。</p>') +
-      (longIntro ? '<button class="btn small ghost" data-more="intro">' + (deptExpand.intro ? '閉じる' : 'もっと見る') + '</button>' : '');
-    const eb = $('#di-edit'); if(eb) eb.onclick = () => openDeptIntroEditor(dept);
-  }
-  else if(tab === 'members'){
+  if(tab === 'members'){
     body.innerHTML = (inDept.length ? capList('members', inDept, 5).map(m => '<button class="list-row pressable" data-dm="' + esc(m.loginId) + '">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '</span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">メンバーがいません。</p>') + moreBtn('members', inDept.length, 5);
     document.querySelectorAll('[data-dm]').forEach(b => { b.onclick = () => showMemberDetail(b.dataset.dm); });
   }
@@ -1412,27 +1425,14 @@ function drawDeptSection(tab, dept){
     bindTaskRows(body, dept);
     bindCalendar(body, 'tasks', () => drawDeptSection('tasks', dept));
   }
-  else if(tab === 'manual'){
-    drawManualSection(body, dept);
-  }
-  else if(tab === 'template'){
-    drawTemplateSection(body, dept);
-  }
-  else if(tab === 'handover'){
-    const list = deptHandovers.filter(h => h.dept === dept).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-    const actH = $('#dact-handover'); if(actH) actH.innerHTML = (isDeptMember(dept) || canEditDept(dept)) ? '<button class="btn small sub" id="dh-new">＋ 追加</button>' : '';
-    body.innerHTML = "" +
-      (list.length ? capList('handover', list, 3).map(h => '<button class="list-row pressable" data-dh="' + esc(h._id) + '"><span class="grow"><b>' + esc(h.title) + '</b><br><span class="small muted">' + esc(h.authorName || '') + '／' + esc(fmtDate(h.createdAt)) + '</span></span></button>').join('') : '<p class="muted">引き継ぎはまだありません。</p>') + moreBtn('handover', list.length, 3);
-    const nb = $('#dh-new'); if(nb) nb.onclick = () => openHandoverForm(dept);
-    document.querySelectorAll('[data-dh]').forEach(b => { b.onclick = () => openHandoverDetail(b.dataset.dh, dept); });
-  }
-  else if(tab === 'board'){
-    const list = deptBoards.filter(x => x.dept === dept).sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
-    const actB = $('#dact-board'); if(actB) actB.innerHTML = (isDeptMember(dept) || canEditDept(dept)) ? '<button class="btn small sub" id="db-new">＋ 追加</button>' : '';
-    body.innerHTML = "" +
-      (list.length ? capList('board', list, 3).map(x => '<button class="list-row pressable" data-db="' + esc(x._id) + '"><span class="grow"><b>' + esc(x.title) + '</b><br><span class="small muted">' + esc(x.authorName || '') + '／' + esc(fmtDate(x.createdAt)) + '／コメント ' + ((x.comments || []).length) + '件</span></span></button>').join('') : '<p class="muted">課題・連絡はまだありません。</p>') + moreBtn('board', list.length, 3);
-    const nb = $('#db-new'); if(nb) nb.onclick = () => openBoardForm(dept);
-    document.querySelectorAll('[data-db]').forEach(b => { b.onclick = () => openBoardDetail(b.dataset.db, dept); });
+  else if(tab === 'manualtpl'){
+    const actM = $('#dact-manualtpl');
+    if(actM) actM.innerHTML = canEditManual(dept) ? (mtTab === 'manual' ? '<button class="btn small sub" id="mn-new">＋ 追加</button>' : '<button class="btn small sub" id="tp-new">＋ 追加</button>') : '';
+    body.innerHTML = '<div class="seg" style="margin-bottom:12px"><button id="mt-manual" class="' + (mtTab === 'manual' ? 'on' : '') + '">マニュアル</button><button id="mt-template" class="' + (mtTab === 'template' ? 'on' : '') + '">テンプレート</button></div><div id="mt-body"></div>';
+    const mtb = $('#mt-body');
+    if(mtTab === 'manual') drawManualSection(mtb, dept); else drawTemplateSection(mtb, dept);
+    $('#mt-manual').onclick = () => { mtTab = 'manual'; drawDeptSection('manualtpl', dept); };
+    $('#mt-template').onclick = () => { mtTab = 'template'; drawDeptSection('manualtpl', dept); };
   }
   bindMore(body, tab, dept);
 }
@@ -1607,9 +1607,9 @@ function openTemplateForm(dept, existing){
 
 function openDeptTabSettings(dept){
   const hidden = deptHiddenTabs(dept);
-  const targets = DEPT_TABS.filter(t => !['intro', 'members'].includes(t.id));
+  const targets = DEPT_TABS.filter(t => !['members'].includes(t.id));
   openModal('<h3>表示するタブの設定（' + esc(dept) + '）</h3>' +
-    '<p class="small muted">紹介と名簿は常に表示されます。不要なタブはオフにできます。</p>' +
+    '<p class="small muted">名簿は常に表示されます。不要なタブはオフにできます。</p>' +
     targets.map(t => '<label class="check-row"><input type="checkbox" data-ts-tab="' + t.id + '" ' + (hidden.includes(t.id) ? '' : 'checked') + '><span>' + t.label + '</span></label>').join('') +
     '<button class="btn" id="ts-save" style="margin-top:12px">保存する</button>');
   $('#ts-save').onclick = async () => {
@@ -1818,31 +1818,8 @@ function openTaskDetail(id, dept){
   const sl = $('#dt-sched-link'); if(sl) sl.onclick = () => { closeModal(); deptTab = 'schedule'; document.querySelectorAll('[data-dtab]').forEach(x => x.classList.toggle('on', x.dataset.dtab === 'schedule')); const el = document.querySelector('#dsec-schedule'); if(el) el.scrollIntoView({ behavior: 'smooth' }); };
   const del = $('#dt-del'); if(del) del.onclick = async () => { if(!(await askConfirm('このタスクを削除しますか？'))) return; try{ await fsDelete('deptTasks/' + id); deptTasks = deptTasks.filter(x => x._id !== id); await audit('dept-task-delete', dept + 'のタスクを削除: ' + t.title); closeModal(); toast('削除しました'); drawDeptBody(dept); }catch(e){ toast('削除に失敗しました'); } };
 }
-function openHandoverForm(dept){
-  openModal('<h3>引き継ぎを書く（' + esc(dept) + '）</h3>' +
-    '<div class="field"><label>タイトル</label><input type="text" id="dhf-title"></div>' +
-    '<div class="field"><label>内容</label><textarea id="dhf-body" rows="7"></textarea></div>' +
-    '<p class="err-msg" id="dhf-err"></p>' +
-    '<button class="btn" id="dhf-save">保存する</button>', {kb:true});
-  $('#dhf-save').onclick = async () => {
-    const title = $('#dhf-title').value.trim(), text = $('#dhf-body').value.trim();
-    const err = $('#dhf-err');
-    if(!title || !text){ err.textContent = 'タイトルと内容を入力してください'; return; }
-    const doc = { dept, title, body: text, authorId: me.loginId, authorName: me.name, createdAt: Date.now(), updatedAt: Date.now() };
-    try{ const id = genId('dh'); await fsCreate('deptHandovers', id, doc); doc._id = id; deptHandovers.push(doc); await audit('dept-handover', dept + 'の引き継ぎを追加: ' + title); closeModal(); toast('保存しました'); drawDeptBody(dept); }catch(e){ err.textContent = '保存に失敗しました'; }
-  };
-}
-function openHandoverDetail(id, dept){
-  const h = deptHandovers.find(x => x._id === id); if(!h) return;
-  let html = '<h3>' + esc(h.title) + '</h3>' +
-    '<p class="small muted">' + esc(h.authorName || '') + '／' + esc(fmtDate(h.createdAt)) + '</p>' +
-    '<p style="white-space:pre-wrap">' + esc(h.body) + '</p>';
-  if(h.authorId === me.loginId || me.role === 'representative') html += '<hr class="hr"><button class="btn danger" id="dh-del">この引き継ぎを削除する</button>';
-  openModal(html);
-  const del = $('#dh-del'); if(del) del.onclick = async () => { if(!(await askConfirm('この引き継ぎを削除しますか？'))) return; try{ await fsDelete('deptHandovers/' + id); deptHandovers = deptHandovers.filter(x => x._id !== id); closeModal(); toast('削除しました'); drawDeptBody(dept); }catch(e){ toast('削除に失敗しました'); } };
-}
 function openBoardForm(dept){
-  openModal('<h3>課題・連絡を投稿（' + esc(dept) + '）</h3>' +
+  openModal('<h3>課題を投稿（' + esc(dept) + '）</h3>' +
     '<div class="field"><label>タイトル</label><input type="text" id="dbf-title"></div>' +
     '<div class="field"><label>内容</label><textarea id="dbf-body" rows="6"></textarea></div>' +
     '<p class="err-msg" id="dbf-err"></p>' +
@@ -1852,7 +1829,7 @@ function openBoardForm(dept){
     const err = $('#dbf-err');
     if(!title || !text){ err.textContent = 'タイトルと内容を入力してください'; return; }
     const doc = { dept, title, body: text, authorId: me.loginId, authorName: me.name, comments: [], createdAt: Date.now(), updatedAt: Date.now() };
-    try{ const id = genId('db'); await fsCreate('deptBoards', id, doc); doc._id = id; deptBoards.push(doc); await audit('dept-board', dept + 'の課題・連絡を投稿: ' + title); closeModal(); toast('投稿しました'); drawDeptBody(dept); }catch(e){ err.textContent = '投稿に失敗しました'; }
+    try{ const id = genId('db'); await fsCreate('deptBoards', id, doc); doc._id = id; deptBoards.push(doc); await audit('dept-board', dept + 'の課題を投稿: ' + title); closeModal(); toast('投稿しました'); drawDeptBody(dept); }catch(e){ err.textContent = '投稿に失敗しました'; }
   };
 }
 function openBoardDetail(id, dept){
@@ -1862,7 +1839,7 @@ function openBoardDetail(id, dept){
     '<p class="small muted">' + esc(x.authorName || '') + '／' + esc(fmtDate(x.createdAt)) + '</p>' +
     '<p style="white-space:pre-wrap">' + esc(x.body) + '</p><hr class="hr">' +
     '<h3 style="font-size:.95rem">コメント</h3>' + (cmts || '<p class="muted small">コメントはまだありません。</p>');
-  if(isDeptMember(dept) || canEditDept(dept)) html += '<div class="field" style="margin-top:10px"><textarea id="db-cmt" rows="3" placeholder="コメントを書く"></textarea></div><button class="btn sub" id="db-cmt-save">コメントする</button>';
+  if(canWriteBoard(dept)) html += '<div class="field" style="margin-top:10px"><textarea id="db-cmt" rows="3" placeholder="コメントを書く"></textarea></div><button class="btn sub" id="db-cmt-save">コメントする</button>';
   if(x.authorId === me.loginId || me.role === 'representative') html += '<hr class="hr"><button class="btn danger" id="db-del">この投稿を削除する</button>';
   openModal(html, {kb:true});
   const cs = $('#db-cmt-save'); if(cs) cs.onclick = async () => {
@@ -1887,14 +1864,15 @@ function renderMyPage(root){
     '<div class="kv"><span class="k">出身地</span><span class="v">' + esc(m.prefecture || '未選択') + '</span></div>' +
     '<button class="btn small sub" id="intro-edit" style="margin:6px 0 10px">プロフィールを変更する</button>' +
     '<p class="small muted">名前・所属・アイコンなどの変更は代表が行います（プロフィールと活動時間は自分で変更できます）。</p></section>' +
-    '<section class="blk"><h2>活動状況・休止の予約</h2><p class="blk-note">自分の状況は自分で変更できます。先の日付の休止は「休止の予約」からあらかじめ登録でき、予約の時間になると自動で休止中になります。</p>' +
+    '<section class="blk"><h2>活動休止・休止予約</h2><p class="blk-note">自分の状況は自分で変更できます。先の日付の休止は「休止の予約」からあらかじめ登録でき、予約の時間になると自動で休止中になります。</p>' +
     (myRestEnded() ? restEndedBoxHTML() : '') +
     '<p>現在： <b>'+statusChip(m)+'</b></p>' +
     (st==='resting' && m.statusUntil ? '<p class="small muted">終了予定： '+(m.statusNote ? esc(m.statusNote)+'（'+esc(fmtDT(m.statusUntil))+'ごろ）' : esc(fmtDT(m.statusUntil)))+'</p>' : '') +
     '<div class="seg" id="st-seg">' +
-      '<button data-st="active" class="'+(['active','resumed','out'].includes(effStatus(m))?'on':'')+'">活動中にする</button>' +
       '<button data-st="resting" class="'+((st==='resting' || ['resting','checking'].includes(effStatus(m)))?'on':'')+'">活動休止</button>' +
+      '<button data-st="reserve">休止予約</button>' +
     '</div>' +
+    (st==='resting' ? '<p style="margin-top:10px"><button class="btn small sub" id="st-resume">活動中に戻る（休止を取り消す）</button></p>' : '') +
     '<div id="rest-form" class="'+(st==='resting'?'':'hidden')+'" style="margin-top:14px">' +
       '<div class="field"><label>休止の理由</label><select id="rest-reason">' + REST_REASONS.map(r=>'<option '+(m.statusReason===r?'selected':'')+'>'+r+'</option>').join('') + '</select></div>' +
       '<div class="field"><label>理由の公開範囲</label><select id="rest-vis"><option value="all" '+(m.statusReasonVis!=='rep'?'selected':'')+'>全員に表示</option><option value="rep" '+(m.statusReasonVis==='rep'?'selected':'')+'>代表のみ</option></select></div>' +
@@ -1938,19 +1916,16 @@ function renderMyPage(root){
     '<hr class="hr"><button class="btn ghost" id="logout-btn">ログアウト</button>';
   document.querySelectorAll('#st-seg button').forEach(b=>{
     b.onclick = async ()=>{
-      if(b.dataset.st === 'active'){
-        if((me.status||'active') === 'resting'){ await resumeMyActivity(); }
-        else if((me.status||'active') === 'resumed'){ await saveMyStatus({status:'active', resumedAt:0}); }
-        else if(effStatus(me) === 'resting'){ toast('いまは休止の予約の時間帯です。活動するには予約を削除してください'); }
-        else if(effStatus(me) === 'out'){ toast('いまは活動時間の時間外です'); }
-        else { toast('すでに活動中です'); }
-      }else{
-        document.querySelectorAll('#st-seg button').forEach(x=>x.classList.toggle('on', x===b));
+      document.querySelectorAll('#st-seg button').forEach(x=>x.classList.toggle('on', x===b));
+      if(b.dataset.st === 'resting'){
         $('#rest-form').classList.remove('hidden');
         const rf = $('#rest-form'); if(rf && rf.scrollIntoView) rf.scrollIntoView({ behavior:'smooth', block:'center' });
+      }else if(b.dataset.st === 'reserve'){
+        const ra2 = $('#res-add'); if(ra2 && ra2.scrollIntoView) ra2.scrollIntoView({ behavior:'smooth', block:'center' });
       }
     };
   });
+  const srb = $('#st-resume'); if(srb) srb.onclick = async () => { await resumeMyActivity(); };
   let endMode = 'dt';
   document.querySelectorAll('#rest-end-mode button').forEach(b=>{
     b.onclick = ()=>{
@@ -3048,13 +3023,12 @@ async function openConsult(id){
 /* --- 内部通報 --- */
 function drawReports(body){
   if(me.role !== 'representative'){
-    body.innerHTML = '<section class="blk" style="border:none;padding:0"><h2>内部通報</h2>' +
-      '<p class="blk-note">内部通報は、表では言いにくい問題を代表にだけ伝えるための仕組みです。例：パワハラ・セクハラなどのハラスメント、ルール違反、不正な編集、個人情報の漏えいなど。内容は代表だけが見られます。他の管理人には、通報したこと自体も含めて一切表示されません。送信したあと、自分の通報をここで確認することはできません。</p>' +
+    body.innerHTML = '<p class="blk-note">内部通報は、管理人の立場を使った不正を、代表にだけ伝えるための仕組みです。例：管理者権限の悪用を見たとき、不適切な管理者による噂の流布、管理データの不正な編集など。内容は代表だけが見られます。他の管理人には、通報したこと自体も含めて一切表示されません。送信したあと、自分の通報をここで確認することはできません。</p>' +
       '<div class="field"><label>件名</label><input type="text" id="rp-title"></div>' +
       '<div class="field"><label>内容</label><textarea id="rp-body" rows="7"></textarea></div>' +
       '<p class="err-msg" id="rp-err"></p>' +
       '<button class="btn" id="rp-send">代表へ送信する</button>' +
-      '<p class="small muted" id="rp-done" style="margin-top:10px"></p></section>';
+      '<p class="small muted" id="rp-done" style="margin-top:10px"></p>';
     $('#rp-send').onclick = async () => {
       const title = $('#rp-title').value.trim(), text = $('#rp-body').value.trim();
       const err = $('#rp-err');
