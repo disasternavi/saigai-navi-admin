@@ -64,16 +64,18 @@ header.app-header .ttl{font-weight:800;font-size:1.02rem;flex:1;white-space:nowr
 .icon-btn{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex:none}
 .icon-btn.bordered{border:1px solid var(--line)}
 .my-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex:none;font-size:1.05rem;overflow:hidden;background-size:cover;background-position:center;padding:0}
-#bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;background:#fff;border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-#bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px 6px;font-size:.68rem;font-weight:600;color:var(--muted);background:none;border:none;cursor:pointer}
+#bottom-nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:45;display:flex;background:rgba(255,255,255,.87);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(16,24,40,.06);border-radius:28px;box-shadow:0 12px 32px -10px rgba(16,24,40,.35);padding:5px}
+#bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px 6px;font-size:.68rem;font-weight:600;color:var(--muted);background:none;border:none;cursor:pointer;border-radius:22px}
 #bottom-nav button .bnav-ic{font-size:1.25rem;line-height:1.15}
-#bottom-nav button.on{color:var(--accent);font-weight:800}
-#screen-app{padding-bottom:76px}
-body.dark #bottom-nav{background:#16161c}
-body.emg #bottom-nav{background:#15151b}
-nav.subnav{display:flex;gap:4px;padding:8px 10px 0;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:57px;z-index:39;overflow-x:auto}
-nav.subnav button{padding:8px 12px;border-radius:9px 9px 0 0;font-size:.92rem;white-space:nowrap;color:var(--muted);border-bottom:3px solid transparent}
-nav.subnav button.on{color:var(--accent);font-weight:800;border-bottom-color:var(--accent)}
+#bottom-nav button.on{color:var(--ink);font-weight:800;background:rgba(16,24,40,.09)}
+#screen-app{padding-bottom:104px}
+body.dark #bottom-nav{background:rgba(22,22,28,.88);border-color:rgba(255,255,255,.09)}
+body.dark #bottom-nav button.on{background:rgba(255,255,255,.14);color:#fff}
+body.emg #bottom-nav{background:rgba(21,21,27,.9);border-color:rgba(255,48,64,.35)}
+body.emg #bottom-nav button.on{background:rgba(255,48,64,.3);color:#fff}
+nav.subnav{display:flex;gap:2px;padding:5px;margin:10px 12px 2px;border:1px solid rgba(16,24,40,.06);border-radius:999px;background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 28px -12px rgba(16,24,40,.35);position:sticky;top:66px;z-index:39;overflow-x:auto;scrollbar-width:none}
+nav.subnav button{padding:8px 13px;border-radius:999px;font-size:.92rem;white-space:nowrap;color:var(--muted)}
+nav.subnav button.on{color:var(--ink);font-weight:800;background:rgba(16,24,40,.09)}
 main.page{flex:1;max-width:860px;width:100%;margin:0 auto;padding:20px 16px 48px}
 section.blk{margin-bottom:20px;background:#fff;border:1px solid rgba(16,24,40,.05);border-radius:20px;padding:20px 18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -16px rgba(16,24,40,.18)}
 section.blk>h2{margin-bottom:8px}
@@ -117,7 +119,7 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
 .dept-sec-act{flex:0 0 auto}
 .sec-head-row{display:flex;align-items:center;gap:8px}
 .sec-head-row h2{font-size:1.05rem;margin:0;padding-left:10px;border-left:5px solid var(--accent);line-height:1.35;flex:1}
-.dept-subtabs{position:sticky;top:57px;z-index:30;background:#fff;padding:6px 0}
+.dept-subtabs{position:sticky;top:120px;z-index:30}
 .tk-chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:700;flex:0 0 auto}
 .tk-notice{background:#EAB308;color:#423606}
 .tk-warning{background:#C62F3B;color:#fff}
@@ -176,9 +178,9 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
 .tl-ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .alert-box{border:2px solid var(--warn);background:#FFF8E8;border-radius:12px;padding:12px;margin-bottom:12px}
 input[type=color]{width:64px;height:40px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:2px;cursor:pointer}
-.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.subtabs button{padding:10px 16px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-weight:600;cursor:pointer}
-.subtabs button.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:800}
+.subtabs{display:flex;gap:2px;flex-wrap:nowrap;margin-bottom:14px;background:#eef1f5;border-radius:999px;padding:3px;overflow-x:auto;scrollbar-width:none;width:fit-content;max-width:100%}
+.subtabs button{padding:6px 12px;border:none;border-radius:999px;background:transparent;font-weight:600;cursor:pointer;font-size:.88rem;color:var(--muted);white-space:nowrap;flex:none}
+.subtabs button.on{background:#fff;color:var(--ink);font-weight:800;box-shadow:0 1px 4px rgba(16,24,40,.18)}
 .unread-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--danger);flex:none}
 .nt-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--danger);margin-left:5px;flex:none}
 .nav-badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--danger);color:#fff;font-size:.72rem;font-weight:800;text-align:center;margin-left:5px;line-height:1.55;vertical-align:2px}
@@ -193,7 +195,7 @@ input[type=color]{width:64px;height:40px;border:1px solid var(--line);border-rad
 .dash-num.big{font-size:2.1rem}
 input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .dept-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch}
-.dept-chips button{flex:none;padding:7px 12px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-weight:600;cursor:pointer}
+.dept-chips button{flex:none;padding:6px 11px;font-size:.9rem;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-weight:600;cursor:pointer}
 .dept-chips button.on{color:#fff;font-weight:800}
 .dash-bars{display:flex;align-items:flex-end;gap:2px;height:72px;margin-top:12px}
 .dash-bar{flex:1;background:var(--accent);border-radius:3px 3px 0 0;min-height:3px;opacity:.85}
@@ -204,9 +206,9 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .modal-wrap{position:relative}
 .help-btn{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:.75rem;font-weight:800;align-items:center;justify-content:center;vertical-align:middle;margin-left:6px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#222;color:#fff;padding:11px 20px;border-radius:99px;font-size:.92rem;z-index:120;box-shadow:0 4px 18px rgba(0,0,0,.25);max-width:92vw;text-align:center}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{padding:9px 15px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:.9rem}
-.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.seg{display:inline-flex;gap:2px;flex-wrap:nowrap;background:#eef1f5;border-radius:999px;padding:3px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.seg button{padding:6px 12px;border:none;border-radius:999px;background:transparent;font-size:.88rem;color:var(--muted);font-weight:600;white-space:nowrap;flex:none}
+.seg button.on{background:#fff;color:var(--ink);font-weight:800;box-shadow:0 1px 4px rgba(16,24,40,.18)}
 .check-row{display:flex;align-items:center;gap:9px;padding:7px 0}
 .check-row input{width:20px;height:20px}
 .affil-row{display:flex;gap:6px;margin-bottom:8px;align-items:center}
@@ -217,10 +219,11 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
 body.dark{--ink:#f2f2f5;--muted:#b9b9c6;--line:#3a3a46;background:#101014}
 body.dark header.app-header{background:#16161c;color:#f2f2f5}
-body.dark nav.subnav{background:#16161c}
+body.dark nav.subnav{background:rgba(22,22,28,.88);border-color:rgba(255,255,255,.09)}
+body.dark nav.subnav button.on{background:rgba(255,255,255,.14);color:#fff}
 body.dark section.blk{background:#1c1c22;border-color:var(--line);color:#f2f2f5;box-shadow:none}
 body.dark .dept-sec{background:#1c1c22;color:#f2f2f5;box-shadow:none}
-body.dark .dept-subtabs{background:#101014}
+body.dark .dept-subtabs{background:#26262f}
 body.dark .modal{background:#1f1f26;color:#f2f2f5}
 body.dark .org-card{background:#1c1c22;color:#f2f2f5}
 body.dark .tl2-ava{background:#1c1c22}
@@ -228,18 +231,19 @@ body.dark .list-row{color:#f2f2f5}
 body.dark input,body.dark select,body.dark textarea{background:#26262f;color:#f2f2f5}
 body.dark .btn.ghost{background:#26262f;color:#f2f2f5}
 body.dark .btn.sub{background:#2a2a35;color:#f2f2f5}
-body.dark .seg button{background:#26262f;color:#f2f2f5}
-body.dark .seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-body.dark .subtabs button{background:#26262f;color:#f2f2f5}
+body.dark .seg,body.dark .subtabs{background:#26262f}
+body.dark .seg button,body.dark .subtabs button{background:transparent;color:#b9b9c6}
+body.dark .seg button.on,body.dark .subtabs button.on{background:#3f3f4d;color:#fff;box-shadow:none}
 body.dark .dept-chips button{background:#26262f;color:#f2f2f5}
 body.dark .bento-tile{background:#22222b;color:#f2f2f5}
 body.dark .chip{background:#26262f;color:#f2f2f5}
 body.emg{--accent:#ff3040;--ink:#f2f2f5;--muted:#b9b9c6;--line:#3d3d4c;--card:#1b1b23;background:#0d0d11}
 body.emg header.app-header{background:#15151b;color:#f2f2f5;border-bottom-color:#ff3040}
-body.emg nav.subnav{background:#15151b}
+body.emg nav.subnav{background:rgba(21,21,27,.9);border-color:rgba(255,48,64,.35)}
+body.emg nav.subnav button.on{background:rgba(255,48,64,.3);color:#fff}
 body.emg section.blk{background:#1b1b23;border-color:#ff3040;color:#f2f2f5;box-shadow:none}
 body.emg .dept-sec{background:#1b1b23;border-color:#ff3040;color:#f2f2f5;box-shadow:none}
-body.emg .dept-subtabs{background:#0d0d11}
+body.emg .dept-subtabs{background:#26262f}
 body.emg .modal{background:#1e1e27;color:#f2f2f5}
 body.emg .org-card{background:#1b1b23;color:#f2f2f5}
 body.emg .tl2-ava{background:#1b1b23}
@@ -248,9 +252,9 @@ body.emg .emg-banner{background:#2b0006;color:#ff6b7a;border:1.5px solid #ff3040
 body.emg input,body.emg select,body.emg textarea{background:#26262f;color:#f2f2f5}
 body.emg .btn.ghost{background:#26262f;color:#f2f2f5}
 body.emg .btn.sub{background:#3d1420;color:#ff8b96}
-body.emg .seg button{background:#26262f;color:#f2f2f5}
-body.emg .seg button.on{background:#ff3040;color:#fff;border-color:#ff3040}
-body.emg .subtabs button{background:#26262f;color:#f2f2f5}
+body.emg .seg,body.emg .subtabs{background:#26262f}
+body.emg .seg button,body.emg .subtabs button{background:transparent;color:#b9b9c6}
+body.emg .seg button.on,body.emg .subtabs button.on{background:#4a232c;color:#fff;box-shadow:none}
 body.emg .subtabs button.on{background:#ff3040;color:#fff;border-color:#ff3040}
 body.emg .dept-chips button{background:#26262f;color:#f2f2f5}
 body.emg .bento-tile{background:#22222b;color:#f2f2f5}
@@ -329,8 +333,9 @@ footer.app-footer{padding:18px;text-align:center;color:var(--muted);font-size:.7
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.12.0';
+const APP_VERSION = '1.13.0';
 const APP_CHANGELOG = [
+  { v:'1.13.0', date:'2026-12-02', text:'デザイン調整：上のタブと下のタブバーを、ヘッダーや画面端から離れた半透明の丸いバーに変更。画面内の選択タブは小さく連結した形に統一。担当課ページで読み込み中に課を切り替えると前の課に戻ることがある不具合を修正' },
   { v:'1.12.0', date:'2026-12-02', text:'デザイン刷新：グレーの背景に白いカードが浮く、余白の広い見やすいデザインに変更' },
   { v:'1.11.0', date:'2026-12-01', text:'組織を変更：クイズ課とリクルーター課を「管理課」の管轄に移し、クイズ部・リクルーター部に改称。新たにコンプラ部（ルールについて考えたり、違反切符などを交付する部）を追加。組織図では管理課の枠の中に3つの部を表示。既存の所属・タスク・予定・マニュアルなどのデータは自動で新しい名称に置き換え（データを残したまま移行）。切符記録の権限は今まで通り代表が1人ずつ設定' },
   { v:'1.10.1', date:'2026-12-01', text:'モーダルなどで入力欄を押すと画面が自動で拡大してしまい、下のボタンに届かなくなる問題への対策：入力中だけ自動拡大を止め（入力していないときのピンチ拡大は今まで通り）、モーダル内の入力欄は見える位置に自動でスクロールするよう改善' },
@@ -598,6 +603,7 @@ let siteConfig = { emergencyOn:false, checkTimeoutHours:24 };
 let roster = null;        // ログイン前の名前一覧
 let currentPage = 'home';
 let currentDept = null;
+let deptRenderSeq = 0;
 let adminUnlocked = false;
 
 function showScreen(id){
@@ -1234,6 +1240,7 @@ function deptHiddenTabs(dept){ return (deptInfo[dept] && deptInfo[dept].hiddenTa
 function memberName(id){ const m = members.find(x => x.loginId === id); return m ? m.name : ''; }
 
 async function renderDeptPage(root){
+  const seq = ++deptRenderSeq;
   const d = currentDept || (me.affiliations || [])[0] || null;
   if(!d){ root.innerHTML = '<section class="blk"><h2>担当ページ</h2><p class="muted">所属がありません。</p></section>'; return; }
   const dept = d.dept;
@@ -1262,6 +1269,7 @@ async function renderDeptPage(root){
   $('#dept-back').onclick = () => goPage('mypage');
   const ts = $('#dept-tabset'); if(ts) ts.onclick = () => openDeptTabSettings(dept);
   await loadDeptData();
+  if(seq !== deptRenderSeq) return;
   drawDeptBody(dept);
   if(deptTab !== 'intro'){ const el = document.querySelector('#dsec-' + deptTab); if(el) setTimeout(() => el.scrollIntoView(), 60); }
   helpify(root);
