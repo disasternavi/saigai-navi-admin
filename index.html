@@ -22,7 +22,7 @@
   --ink:#1a1a1a;
   --muted:#6b7280;
   --line:#e2e5ea;
-  --bg:#ffffff;
+  --bg:#f2f4f7;
   --bg-soft:#f6f7f9;
   --danger:#BC1A33;
   --warn:#ECB200;
@@ -46,13 +46,13 @@ h1.app-title{font-size:1.35rem;margin:0 0 4px;letter-spacing:.02em}
 .field{margin-bottom:16px}
 .field label{display:block;font-size:.85rem;font-weight:700;margin-bottom:6px}
 .field input[type=text],.field input[type=password],.field select,.field textarea{
-  width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;appearance:none}
+  width:100%;padding:13px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;appearance:none}
 .field textarea{min-height:96px;resize:vertical}
-.btn{display:block;width:100%;padding:14px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:1rem;text-align:center}
+.btn{display:block;width:100%;padding:15px;border-radius:14px;background:var(--accent);color:#fff;font-weight:700;font-size:1rem;text-align:center}
 .btn.sub{background:var(--accent-soft);color:var(--accent)}
 .btn.danger{background:var(--danger)}
 .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
-.btn.small{width:auto;display:inline-block;padding:8px 14px;font-size:.88rem;border-radius:9px}
+.btn.small{width:auto;display:inline-block;padding:8px 16px;font-size:.88rem;border-radius:999px}
 .btn:disabled{opacity:.45;cursor:default}
 .attempts{margin-top:28px;text-align:center;color:var(--muted);font-size:.85rem}
 .err-msg{color:var(--danger);font-size:.9rem;min-height:1.4em;margin:8px 0}
@@ -64,24 +64,26 @@ header.app-header .ttl{font-weight:800;font-size:1.02rem;flex:1;white-space:nowr
 .icon-btn{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex:none}
 .icon-btn.bordered{border:1px solid var(--line)}
 .my-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex:none;font-size:1.05rem;overflow:hidden;background-size:cover;background-position:center;padding:0}
-#bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;background:#fff;border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-#bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px 6px;font-size:.68rem;font-weight:600;color:var(--muted);background:none;border:none;cursor:pointer}
+#bottom-nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:45;display:flex;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(16,24,40,.06);border-radius:28px;box-shadow:0 12px 32px -10px rgba(16,24,40,.35);padding:5px}
+#bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px 6px;font-size:.68rem;font-weight:600;color:var(--muted);background:none;border:none;cursor:pointer;border-radius:22px}
 #bottom-nav button .bnav-ic{font-size:1.25rem;line-height:1.15}
-#bottom-nav button.on{color:var(--accent);font-weight:800}
-#screen-app{padding-bottom:76px}
-body.dark #bottom-nav{background:#16161c}
-body.emg #bottom-nav{background:#15151b}
-nav.subnav{display:flex;gap:4px;padding:8px 10px 0;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:57px;z-index:39;overflow-x:auto}
-nav.subnav button{padding:8px 12px;border-radius:9px 9px 0 0;font-size:.92rem;white-space:nowrap;color:var(--muted);border-bottom:3px solid transparent}
-nav.subnav button.on{color:var(--accent);font-weight:800;border-bottom-color:var(--accent)}
-main.page{flex:1;max-width:860px;width:100%;margin:0 auto;padding:16px 14px 40px}
-section.blk{margin-bottom:16px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px}
-section.blk{background:color-mix(in srgb, var(--accent) 4%, #fff);border-color:color-mix(in srgb, var(--accent) 20%, #fff)}
+#bottom-nav button.on{color:var(--ink);font-weight:800;background:rgba(16,24,40,.09)}
+#screen-app{padding-bottom:104px}
+body.dark #bottom-nav{background:rgba(22,22,28,.55);border-color:rgba(255,255,255,.09)}
+body.dark #bottom-nav button.on{background:rgba(255,255,255,.14);color:#fff}
+body.emg #bottom-nav{background:rgba(21,21,27,.55);border-color:rgba(255,48,64,.35)}
+body.emg #bottom-nav button.on{background:rgba(255,48,64,.3);color:#fff}
+nav.subnav{display:flex;gap:2px;padding:5px;margin:10px 12px 2px;border:1px solid rgba(16,24,40,.06);border-radius:999px;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 28px -12px rgba(16,24,40,.35);position:sticky;top:66px;z-index:39;overflow-x:auto;scrollbar-width:none}
+nav.subnav button{padding:8px 13px;border-radius:999px;font-size:.92rem;white-space:nowrap;color:var(--muted)}
+nav.subnav button.on{color:var(--ink);font-weight:800;background:rgba(16,24,40,.09)}
+main.page{flex:1;max-width:860px;width:100%;margin:0 auto;padding:20px 16px 48px}
+section.blk{margin-bottom:20px;background:#fff;border:1px solid rgba(16,24,40,.05);border-radius:20px;padding:20px 18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -16px rgba(16,24,40,.18)}
+section.blk>h2{margin-bottom:8px}
 section.blk>h2{font-size:1.05rem;margin:0 0 4px;padding-left:10px;border-left:5px solid var(--accent);line-height:1.35}
 section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;padding-left:15px}
 .hr{border:none;border-top:1px solid var(--line);margin:14px 0}
 .muted{color:var(--muted)} .small{font-size:.85rem}
-.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.75rem;font-weight:700;background:var(--bg-soft);border:1px solid var(--line);vertical-align:middle}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.75rem;font-weight:700;background:var(--bg-soft);border:1px solid var(--line);vertical-align:middle}
 .chip.role-rep{background:#fdeef1;color:var(--danger);border-color:#f3c3cd}
 .chip.role-chief{background:#fff6db;color:#8a6d00;border-color:#ecd27a}
 .chip.role-leader{background:var(--accent-soft);color:var(--accent);border-color:#c3d4ec}
@@ -110,35 +112,35 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
 .mn-sec-head{width:100%;text-align:left;background:var(--accent-soft);padding:10px 12px;font-weight:700;border:none;font-size:.92rem;color:var(--text)}
 .mn-sec-body{padding:10px 12px;white-space:pre-wrap;font-size:.9rem}
 .mn-toc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
-.dept-sec{background:color-mix(in srgb, var(--accent) 4%, #fff);border:1.5px solid color-mix(in srgb, var(--accent) 20%, #fff);border-radius:16px;padding:14px;margin-bottom:16px;scroll-margin-top:108px}
+.dept-sec{background:#fff;border:1px solid rgba(16,24,40,.05);border-radius:20px;padding:20px 18px;margin-bottom:20px;scroll-margin-top:170px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -16px rgba(16,24,40,.18)}
 .dept-sec-title{font-size:1.05rem;margin:0;padding-left:10px;border-left:5px solid var(--accent);line-height:1.35}
 .dept-sec-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .dept-sec-head .dept-sec-title{flex:1}
 .dept-sec-act{flex:0 0 auto}
 .sec-head-row{display:flex;align-items:center;gap:8px}
 .sec-head-row h2{font-size:1.05rem;margin:0;padding-left:10px;border-left:5px solid var(--accent);line-height:1.35;flex:1}
-.dept-subtabs{position:sticky;top:57px;z-index:30;background:#fff;padding:6px 0}
+.dept-subtabs{position:sticky;top:120px;z-index:30}
 .tk-chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:700;flex:0 0 auto}
 .tk-notice{background:#EAB308;color:#423606}
 .tk-warning{background:#C62F3B;color:#fff}
 .tk-ban{background:#7B46AC;color:#fff}
 .tl2-grid{position:absolute;left:40px;right:0;top:0;bottom:0;background-image:repeating-linear-gradient(90deg,rgba(128,128,128,.16) 0,rgba(128,128,128,.16) 1px,transparent 1px,transparent calc(100%/168));pointer-events:none}
-.list-row{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.list-row{display:flex;align-items:center;gap:12px;padding:14px 8px;border-bottom:1px solid var(--line);width:100%;text-align:left}
 .list-row .grow{flex:1;min-width:0}
 .avatar-sm{width:38px;height:38px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
 .search-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.search-row input[type=text]{flex:1;min-width:140px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.search-row input[type=text]{flex:1;min-width:140px;padding:11px 16px;border:1px solid transparent;border-radius:999px;background:#eef1f5}
 .search-row select{padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
 
 /* 組織図 */
 .org-rep{display:flex;justify-content:center;margin:6px 0 2px}
 .org-card{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;text-align:center;min-width:170px}
-.org-group{border:2px solid;border-radius:14px;padding:10px;margin-bottom:12px}
+.org-group{border:2px solid;border-radius:18px;padding:12px;margin-bottom:14px}
 .org-group-head{font-weight:800;text-align:center;margin:0 0 8px;font-size:1.02rem}
 .org-card .nm{font-weight:800}
 .org-line{width:2px;height:16px;background:var(--line);margin:0 auto}
 .org-chiefs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:4px}
-.dept-box{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.dept-box{border:1px solid rgba(16,24,40,.06);border-radius:16px;margin-bottom:14px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -14px rgba(16,24,40,.16)}
 .dept-head{padding:8px 12px;color:#fff;font-weight:800;font-size:.95rem}
 .dept-body{padding:6px 10px}
 .dept-member{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px dashed var(--line)}
@@ -146,7 +148,7 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
 
 /* モーダル */
 .modal-bg{position:fixed;inset:0;background:rgba(20,24,32,.5);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px}
-.modal{background:#fff;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;overflow-x:hidden;border-radius:16px;padding:18px;touch-action:pan-y}
+.modal{background:#fff;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;overflow-x:hidden;border-radius:22px;padding:22px;touch-action:pan-y}
 .modal-bg{overflow:hidden;touch-action:pan-y}
 .modal img,.modal table{max-width:100%}
 .pass-show{overflow-wrap:anywhere}
@@ -176,16 +178,16 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
 .tl-ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .alert-box{border:2px solid var(--warn);background:#FFF8E8;border-radius:12px;padding:12px;margin-bottom:12px}
 input[type=color]{width:64px;height:40px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:2px;cursor:pointer}
-.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.subtabs button{padding:9px 13px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-weight:600;cursor:pointer}
-.subtabs button.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:800}
+.subtabs{display:flex;gap:2px;flex-wrap:nowrap;margin-bottom:14px;background:#eef1f5;border-radius:999px;padding:3px;overflow-x:auto;scrollbar-width:none;width:fit-content;max-width:100%}
+.subtabs button{padding:6px 12px;border:none;border-radius:999px;background:transparent;font-weight:600;cursor:pointer;font-size:.88rem;color:var(--muted);white-space:nowrap;flex:none}
+.subtabs button.on{background:#fff;color:var(--ink);font-weight:800;box-shadow:0 1px 4px rgba(16,24,40,.18)}
 .unread-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--danger);flex:none}
 .nt-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--danger);margin-left:5px;flex:none}
 .nav-badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--danger);color:#fff;font-size:.72rem;font-weight:800;text-align:center;margin-left:5px;line-height:1.55;vertical-align:2px}
 .check-row{display:flex;align-items:center;gap:9px;padding:8px 2px;border-bottom:1px dashed var(--line)}
 .check-row input{width:20px;height:20px;flex:none}
 .bento{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.bento-tile{border-radius:14px;padding:12px;background:#fff;border:1.5px solid var(--line)}
+.bento-tile{border-radius:18px;padding:14px;background:#fff;border:1px solid rgba(16,24,40,.05);box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -14px rgba(16,24,40,.16)}
 .bento-tile{background:color-mix(in srgb, var(--accent) 6%, #fff);border-color:color-mix(in srgb, var(--accent) 22%, #fff)}
 .bento-tile.alt{background:#fff}
 .bento-tile.wide{grid-column:span 2}
@@ -193,7 +195,7 @@ input[type=color]{width:64px;height:40px;border:1px solid var(--line);border-rad
 .dash-num.big{font-size:2.1rem}
 input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .dept-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch}
-.dept-chips button{flex:none;padding:7px 12px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-weight:600;cursor:pointer}
+.dept-chips button{flex:none;padding:6px 11px;font-size:.9rem;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-weight:600;cursor:pointer}
 .dept-chips button.on{color:#fff;font-weight:800}
 .dash-bars{display:flex;align-items:flex-end;gap:2px;height:72px;margin-top:12px}
 .dash-bar{flex:1;background:var(--accent);border-radius:3px 3px 0 0;min-height:3px;opacity:.85}
@@ -204,9 +206,31 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .modal-wrap{position:relative}
 .help-btn{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:.75rem;font-weight:800;align-items:center;justify-content:center;vertical-align:middle;margin-left:6px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#222;color:#fff;padding:11px 20px;border-radius:99px;font-size:.92rem;z-index:120;box-shadow:0 4px 18px rgba(0,0,0,.25);max-width:92vw;text-align:center}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{padding:8px 13px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:.9rem}
-.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.seg{display:inline-flex;gap:2px;flex-wrap:nowrap;background:#eef1f5;border-radius:999px;padding:3px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.seg button{padding:6px 12px;border:none;border-radius:999px;background:transparent;font-size:.88rem;color:var(--muted);font-weight:600;white-space:nowrap;flex:none}
+.seg button.on{background:#fff;color:var(--ink);font-weight:800;box-shadow:0 1px 4px rgba(16,24,40,.18)}
+nav.subnav button.swipe-hl,#bottom-nav button.swipe-hl{background:rgba(16,24,40,.09);color:var(--ink);font-weight:800}
+body.dark nav.subnav button.swipe-hl,body.dark #bottom-nav button.swipe-hl{background:rgba(255,255,255,.14);color:#fff}
+body.emg nav.subnav button.swipe-hl,body.emg #bottom-nav button.swipe-hl{background:rgba(255,48,64,.3);color:#fff}
+#bottom-nav button{touch-action:none}
+.chip:disabled{opacity:.4}
+.dt-check{width:34px;height:34px;flex:none;border-radius:50%;border:2px solid var(--line);background:#fff;color:#fff;font-size:1rem;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.dt-check.done{background:var(--ok);border-color:var(--ok)}
+.dt-check:disabled{opacity:.45;cursor:default}
+.dt-main{background:none;border:none;text-align:left;flex:1;min-width:0;cursor:pointer;padding:0;color:inherit;font:inherit}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-dow{text-align:center;font-size:.72rem;color:var(--muted);font-weight:700;padding:2px 0}
+.cal-day{min-height:52px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:3px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:1px;overflow:hidden;color:inherit;font:inherit}
+.cal-day.empty{background:transparent;border:none;cursor:default;min-height:0}
+.cal-day.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.cal-day.today .cal-dnum{color:var(--danger)}
+.cal-dnum{font-size:.78rem;font-weight:800}
+.cal-ev{display:block;font-size:.62rem;line-height:1.25;background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:1px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-ev.more{background:transparent;color:var(--muted)}
+body.dark .cal-day{background:#26262f;color:#f2f2f5}
+body.emg .cal-day{background:#26262f;color:#f2f2f5}
+
 .check-row{display:flex;align-items:center;gap:9px;padding:7px 0}
 .check-row input{width:20px;height:20px}
 .affil-row{display:flex;gap:6px;margin-bottom:8px;align-items:center}
@@ -217,10 +241,11 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
 body.dark{--ink:#f2f2f5;--muted:#b9b9c6;--line:#3a3a46;background:#101014}
 body.dark header.app-header{background:#16161c;color:#f2f2f5}
-body.dark nav.subnav{background:#16161c}
-body.dark section.blk{background:#1c1c22;border-color:var(--line);color:#f2f2f5}
-body.dark .dept-sec{background:#1c1c22;color:#f2f2f5}
-body.dark .dept-subtabs{background:#101014}
+body.dark nav.subnav{background:rgba(22,22,28,.55);border-color:rgba(255,255,255,.09)}
+body.dark nav.subnav button.on{background:rgba(255,255,255,.14);color:#fff}
+body.dark section.blk{background:#1c1c22;border-color:var(--line);color:#f2f2f5;box-shadow:none}
+body.dark .dept-sec{background:#1c1c22;color:#f2f2f5;box-shadow:none}
+body.dark .dept-subtabs{background:#26262f}
 body.dark .modal{background:#1f1f26;color:#f2f2f5}
 body.dark .org-card{background:#1c1c22;color:#f2f2f5}
 body.dark .tl2-ava{background:#1c1c22}
@@ -228,18 +253,19 @@ body.dark .list-row{color:#f2f2f5}
 body.dark input,body.dark select,body.dark textarea{background:#26262f;color:#f2f2f5}
 body.dark .btn.ghost{background:#26262f;color:#f2f2f5}
 body.dark .btn.sub{background:#2a2a35;color:#f2f2f5}
-body.dark .seg button{background:#26262f;color:#f2f2f5}
-body.dark .seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-body.dark .subtabs button{background:#26262f;color:#f2f2f5}
+body.dark .seg,body.dark .subtabs{background:#26262f}
+body.dark .seg button,body.dark .subtabs button{background:transparent;color:#b9b9c6}
+body.dark .seg button.on,body.dark .subtabs button.on{background:#3f3f4d;color:#fff;box-shadow:none}
 body.dark .dept-chips button{background:#26262f;color:#f2f2f5}
 body.dark .bento-tile{background:#22222b;color:#f2f2f5}
 body.dark .chip{background:#26262f;color:#f2f2f5}
 body.emg{--accent:#ff3040;--ink:#f2f2f5;--muted:#b9b9c6;--line:#3d3d4c;--card:#1b1b23;background:#0d0d11}
 body.emg header.app-header{background:#15151b;color:#f2f2f5;border-bottom-color:#ff3040}
-body.emg nav.subnav{background:#15151b}
-body.emg section.blk{background:#1b1b23;border-color:#ff3040;color:#f2f2f5}
-body.emg .dept-sec{background:#1b1b23;border-color:#ff3040;color:#f2f2f5}
-body.emg .dept-subtabs{background:#0d0d11}
+body.emg nav.subnav{background:rgba(21,21,27,.55);border-color:rgba(255,48,64,.35)}
+body.emg nav.subnav button.on{background:rgba(255,48,64,.3);color:#fff}
+body.emg section.blk{background:#1b1b23;border-color:#ff3040;color:#f2f2f5;box-shadow:none}
+body.emg .dept-sec{background:#1b1b23;border-color:#ff3040;color:#f2f2f5;box-shadow:none}
+body.emg .dept-subtabs{background:#26262f}
 body.emg .modal{background:#1e1e27;color:#f2f2f5}
 body.emg .org-card{background:#1b1b23;color:#f2f2f5}
 body.emg .tl2-ava{background:#1b1b23}
@@ -248,9 +274,9 @@ body.emg .emg-banner{background:#2b0006;color:#ff6b7a;border:1.5px solid #ff3040
 body.emg input,body.emg select,body.emg textarea{background:#26262f;color:#f2f2f5}
 body.emg .btn.ghost{background:#26262f;color:#f2f2f5}
 body.emg .btn.sub{background:#3d1420;color:#ff8b96}
-body.emg .seg button{background:#26262f;color:#f2f2f5}
-body.emg .seg button.on{background:#ff3040;color:#fff;border-color:#ff3040}
-body.emg .subtabs button{background:#26262f;color:#f2f2f5}
+body.emg .seg,body.emg .subtabs{background:#26262f}
+body.emg .seg button,body.emg .subtabs button{background:transparent;color:#b9b9c6}
+body.emg .seg button.on,body.emg .subtabs button.on{background:#4a232c;color:#fff;box-shadow:none}
 body.emg .subtabs button.on{background:#ff3040;color:#fff;border-color:#ff3040}
 body.emg .dept-chips button{background:#26262f;color:#f2f2f5}
 body.emg .bento-tile{background:#22222b;color:#f2f2f5}
@@ -329,8 +355,11 @@ footer.app-footer{padding:18px;text-align:center;color:var(--muted);font-size:.7
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.11.0';
+const APP_VERSION = '1.14.0';
 const APP_CHANGELOG = [
+  { v:'1.14.0', date:'2026-12-02', text:'上のタブと下のタブバーの透明度を上げ、後ろの内容が少し見えるように／タブは押したまま滑らせて離した位置のページへ移動できるように／担当課ページでタブを押したときにカード見出しが隠れないようスクロール位置を修正／活動状況は「全体（活動中のみ）」と課ごとの絞り込みに変更し、−／＋ボタンで4〜24時間の表示幅を変更可能に（見られる範囲は7日前〜24時間先まで）／ホームの各カードに説明を追加／タスクを改修：期限に時刻・開始日時（時刻が来ると自動で進行中）・開始前の表示（未着手／進行前）・繰り返し（毎日／毎週／毎月／毎年、完了すると次回分を自動作成）・スケジュール連携・カレンダー表示に対応し、チェックは課全体タスクは担当責任者、個人宛ては本人だけが可能に／スケジュールに担当者・タグ・カレンダー表示を追加／課ページ上部のカードに紹介文を表示' },
+  { v:'1.13.0', date:'2026-12-02', text:'デザイン調整：上のタブと下のタブバーを、ヘッダーや画面端から離れた半透明の丸いバーに変更。画面内の選択タブは小さく連結した形に統一。担当課ページで読み込み中に課を切り替えると前の課に戻ることがある不具合を修正' },
+  { v:'1.12.0', date:'2026-12-02', text:'デザイン刷新：グレーの背景に白いカードが浮く、余白の広い見やすいデザインに変更' },
   { v:'1.11.0', date:'2026-12-01', text:'組織を変更：クイズ課とリクルーター課を「管理課」の管轄に移し、クイズ部・リクルーター部に改称。新たにコンプラ部（ルールについて考えたり、違反切符などを交付する部）を追加。組織図では管理課の枠の中に3つの部を表示。既存の所属・タスク・予定・マニュアルなどのデータは自動で新しい名称に置き換え（データを残したまま移行）。切符記録の権限は今まで通り代表が1人ずつ設定' },
   { v:'1.10.1', date:'2026-12-01', text:'モーダルなどで入力欄を押すと画面が自動で拡大してしまい、下のボタンに届かなくなる問題への対策：入力中だけ自動拡大を止め（入力していないときのピンチ拡大は今まで通り）、モーダル内の入力欄は見える位置に自動でスクロールするよう改善' },
   { v:'1.10.0', date:'2026-12-01', text:'通知バッジを追加：自分あて・担当あてのメンション（運営連絡／意見・提案／相談・問い合わせ、代表は内部通報も）の未読件数を上の「💬メンション」タブに数字で表示し、内容を見るたびに減って全て見ると消える。各サブタブには通知ドット（押すと消える）も表示／自分あての新しいタスクがあると担当課タブにドットを表示／マイ情報に「端末データの移行」を追加（この端末だけの設定をファイルで書き出し・読み込み可能に）' },
@@ -597,6 +626,7 @@ let siteConfig = { emergencyOn:false, checkTimeoutHours:24 };
 let roster = null;        // ログイン前の名前一覧
 let currentPage = 'home';
 let currentDept = null;
+let deptRenderSeq = 0;
 let adminUnlocked = false;
 
 function showScreen(id){
@@ -861,6 +891,7 @@ async function enterApp(){
     }
   }catch(e){}
   renderHeader(); renderNav();
+  bindSwipeNav($('#main-nav')); bindSwipeNav($('#bottom-nav'));
   goPage('home');
   $('#footer-ver').textContent = 'Ver.'+APP_VERSION;
 }
@@ -908,6 +939,20 @@ function renderNav(){
     bn.innerHTML = items.map(i => '<button data-bnav="' + i.id + '" class="' + (currentPage === i.id ? 'on' : '') + '"><span class="bnav-ic">' + i.icon + '</span>' + esc(i.label) + '</button>').join('');
     bn.querySelectorAll('button').forEach(b => { b.onclick = () => { if(b.dataset.bnav === 'settings') openSettings(); else goPage(b.dataset.bnav); }; });
   }
+}
+
+let swipeSuppressUntil = 0;
+function bindSwipeNav(nav){
+  if(!nav || nav.dataset.swipeBound) return;
+  nav.dataset.swipeBound = '1';
+  nav.addEventListener('click', e => { if(e.isTrusted && Date.now() < swipeSuppressUntil){ e.stopPropagation(); e.preventDefault(); } }, true);
+  let cur = null;
+  const hl = b => { nav.querySelectorAll('.swipe-hl').forEach(x => { if(x !== b) x.classList.remove('swipe-hl'); }); if(b) b.classList.add('swipe-hl'); };
+  nav.addEventListener('pointerdown', e => { const b = e.target && e.target.closest ? e.target.closest('button') : null; if(!b || !nav.contains(b)) return; cur = b; hl(b); });
+  nav.addEventListener('pointermove', e => { if(!cur) return; const el = document.elementFromPoint ? document.elementFromPoint(e.clientX, e.clientY) : null; const b = el && el.closest ? el.closest('button') : null; if(b && nav.contains(b)){ cur = b; hl(b); } });
+  const finish = commit => { if(!cur) return; const b = cur; cur = null; hl(null); if(commit){ swipeSuppressUntil = Date.now() + 400; b.click(); } };
+  nav.addEventListener('pointerup', () => finish(true));
+  nav.addEventListener('pointercancel', () => finish(false));
 }
 function goPage(p){
   currentPage = p;
@@ -992,25 +1037,31 @@ function roleChip(m){ return '<span class="chip role-'+(m.role==='representative
 function affilText(m){ return (m.affiliations||[]).map(a=>a.dept+(a.team?'・'+a.team:'')).join('、') || '未所属'; }
 
 /* ---------- ホーム ---------- */
-let tlFilter = 'mine';
+let tlFilter = null;
+const TL_ZOOMS = [4, 6, 8, 12, 18, 24];
+let tlZoomIdx = 1;
 function renderHome(root){
   const now = Date.now();
   const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
-  const w0 = dayStart.getTime();
-  const spanMs = 7 * 86400000;
-  const w1 = w0 + spanMs;
+  const w0 = dayStart.getTime() - 7 * 86400000;
+  const w1 = now + 24 * 3600000;
+  const spanMs = w1 - w0;
+  const spanHours = Math.max(1, Math.round(spanMs / 3600000));
   const pct = t => ((t - w0) / spanMs * 100);
   const order = {checking:0, resting:1, 'resting-ended':1, resumed:2, active:3, out:4};
   const myDepts = [...new Set((me.affiliations || []).map(a => a.dept))];
-  const shown = tlFilter === 'mine' ? members.filter(m => m.loginId === me.loginId || (m.affiliations || []).some(a => myDepts.includes(a.dept))) : members;
+  if(tlFilter === null || (tlFilter !== 'all' && !myDepts.includes(tlFilter))) tlFilter = myDepts.length ? myDepts[0] : 'all';
+  const actShown = members.filter(m => { const e = effStatus(m); return e === 'active' || e === 'resumed'; });
+  const shown = tlFilter === 'all' ? actShown : members.filter(m => (m.affiliations || []).some(a => a.dept === tlFilter));
   const sorted = [...shown].sort((a, b) => ((order[effStatus(a)] ?? 3) - (order[effStatus(b)] ?? 3)) || (a.name || '').localeCompare(b.name || '', 'ja'));
   const hexA = (hex, a) => { const h = String(hex || '#797979').replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16); return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
   const toMin = t => { const p = String(t || '').split(':'); return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0); };
   const actSegs = m => {
     if(!hasSchedule(m)) return [[w0, w1]];
     const segs = [];
-    for(let dOff = 0; dOff < 7; dOff++){
+    for(let dOff = 0; dOff < 10; dOff++){
       const base = w0 + dOff * 86400000;
+      if(base >= w1) break;
       const dow = new Date(base).getDay();
       dayRanges(m, dow).forEach(r => {
         let a = base + toMin(r.s) * 60000, b = base + toMin(r.e) * 60000;
@@ -1036,10 +1087,10 @@ function renderHome(root){
   }).join('');
   const nd = new Date(now);
   const nowLab = nd.getHours() + ':' + String(nd.getMinutes()).padStart(2, '0');
-  const tlHtml = '<div class="tl-ctrl"><div class="seg tl-seg"><button data-tlf="all" class="' + (tlFilter === 'all' ? 'on' : '') + '">全体（' + members.length + '人）</button><button data-tlf="mine" class="' + (tlFilter === 'mine' ? 'on' : '') + '">自分の課（' + shown.length + '人）</button></div><span class="grow"></span>' +
-    '<button class="chip" id="tl-prev" aria-label="前へ">◀</button><button class="chip" id="tl-next" aria-label="次へ">▶</button></div>' +
+  const tlHtml = '<div class="tl-ctrl"><div class="seg tl-seg"><button data-tlf="all" class="' + (tlFilter === 'all' ? 'on' : '') + '">全体（活動中 ' + actShown.length + '人）</button>' + myDepts.map(dn => '<button data-tlf="' + esc(dn) + '" class="' + (tlFilter === dn ? 'on' : '') + '">' + esc(dn) + '（' + members.filter(m => (m.affiliations || []).some(a => a.dept === dn)).length + '人）</button>').join('') + '</div><span class="grow"></span>' +
+    '<button class="chip" id="tl-zout" aria-label="縮小（広く表示）">−</button><span class="small muted" id="tl-zlab">' + TL_ZOOMS[tlZoomIdx] + '時間表示</span><button class="chip" id="tl-zin" aria-label="拡大（狭く表示）">＋</button></div>' +
     '<div class="tl2-scroll" id="tl-scroll"><div class="tl2-inner">' +
-    '<div class="tl2-grid"></div>' +
+    '<div class="tl2-grid" style="background-image:repeating-linear-gradient(90deg,rgba(128,128,128,.16) 0,rgba(128,128,128,.16) 1px,transparent 1px,transparent calc(100% / ' + spanHours + '))"></div>' +
     '<div class="tl2-head"><span class="tl2-ava"></span><span class="tl2-track tl2-ticks">' + ticks + '</span></div>' +
     rows +
     '<div class="tl2-nowline" style="left:calc(40px + (100% - 40px) * ' + (pct(now) / 100).toFixed(4) + ')"><span class="tl2-nowlab">' + nowLab + '</span></div>' +
@@ -1047,22 +1098,22 @@ function renderHome(root){
   root.innerHTML =
     (siteConfig.emergencyOn ? '<div class="emg-banner">🚨 緊急モード中：' + esc(emgTypeLabel(siteConfig.emergencyType)) + '（' + esc(fmtDT(siteConfig.emergencyStartedAt)) + ' 開始／' + esc(siteConfig.emergencyBy || '') + '）</div>' : '') +
     (myRestEnded() ? restEndedBoxHTML() : '') +
-    '<section class="blk"><h2>管理人の活動状況</h2><p class="blk-note">色が濃い部分が活動時間、薄い部分が時間外、斜線が休止の時間帯です。目盛りは1時間ごとで、薄い縦線も1時間の目安です。最初は6時間分が見えていて、横にスクロールすると1週間分まで見られます。光っている赤い線が今の時刻です。バーをタップするとその人の詳細が見られます。</p>' +
+    '<section class="blk"><h2>管理人の活動状況</h2><p class="blk-note">色が濃い部分が活動時間、薄い部分が時間外、斜線が休止の時間帯です。目盛りは1時間ごとです。「全体」では今活動中の人だけを表示し、課を選ぶとその課の全員を表示します。−／＋ボタンで表示幅を4〜24時間のあいだで変えられます。見られる範囲は7日前から24時間先までです。光っている赤い線が今の時刻です。バーをタップするとその人の詳細が見られます。</p>' +
     (members.length ? tlHtml : '<p class="muted">メンバーがまだいません。</p>') +
     '</section>' +
-    '<section class="blk"><h2>重要なお知らせ</h2>' +
+    '<section class="blk"><h2>重要なお知らせ</h2><p class="blk-note">あなたに関わる重要なお知らせだけを表示しています。</p>' +
     (()=>{ const imp = notices.filter(n => visibleToMe(n) && n.important).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 3);
       return imp.length ? imp.map(n => '<button class="list-row pressable" data-home-nt="' + esc(n._id) + '"><span class="grow"><b>' + esc(n.title) + '</b><br><span class="small muted">' + esc(n.authorName || '') + '／' + esc(fmtDate(n.createdAt)) + '</span></span>' + (n.authorId !== me.loginId && !((n.reads || {})[me.loginId]) ? '<span class="unread-dot"></span>' : '') + '</button>').join('') : '<p class="muted">重要なお知らせはありません。</p>'; })() +
     '</section>' +
-    '<section class="blk"><h2>全体スケジュール</h2>' +
+    '<section class="blk"><h2>全体スケジュール</h2><p class="blk-note">あなたが関わる予定だけを表示しています。</p>' +
     (()=>{ const ups = deptSchedules.filter(s => (s.endAt || s.startAt || 0) >= now).sort((a, b) => (a.startAt || 0) - (b.startAt || 0)).slice(0, 5);
       return ups.length ? ups.map(s => '<button class="list-row pressable" data-home-sch="' + esc(s._id) + '"><span class="dot" style="background:' + deptColor(s.dept) + '"></span><span class="grow"><b>' + esc(s.title) + '</b><br><span class="small muted">' + esc(s.dept) + '／' + esc(fmtDT(s.startAt)) + '</span></span></button>').join('') : '<p class="muted">近い予定はありません。</p>'; })() +
     '</section>' +
-    '<section class="blk"><h2>担当タスク</h2>' +
+    '<section class="blk"><h2>担当タスク</h2><p class="blk-note">あなたが担当しているタスクだけを表示しています。</p>' +
     (()=>{ const mine = deptTasks.filter(t => (t.assigneeIds || []).includes(me.loginId) && t.status !== '完了').sort((a, b) => (a.dueAt || 9007199254740991) - (b.dueAt || 9007199254740991)).slice(0, 5);
-      return mine.length ? mine.map(t => '<button class="list-row pressable" data-home-task="' + esc(t._id) + '"><span class="dot" style="background:' + deptColor(t.dept) + '"></span><span class="grow"><b>' + esc(t.title) + '</b><br><span class="small muted">' + esc(t.dept) + (t.dueAt ? '／期限 ' + esc(fmtDate(t.dueAt)) : '') + '</span></span><span class="chip">' + esc(t.status || '未着手') + '</span></button>').join('') : '<p class="muted">担当タスクはありません。</p>'; })() +
+      return mine.length ? mine.map(t => '<button class="list-row pressable" data-home-task="' + esc(t._id) + '"><span class="dot" style="background:' + deptColor(t.dept) + '"></span><span class="grow"><b>' + esc(t.title) + '</b><br><span class="small muted">' + esc(t.dept) + (t.dueAt ? '／期限 ' + esc(fmtDue(t)) : '') + '</span></span><span class="chip">' + esc(taskDispStatus(t)) + '</span></button>').join('') : '<p class="muted">担当タスクはありません。</p>'; })() +
     '</section>' +
-    '<section class="blk"><h2>💬メンション</h2>' +
+    '<section class="blk"><h2>💬メンション</h2><p class="blk-note">あなた宛てのメンションだけを表示しています。</p>' +
     '<p>未読のメンション： <b>' + mentionUnreadTotal() + '件</b><br><span class="small muted">運営連絡 ' + unreadNoticeCount() + '／意見・提案 ' + unreadOpinionCount() + '／相談・問い合わせ ' + unreadConsultCount() + (me.role === 'representative' ? '／内部通報 ' + unreadReportCount() : '') + '</span></p>' +
     '<button class="btn sub" id="home-comms">メンションを開く</button></section>' +
     emgHomeHtml();
@@ -1075,13 +1126,22 @@ function renderHome(root){
   bindEmgHome();
   if(!emgPlansLoaded && (siteConfig.emergencyOn || me.role === 'representative')){ loadEmgPlans().then(() => { if(currentPage === 'home') renderHome($('#page-root')); }); }
   const sc = $('#tl-scroll');
-  if(sc && sc.clientWidth > 0){
-    const inner = sc.querySelector('.tl2-inner');
-    inner.style.width = (sc.clientWidth * 28) + 'px';
-    sc.scrollLeft = Math.max(0, (now - w0) / spanMs * sc.clientWidth * 28 - sc.clientWidth * 0.25);
-    const pv = $('#tl-prev'); if(pv) pv.onclick = () => sc.scrollBy({ left: -sc.clientWidth, behavior: 'smooth' });
-    const nx = $('#tl-next'); if(nx) nx.onclick = () => sc.scrollBy({ left: sc.clientWidth, behavior: 'smooth' });
-  }
+  const applyTlLayout = keepCenter => {
+    const zl = $('#tl-zlab'); if(zl) zl.textContent = TL_ZOOMS[tlZoomIdx] + '時間表示';
+    const zo0 = $('#tl-zout'); if(zo0) zo0.disabled = tlZoomIdx >= TL_ZOOMS.length - 1;
+    const zi0 = $('#tl-zin'); if(zi0) zi0.disabled = tlZoomIdx <= 0;
+    if(!sc || sc.clientWidth <= 0) return;
+    const inner = sc.querySelector('.tl2-inner'); if(!inner) return;
+    const oldW = parseFloat(inner.style.width) || 0;
+    const ct = (keepCenter && oldW) ? w0 + (sc.scrollLeft + sc.clientWidth / 2) / oldW * spanMs : now;
+    const newW = sc.clientWidth * spanHours / TL_ZOOMS[tlZoomIdx];
+    inner.style.width = newW + 'px';
+    const maxS = Math.max(0, newW - sc.clientWidth);
+    sc.scrollLeft = Math.min(Math.max(0, (ct - w0) / spanMs * newW - (keepCenter ? sc.clientWidth / 2 : sc.clientWidth * 0.25)), maxS);
+  };
+  applyTlLayout(false);
+  const zo = $('#tl-zout'); if(zo) zo.onclick = () => { tlZoomIdx = Math.min(TL_ZOOMS.length - 1, tlZoomIdx + 1); applyTlLayout(true); };
+  const zi = $('#tl-zin'); if(zi) zi.onclick = () => { tlZoomIdx = Math.max(0, tlZoomIdx - 1); applyTlLayout(true); };
   const rb = root.querySelector('.js-resume'); if(rb) rb.onclick = async () => { await resumeMyActivity(); };
   const eb = root.querySelector('.js-extend'); if(eb) eb.onclick = () => goPage('mypage');
   helpify(root);
@@ -1233,6 +1293,7 @@ function deptHiddenTabs(dept){ return (deptInfo[dept] && deptInfo[dept].hiddenTa
 function memberName(id){ const m = members.find(x => x.loginId === id); return m ? m.name : ''; }
 
 async function renderDeptPage(root){
+  const seq = ++deptRenderSeq;
   const d = currentDept || (me.affiliations || [])[0] || null;
   if(!d){ root.innerHTML = '<section class="blk"><h2>担当ページ</h2><p class="muted">所属がありません。</p></section>'; return; }
   const dept = d.dept;
@@ -1251,6 +1312,7 @@ async function renderDeptPage(root){
     '<div class="dept-chips">' + DEPTS.filter(dd => canOpenDept(dd.name)).map(dd => '<button data-dchip="' + esc(dd.name) + '" class="' + (dd.name === dept ? 'on' : '') + '" style="' + (dd.name === dept ? 'background:' + dd.color + ';border-color:' + dd.color : '') + '">' + esc(deptLabel(dd.name)) + '</button>').join('') + '</div>' +
     '<section class="blk"><h2><span class="dot" style="background:' + deptColor(dept) + '"></span>' + esc(deptLabel(dept)) + '</h2>' +
     '<p class="small muted" style="margin:0 0 8px">メンバー ' + inDept.length + '人' + (isDeptMember(dept) ? '／あなたの所属です' : '') + '</p>' +
+    '<div id="dept-card-intro"></div>' +
     (me.role === 'representative' ? '<button class="btn small ghost" id="dept-tabset" style="margin-bottom:10px">表示するタブの設定</button>' : '') +
     '</section>' +
     '<div class="subtabs dept-subtabs">' + tabs.map(t => '<button data-dtab="' + t.id + '" class="' + (deptTab === t.id ? 'on' : '') + '">' + t.label + '</button>').join('') + '</div>' +
@@ -1261,6 +1323,7 @@ async function renderDeptPage(root){
   $('#dept-back').onclick = () => goPage('mypage');
   const ts = $('#dept-tabset'); if(ts) ts.onclick = () => openDeptTabSettings(dept);
   await loadDeptData();
+  if(seq !== deptRenderSeq) return;
   drawDeptBody(dept);
   if(deptTab !== 'intro'){ const el = document.querySelector('#dsec-' + deptTab); if(el) setTimeout(() => el.scrollIntoView(), 60); }
   helpify(root);
@@ -1275,6 +1338,13 @@ function bindMore(body, tab, dept){
   body.querySelectorAll('[data-more]').forEach(b => { b.onclick = () => { const k = b.dataset.more; deptExpand[k] = !deptExpand[k]; drawDeptSection(tab, dept); }; });
 }
 function drawDeptBody(dept){
+  const ci = $('#dept-card-intro');
+  if(ci){
+    const cint = (deptInfo[dept] && deptInfo[dept].intro) || '';
+    if(cint) ci.innerHTML = '<p style="white-space:pre-wrap;margin:0 0 8px">' + esc(cint) + '</p>' + (canEditDept(dept) ? '<button class="btn small ghost" id="dc-intro-edit">紹介文を編集</button>' : '');
+    else ci.innerHTML = canEditDept(dept) ? '<button class="btn small ghost" id="dc-intro-edit">紹介文を追加</button>' : '';
+    const ceb = $('#dc-intro-edit'); if(ceb) ceb.onclick = () => openDeptIntroEditor(dept);
+  }
   const body = $('#dept-body'); if(!body) return;
   const hidden = deptHiddenTabs(dept);
   const tabs = DEPT_TABS.filter(t => !hidden.includes(t.id));
@@ -1302,10 +1372,20 @@ function drawDeptSection(tab, dept){
   else if(tab === 'schedule'){
     const list = deptSchedules.filter(s => s.dept === dept).sort((a, b) => (a.startAt || 0) - (b.startAt || 0));
     const actS = $('#dact-schedule'); if(actS) actS.innerHTML = canEditDept(dept) ? '<button class="btn small sub" id="ds-new">＋ 追加</button>' : '';
-    body.innerHTML = "" +
-      (list.length ? capList('schedule', list, 3).map(s => '<button class="list-row pressable" data-ds="' + esc(s._id) + '"><span class="grow"><b>' + esc(s.title) + '</b><br><span class="small muted">' + esc(fmtDT(s.startAt)) + (s.endAt ? ' 〜 ' + esc(fmtDT(s.endAt)) : '') + '</span></span></button>').join('') : '<p class="muted">予定はまだありません。</p>') + moreBtn('schedule', list.length, 3);
+    const sview = viewMode('schedView');
+    const headHtml = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><div class="seg"><button id="ds-v-list" class="' + (sview === 'list' ? 'on' : '') + '">リスト</button><button id="ds-v-cal" class="' + (sview === 'cal' ? 'on' : '') + '">カレンダー</button></div></div>';
+    if(sview === 'cal'){
+      body.innerHTML = headHtml + calendarHtml('schedule', list, s => s.startAt) + '<div class="cal-day-list"></div>';
+      fillCalDayList(body, 'schedule', list, s => s.startAt, s => schedRowHtml(s), 'この日の予定はありません。');
+    }else{
+      body.innerHTML = headHtml +
+        (list.length ? capList('schedule', list, 3).map(s => schedRowHtml(s)).join('') : '<p class="muted">予定はまだありません。</p>') + moreBtn('schedule', list.length, 3);
+    }
     const nb = $('#ds-new'); if(nb) nb.onclick = () => openScheduleForm(dept);
-    document.querySelectorAll('[data-ds]').forEach(b => { b.onclick = () => openScheduleDetail(b.dataset.ds, dept); });
+    const vl = $('#ds-v-list'); if(vl) vl.onclick = () => { setViewMode('schedView', 'list'); drawDeptSection('schedule', dept); };
+    const vc = $('#ds-v-cal'); if(vc) vc.onclick = () => { setViewMode('schedView', 'cal'); drawDeptSection('schedule', dept); };
+    bindSchedRows(body, dept);
+    bindCalendar(body, 'schedule', () => drawDeptSection('schedule', dept));
   }
   else if(tab === 'tasks'){
     markDeptTasksSeen(dept); renderNav();
@@ -1313,13 +1393,24 @@ function drawDeptSection(tab, dept){
     if(taskMineOnly) list = list.filter(t => (t.assigneeIds || []).includes(me.loginId));
     list.sort((a, b) => ((a.status === '完了') - (b.status === '完了')) || ((a.dueAt || 9007199254740991) - (b.dueAt || 9007199254740991)));
     const actT = $('#dact-tasks'); if(actT) actT.innerHTML = canEditDept(dept) ? '<button class="btn small sub" id="dt-new">＋ 追加</button>' : '';
-    body.innerHTML = "" +
-      '<div class="seg" style="margin-bottom:12px"><button id="dt-f-all" class="' + (!taskMineOnly ? 'on' : '') + '">課全体</button><button id="dt-f-mine" class="' + (taskMineOnly ? 'on' : '') + '">自分宛て</button></div>' +
-      (list.length ? capList('tasks', list, 3).map(t => '<button class="list-row pressable" data-dt="' + esc(t._id) + '"><span class="grow"><b>' + esc(t.title) + '</b><br><span class="small muted">担当： ' + esc((t.assigneeIds || []).map(memberName).filter(Boolean).join('、') || 'なし') + (t.dueAt ? '／期限 ' + esc(fmtDate(t.dueAt)) : '') + '</span></span><span class="chip">' + esc(t.status || '未着手') + '</span></button>').join('') : '<p class="muted">タスクはまだありません。</p>') + moreBtn('tasks', list.length, 3);
+    const tview = viewMode('taskView');
+    const headHtml = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><div class="seg"><button id="dt-f-all" class="' + (!taskMineOnly ? 'on' : '') + '">課全体</button><button id="dt-f-mine" class="' + (taskMineOnly ? 'on' : '') + '">自分宛て</button></div>' +
+      '<div class="seg"><button id="dt-v-list" class="' + (tview === 'list' ? 'on' : '') + '">リスト</button><button id="dt-v-cal" class="' + (tview === 'cal' ? 'on' : '') + '">カレンダー</button></div></div>';
+    if(tview === 'cal'){
+      body.innerHTML = headHtml + calendarHtml('tasks', list, t => t.dueAt) + '<div class="cal-day-list"></div>' +
+        '<p class="small muted" style="margin-top:8px">期限のないタスクはカレンダーには表示されません。</p>';
+      fillCalDayList(body, 'tasks', list, t => t.dueAt, t => taskRowHtml(t), 'この日のタスクはありません。');
+    }else{
+      body.innerHTML = headHtml +
+        (list.length ? capList('tasks', list, 3).map(t => taskRowHtml(t)).join('') : '<p class="muted">タスクはまだありません。</p>') + moreBtn('tasks', list.length, 3);
+    }
     const nb = $('#dt-new'); if(nb) nb.onclick = () => openTaskForm(dept);
     $('#dt-f-all').onclick = () => { taskMineOnly = false; drawDeptSection('tasks', dept); };
     $('#dt-f-mine').onclick = () => { taskMineOnly = true; drawDeptSection('tasks', dept); };
-    document.querySelectorAll('[data-dt]').forEach(b => { b.onclick = () => openTaskDetail(b.dataset.dt, dept); });
+    const vl = $('#dt-v-list'); if(vl) vl.onclick = () => { setViewMode('taskView', 'list'); drawDeptSection('tasks', dept); };
+    const vc = $('#dt-v-cal'); if(vc) vc.onclick = () => { setViewMode('taskView', 'cal'); drawDeptSection('tasks', dept); };
+    bindTaskRows(body, dept);
+    bindCalendar(body, 'tasks', () => drawDeptSection('tasks', dept));
   }
   else if(tab === 'manual'){
     drawManualSection(body, dept);
@@ -1537,11 +1628,116 @@ function openDeptIntroEditor(dept){
     try{ await fsSet('deptPages/' + deptDocId(dept), doc); deptInfo[dept] = doc; await audit('dept-intro', dept + 'の紹介文を編集'); closeModal(); toast('保存しました'); drawDeptBody(dept); }catch(e){ toast('保存に失敗しました'); }
   };
 }
+/* ---------- カレンダー表示（タスク／スケジュール共通） ---------- */
+let calState = {};
+function viewMode(key){ return localSettings()[key] === 'cal' ? 'cal' : 'list'; }
+function setViewMode(key, v){ const s = localSettings(); s[key] = v; saveJSON('sn_local', s); }
+function calKeyOf(ts){ const d = new Date(ts); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function calStateOf(kind){
+  if(!calState[kind]){ const n = new Date(); calState[kind] = { y: n.getFullYear(), m: n.getMonth(), sel: calKeyOf(Date.now()) }; }
+  return calState[kind];
+}
+function calendarHtml(kind, items, dateOf){
+  const st = calStateOf(kind);
+  const startDow = new Date(st.y, st.m, 1).getDay();
+  const days = new Date(st.y, st.m + 1, 0).getDate();
+  const byDay = {};
+  items.forEach(it => { const ts = dateOf(it); if(!ts) return; const k = calKeyOf(ts); (byDay[k] = byDay[k] || []).push(it); });
+  let cells = '';
+  ['日', '月', '火', '水', '木', '金', '土'].forEach(dw => { cells += '<div class="cal-dow">' + dw + '</div>'; });
+  for(let i = 0; i < startDow; i++) cells += '<div class="cal-day empty"></div>';
+  for(let dn = 1; dn <= days; dn++){
+    const k = st.y + '-' + (st.m + 1) + '-' + dn;
+    const its = byDay[k] || [];
+    cells += '<button class="cal-day' + (st.sel === k ? ' sel' : '') + (k === calKeyOf(Date.now()) ? ' today' : '') + '" data-cal-day="' + k + '"><span class="cal-dnum">' + dn + '</span>' +
+      its.slice(0, 2).map(it => '<span class="cal-ev">' + esc(it.title) + '</span>').join('') + (its.length > 2 ? '<span class="cal-ev more">+' + (its.length - 2) + '件</span>' : '') + '</button>';
+  }
+  return '<div class="cal-head"><button class="chip" data-cal-nav="-1">◀ 前の月</button><b>' + st.y + '年' + (st.m + 1) + '月</b><button class="chip" data-cal-nav="1">次の月 ▶</button></div><div class="cal-grid">' + cells + '</div>';
+}
+function fillCalDayList(body, kind, items, dateOf, rowFn, emptyMsg){
+  const st = calStateOf(kind);
+  const box = body.querySelector('.cal-day-list'); if(!box) return;
+  const dayItems = items.filter(it => dateOf(it) && calKeyOf(dateOf(it)) === st.sel);
+  const p = st.sel.split('-');
+  box.innerHTML = '<p class="small muted" style="margin:10px 0 4px">' + p[0] + '年' + p[1] + '月' + p[2] + '日</p>' + (dayItems.length ? dayItems.map(rowFn).join('') : '<p class="muted">' + emptyMsg + '</p>');
+}
+function bindCalendar(body, kind, redraw){
+  body.querySelectorAll('[data-cal-nav]').forEach(b => { b.onclick = () => { const st = calStateOf(kind); st.m += parseInt(b.dataset.calNav, 10); if(st.m < 0){ st.m = 11; st.y--; } if(st.m > 11){ st.m = 0; st.y++; } redraw(); }; });
+  body.querySelectorAll('[data-cal-day]').forEach(b => { b.onclick = () => { calStateOf(kind).sel = b.dataset.calDay; redraw(); }; });
+}
+function tagsChips(tags){
+  const arr = String(tags || '').split(/[,、]/).map(x => x.trim()).filter(Boolean);
+  return arr.length ? '<br>' + arr.map(x => '<span class="chip" style="margin:2px 4px 0 0">#' + esc(x) + '</span>').join('') : '';
+}
+function schedRowHtml(s){
+  return '<button class="list-row pressable" data-ds="' + esc(s._id) + '"><span class="grow"><b>' + esc(s.title) + '</b><br><span class="small muted">' + esc(fmtDT(s.startAt)) + (s.endAt ? ' 〜 ' + esc(fmtDT(s.endAt)) : '') + (s.assigneeId ? '／担当： ' + esc(memberName(s.assigneeId)) : '') + '</span>' + tagsChips(s.tags) + '</span></button>';
+}
+function bindSchedRows(scope, dept){
+  scope.querySelectorAll('[data-ds]').forEach(b => { b.onclick = () => openScheduleDetail(b.dataset.ds, dept); });
+}
+
+/* ---------- タスクのヘルパー ---------- */
+const TASK_REPEATS = [ { id:'', label:'繰り返さない' }, { id:'daily', label:'毎日' }, { id:'weekly', label:'毎週' }, { id:'monthly', label:'毎月' }, { id:'yearly', label:'毎年' } ];
+function repeatLabel(id){ const r = TASK_REPEATS.find(x => x.id === (id || '')); return r && r.id ? r.label + '繰り返し' : ''; }
+function taskTargetType(t){ return t.targetType || ((t.assigneeIds || []).length ? 'members' : 'dept'); }
+function taskDispStatus(t, now){
+  now = now || Date.now();
+  if(t.status === '完了') return '完了';
+  if(t.status === '進行中') return '進行中';
+  if(t.startAt && now >= t.startAt) return '進行中';
+  return t.startLabel === '進行前' ? '進行前' : '未着手';
+}
+function canCheckTask(t){
+  if(taskTargetType(t) === 'dept') return canEditDept(t.dept);
+  return (t.assigneeIds || []).includes(me.loginId);
+}
+function fmtDue(t){
+  if(!t || !t.dueAt) return '';
+  if(t.dueHasTime) return fmtDT(t.dueAt);
+  const d = new Date(t.dueAt); return (d.getMonth() + 1) + '/' + d.getDate();
+}
+function shiftByRepeat(ts, rep){
+  if(!ts) return 0;
+  const d = new Date(ts);
+  if(rep === 'daily') d.setDate(d.getDate() + 1);
+  else if(rep === 'weekly') d.setDate(d.getDate() + 7);
+  else if(rep === 'monthly') d.setMonth(d.getMonth() + 1);
+  else if(rep === 'yearly') d.setFullYear(d.getFullYear() + 1);
+  else return ts;
+  return d.getTime();
+}
+async function setTaskDone(t, dept, done){
+  const patch = { status: done ? '完了' : '未着手', updatedAt: Date.now() };
+  await fsUpdate('deptTasks/' + t._id, patch);
+  Object.assign(t, patch);
+  await audit(done ? 'dept-task-done' : 'dept-task-undone', dept + 'のタスクを' + (done ? '完了に' : '未完了に戻し') + 'た: ' + t.title);
+  if(done && t.repeat){
+    const nd = { dept: t.dept, title: t.title, body: t.body || '', targetType: taskTargetType(t), assigneeIds: [...(t.assigneeIds || [])], dueAt: shiftByRepeat(t.dueAt, t.repeat), dueHasTime: !!t.dueHasTime, startAt: shiftByRepeat(t.startAt, t.repeat), startLabel: t.startLabel || '未着手', repeat: t.repeat, scheduleId: t.scheduleId || '', status: '未着手', authorId: me.loginId, authorName: me.name, createdAt: Date.now(), updatedAt: Date.now() };
+    if(!nd.dueAt && !nd.startAt) nd.dueAt = shiftByRepeat(Date.now(), t.repeat);
+    const nid = genId('tk');
+    await fsCreate('deptTasks', nid, nd); nd._id = nid; deptTasks.push(nd);
+    await audit('dept-task-repeat', dept + 'の繰り返しタスクの次回分を作成: ' + t.title);
+  }
+}
+function taskRowHtml(t){
+  const canChk = canCheckTask(t);
+  return '<div class="list-row"><button class="dt-check' + (t.status === '完了' ? ' done' : '') + '" data-dt-check="' + esc(t._id) + '"' + (canChk ? '' : ' disabled') + ' aria-label="完了チェック">' + (t.status === '完了' ? '✓' : '') + '</button>' +
+    '<button class="dt-main pressable" data-dt="' + esc(t._id) + '"><b>' + esc(t.title) + '</b><br><span class="small muted">' + (taskTargetType(t) === 'dept' ? esc(t.dept) + '全体' : '担当： ' + esc((t.assigneeIds || []).map(memberName).filter(Boolean).join('、') || 'なし')) + (t.dueAt ? '／期限 ' + esc(fmtDue(t)) : '') + (t.repeat ? '／' + esc(repeatLabel(t.repeat)) : '') + '</span></button>' +
+    '<span class="chip">' + esc(taskDispStatus(t)) + '</span></div>';
+}
+function bindTaskRows(scope, dept){
+  scope.querySelectorAll('[data-dt]').forEach(b => { b.onclick = () => openTaskDetail(b.dataset.dt, dept); });
+  scope.querySelectorAll('[data-dt-check]').forEach(b => { b.onclick = async () => { const t = deptTasks.find(x => x._id === b.dataset.dtCheck); if(!t || !canCheckTask(t)) return; try{ await setTaskDone(t, dept, t.status !== '完了'); drawDeptSection('tasks', dept); }catch(e){ toast('保存に失敗しました'); } }; });
+}
+
 function openScheduleForm(dept){
+  const inDept = members.filter(m => (m.affiliations || []).some(a => a.dept === dept));
   openModal('<h3>予定を追加（' + esc(dept) + '）</h3>' +
     '<div class="field"><label>タイトル</label><input type="text" id="dsf-title"></div>' +
     '<div class="field"><label>開始日時</label><input type="datetime-local" id="dsf-start"></div>' +
     '<div class="field"><label>終了日時（任意）</label><input type="datetime-local" id="dsf-end"></div>' +
+    '<div class="field"><label>担当者（任意）</label><select id="dsf-asn"><option value="">指定なし</option>' + inDept.map(m => '<option value="' + esc(m.loginId) + '">' + esc(m.name) + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label>タグ（任意・カンマ区切り）</label><input type="text" id="dsf-tags" placeholder="例：訓練, 重要"></div>' +
     '<div class="field"><label>内容</label><textarea id="dsf-body" rows="5"></textarea></div>' +
     '<p class="err-msg" id="dsf-err"></p>' +
     '<button class="btn" id="dsf-save">追加する</button>', {kb:true});
@@ -1549,14 +1745,15 @@ function openScheduleForm(dept){
     const title = $('#dsf-title').value.trim(), sVal = $('#dsf-start').value, eVal = $('#dsf-end').value;
     const err = $('#dsf-err');
     if(!title || !sVal){ err.textContent = 'タイトルと開始日時を入れてください'; return; }
-    const doc = { dept, title, startAt: new Date(sVal).getTime(), endAt: eVal ? new Date(eVal).getTime() : 0, body: $('#dsf-body').value.trim(), authorId: me.loginId, authorName: me.name, createdAt: Date.now() };
+    const doc = { dept, title, startAt: new Date(sVal).getTime(), endAt: eVal ? new Date(eVal).getTime() : 0, assigneeId: $('#dsf-asn').value || '', tags: $('#dsf-tags').value.trim(), body: $('#dsf-body').value.trim(), authorId: me.loginId, authorName: me.name, createdAt: Date.now() };
     try{ const id = genId('ds'); await fsCreate('deptSchedules', id, doc); doc._id = id; deptSchedules.push(doc); await audit('dept-schedule', dept + 'の予定を追加: ' + title); closeModal(); toast('追加しました'); drawDeptBody(dept); }catch(e){ err.textContent = '追加に失敗しました'; }
   };
 }
 function openScheduleDetail(id, dept){
   const s = deptSchedules.find(x => x._id === id); if(!s) return;
   let html = '<h3>' + esc(s.title) + '</h3>' +
-    '<p class="small muted">' + esc(fmtDT(s.startAt)) + (s.endAt ? ' 〜 ' + esc(fmtDT(s.endAt)) : '') + '<br>登録： ' + esc(s.authorName || '') + '</p>' +
+    '<p class="small muted">' + esc(fmtDT(s.startAt)) + (s.endAt ? ' 〜 ' + esc(fmtDT(s.endAt)) : '') + (s.assigneeId ? '<br>担当： ' + esc(memberName(s.assigneeId)) : '') + '<br>登録： ' + esc(s.authorName || '') + '</p>' +
+    (s.tags ? '<p style="margin:0 0 8px">' + tagsChips(s.tags) + '</p>' : '') +
     '<p style="white-space:pre-wrap">' + esc(s.body || '') + '</p>';
   if(s.authorId === me.loginId || canEditDept(dept)) html += '<hr class="hr"><button class="btn danger" id="ds-del">この予定を削除する</button>';
   openModal(html);
@@ -1564,35 +1761,61 @@ function openScheduleDetail(id, dept){
 }
 function openTaskForm(dept){
   const inDept = members.filter(m => (m.affiliations || []).some(a => a.dept === dept));
+  const schedOpts = deptSchedules.filter(s => s.dept === dept).sort((a, b) => (a.startAt || 0) - (b.startAt || 0)).map(s => '<option value="' + esc(s._id) + '">' + esc(s.title) + '（' + esc(fmtDT(s.startAt)) + '）</option>').join('');
   openModal('<h3>タスクを追加（' + esc(dept) + '）</h3>' +
     '<div class="field"><label>タイトル</label><input type="text" id="dtf-title"></div>' +
     '<div class="field"><label>内容</label><textarea id="dtf-body" rows="5"></textarea></div>' +
-    '<div class="field"><label>期限（任意）</label><input type="date" id="dtf-due"></div>' +
-    '<div class="field"><label>担当者</label>' + (inDept.map(m => '<label class="check-row"><input type="checkbox" data-dtf-asn="' + esc(m.loginId) + '"><span>' + esc(m.name) + '</span></label>').join('') || '<p class="small muted">この課のメンバーがいません</p>') + '</div>' +
+    '<div class="field"><label>宛先</label><div class="seg" id="dtf-target"><button data-tt="dept">課全体</button><button data-tt="members" class="on">担当者を選ぶ</button></div></div>' +
+    '<div class="field" id="dtf-asn-wrap"><label>担当者</label>' + (inDept.map(m => '<label class="check-row"><input type="checkbox" data-dtf-asn="' + esc(m.loginId) + '"><span>' + esc(m.name) + '</span></label>').join('') || '<p class="small muted">この課のメンバーがいません</p>') + '</div>' +
+    '<div class="field"><label>期限（任意）</label><div style="display:flex;gap:8px"><input type="date" id="dtf-due" style="flex:1;min-width:0"><input type="time" id="dtf-due-time" style="flex:1;min-width:0"></div><p class="small muted" style="margin-top:4px">時刻は未選択でも大丈夫です（その日中が期限になります）</p></div>' +
+    '<div class="field"><label>開始日時（任意）</label><input type="datetime-local" id="dtf-start"><p class="small muted" style="margin-top:4px">設定すると、その時刻になったら自動で「進行中」に変わります</p></div>' +
+    '<div class="field"><label>開始前の表示</label><div class="seg" id="dtf-label"><button data-lb="未着手" class="on">未着手</button><button data-lb="進行前" id="dtf-lb-pre" disabled>進行前</button></div><p class="small muted" style="margin-top:4px">「進行前」は開始日時を設定したときだけ選べます</p></div>' +
+    '<div class="field"><label>繰り返し</label><select id="dtf-repeat">' + TASK_REPEATS.map(r => '<option value="' + r.id + '">' + r.label + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label>連携するスケジュール（任意）</label><select id="dtf-sched"><option value="">連携しない</option>' + schedOpts + '</select></div>' +
     '<p class="err-msg" id="dtf-err"></p>' +
     '<button class="btn" id="dtf-save">追加する</button>', {kb:true});
+  let fTarget = 'members', fLabel = '未着手';
+  document.querySelectorAll('#dtf-target button').forEach(b => { b.onclick = () => { fTarget = b.dataset.tt; document.querySelectorAll('#dtf-target button').forEach(x => x.classList.toggle('on', x === b)); $('#dtf-asn-wrap').style.display = fTarget === 'members' ? '' : 'none'; }; });
+  const syncLabelSeg = () => { document.querySelectorAll('#dtf-label button').forEach(x => x.classList.toggle('on', x.dataset.lb === fLabel)); };
+  const updPre = () => { const pre = $('#dtf-lb-pre'); if(!pre) return; const has = !!$('#dtf-start').value; pre.disabled = !has; if(!has && fLabel === '進行前'){ fLabel = '未着手'; syncLabelSeg(); } };
+  document.querySelectorAll('#dtf-label button').forEach(b => { b.onclick = () => { if(b.disabled) return; fLabel = b.dataset.lb; syncLabelSeg(); }; });
+  $('#dtf-start').addEventListener('change', updPre);
+  $('#dtf-start').addEventListener('input', updPre);
   $('#dtf-save').onclick = async () => {
     const title = $('#dtf-title').value.trim();
     const err = $('#dtf-err');
     if(!title){ err.textContent = 'タイトルを入れてください'; return; }
-    const dueVal = $('#dtf-due').value;
-    const doc = { dept, title, body: $('#dtf-body').value.trim(), assigneeIds: [...document.querySelectorAll('[data-dtf-asn]:checked')].map(x => x.dataset.dtfAsn), dueAt: dueVal ? new Date(dueVal + 'T23:59:59').getTime() : 0, status: '未着手', authorId: me.loginId, authorName: me.name, createdAt: Date.now(), updatedAt: Date.now() };
+    const startVal = $('#dtf-start').value;
+    if(fLabel === '進行前' && !startVal){ err.textContent = '「進行前」は開始日時を設定したときだけ選べます'; return; }
+    const dueVal = $('#dtf-due').value, dueTime = $('#dtf-due-time').value;
+    const asn = [...document.querySelectorAll('[data-dtf-asn]:checked')].map(x => x.dataset.dtfAsn);
+    const targetType = (fTarget === 'members' && !asn.length) ? 'dept' : fTarget;
+    const doc = { dept, title, body: $('#dtf-body').value.trim(), targetType, assigneeIds: targetType === 'dept' ? [] : asn, dueAt: dueVal ? new Date(dueVal + 'T' + (dueTime || '23:59:59')).getTime() : 0, dueHasTime: !!(dueVal && dueTime), startAt: startVal ? new Date(startVal).getTime() : 0, startLabel: fLabel, repeat: $('#dtf-repeat').value || '', scheduleId: $('#dtf-sched').value || '', status: '未着手', authorId: me.loginId, authorName: me.name, createdAt: Date.now(), updatedAt: Date.now() };
     try{ const id = genId('tk'); await fsCreate('deptTasks', id, doc); doc._id = id; deptTasks.push(doc); await audit('dept-task', dept + 'のタスクを追加: ' + title); closeModal(); toast('追加しました'); drawDeptBody(dept); }catch(e){ err.textContent = '追加に失敗しました'; }
   };
 }
 function openTaskDetail(id, dept){
   const t = deptTasks.find(x => x._id === id); if(!t) return;
-  const canTouch = canEditDept(dept) || (t.assigneeIds || []).includes(me.loginId);
+  const canChk = canCheckTask(t);
+  const sched = t.scheduleId ? deptSchedules.find(s => s._id === t.scheduleId) : null;
   let html = '<h3>' + esc(t.title) + '</h3>' +
-    '<p class="small muted">担当： ' + esc((t.assigneeIds || []).map(memberName).filter(Boolean).join('、') || 'なし') + (t.dueAt ? '<br>期限： ' + esc(fmtDate(t.dueAt)) : '') + '<br>登録： ' + esc(t.authorName || '') + '</p>' +
-    '<p style="white-space:pre-wrap">' + esc(t.body || '') + '</p><hr class="hr">' +
-    '<div class="field"><label>状態</label><div class="seg" id="dt-status">' + ['未着手', '進行中', '完了'].map(s => '<button data-st2="' + s + '" class="' + ((t.status || '未着手') === s ? 'on' : '') + '">' + s + '</button>').join('') + '</div></div>';
+    '<p class="small muted">' + (taskTargetType(t) === 'dept' ? '宛先： ' + esc(t.dept) + '全体' : '担当： ' + esc((t.assigneeIds || []).map(memberName).filter(Boolean).join('、') || 'なし')) +
+    (t.dueAt ? '<br>期限： ' + esc(fmtDue(t)) : '') +
+    (t.startAt ? '<br>開始： ' + esc(fmtDT(t.startAt)) : '') +
+    (t.repeat ? '<br>繰り返し： ' + esc(repeatLabel(t.repeat)) : '') +
+    '<br>状態： <span class="chip">' + esc(taskDispStatus(t)) + '</span>' +
+    '<br>登録： ' + esc(t.authorName || '') + '</p>' +
+    '<p style="white-space:pre-wrap">' + esc(t.body || '') + '</p>';
+  if(sched) html += '<button class="btn sub" id="dt-sched-link" style="margin-top:6px">連携スケジュール： ' + esc(sched.title) + '（' + esc(fmtDT(sched.startAt)) + '）を見る</button>';
+  html += '<hr class="hr">' +
+    (t.status === '完了'
+      ? '<button class="btn ghost" id="dt-done"' + (canChk ? '' : ' disabled') + '>完了を取り消す</button>'
+      : '<button class="btn" id="dt-done"' + (canChk ? '' : ' disabled') + '>✓ 完了にする</button>');
+  if(!canChk) html += '<p class="small muted" style="margin-top:6px">' + (taskTargetType(t) === 'dept' ? '課全体のタスクは、その課の担当責任者だけがチェックできます。' : '個人宛てのタスクは、宛先の本人だけがチェックできます。') + '</p>';
   if(t.authorId === me.loginId || canEditDept(dept)) html += '<hr class="hr"><button class="btn danger" id="dt-del">このタスクを削除する</button>';
   openModal(html);
-  document.querySelectorAll('#dt-status button').forEach(b => { b.onclick = async () => {
-    if(!canTouch){ toast('状態を変更できるのは担当者と責任者です'); return; }
-    try{ await fsUpdate('deptTasks/' + id, { status: b.dataset.st2, updatedAt: Date.now() }); t.status = b.dataset.st2; t.updatedAt = Date.now(); await audit('dept-task-status', dept + 'のタスクの状態を「' + b.dataset.st2 + '」に変更: ' + t.title); openTaskDetail(id, dept); drawDeptBody(dept); }catch(e){ toast('保存に失敗しました'); }
-  }; });
+  const db = $('#dt-done'); if(db && canChk) db.onclick = async () => { const done = t.status !== '完了'; try{ await setTaskDone(t, dept, done); toast(done ? '完了にしました' : '未完了に戻しました'); openTaskDetail(id, dept); drawDeptBody(dept); }catch(e){ toast('保存に失敗しました'); } };
+  const sl = $('#dt-sched-link'); if(sl) sl.onclick = () => { closeModal(); deptTab = 'schedule'; document.querySelectorAll('[data-dtab]').forEach(x => x.classList.toggle('on', x.dataset.dtab === 'schedule')); const el = document.querySelector('#dsec-schedule'); if(el) el.scrollIntoView({ behavior: 'smooth' }); };
   const del = $('#dt-del'); if(del) del.onclick = async () => { if(!(await askConfirm('このタスクを削除しますか？'))) return; try{ await fsDelete('deptTasks/' + id); deptTasks = deptTasks.filter(x => x._id !== id); await audit('dept-task-delete', dept + 'のタスクを削除: ' + t.title); closeModal(); toast('削除しました'); drawDeptBody(dept); }catch(e){ toast('削除に失敗しました'); } };
 }
 function openHandoverForm(dept){
@@ -1703,7 +1926,7 @@ function renderMyPage(root){
     '</section>' +
     '<section class="blk"><h2>今日やること</h2>' +
     (()=>{ const mine = deptTasks.filter(t => (t.assigneeIds || []).includes(me.loginId) && t.status !== '完了').sort((a, b) => (a.dueAt || 9007199254740991) - (b.dueAt || 9007199254740991)).slice(0, 5);
-      return mine.length ? mine.map(t => '<button class="list-row pressable" data-my-task="' + esc(t._id) + '"><span class="dot" style="background:' + deptColor(t.dept) + '"></span><span class="grow"><b>' + esc(t.title) + '</b><br><span class="small muted">' + esc(t.dept) + (t.dueAt ? '／期限 ' + esc(fmtDate(t.dueAt)) : '') + '</span></span><span class="chip">' + esc(t.status || '未着手') + '</span></button>').join('') : '<p class="muted">担当中のタスクはありません。</p>'; })() +
+      return mine.length ? mine.map(t => '<button class="list-row pressable" data-my-task="' + esc(t._id) + '"><span class="dot" style="background:' + deptColor(t.dept) + '"></span><span class="grow"><b>' + esc(t.title) + '</b><br><span class="small muted">' + esc(t.dept) + (t.dueAt ? '／期限 ' + esc(fmtDue(t)) : '') + '</span></span><span class="chip">' + esc(taskDispStatus(t)) + '</span></button>').join('') : '<p class="muted">担当中のタスクはありません。</p>'; })() +
     '</section>' +
     '<section class="blk"><h2>担当切り替え</h2><p class="blk-note">タップすると、その担当のページへ移動します。</p>' +
     ((m.affiliations||[]).map((a,i)=>{ const key = a.dept+'|'+(a.team||''); const curKey = localSettings().currentAffil || ((m.affiliations||[])[0] ? (m.affiliations[0].dept+'|'+(m.affiliations[0].team||'')) : ''); return '<button class="list-row pressable" data-affil-go="'+i+'"><span class="dot" style="background:'+deptColor(a.dept)+'"></span><span class="grow"><b>'+esc(a.dept)+'</b>'+(a.team?' <span class="muted small">'+esc(a.team)+'</span>':'')+'</span>'+(curKey===key?'<span class="chip">選択中</span>':'')+'</button>'; }).join('') || '<p class="muted">所属がありません。</p>') +
