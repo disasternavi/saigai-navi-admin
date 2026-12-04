@@ -88,7 +88,7 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
 .chip.role-chief{background:#fff6db;color:#8a6d00;border-color:#ecd27a}
 .chip.role-leader{background:var(--accent-soft);color:var(--accent);border-color:#c3d4ec}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:5px}
-.dot.active{background:var(--ok)} .dot.resting{background:var(--warn)} .dot.resumed{background:#007FC4} .dot.checking{background:#F3823C} .dot.out{background:#9aa3ad}
+.dot.active{background:var(--ok)} .dot.resting{background:var(--warn)} .dot.resumed{background:#007FC4} .dot.checking{background:#F3823C} .dot.out{background:#9aa3ad} .dot.unset{background:#c4ccd4}
 .tl2-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .tl2-inner{position:relative;min-width:100%}
 .tl2-row{display:flex;align-items:center;padding:3px 0;cursor:pointer}
@@ -173,7 +173,7 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
 .ah-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
 .ah-day{font-weight:800;width:1.3em;text-align:center}
 .ah-on{white-space:nowrap;font-size:.9rem}
-.ah-row select{flex:1;min-width:0}
+.ah-row select,.ah-row input{flex:1;min-width:0}
 .tl-ctrl{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .tl-wrap{position:relative}
 .tl-nowline{position:absolute;top:0;bottom:0;width:2px;background:#e5484d;opacity:.6;transform:translateX(-1px);pointer-events:none;z-index:3}
@@ -273,6 +273,15 @@ body.emg .cal-day{background:#26262f;color:#f2f2f5}
 .chat-meta{font-size:.68rem;color:var(--muted);margin-bottom:2px}
 .chat-row.me .chat-meta{text-align:right}
 .chat-time{font-size:.65rem;color:var(--muted);flex:none;padding-bottom:2px}
+.op-reply{margin:-4px 0 12px 34px;border:1px solid var(--line);border-radius:14px;padding:9px 12px;background:var(--bg-soft)}
+.op-reply-head{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.op-count{color:var(--muted);font-size:.85rem;font-weight:700;white-space:nowrap}
+.op-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.95rem;padding:2px 6px}
+.chat-day{align-self:center;background:rgba(16,24,40,.55);color:#fff;font-size:.7rem;font-weight:700;border-radius:99px;padding:2px 12px;margin:4px 0}
+body.dark .chat-day{background:rgba(255,255,255,.28)}
+.chat-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.9rem;padding:0 2px;flex:none;align-self:center}
+.cs-pick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 8px;border:none;border-bottom:1px solid var(--line);background:none;color:var(--text);cursor:pointer}
+.cs-pick .grow{flex:1;min-width:0}
 .pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
 body.dark{--ink:#f2f2f5;--muted:#b9b9c6;--line:#3a3a46;background:#101014}
 body.dark header.app-header{background:#16161c;color:#f2f2f5}
@@ -409,8 +418,9 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.17.1';
+const APP_VERSION = '1.18.0';
 const APP_CHANGELOG = [
+  { v:'1.18.0', date:'2026-12-04', text:'意見・提案をSNS風フィードに刷新（投稿者の所属課・日時・コメント数・いいね数・閲覧数を表示し、最新の返信もカードの下につなげて表示。完了した意見は「アーカイブ」で見返せるように）／自分の投稿・コメントは投稿から5分以内だけ削除できるように（誤字脱字の訂正用）／相談・問い合わせは、メンバー一覧から相手を選んで始めるDM風チャットに変更（既にやり取りがある相手は続きが開き、日付区切りと削除ボタンを追加）／起動を高速化（データ読み込みを並列化し、前回データのキャッシュで先に画面を出してから裏で最新化）／活動時間帯が未設定の管理人は「未記載」と表示し活動中として扱わないように／担当名を複数登録できるように／活動時間の入力を選択式からピッカー形式に変更／メンバー詳細の活動時間は同じ時間帯の曜日を自動でまとめて表示（平日・土日・毎日など）' },
   { v:'1.17.1', date:'2026-12-04', text:'クイックアクションの「運営連絡を作成」は、従来通り責任者（代表・総責任者・担当責任者）だけに表示するよう修正' },
   { v:'1.17.0', date:'2026-12-03', text:'クイックアクションと通知センターを追加：画面右下の＋ボタンから、運営連絡・タスクの作成、テンプレートのコピー、切符記録の作成（権限がある人だけ）、活動の休止・予約設定を、ページを移動せずその場で開いて完了できるように／ヘッダー左端のベルから通知センターを開き、自分宛ての未読メンション・期限が近い（期限切れ・24時間以内）タスク・未読の重要なお知らせを一覧表示。その場で詳細を開いて既読にしたり、権限があればタスクを完了チェックしたり、「すべて既読」も可能に。未読や期限が近いタスクがあるとベルに件数バッジを表示' },
   { v:'1.16.1', date:'2026-12-03', text:'活動状況グラフの目盛り・グリッドが現在時刻の分だけずれていた問題を修正（正確な時刻に合わせ、帯の終了位置が活動時間帯と一致するように）。目盛りの間隔は表示幅で変更（12時間表示=1時間ごと、18時間表示=3時間ごと、24時間表示=6時間ごと）。休止の時間帯は活動中の帯と重ならないよう切り分け、薄い線=時間外・濃い線=活動中・斜線=休止の対応を一致させた／担当課ページを開いた直後に自動スクロールしないよう修正／担当課のタブが先頭の課に戻ってしまう問題を修正（上の「担当課」タブを押しても今見ている課は切り替わらず、タブを押したままバー外で指を離した場合は移動しないようにした。選択中の課チップは表示範囲に入るようになった）／課の紹介文は2行まで表示し、長い場合は「もっと見る」で開けるように変更' },
@@ -494,12 +504,34 @@ function timeOpts(sel, allow24){
 }
 function activityHoursText(m){
   if(hasSchedule(m)) return [1, 2, 3, 4, 5, 6, 0].filter(d => dayRanges(m, d).length).map(d => WEEKDAY_NAMES[d] + ' ' + dayRanges(m, d).map(r => fmtT(r.s) + '〜' + fmtT(r.e)).join('、')).join(' ／ ');
-  return m.activityHours || '未設定';
+  return m.activityHours || '未記載';
+}
+function activityHoursSummary(m){
+  if(!hasSchedule(m)) return m.activityHours || '未記載';
+  // 同じ時間帯の曜日を自動でまとめる（時間帯ごとに曜日集合を作る）
+  const groups = new Map();
+  for(let d = 0; d < 7; d++){
+    dayRanges(m, d).forEach(r => {
+      const key = fmtT(r.s) + '〜' + fmtT(r.e);
+      if(!groups.has(key)) groups.set(key, new Set());
+      groups.get(key).add(d);
+    });
+  }
+  const dayLabel = days => {
+    if(days.size === 7) return '毎日';
+    if(days.size === 5 && [1, 2, 3, 4, 5].every(d => days.has(d))) return '平日';
+    if(days.size === 2 && days.has(0) && days.has(6)) return '土日';
+    return WEEKDAY_ORDER.filter(d => days.has(d)).map(d => WEEKDAY_NAMES[d]).join('、');
+  };
+  const rank = lbl => lbl === '毎日' ? 0 : lbl === '平日' ? 1 : lbl === '土日' ? 2 : 3;
+  return [...groups.entries()].map(([t, days]) => ({ lbl: dayLabel(days), t, first: WEEKDAY_ORDER.find(d => days.has(d)) }))
+    .sort((a, b) => (rank(a.lbl) - rank(b.lbl)) || (a.first - b.first) || (a.t < b.t ? -1 : 1))
+    .map(g => g.lbl + ' ' + g.t).join('\n');
 }
 const AGE_GROUPS = ['10代','20代','30代','40代','50代','60代','70代','80代以上'];
 const PREFECTURES = ['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];
 const ROLES = {representative:'代表', chief:'総責任者', leader:'担当責任者', member:'管理人'};
-const STATUSES = {active:'活動中', resting:'休止中', resumed:'活動再開', checking:'状況確認中', out:'時間外'};
+const STATUSES = {active:'活動中', resting:'休止中', resumed:'活動再開', checking:'状況確認中', out:'時間外', unset:'未記載'};
 const REST_REASONS = ['体調不良','仕事・学業の都合','家庭の事情','旅行・外出','端末・通信環境の問題','その他'];
 
 /* ================= 安全な保存（例外安全） ================= */
@@ -721,6 +753,10 @@ async function boot(){
   // ロスター取得（ログイン前でも読める）
   try{ roster = await fsGet('meta/roster', false); }catch(e){ roster = null; }
   if(!roster || !Array.isArray(roster.members) || roster.members.length === 0){
+    const rc = loadJSON('sn_boot_cache', null);
+    if(rc && rc.roster && Array.isArray(rc.roster.members) && rc.roster.members.length) roster = rc.roster;
+  }
+  if(!roster || !Array.isArray(roster.members) || roster.members.length === 0){
     showScreen('screen-setup');
     return;
   }
@@ -843,21 +879,24 @@ async function doLogin(lock){
 async function doLogout(){
   try{ await audit('logout', 'ログアウト'); }catch(e){}
   session = null; me = null; members = []; adminUnlocked = false;
+  store.del('sn_boot_cache');
   saveSession();
   await renderLogin();
 }
 /* ================= アプリ本体 ================= */
 async function loadAll(){
-  members = await fsList('members');
-  members = members.filter(m=>m.active !== false);
-  const cfg = await fsGet('meta/config');
+  const [list, cfg] = await Promise.all([fsList('members'), fsGet('meta/config')]);
+  members = list.filter(m=>m.active !== false);
   if(cfg) siteConfig = Object.assign(siteConfig, cfg);
 }
 async function loadComms(){
-  try{ notices = await fsList('notices'); }catch(e){ notices = []; }
-  try{ opinions = await fsList('opinions'); }catch(e){ opinions = []; }
-  try{ consults = await fsList('consults'); }catch(e){ consults = []; }
-  if(me && me.role === 'representative'){ try{ reports = await fsList('reports'); }catch(e){ reports = []; } }
+  const [n, o, c, r] = await Promise.all([
+    fsList('notices').catch(() => []),
+    fsList('opinions').catch(() => []),
+    fsList('consults').catch(() => []),
+    (me && me.role === 'representative') ? fsList('reports').catch(() => []) : Promise.resolve(reports)
+  ]);
+  notices = n; opinions = o; consults = c; reports = r;
 }
 function visibleToMe(doc){ return !!me && (doc.visibleTo || []).includes(me.loginId); }
 function repLoginId(){ const r = members.find(m=>m.role==='representative'); return r ? r.loginId : null; }
@@ -1141,14 +1180,43 @@ async function openNotifCenter(){
   updateBellBadge();
 }
 
+/* 起動高速化：前回データを端末内にキャッシュし、次回はキャッシュで先に画面を出してから裏で最新化する */
+function saveBootCache(){
+  if(!session || !me) return;
+  try{ saveJSON('sn_boot_cache', { loginId: session.loginId, savedAt: Date.now(), members, config: siteConfig, roster }); }catch(e){}
+}
+function readBootCache(){
+  try{
+    const c = loadJSON('sn_boot_cache', null);
+    if(!c || !session || c.loginId !== session.loginId) return null;
+    if(!Array.isArray(c.members) || !c.members.length) return null;
+    if(!c.savedAt || Date.now() - c.savedAt > 7 * 86400000) return null;
+    return c;
+  }catch(e){ return null; }
+}
+async function refreshAllData(){
+  // 直列に待っていた読み込みを並列化（起動時の往復待ちを大幅に削減）
+  await Promise.all([loadAll(), loadComms(), loadDeptData(), loadFaqs()]);
+}
 async function enterApp(){
   showScreen('screen-app');
-  await loadAll();
-  me = members.find(m=>m.loginId === session.loginId) || me;
   commsTab = 'notices'; myFreshAll = false;
-  await loadComms();
-  await loadDeptData();
-  await loadFaqs();
+  // キャッシュがあれば、まずそれで画面を出す（読み込み画面で待たせない）
+  const cache = readBootCache();
+  let painted = false;
+  if(cache){
+    members = cache.members;
+    if(cache.config) siteConfig = Object.assign(siteConfig, cache.config);
+    me = members.find(m=>m.loginId === session.loginId) || me;
+    if(me){
+      renderHeader(); renderNav();
+      bindSwipeNav($('#main-nav')); bindSwipeNav($('#bottom-nav'));
+      goPage('home');
+      painted = true;
+    }
+  }
+  await refreshAllData();
+  me = members.find(m=>m.loginId === session.loginId) || me;
   normalizeDeptData();
   me = members.find(m=>m.loginId === session.loginId) || me;
   await persistDeptMigration();
@@ -1160,9 +1228,10 @@ async function enterApp(){
       fsUpdate('members/' + me.loginId, { lastActiveAt: Date.now() }).catch(()=>{});
     }
   }catch(e){}
+  saveBootCache();
   renderHeader(); renderNav();
   bindSwipeNav($('#main-nav')); bindSwipeNav($('#bottom-nav'));
-  goPage('home');
+  goPage(painted ? currentPage : 'home');
   $('#footer-ver').textContent = 'Ver.'+APP_VERSION;
 }
 function renderHeader(){
@@ -1291,9 +1360,14 @@ function effStatus(m, now){
   // 休止予約はいま有効なら「活動再開」より優先する（タイムラインの休止帯 restIntervals と表示を一致させる）
   const r = (m.reservations || []).find(r => r.startAt <= now && now < r.endAt);
   if(r) return 'resting';
-  if(st === 'resumed') return (m.resumedAt && now - m.resumedAt < 86400000) ? 'resumed' : (withinActivityHours(m, now) === false ? 'out' : 'active');
+  if(st === 'resumed'){
+    // 活動時間帯が未設定なら「活動再開」ではなく未記載として扱う
+    if(!hasSchedule(m)) return 'unset';
+    return (m.resumedAt && now - m.resumedAt < 86400000) ? 'resumed' : (withinActivityHours(m, now) === false ? 'out' : 'active');
+  }
   if(withinActivityHours(m, now) === false) return 'out';
-  return 'active';
+  // 活動時間帯が未設定の人は「活動中」として扱わず、専用の状態（未記載）を返す
+  return hasSchedule(m) ? 'active' : 'unset';
 }
 function avaHtml(m, style){
   const st = style || '';
@@ -1351,7 +1425,7 @@ function renderHome(root){
   const hexA = (hex, a) => { const h = String(hex || '#797979').replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16); return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
   const toMin = t => { const p = String(t || '').split(':'); return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0); };
   const actSegs = m => {
-    if(!hasSchedule(m)) return [[w0, w1]];
+    if(!hasSchedule(m)) return []; // 未設定（未記載）の人は活動中の帯を描かない（薄い地だけ）
     const segs = [];
     // 帯の起点は「各日の0時」。w0（現在−24時間）を起点にすると現在時刻の分だけ帯全体がずれる
     const d0 = new Date(w0); d0.setHours(0, 0, 0, 0);
@@ -1414,7 +1488,7 @@ function renderHome(root){
   root.innerHTML =
     (siteConfig.emergencyOn ? '<div class="emg-banner">🚨 緊急モード中：' + esc(emgTypeLabel(siteConfig.emergencyType)) + '（' + esc(fmtDT(siteConfig.emergencyStartedAt)) + ' 開始／' + esc(siteConfig.emergencyBy || '') + '）</div>' : '') +
     (myRestEnded() ? restEndedBoxHTML() : '') +
-    '<section class="blk"><h2>管理人の活動状況</h2><p class="blk-note">色が濃い部分が活動時間、薄い部分が時間外、斜線が休止の時間帯です。目盛りの間隔は表示幅に合わせて変わります（12時間表示は1時間ごと、18時間表示は3時間ごと、24時間表示は6時間ごと）。「全体」では今活動中の人だけを表示し、課を選ぶとその課の全員を表示します。−／＋ボタンで表示幅を4〜24時間のあいだで変えられます。見られる範囲は24時間前から7日先までです。並び順は管理人を追加した順です。11人以上いる場合は「もっと見る」で全員表示できます。光っている赤い線が今の時刻です。バーをタップするとその人の詳細が見られます。</p>' +
+    '<section class="blk"><h2>管理人の活動状況</h2><p class="blk-note">色が濃い部分が活動時間、薄い部分が時間外、斜線が休止の時間帯です。活動時間帯が未設定の人は「未記載」と表示され、濃い帯は出ません。目盛りの間隔は表示幅に合わせて変わります（12時間表示は1時間ごと、18時間表示は3時間ごと、24時間表示は6時間ごと）。「全体」では今活動中の人だけを表示し、課を選ぶとその課の全員を表示します。−／＋ボタンで表示幅を4〜24時間のあいだで変えられます。見られる範囲は24時間前から7日先までです。並び順は管理人を追加した順です。11人以上いる場合は「もっと見る」で全員表示できます。光っている赤い線が今の時刻です。バーをタップするとその人の詳細が見られます。</p>' +
     (members.length ? tlHtml : '<p class="muted">メンバーがまだいません。</p>') +
     '</section>' +
     '<section class="blk"><h2>重要なお知らせ</h2><p class="blk-note">あなたに関わる重要なお知らせだけを表示しています。</p>' +
@@ -1553,6 +1627,7 @@ function showMemberDetail(loginId){
   const st = m.status || 'active';
   let html = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">' + avaHtml(m, 'width:46px;height:46px;font-size:1.15rem;') + '<h3 style="margin:0">'+esc(m.name)+' '+roleChip(m)+'</h3></div>' +
     '<div class="kv"><span class="k">所属</span><span class="v">'+esc(affilText(m))+'</span></div>' +
+    ((m.dutyNames && m.dutyNames.length) ? '<div class="kv"><span class="k">担当名</span><span class="v">'+esc(m.dutyNames.join('、'))+'</span></div>' : '') +
     '<div class="kv"><span class="k">活動状況</span><span class="v">'+statusChip(m)+'</span></div>';
   if(st === 'resting'){
     html += '<div class="kv"><span class="k">休止理由</span><span class="v">' +
@@ -1561,7 +1636,7 @@ function showMemberDetail(loginId){
   }
   const upcoming = (m.reservations || []).filter(r => r.endAt > Date.now()).sort((a, b) => a.startAt - b.startAt);
   if(upcoming.length) html += '<div class="kv"><span class="k">休止の予約</span><span class="v">' + upcoming.map(r => esc(fmtDT(r.startAt)) + ' 〜 ' + esc(fmtDT(r.endAt))).join('<br>') + '</span></div>';
-  html += '<div class="kv"><span class="k">活動時間</span><span class="v">'+esc(activityHoursText(m))+'</span></div>' +
+  html += '<div class="kv"><span class="k">活動時間</span><span class="v" style="white-space:pre-wrap">'+esc(activityHoursSummary(m))+'</span></div>' +
     '<div class="kv"><span class="k">自己紹介</span><span class="v" style="white-space:pre-wrap">'+esc(m.intro || '')+'</span></div>' +
     (m.ageGroup ? '<div class="kv"><span class="k">年代</span><span class="v">' + esc(m.ageGroup) + '</span></div>' : '') +
     (m.prefecture ? '<div class="kv"><span class="k">出身地</span><span class="v">' + esc(m.prefecture) + '</span></div>' : '');
@@ -1591,13 +1666,17 @@ let taskMineOnly = false;
 let faqs = [];
 async function loadFaqs(){ try{ faqs = await fsList('faqs'); }catch(e){ faqs = []; } }
 async function loadDeptData(){
-  try{ const pages = await fsList('deptPages'); deptInfo = {}; pages.forEach(p => { if(p.dept) deptInfo[p.dept] = p; }); }catch(e){}
-  try{ deptSchedules = await fsList('deptSchedules'); }catch(e){ deptSchedules = []; }
-  try{ deptTasks = await fsList('deptTasks'); }catch(e){ deptTasks = []; }
-  try{ deptHandovers = await fsList('deptHandovers'); }catch(e){ deptHandovers = []; }
-  try{ deptBoards = await fsList('deptBoards'); }catch(e){ deptBoards = []; }
-  try{ manuals = await fsList('manuals'); }catch(e){ manuals = []; }
-  try{ templates = await fsList('templates'); }catch(e){ templates = []; }
+  const [pages, sch, tsk, hov, brd, man, tpl] = await Promise.all([
+    fsList('deptPages').catch(() => null),
+    fsList('deptSchedules').catch(() => []),
+    fsList('deptTasks').catch(() => []),
+    fsList('deptHandovers').catch(() => []),
+    fsList('deptBoards').catch(() => []),
+    fsList('manuals').catch(() => []),
+    fsList('templates').catch(() => [])
+  ]);
+  if(pages){ deptInfo = {}; pages.forEach(p => { if(p.dept) deptInfo[p.dept] = p; }); }
+  deptSchedules = sch; deptTasks = tsk; deptHandovers = hov; deptBoards = brd; manuals = man; templates = tpl;
 }
 function deptDocId(dept){ const i = DEPTS.findIndex(d => d.name === dept); return 'dept_' + (i >= 0 ? i : 'x'); }
 function isDeptMember(dept){ return (me.affiliations || []).some(a => a.dept === dept); }
@@ -2916,7 +2995,7 @@ async function renderAdmin(root){
 /* メンバー編集モーダル（新規発行も兼ねる） */
 function openMemberEditor(m){
   const isNew = !m;
-  m = m || { name:'', role:'member', iconColor:'#006CBA', activityHours:'', activitySchedule:{}, intro:'', affiliations:[{dept:'地震課', team:''}] };
+  m = m || { name:'', role:'member', iconColor:'#006CBA', activityHours:'', activitySchedule:{}, intro:'', affiliations:[{dept:'地震課', team:''}], dutyNames:[] };
   const affilRows = (affs)=> affs.length ? affs.map((a,i)=>
     '<div class="affil-row"><select data-affil-dept="'+i+'">' + DEPTS.map(d=>'<option '+(a.dept===d.name?'selected':'')+' value="'+esc(d.name)+'">'+esc(d.name)+'</option>').join('') + '</select>' +
     '<input type="text" data-affil-team="'+i+'" placeholder="担当名（任意）" value="'+esc(a.team||'')+'">' +
@@ -2931,6 +3010,8 @@ function openMemberEditor(m){
     '<p class="small muted" style="margin-top:4px">端末の写真から選べます。画像は自動で小さく圧縮して保存します（128×128・約10KB）。丸く表示されます。設定できるのは代表だけです。</p></div>' +
     '<div class="field"><label>所属（課・担当）</label><div id="me-affils">'+affilRows(isNew ? (m.affiliations||[]) : (m.affiliations||[]))+'</div>' +
     '<button class="btn small ghost" id="me-affil-add">＋ 所属を追加（兼務）</button><p class="small muted" style="margin-top:6px">所属を空にできるのは代表のみです。</p></div>' +
+    '<div class="field"><label>担当名（複数ある場合は追加できます）</label><div id="me-duties"></div>' +
+    '<button class="btn small ghost" id="me-duty-add" type="button">＋ 担当名を追加</button></div>' +
     '<div class="field"><label>活動時間（曜日別・30分単位）</label>' +
     '<button class="btn small sub" id="meah-tpl-toggle" type="button">まとめて設定する（複数曜日に一括）</button>' +
     '<div class="sched-tpl hidden" id="meah-tpl-box" style="margin-top:8px"><p class="small muted" style="margin:0 0 6px">時間を入れて対象を選ぶと、その曜日に同じ時間が入ります。1日に何回かに分かれる場合は「＋ 時間を追加」で増やせます。</p>' +
@@ -2985,17 +3066,30 @@ function openMemberEditor(m){
     document.querySelectorAll('[data-affil-del]').forEach(b=>{ b.onclick = ()=>{ const rows = readAffils(); rows.splice(parseInt(b.dataset.affilDel,10),1); $('#me-affils').innerHTML = affilRows(rows); bindAffil(); }; });
   };
   bindAffil();
+  const dutyRows = (list)=> list.length ? list.map((v,i)=>
+    '<div class="affil-row"><input type="text" data-duty-name="'+i+'" placeholder="担当名" value="'+esc(v||'')+'">' +
+    '<button class="btn small ghost" data-duty-del="'+i+'" type="button">✕</button></div>').join('')
+    : '<p class="small muted" style="margin:2px 0 8px">担当名はまだありません</p>';
+  const readDuties = ()=> [...document.querySelectorAll('#me-duties [data-duty-name]')].map(inp => inp.value.trim()).filter(Boolean);
+  const bindDuty = ()=>{
+    document.querySelectorAll('[data-duty-del]').forEach(b=>{ b.onclick = ()=>{ const rows = readDuties(); rows.splice(parseInt(b.dataset.dutyDel,10),1); $('#me-duties').innerHTML = dutyRows(rows); bindDuty(); }; });
+  };
+  $('#me-duties').innerHTML = dutyRows(m.dutyNames || []);
+  bindDuty();
+  $('#me-duty-add').onclick = ()=>{ const rows = readDuties(); rows.push(''); $('#me-duties').innerHTML = dutyRows(rows); bindDuty(); const inputs = document.querySelectorAll('#me-duties [data-duty-name]'); const last = inputs[inputs.length - 1]; if(last) last.focus(); };
   const normRanges = v => { if(!v) return []; if(Array.isArray(v)) return v.filter(r => r && r.s).map(r => ({ s: r.s, e: r.e || '00:00' })); if(v.s) return [{ s: v.s, e: v.e || '00:00' }]; return []; };
   const schedState = {}; for(let dd = 0; dd < 7; dd++) schedState[dd] = normRanges((m.activitySchedule || {})[dd]);
   let tplState = [{ s: '09:00', e: '17:00' }];
   const renderSched = () => {
+    // 時刻入力はピッカー形式（input type=time／iOSではホイールピッカー）。'24:00' はピッカーで表せないため空表示にし、state 側の値はそのまま保持する
+    const timeInput = (attrs, v) => '<input type="time" step="1800" ' + attrs + ' value="' + (v === '24:00' ? '' : esc(v || '')) + '">';
     $('#meah-tpl-rows').innerHTML = tplState.map((r, i) =>
-      '<div class="ah-row"><select data-tpl-s="' + i + '">' + timeOpts(r.s, false) + '</select><span>〜</span><select data-tpl-e="' + i + '">' + timeOpts(r.e, true) + '</select>' +
+      '<div class="ah-row">' + timeInput('data-tpl-s="' + i + '"', r.s) + '<span>〜</span>' + timeInput('data-tpl-e="' + i + '"', r.e) +
       (tplState.length > 1 ? '<button class="btn small ghost" data-tpl-del="' + i + '" type="button">✕</button>' : '') + '</div>').join('');
     $('#meah-days').innerHTML = WEEKDAY_ORDER.map(d =>
       '<div class="sched-day"><div class="sched-day-head"><span>' + WEEKDAY_NAMES[d] + '曜日</span><button class="btn small ghost" data-day-add="' + d + '" type="button">＋ 時間を追加</button></div>' +
       (schedState[d].length ? schedState[d].map((r, i) =>
-        '<div class="ah-row"><select data-day-s="' + d + '" data-idx="' + i + '">' + timeOpts(r.s, false) + '</select><span>〜</span><select data-day-e="' + d + '" data-idx="' + i + '">' + timeOpts(r.e, true) + '</select><button class="btn small ghost" data-day-del="' + d + '" data-idx="' + i + '" type="button">✕</button></div>').join('')
+        '<div class="ah-row">' + timeInput('data-day-s="' + d + '" data-idx="' + i + '"', r.s) + '<span>〜</span>' + timeInput('data-day-e="' + d + '" data-idx="' + i + '"', r.e) + '<button class="btn small ghost" data-day-del="' + d + '" data-idx="' + i + '" type="button">✕</button></div>').join('')
         : '<p class="small muted" style="margin:2px 0 6px">休み（時間なし）</p>') +
       '</div>').join('');
     bindSched();
@@ -3026,7 +3120,7 @@ function openMemberEditor(m){
     const roleVal = $('#me-role').value;
     const affils = readAffils();
     if(!affils.length && roleVal !== 'representative'){ err.textContent = '所属を1つ以上設定してください（所属を空にできるのは代表のみです）'; return; }
-    const data = { name, role: roleVal, iconColor: $('#me-color').value, iconImage: meIconImage, activityHours: (m.activityHours || ''), activitySchedule: readMeah(), intro: $('#me-intro').value, affiliations: affils, updatedAt: Date.now() };
+    const data = { name, role: roleVal, iconColor: $('#me-color').value, iconImage: meIconImage, activityHours: (m.activityHours || ''), activitySchedule: readMeah(), intro: $('#me-intro').value, affiliations: affils, dutyNames: readDuties(), updatedAt: Date.now() };
     const btn = $('#me-save'); btn.disabled = true;
     try{
       if(isNew){
@@ -3224,6 +3318,43 @@ function opRangeBadge(o){
   if(o.visType === 'all') return '<span class="badge-vis">全体公開</span>';
   return '<span class="badge-vis">' + ((o.visibleTo || []).length >= members.length ? '全体公開' : '課内のみ') + '</span>';
 }
+/* 削除ルール（意見・提案／相談 共通）：自分の投稿・コメントだけ、投稿から5分以内だけ削除できる */
+const DEL_WINDOW_MS = 5 * 60000;
+function canDeleteOwn(ts){ return !!ts && (Date.now() - ts) <= DEL_WINDOW_MS; }
+function fmtFeedDate(ts){ if(!ts) return ''; const d = new Date(ts); return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+let opArchive = false;
+function opAffilText(o){ const au = opAuthor(o); return (au.affiliations || []).map(a => a.dept).join('、'); }
+async function addOpinionView(o){
+  const views = o.views || [];
+  if(views.includes(me.loginId)) return;
+  const nv = [...views, me.loginId];
+  try{ await fsUpdate('opinions/' + o._id, { views: nv }); o.views = nv; }catch(e){}
+}
+async function toggleCommentLike(oid, idx){
+  const o = opinions.find(x => x._id === oid); if(!o) return;
+  const comments = (o.comments || []).map((c, i) => {
+    if(i !== idx) return c;
+    const likes = [...(c.likes || [])];
+    const j = likes.indexOf(me.loginId);
+    if(j >= 0) likes.splice(j, 1); else likes.push(me.loginId);
+    return Object.assign({}, c, { likes });
+  });
+  try{ await fsUpdate('opinions/' + oid, { comments, updatedAt: Date.now() }); o.comments = comments; }
+  catch(e){ toast('いいねに失敗しました'); }
+}
+async function deleteOpinionComment(oid, idx){
+  const o = opinions.find(x => x._id === oid); if(!o) return;
+  if(!(await askConfirm('このコメントを削除しますか？'))) return;
+  const comments = (o.comments || []).filter((c, i) => i !== idx);
+  try{ await fsUpdate('opinions/' + oid, { comments, updatedAt: Date.now() }); o.comments = comments; toast('削除しました'); }
+  catch(e){ toast('削除に失敗しました'); }
+}
+async function deleteOpinionPost(oid){
+  const o = opinions.find(x => x._id === oid); if(!o) return;
+  if(!(await askConfirm('この意見・提案を削除しますか？コメントも一緒に削除されます。'))) return;
+  try{ await fsDelete('opinions/' + oid); opinions = opinions.filter(x => x._id !== oid); await audit('opinion-delete', '意見・提案を削除: ' + o.title); closeModal(); toast('削除しました'); drawCommsBody(); }
+  catch(e){ toast('削除に失敗しました'); }
+}
 function likeBtnHtml(o){
   const likes = o.likes || [];
   const mine = likes.includes(me.loginId);
@@ -3237,22 +3368,40 @@ async function toggleOpinionLike(id){
   try{ await fsUpdate('opinions/' + id, { likes, updatedAt: Date.now() }); o.likes = likes; }
   catch(e){ toast('いいねに失敗しました'); }
 }
+function opCardHtml(o){
+  const au = opAuthor(o);
+  const cmts = o.comments || [];
+  const views = (o.views || []).length;
+  let h = '<article class="op-card">' +
+    '<div class="op-head">' + avaHtml(au) + '<span class="grow"><b>' + esc(o.authorName || au.name || '') + '</b>' + (isUnreadItem(o) ? ' <span class="unread-dot"></span>' : '') + '<br><span class="small muted">' + esc(opAffilText(o)) + '</span></span><span class="small muted">' + esc(fmtFeedDate(o.createdAt)) + '</span></div>' +
+    '<button class="op-open" data-op="' + esc(o._id) + '" style="display:block;width:100%;text-align:left;background:none;border:none;padding:0;color:var(--text);cursor:pointer"><div class="op-title">' + esc(o.title) + '</div><div class="op-body">' + esc(o.body || '') + '</div></button>' +
+    '<div class="op-foot"><button class="like-btn" data-opc="' + esc(o._id) + '">💬 ' + cmts.length + '</button>' + likeBtnHtml(o) + '<span class="op-count">👁 ' + views + '</span><span class="grow"></span>' + opRangeBadge(o) + '<span class="chip">' + esc(o.status || '確認待ち') + '</span></div>' +
+  '</article>';
+  const last = cmts.length ? cmts[cmts.length - 1] : null;
+  if(last){
+    const lau = members.find(m => m.loginId === last.byId) || { name: last.byName || '', iconColor: '#797979' };
+    const cl = last.likes || [];
+    const cMine = cl.includes(me.loginId);
+    h += '<div class="op-reply"><div class="op-reply-head">' + avaHtml(lau) + '<b class="small">' + esc(last.byName || lau.name || '') + '</b><span class="small muted">' + esc(fmtDate(last.at)) + '</span></div>' +
+      '<div style="white-space:pre-wrap;word-break:break-word">' + esc(last.text) + '</div>' +
+      '<div class="op-foot" style="border-top:none;margin-top:6px;padding-top:0"><button class="like-btn' + (cMine ? ' on' : '') + '" data-clike="' + esc(o._id) + ':' + (cmts.length - 1) + '"><span class="lk-ic">' + (cMine ? '♥' : '♡') + '</span>いいね ' + cl.length + '</button><span class="op-count">👁 ' + views + '</span></div></div>';
+  }
+  return h;
+}
 function drawOpinions(body){
-  const list = opinions.filter(visibleToMe).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  body.innerHTML = '<p class="blk-note">意見・提案は、誰でも気軽に改善のアイデアを出せる場所です。例：「クイズに新しいジャンルを追加したい」「マニュアルのこの部分が分かりにくい」「連絡の方法をこう変えませんか」など。公開範囲は「全体に公開」「課内のみ」「代表のみ」から選べます。良いと思った意見には「いいね」を押せます。コメントで話し合い、代表が「確認待ち／検討中／採用／見送り」などの状態をつけます。</p>' +
+  const all = opinions.filter(visibleToMe);
+  const list = all.filter(o => opArchive ? o.status === '完了' : o.status !== '完了').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const key = opArchive ? 'opa' : 'op';
+  body.innerHTML = '<p class="blk-note">意見・提案は、誰でも気軽に改善のアイデアを出せる場所です。例：「クイズに新しいジャンルを追加したい」「マニュアルのこの部分が分かりにくい」「連絡の方法をこう変えませんか」など。公開範囲は「全体に公開」「課内のみ」「代表のみ」から選べます。良いと思った意見には「いいね」を押せます。コメントで話し合い、代表が状態（確認待ち／検討中など）をつけます。完了した意見は「アーカイブ」に残り、いつでも見返せます。自分の投稿・コメントは、投稿から5分以内だけ削除できます。</p>' +
     '<button class="btn" id="op-new" style="margin-bottom:12px">＋ 意見・提案を投稿する</button>' +
-    (list.length ? pageSlice('op', list, 20).map(o => {
-      const au = opAuthor(o);
-      return '<article class="op-card">' +
-        '<div class="op-head">' + avaHtml(au) + '<span class="grow"><b>' + esc(o.authorName || au.name || '') + '</b>' + (isUnreadItem(o) ? ' <span class="unread-dot"></span>' : '') + '<br><span class="small muted">' + esc(fmtDate(o.createdAt)) + '</span></span>' + opRangeBadge(o) + '<span class="chip">' + esc(o.status || '確認待ち') + '</span></div>' +
-        '<button class="op-open" data-op="' + esc(o._id) + '" style="display:block;width:100%;text-align:left;background:none;border:none;padding:0;color:var(--text);cursor:pointer"><div class="op-title">' + esc(o.title) + '</div><div class="op-body">' + esc(o.body || '') + '</div></button>' +
-        '<div class="op-foot">' + likeBtnHtml(o) + '<button class="like-btn" data-opc="' + esc(o._id) + '">💬 コメント ' + ((o.comments || []).length) + '件</button></div>' +
-      '</article>';
-    }).join('') + pagerHtml('op', list.length, 20) : '<p class="muted">意見・提案はまだありません。</p>');
+    '<div class="seg" style="margin-bottom:12px"><button data-op-view="list" class="' + (!opArchive ? 'on' : '') + '">一覧</button><button data-op-view="arc" class="' + (opArchive ? 'on' : '') + '">アーカイブ（完了）</button></div>' +
+    (list.length ? pageSlice(key, list, 20).map(o => opCardHtml(o)).join('') + pagerHtml(key, list.length, 20) : '<p class="muted">' + (opArchive ? 'アーカイブされた意見・提案はまだありません。' : '意見・提案はまだありません。') + '</p>');
   $('#op-new').onclick = openOpinionForm;
+  document.querySelectorAll('[data-op-view]').forEach(b => { b.onclick = () => { opArchive = b.dataset.opView === 'arc'; drawCommsBody(); }; });
   document.querySelectorAll('[data-op]').forEach(b => { b.onclick = () => openOpinion(b.dataset.op); });
   document.querySelectorAll('[data-opc]').forEach(b => { b.onclick = () => openOpinion(b.dataset.opc); });
   document.querySelectorAll('[data-like]').forEach(b => { b.onclick = async () => { await toggleOpinionLike(b.dataset.like); drawCommsBody(); }; });
+  document.querySelectorAll('[data-clike]').forEach(b => { b.onclick = async () => { const parts = b.dataset.clike.split(':'); await toggleCommentLike(parts[0], parseInt(parts[1], 10)); drawCommsBody(); }; });
   bindPager(body, () => drawCommsBody());
 }
 function openOpinionForm(){
@@ -3282,7 +3431,7 @@ function openOpinionForm(){
       visDepts = ds;
       targetIds = membersOfDepts(ds);
     }
-    const doc = { title, body: text, authorId: me.loginId, authorName: me.name, visType: vis, visDepts, visibleTo: expandVisible(targetIds), status: '確認待ち', comments: [], likes: [], reads: {}, createdAt: Date.now(), updatedAt: Date.now() };
+    const doc = { title, body: text, authorId: me.loginId, authorName: me.name, visType: vis, visDepts, visibleTo: expandVisible(targetIds), status: '確認待ち', comments: [], likes: [], views: [], reads: {}, createdAt: Date.now(), updatedAt: Date.now() };
     try{
       const id = genId('o');
       await fsCreate('opinions', id, doc);
@@ -3295,33 +3444,33 @@ function openOpinionForm(){
 async function openOpinion(id){
   const o = opinions.find(x => x._id === id); if(!o) return;
   await markItemRead('opinions', o);
-  const cmts = (o.comments || []).map(c => '<div class="list-row"><span class="grow"><b>' + esc(c.byName) + '</b> <span class="small muted">' + esc(fmtDate(c.at)) + '</span><br><span style="white-space:pre-wrap">' + esc(c.text) + '</span></span></div>').join('');
+  await addOpinionView(o);
+  const cmts = (o.comments || []).map((c, i) => '<div class="list-row"><span class="grow"><b>' + esc(c.byName) + '</b> <span class="small muted">' + esc(fmtDate(c.at)) + '</span><br><span style="white-space:pre-wrap">' + esc(c.text) + '</span></span>' + (c.byId === me.loginId && canDeleteOwn(c.at) ? '<button class="op-del" data-op-cdel="' + i + '" title="削除（5分以内）">🗑</button>' : '') + '</div>').join('');
   let html = '<h3>' + esc(o.title) + '</h3>' +
     '<p class="small muted">' + esc(o.authorName || '') + '／' + esc(fmtDate(o.createdAt)) + '／状態： <b>' + esc(o.status || '確認待ち') + '</b> ' + opRangeBadge(o) + '</p>' +
     '<p style="white-space:pre-wrap">' + esc(o.body) + '</p>' +
-    '<div style="margin-top:10px">' + likeBtnHtml(o) + '</div><hr class="hr">' +
+    '<div style="margin-top:10px">' + likeBtnHtml(o) + ' <span class="op-count">👁 ' + (o.views || []).length + '</span></div><hr class="hr">' +
     '<h3 style="font-size:.95rem">コメント</h3>' + (cmts || '<p class="muted small">コメントはまだありません。</p>') +
     '<div class="field" style="margin-top:10px"><textarea id="op-cmt" rows="3" placeholder="コメントを書く"></textarea></div>' +
     '<button class="btn sub" id="op-cmt-save">コメントする</button>';
   if(me.role === 'representative'){
     html += '<hr class="hr"><div class="field"><label>ステータス（代表のみ変更できます）</label><select id="op-status">' + OPINION_STATUSES.map(s => '<option ' + (o.status === s ? 'selected' : '') + '>' + s + '</option>').join('') + '</select></div><button class="btn" id="op-status-save">ステータスを保存する</button>';
   }
-  if(o.authorId === me.loginId || me.role === 'representative') html += '<hr class="hr"><button class="btn danger" id="op-del">この投稿を削除する</button>';
+  // 削除は「自分の投稿を、投稿から5分以内」だけ（誤字脱字の訂正用）
+  if(o.authorId === me.loginId && canDeleteOwn(o.createdAt)) html += '<hr class="hr"><button class="btn danger" id="op-del">この投稿を削除する（投稿から5分以内）</button>';
   openModal(html, {kb:true});
   const lk = document.querySelector('#modal-root [data-like]'); if(lk) lk.onclick = async () => { await toggleOpinionLike(id); openOpinion(id); drawCommsBody(); };
+  document.querySelectorAll('[data-op-cdel]').forEach(b => { b.onclick = async () => { await deleteOpinionComment(id, parseInt(b.dataset.opCdel, 10)); openOpinion(id); drawCommsBody(); }; });
   $('#op-cmt-save').onclick = async () => {
     const t = $('#op-cmt').value.trim(); if(!t) return;
-    const comments = [...(o.comments || []), { byId: me.loginId, byName: me.name, text: t, at: Date.now() }];
+    const comments = [...(o.comments || []), { byId: me.loginId, byName: me.name, text: t, at: Date.now(), likes: [] }];
     try{ await fsUpdate('opinions/' + id, { comments, updatedAt: Date.now() }); o.comments = comments; await audit('opinion-comment', '意見・提案にコメント: ' + o.title); openOpinion(id); drawCommsBody(); }catch(e){ toast('送信に失敗しました'); }
   };
   const ss = $('#op-status-save'); if(ss) ss.onclick = async () => {
     const st = $('#op-status').value;
     try{ await fsUpdate('opinions/' + id, { status: st, updatedAt: Date.now() }); o.status = st; await audit('opinion-status', '意見・提案の状態を「' + st + '」に変更: ' + o.title); toast('保存しました'); openOpinion(id); drawCommsBody(); }catch(e){ toast('保存に失敗しました'); }
   };
-  const del = $('#op-del'); if(del) del.onclick = async () => {
-    if(!(await askConfirm('この意見・提案を削除しますか？'))) return;
-    try{ await fsDelete('opinions/' + id); opinions = opinions.filter(x => x._id !== id); await audit('opinion-delete', '意見・提案を削除: ' + o.title); closeModal(); toast('削除しました'); drawCommsBody(); }catch(e){ toast('削除に失敗しました'); }
-  };
+  const del = $('#op-del'); if(del) del.onclick = () => deleteOpinionPost(id);
 }
 
 /* --- 相談・問い合わせ --- */
@@ -3338,64 +3487,111 @@ function csLastText(c){
   if(cm.length) return cm[cm.length - 1].text || '';
   return c.body || '';
 }
+function findOpenConsultWith(loginId){
+  // その相手との「未完了」の相談があればそれを返す（新規作成せず続きを開くため）
+  return consults.find(c => c.status !== '完了' && ((c.authorId === me.loginId && (c.toIds || []).includes(loginId)) || (c.authorId === loginId && (c.visibleTo || []).includes(me.loginId))));
+}
 function drawConsults(body){
   const list = consults.filter(visibleToMe).sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
   body.innerHTML = '<button class="btn" id="cs-new" style="margin-bottom:12px">＋ 相談・問い合わせをする</button>' +
-    '<p class="blk-note">相談・問い合わせは、特定の相手にだけ相談したいときに使います。内容は、あなた・相談先・代表だけが見られます（他の管理人には見えません）。例：「担当を交代してほしい」「活動時間を変更してほしい」「この対応で合っているか確認したい」など。相談先は複数選べます。ホームの活動状況や名簿でその人のバーを押して「この人に相談・問い合わせする」からも送れます。</p>' +
+    '<p class="blk-note">相談・問い合わせは、特定の相手にだけ相談したいときに使います。上のボタンから相手を選ぶと、その人とのチャットが始まります（既にやり取りがある相手は続きが開きます）。内容は、あなた・相手・代表だけが見られます（他の管理人には見えません）。例：「担当を交代してほしい」「活動時間を変更してほしい」「この対応で合っているか確認したい」など。自分の投稿・返信は、投稿から5分以内だけ削除できます。完了した相談も記録として残ります。</p>' +
     (list.length ? pageSlice('cs', list, 20).map(c => {
       const p = csPartner(c);
       return '<button class="cs-card" data-cs="' + esc(c._id) + '">' + avaHtml(p) +
-        '<span class="grow"><b>' + esc(c.title) + '</b>' + (isUnreadItem(c) ? ' <span class="unread-dot"></span>' : '') + '<br><span class="cs-prev">' + esc(csLastText(c)) + '</span><br><span class="small muted">' + esc(c.authorName || '') + '／やり取り ' + ((c.comments || []).length) + '件</span></span>' +
-        '<span style="flex:none;text-align:right"><span class="small muted">' + esc(fmtDate(c.updatedAt || c.createdAt)) + '</span><br><span class="chip">' + esc(c.status || '対応中') + '</span></span></button>';
+        '<span class="grow"><b>' + esc(p.name || '') + '</b>' + (isUnreadItem(c) ? ' <span class="unread-dot"></span>' : '') + '<br><span class="cs-prev">' + esc(csLastText(c)) + '</span><br><span class="small muted">件名：' + esc(c.title) + '／やり取り ' + ((c.comments || []).length) + '件</span></span>' +
+        '<span style="flex:none;text-align:right"><span class="chip">' + esc(c.status || '対応中') + '</span><br><span class="small muted">' + esc(fmtFeedDate(c.updatedAt || c.createdAt)) + '</span></span></button>';
     }).join('') + pagerHtml('cs', list.length, 20) : '<p class="muted">相談・問い合わせはまだありません。</p>');
-  $('#cs-new').onclick = () => openConsultForm();
+  $('#cs-new').onclick = () => openConsultPicker();
   document.querySelectorAll('[data-cs]').forEach(b => { b.onclick = () => openConsult(b.dataset.cs); });
   bindPager(body, () => drawCommsBody());
 }
+function openConsultPicker(){
+  const others = members.filter(m => m.loginId !== me.loginId);
+  openModal('<h3>相談・問い合わせ</h3><p class="small muted" style="margin:0 0 6px">相談したい相手を選んでください。既にやり取りが始まっている相手は、その続きが開きます。内容は、あなた・相手・代表だけが見られます。</p>' +
+    (others.length ? others.map(m => {
+      const open = findOpenConsultWith(m.loginId);
+      return '<button class="cs-pick" data-cs-pick="' + esc(m.loginId) + '">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '<br><span class="small muted">' + esc(affilText(m)) + '</span></span>' + (open ? '<span class="chip">対応中</span>' : '') + '</button>';
+    }).join('') : '<p class="muted">相談できる相手がいません。</p>'));
+  document.querySelectorAll('[data-cs-pick]').forEach(b => { b.onclick = () => startConsultWith(b.dataset.csPick); });
+}
+function startConsultWith(loginId){
+  const open = findOpenConsultWith(loginId);
+  if(open){ openConsult(open._id); return; }
+  openConsultForm(loginId);
+}
 function openConsultForm(presetId){
+  if(!presetId){ openConsultPicker(); return; }
+  const partner = members.find(m => m.loginId === presetId);
+  if(!partner){ openConsultPicker(); return; }
+  const existing = findOpenConsultWith(presetId);
+  if(existing){ openConsult(existing._id); return; }
   openModal('<h3>相談・問い合わせ</h3>' +
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">' + avaHtml(partner) + '<span><b>' + esc(partner.name) + '</b> <span class="small muted">さんへの相談</span></span></div>' +
     '<div class="field"><label>件名</label><input type="text" id="cf-title"></div>' +
     '<div class="field"><label>内容</label><textarea id="cf-body" rows="6"></textarea></div>' +
-    '<div class="field"><label>相談先（複数選べます）</label>' +
-    members.filter(m => m.loginId !== me.loginId && m.role !== 'representative').map(m => '<label class="check-row"><input type="checkbox" data-cf-to="' + esc(m.loginId) + '"' + (presetId === m.loginId ? ' checked' : '') + '><span>' + esc(m.name) + '（' + esc(affilText(m)) + '）</span></label>').join('') +
-    '<p class="small muted" style="margin-top:6px">代表には常に共有されます。</p></div>' +
+    '<p class="small muted">内容は、あなた・' + esc(partner.name) + 'さん・代表だけが見られます。</p>' +
     '<p class="err-msg" id="cf-err"></p>' +
-    '<button class="btn" id="cf-save">送信する</button>' + (presetId ? '<button class="btn ghost" id="cf-back" style="margin-top:8px">戻る</button>' : ''), {kb:true});
-  const bk = $('#cf-back'); if(bk) bk.onclick = () => showMemberDetail(presetId);
+    '<button class="btn" id="cf-save">送信する</button><button class="btn ghost" id="cf-back" style="margin-top:8px">戻る</button>', {kb:true});
+  $('#cf-back').onclick = () => showMemberDetail(presetId);
   $('#cf-save').onclick = async () => {
     const title = $('#cf-title').value.trim(), text = $('#cf-body').value.trim();
     const err = $('#cf-err');
     if(!title || !text){ err.textContent = '件名と内容を入力してください'; return; }
-    const toIds = [...document.querySelectorAll('[data-cf-to]:checked')].map(x => x.dataset.cfTo);
-    if(!toIds.length){ err.textContent = '相談先を1人以上選んでください'; return; }
-    const doc = { title, body: text, authorId: me.loginId, authorName: me.name, toIds, visibleTo: expandVisible(toIds), status: '対応中', comments: [], reads: {}, createdAt: Date.now(), updatedAt: Date.now() };
+    const doc = { title, body: text, authorId: me.loginId, authorName: me.name, toIds: [presetId], visibleTo: expandVisible([presetId]), status: '対応中', comments: [], reads: {}, createdAt: Date.now(), updatedAt: Date.now() };
     try{
       const id = genId('c');
       await fsCreate('consults', id, doc);
       doc._id = id; consults.push(doc);
       await audit('consult', '相談・問い合わせを送信: ' + title);
-      closeModal(); toast('送信しました'); if(presetId){ showMemberDetail(presetId); } else { drawCommsBody(); }
+      toast('送信しました');
+      drawCommsBody();
+      openConsult(id);
     }catch(e){ err.textContent = '送信に失敗しました'; }
   };
 }
-function chatBubble(byId, byName, text, at){
+function chatBubble(byId, byName, text, at, ms){
   const mine = byId === me.loginId;
   const m = members.find(x => x.loginId === byId) || { name: byName || '', iconColor: '#797979' };
+  let del = '';
+  if(ms && mine && canDeleteOwn(at)){
+    del = ms.kind === 'post'
+      ? '<button class="chat-del" data-cs-delpost="1" title="削除（5分以内）">🗑</button>'
+      : '<button class="chat-del" data-cs-delcmt="' + ms.idx + '" title="削除（5分以内）">🗑</button>';
+  }
   return '<div class="chat-row' + (mine ? ' me' : '') + '">' + (mine ? '' : avaHtml(m)) +
     '<div style="min-width:0"><div class="chat-meta">' + esc(byName || m.name || '') + '</div><div class="chat-bubble"><span class="chat-text">' + esc(text || '') + '</span></div></div>' +
+    del +
     '<span class="chat-time">' + esc(fmtDate(at)) + '</span></div>';
+}
+function chatDayLabel(ts){
+  const d = new Date(ts || 0);
+  const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  const nowD = new Date();
+  if(sameDay(d, nowD)) return '今日';
+  if(sameDay(d, new Date(Date.now() - 86400000))) return '昨日';
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+}
+function chatThreadHtml(c){
+  const msgs = [{ byId: c.authorId, byName: c.authorName, text: c.body, at: c.createdAt, kind: 'post' }]
+    .concat((c.comments || []).map((cm, i) => ({ byId: cm.byId, byName: cm.byName, text: cm.text, at: cm.at, kind: 'cmt', idx: i })));
+  let h = '', lastDay = '';
+  msgs.forEach(ms => {
+    const lbl = chatDayLabel(ms.at);
+    if(lbl !== lastDay){ h += '<div class="chat-day">' + esc(lbl) + '</div>'; lastDay = lbl; }
+    h += chatBubble(ms.byId, ms.byName, ms.text, ms.at, ms);
+  });
+  return h;
 }
 async function openConsult(id){
   const c = consults.find(x => x._id === id); if(!c) return;
   await markItemRead('consults', c);
-  const thread = chatBubble(c.authorId, c.authorName, c.body, c.createdAt) +
-    (c.comments || []).map(cm => chatBubble(cm.byId, cm.byName, cm.text, cm.at)).join('');
-  let html = '<h3>' + esc(c.title) + '</h3>' +
-    '<p class="small muted">' + esc(c.authorName || '') + '／' + esc(fmtDate(c.createdAt)) + '／状態： <b>' + esc(c.status || '対応中') + '</b></p>' +
-    '<div class="chat-thread">' + thread + '</div><hr class="hr">' +
+  const partner = csPartner(c);
+  let html = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">' + avaHtml(partner, 'width:42px;height:42px') + '<h3 style="margin:0">' + esc(partner.name || '') + '</h3></div>' +
+    '<p class="small muted">件名：' + esc(c.title) + '／状態： <b>' + esc(c.status || '対応中') + '</b></p>' +
+    '<div class="chat-thread">' + chatThreadHtml(c) + '</div><hr class="hr">' +
     '<div class="field" style="margin-top:10px"><textarea id="cs-cmt" rows="3" placeholder="返信を書く"></textarea></div>' +
     '<button class="btn sub" id="cs-cmt-save">返信する</button>' +
-    '<hr class="hr"><button class="btn" id="cs-status">' + ((c.status === '完了') ? '対応中に戻す' : '対応完了にする') + '</button>';
+    '<hr class="hr"><button class="btn" id="cs-status" style="background:#111;border-color:#111">' + ((c.status === '完了') ? '対応中に戻す' : '対応完了にする') + '</button>';
   openModal(html, {kb:true});
   $('#cs-cmt-save').onclick = async () => {
     const t = $('#cs-cmt').value.trim(); if(!t) return;
@@ -3406,6 +3602,18 @@ async function openConsult(id){
     const st = c.status === '完了' ? '対応中' : '完了';
     try{ await fsUpdate('consults/' + id, { status: st, updatedAt: Date.now() }); c.status = st; await audit('consult-status', '相談の状態を「' + st + '」に変更: ' + c.title); toast('保存しました'); openConsult(id); drawCommsBody(); }catch(e){ toast('保存に失敗しました'); }
   };
+  const dp = document.querySelector('[data-cs-delpost]');
+  if(dp) dp.onclick = async () => {
+    if(!(await askConfirm('この相談を削除しますか？やり取りも全て削除されます。'))) return;
+    try{ await fsDelete('consults/' + id); consults = consults.filter(x => x._id !== id); await audit('consult-delete', '相談・問い合わせを削除: ' + c.title); closeModal(); toast('削除しました'); drawCommsBody(); }
+    catch(e){ toast('削除に失敗しました'); }
+  };
+  document.querySelectorAll('[data-cs-delcmt]').forEach(b => { b.onclick = async () => {
+    if(!(await askConfirm('この返信を削除しますか？'))) return;
+    const comments = (c.comments || []).filter((x, i) => i !== parseInt(b.dataset.csDelcmt, 10));
+    try{ await fsUpdate('consults/' + id, { comments, updatedAt: Date.now() }); c.comments = comments; toast('削除しました'); openConsult(id); drawCommsBody(); }
+    catch(e){ toast('削除に失敗しました'); }
+  }; });
 }
 
 /* --- 内部通報 --- */
