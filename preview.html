@@ -418,8 +418,9 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.18.0';
+const APP_VERSION = '1.18.1';
 const APP_CHANGELOG = [
+  { v:'1.18.1', date:'2026-12-04', text:'意見・提案と相談・問い合わせから「タイトル・件名」を無くし、本文だけで投稿・開始できるようにしました。一覧や詳細ではタイトルの代わりに本文の冒頭を表示します（これまでの投稿も本文で表示されます）' },
   { v:'1.18.0', date:'2026-12-04', text:'意見・提案をSNS風フィードに刷新（投稿者の所属課・日時・コメント数・いいね数・閲覧数を表示し、最新の返信もカードの下につなげて表示。完了した意見は「アーカイブ」で見返せるように）／自分の投稿・コメントは投稿から5分以内だけ削除できるように（誤字脱字の訂正用）／相談・問い合わせは、メンバー一覧から相手を選んで始めるDM風チャットに変更（既にやり取りがある相手は続きが開き、日付区切りと削除ボタンを追加）／起動を高速化（データ読み込みを並列化し、前回データのキャッシュで先に画面を出してから裏で最新化）／活動時間帯が未設定の管理人は「未記載」と表示し活動中として扱わないように／担当名を複数登録できるように／活動時間の入力を選択式からピッカー形式に変更／メンバー詳細の活動時間は同じ時間帯の曜日を自動でまとめて表示（平日・土日・毎日など）' },
   { v:'1.17.1', date:'2026-12-04', text:'クイックアクションの「運営連絡を作成」は、従来通り責任者（代表・総責任者・担当責任者）だけに表示するよう修正' },
   { v:'1.17.0', date:'2026-12-03', text:'クイックアクションと通知センターを追加：画面右下の＋ボタンから、運営連絡・タスクの作成、テンプレートのコピー、切符記録の作成（権限がある人だけ）、活動の休止・予約設定を、ページを移動せずその場で開いて完了できるように／ヘッダー左端のベルから通知センターを開き、自分宛ての未読メンション・期限が近い（期限切れ・24時間以内）タスク・未読の重要なお知らせを一覧表示。その場で詳細を開いて既読にしたり、権限があればタスクを完了チェックしたり、「すべて既読」も可能に。未読や期限が近いタスクがあるとベルに件数バッジを表示' },
@@ -1135,7 +1136,8 @@ async function openNotifCenter(){
   try{ await loadDeptData(); }catch(e){}
   const d = notifData();
   const now = Date.now();
-  const rowHtml = (cat, item) => '<button class="list-row pressable" data-nt-open="' + cat + ':' + esc(item._id) + '"><span class="unread-dot"></span><span class="grow"><b>' + esc(item.title || '') + '</b>' + (item.important ? ' <span class="badge-imp">重要</span>' : '') + '<br><span class="small muted">' + esc(CT_LABELS[cat] || '') + '／' + esc(item.authorName || '') + '／' + esc(fmtDate(itemActivityAt(item))) + '</span></span></button>';
+  const headOf = (cat, item) => cat === 'opinions' ? excerptText(item.body, 40) : cat === 'consults' ? excerptText(csLastText(item), 40) : (item.title || excerptText(item.body, 40));
+  const rowHtml = (cat, item) => '<button class="list-row pressable" data-nt-open="' + cat + ':' + esc(item._id) + '"><span class="unread-dot"></span><span class="grow"><b>' + esc(headOf(cat, item)) + '</b>' + (item.important ? ' <span class="badge-imp">重要</span>' : '') + '<br><span class="small muted">' + esc(CT_LABELS[cat] || '') + '／' + esc(item.authorName || '') + '／' + esc(fmtDate(itemActivityAt(item))) + '</span></span></button>';
   let html = '<h3>通知センター</h3>';
   if(!d.imp.length && !d.mentions.length && !d.tasks.length){
     html += '<p class="muted">新しい通知はありません。</p>';
@@ -2302,7 +2304,7 @@ function renderMyPage(root){
     '<section class="blk"><h2>新着連絡</h2>' +
     (()=>{ const fresh = [
         ...notices.filter(visibleToMe).map(n => ({ kind:'運営連絡', id:n._id, title:n.title, at:n.createdAt || 0, unread: n.authorId !== me.loginId && !((n.reads || {})[me.loginId]) })),
-        ...consults.filter(visibleToMe).map(c => ({ kind:'相談', id:c._id, title:c.title, at:c.createdAt || 0, unread:false }))
+        ...consults.filter(visibleToMe).map(c => ({ kind:'相談', id:c._id, title:excerptText(csLastText(c), 40), at:c.createdAt || 0, unread:false }))
       ].sort((a, b) => b.at - a.at);
       if(!fresh.length) return '<p class="muted">新着連絡はありません。</p>';
       const shown = myFreshAll ? fresh.slice(0, 10) : fresh.slice(0, 3);
@@ -3321,6 +3323,7 @@ function opRangeBadge(o){
 /* 削除ルール（意見・提案／相談 共通）：自分の投稿・コメントだけ、投稿から5分以内だけ削除できる */
 const DEL_WINDOW_MS = 5 * 60000;
 function canDeleteOwn(ts){ return !!ts && (Date.now() - ts) <= DEL_WINDOW_MS; }
+function excerptText(s, n){ const t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); const m = n || 40; return t.length > m ? t.slice(0, m) + '…' : t; }
 function fmtFeedDate(ts){ if(!ts) return ''; const d = new Date(ts); return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 let opArchive = false;
 function opAffilText(o){ const au = opAuthor(o); return (au.affiliations || []).map(a => a.dept).join('、'); }
@@ -3352,7 +3355,7 @@ async function deleteOpinionComment(oid, idx){
 async function deleteOpinionPost(oid){
   const o = opinions.find(x => x._id === oid); if(!o) return;
   if(!(await askConfirm('この意見・提案を削除しますか？コメントも一緒に削除されます。'))) return;
-  try{ await fsDelete('opinions/' + oid); opinions = opinions.filter(x => x._id !== oid); await audit('opinion-delete', '意見・提案を削除: ' + o.title); closeModal(); toast('削除しました'); drawCommsBody(); }
+  try{ await fsDelete('opinions/' + oid); opinions = opinions.filter(x => x._id !== oid); await audit('opinion-delete', '意見・提案を削除: ' + excerptText(o.body, 40)); closeModal(); toast('削除しました'); drawCommsBody(); }
   catch(e){ toast('削除に失敗しました'); }
 }
 function likeBtnHtml(o){
@@ -3374,7 +3377,7 @@ function opCardHtml(o){
   const views = (o.views || []).length;
   let h = '<article class="op-card">' +
     '<div class="op-head">' + avaHtml(au) + '<span class="grow"><b>' + esc(o.authorName || au.name || '') + '</b>' + (isUnreadItem(o) ? ' <span class="unread-dot"></span>' : '') + '<br><span class="small muted">' + esc(opAffilText(o)) + '</span></span><span class="small muted">' + esc(fmtFeedDate(o.createdAt)) + '</span></div>' +
-    '<button class="op-open" data-op="' + esc(o._id) + '" style="display:block;width:100%;text-align:left;background:none;border:none;padding:0;color:var(--text);cursor:pointer"><div class="op-title">' + esc(o.title) + '</div><div class="op-body">' + esc(o.body || '') + '</div></button>' +
+    '<button class="op-open" data-op="' + esc(o._id) + '" style="display:block;width:100%;text-align:left;background:none;border:none;padding:0;color:var(--text);cursor:pointer"><div class="op-body">' + esc(o.body || '') + '</div></button>' +
     '<div class="op-foot"><button class="like-btn" data-opc="' + esc(o._id) + '">💬 ' + cmts.length + '</button>' + likeBtnHtml(o) + '<span class="op-count">👁 ' + views + '</span><span class="grow"></span>' + opRangeBadge(o) + '<span class="chip">' + esc(o.status || '確認待ち') + '</span></div>' +
   '</article>';
   const last = cmts.length ? cmts[cmts.length - 1] : null;
@@ -3406,7 +3409,6 @@ function drawOpinions(body){
 }
 function openOpinionForm(){
   openModal('<h3>意見・提案を投稿</h3>' +
-    '<div class="field"><label>タイトル</label><input type="text" id="of-title"></div>' +
     '<div class="field"><label>内容</label><textarea id="of-body" rows="6"></textarea></div>' +
     '<div class="field"><label>公開範囲</label><div class="seg" id="of-vis"><button data-t="all" class="on">全員に表示</button><button data-t="depts">担当に表示</button><button data-t="rep">代表のみ</button></div></div>' +
     '<div id="of-depts" class="hidden">' + DEPTS.map(d => '<label class="check-row"><input type="checkbox" data-of-dept="' + esc(d.name) + '"><span>' + esc(d.name) + '</span></label>').join('') + '</div>' +
@@ -3419,9 +3421,9 @@ function openOpinionForm(){
     $('#of-depts').classList.toggle('hidden', vis !== 'depts');
   }; });
   $('#of-save').onclick = async () => {
-    const title = $('#of-title').value.trim(), text = $('#of-body').value.trim();
+    const text = $('#of-body').value.trim();
     const err = $('#of-err');
-    if(!title || !text){ err.textContent = 'タイトルと内容を入力してください'; return; }
+    if(!text){ err.textContent = '内容を入力してください'; return; }
     let targetIds = [];
     let visDepts = [];
     if(vis === 'all') targetIds = members.map(m => m.loginId);
@@ -3431,12 +3433,12 @@ function openOpinionForm(){
       visDepts = ds;
       targetIds = membersOfDepts(ds);
     }
-    const doc = { title, body: text, authorId: me.loginId, authorName: me.name, visType: vis, visDepts, visibleTo: expandVisible(targetIds), status: '確認待ち', comments: [], likes: [], views: [], reads: {}, createdAt: Date.now(), updatedAt: Date.now() };
+    const doc = { body: text, authorId: me.loginId, authorName: me.name, visType: vis, visDepts, visibleTo: expandVisible(targetIds), status: '確認待ち', comments: [], likes: [], views: [], reads: {}, createdAt: Date.now(), updatedAt: Date.now() };
     try{
       const id = genId('o');
       await fsCreate('opinions', id, doc);
       doc._id = id; opinions.push(doc);
-      await audit('opinion', '意見・提案を投稿: ' + title);
+      await audit('opinion', '意見・提案を投稿: ' + excerptText(text, 40));
       closeModal(); toast('投稿しました'); drawCommsBody();
     }catch(e){ err.textContent = '投稿に失敗しました'; }
   };
@@ -3446,7 +3448,7 @@ async function openOpinion(id){
   await markItemRead('opinions', o);
   await addOpinionView(o);
   const cmts = (o.comments || []).map((c, i) => '<div class="list-row"><span class="grow"><b>' + esc(c.byName) + '</b> <span class="small muted">' + esc(fmtDate(c.at)) + '</span><br><span style="white-space:pre-wrap">' + esc(c.text) + '</span></span>' + (c.byId === me.loginId && canDeleteOwn(c.at) ? '<button class="op-del" data-op-cdel="' + i + '" title="削除（5分以内）">🗑</button>' : '') + '</div>').join('');
-  let html = '<h3>' + esc(o.title) + '</h3>' +
+  let html = '<h3>' + esc(excerptText(o.body, 40)) + '</h3>' +
     '<p class="small muted">' + esc(o.authorName || '') + '／' + esc(fmtDate(o.createdAt)) + '／状態： <b>' + esc(o.status || '確認待ち') + '</b> ' + opRangeBadge(o) + '</p>' +
     '<p style="white-space:pre-wrap">' + esc(o.body) + '</p>' +
     '<div style="margin-top:10px">' + likeBtnHtml(o) + ' <span class="op-count">👁 ' + (o.views || []).length + '</span></div><hr class="hr">' +
@@ -3464,11 +3466,11 @@ async function openOpinion(id){
   $('#op-cmt-save').onclick = async () => {
     const t = $('#op-cmt').value.trim(); if(!t) return;
     const comments = [...(o.comments || []), { byId: me.loginId, byName: me.name, text: t, at: Date.now(), likes: [] }];
-    try{ await fsUpdate('opinions/' + id, { comments, updatedAt: Date.now() }); o.comments = comments; await audit('opinion-comment', '意見・提案にコメント: ' + o.title); openOpinion(id); drawCommsBody(); }catch(e){ toast('送信に失敗しました'); }
+    try{ await fsUpdate('opinions/' + id, { comments, updatedAt: Date.now() }); o.comments = comments; await audit('opinion-comment', '意見・提案にコメント: ' + excerptText(o.body, 40)); openOpinion(id); drawCommsBody(); }catch(e){ toast('送信に失敗しました'); }
   };
   const ss = $('#op-status-save'); if(ss) ss.onclick = async () => {
     const st = $('#op-status').value;
-    try{ await fsUpdate('opinions/' + id, { status: st, updatedAt: Date.now() }); o.status = st; await audit('opinion-status', '意見・提案の状態を「' + st + '」に変更: ' + o.title); toast('保存しました'); openOpinion(id); drawCommsBody(); }catch(e){ toast('保存に失敗しました'); }
+    try{ await fsUpdate('opinions/' + id, { status: st, updatedAt: Date.now() }); o.status = st; await audit('opinion-status', '意見・提案の状態を「' + st + '」に変更: ' + excerptText(o.body, 40)); toast('保存しました'); openOpinion(id); drawCommsBody(); }catch(e){ toast('保存に失敗しました'); }
   };
   const del = $('#op-del'); if(del) del.onclick = () => deleteOpinionPost(id);
 }
@@ -3498,7 +3500,7 @@ function drawConsults(body){
     (list.length ? pageSlice('cs', list, 20).map(c => {
       const p = csPartner(c);
       return '<button class="cs-card" data-cs="' + esc(c._id) + '">' + avaHtml(p) +
-        '<span class="grow"><b>' + esc(p.name || '') + '</b>' + (isUnreadItem(c) ? ' <span class="unread-dot"></span>' : '') + '<br><span class="cs-prev">' + esc(csLastText(c)) + '</span><br><span class="small muted">件名：' + esc(c.title) + '／やり取り ' + ((c.comments || []).length) + '件</span></span>' +
+        '<span class="grow"><b>' + esc(p.name || '') + '</b>' + (isUnreadItem(c) ? ' <span class="unread-dot"></span>' : '') + '<br><span class="cs-prev">' + esc(csLastText(c)) + '</span><br><span class="small muted">やり取り ' + ((c.comments || []).length) + '件</span></span>' +
         '<span style="flex:none;text-align:right"><span class="chip">' + esc(c.status || '対応中') + '</span><br><span class="small muted">' + esc(fmtFeedDate(c.updatedAt || c.createdAt)) + '</span></span></button>';
     }).join('') + pagerHtml('cs', list.length, 20) : '<p class="muted">相談・問い合わせはまだありません。</p>');
   $('#cs-new').onclick = () => openConsultPicker();
@@ -3527,22 +3529,21 @@ function openConsultForm(presetId){
   if(existing){ openConsult(existing._id); return; }
   openModal('<h3>相談・問い合わせ</h3>' +
     '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">' + avaHtml(partner) + '<span><b>' + esc(partner.name) + '</b> <span class="small muted">さんへの相談</span></span></div>' +
-    '<div class="field"><label>件名</label><input type="text" id="cf-title"></div>' +
     '<div class="field"><label>内容</label><textarea id="cf-body" rows="6"></textarea></div>' +
     '<p class="small muted">内容は、あなた・' + esc(partner.name) + 'さん・代表だけが見られます。</p>' +
     '<p class="err-msg" id="cf-err"></p>' +
     '<button class="btn" id="cf-save">送信する</button><button class="btn ghost" id="cf-back" style="margin-top:8px">戻る</button>', {kb:true});
   $('#cf-back').onclick = () => showMemberDetail(presetId);
   $('#cf-save').onclick = async () => {
-    const title = $('#cf-title').value.trim(), text = $('#cf-body').value.trim();
+    const text = $('#cf-body').value.trim();
     const err = $('#cf-err');
-    if(!title || !text){ err.textContent = '件名と内容を入力してください'; return; }
-    const doc = { title, body: text, authorId: me.loginId, authorName: me.name, toIds: [presetId], visibleTo: expandVisible([presetId]), status: '対応中', comments: [], reads: {}, createdAt: Date.now(), updatedAt: Date.now() };
+    if(!text){ err.textContent = '内容を入力してください'; return; }
+    const doc = { body: text, authorId: me.loginId, authorName: me.name, toIds: [presetId], visibleTo: expandVisible([presetId]), status: '対応中', comments: [], reads: {}, createdAt: Date.now(), updatedAt: Date.now() };
     try{
       const id = genId('c');
       await fsCreate('consults', id, doc);
       doc._id = id; consults.push(doc);
-      await audit('consult', '相談・問い合わせを送信: ' + title);
+      await audit('consult', '相談・問い合わせを送信: ' + excerptText(text, 40));
       toast('送信しました');
       drawCommsBody();
       openConsult(id);
@@ -3587,7 +3588,7 @@ async function openConsult(id){
   await markItemRead('consults', c);
   const partner = csPartner(c);
   let html = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">' + avaHtml(partner, 'width:42px;height:42px') + '<h3 style="margin:0">' + esc(partner.name || '') + '</h3></div>' +
-    '<p class="small muted">件名：' + esc(c.title) + '／状態： <b>' + esc(c.status || '対応中') + '</b></p>' +
+    '<p class="small muted">状態： <b>' + esc(c.status || '対応中') + '</b></p>' +
     '<div class="chat-thread">' + chatThreadHtml(c) + '</div><hr class="hr">' +
     '<div class="field" style="margin-top:10px"><textarea id="cs-cmt" rows="3" placeholder="返信を書く"></textarea></div>' +
     '<button class="btn sub" id="cs-cmt-save">返信する</button>' +
@@ -3600,12 +3601,12 @@ async function openConsult(id){
   };
   $('#cs-status').onclick = async () => {
     const st = c.status === '完了' ? '対応中' : '完了';
-    try{ await fsUpdate('consults/' + id, { status: st, updatedAt: Date.now() }); c.status = st; await audit('consult-status', '相談の状態を「' + st + '」に変更: ' + c.title); toast('保存しました'); openConsult(id); drawCommsBody(); }catch(e){ toast('保存に失敗しました'); }
+    try{ await fsUpdate('consults/' + id, { status: st, updatedAt: Date.now() }); c.status = st; await audit('consult-status', '相談の状態を「' + st + '」に変更: ' + excerptText(c.body, 40)); toast('保存しました'); openConsult(id); drawCommsBody(); }catch(e){ toast('保存に失敗しました'); }
   };
   const dp = document.querySelector('[data-cs-delpost]');
   if(dp) dp.onclick = async () => {
     if(!(await askConfirm('この相談を削除しますか？やり取りも全て削除されます。'))) return;
-    try{ await fsDelete('consults/' + id); consults = consults.filter(x => x._id !== id); await audit('consult-delete', '相談・問い合わせを削除: ' + c.title); closeModal(); toast('削除しました'); drawCommsBody(); }
+    try{ await fsDelete('consults/' + id); consults = consults.filter(x => x._id !== id); await audit('consult-delete', '相談・問い合わせを削除: ' + excerptText(c.body, 40)); closeModal(); toast('削除しました'); drawCommsBody(); }
     catch(e){ toast('削除に失敗しました'); }
   };
   document.querySelectorAll('[data-cs-delcmt]').forEach(b => { b.onclick = async () => {
