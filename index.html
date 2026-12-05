@@ -247,6 +247,12 @@ body.emg .cal-day{background:#26262f;color:#f2f2f5}
 .faq-item .faq-body{margin:0;border-radius:0;border-top:1px solid var(--line)}
 .faq-arrow{flex:none;font-size:.72rem;color:var(--muted);transition:transform .18s ease}
 .faq-item.open .faq-arrow{transform:rotate(180deg)}
+.faq-cat{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden;background:var(--card)}
+.faq-cat-head{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px;background:var(--bg-soft);border:none;color:var(--text);cursor:pointer;font-weight:700;font-size:.95rem}
+.faq-cat-head .grow{flex:1;min-width:0;text-align:left}
+.faq-cat-head .faq-cnt{font-size:.75rem;color:var(--muted);font-weight:400}
+.faq-cat.open .faq-cat-head .faq-arrow{transform:rotate(180deg)}
+.faq-cat-body{padding:10px 10px 2px}
 .mn-sec-head{display:flex;align-items:center;gap:8px;cursor:pointer}
 .mn-sec-head .mn-arrow{margin-left:auto;flex:none;font-size:.72rem;color:var(--muted);transition:transform .18s ease}
 .mn-sec-head.closed .mn-arrow{transform:rotate(-90deg)}
@@ -418,8 +424,10 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.18.1';
+const APP_VERSION = '1.19.1';
 const APP_CHANGELOG = [
+  { v:'1.19.1', date:'2026-12-04', text:'権限の設定場所をメンバー管理の中に移動：メンバー編集の画面で、その人の「切符記録」「運営連絡の作成」「課題の書き込み」の権限をプルダウンでまとめて設定できるようにしました（代表専用設定に独立していた「権限管理」の欄は廃止）。権限の動き方（標準は役職ルール通り、代表は常に全て可能）は今まで通り' },
+  { v:'1.19.0', date:'2026-12-04', text:'よくある質問（FAQ）を探しやすく改善：検索窓と項目（カテゴリ）の絞り込みを追加し、項目ごとに開閉できるグループ表示に（その中の質問も1つずつ開閉。検索するとヒットした項目が自動で開きます）／マイ情報の活動時間も、名簿詳細と同じ「まとめ表示」（平日・土日・毎日など）に変更／代表専用設定に「権限管理」を新設：切符記録・お知らせ作成・担当課ページの「課題」書き込みの権限を、メンバーごとにプルダウンでまとめて設定できるようにしました（切符記録の権限設定はこの画面に一本化）。標準では今まで通りの役職ルールで動き、代表は常に全て可能' },
   { v:'1.18.1', date:'2026-12-04', text:'意見・提案と相談・問い合わせから「タイトル・件名」を無くし、本文だけで投稿・開始できるようにしました。一覧や詳細ではタイトルの代わりに本文の冒頭を表示します（これまでの投稿も本文で表示されます）' },
   { v:'1.18.0', date:'2026-12-04', text:'意見・提案をSNS風フィードに刷新（投稿者の所属課・日時・コメント数・いいね数・閲覧数を表示し、最新の返信もカードの下につなげて表示。完了した意見は「アーカイブ」で見返せるように）／自分の投稿・コメントは投稿から5分以内だけ削除できるように（誤字脱字の訂正用）／相談・問い合わせは、メンバー一覧から相手を選んで始めるDM風チャットに変更（既にやり取りがある相手は続きが開き、日付区切りと削除ボタンを追加）／起動を高速化（データ読み込みを並列化し、前回データのキャッシュで先に画面を出してから裏で最新化）／活動時間帯が未設定の管理人は「未記載」と表示し活動中として扱わないように／担当名を複数登録できるように／活動時間の入力を選択式からピッカー形式に変更／メンバー詳細の活動時間は同じ時間帯の曜日を自動でまとめて表示（平日・土日・毎日など）' },
   { v:'1.17.1', date:'2026-12-04', text:'クイックアクションの「運営連絡を作成」は、従来通り責任者（代表・総責任者・担当責任者）だけに表示するよう修正' },
@@ -1760,7 +1768,13 @@ function drawDeptBody(dept){
   secs.forEach(t => drawDeptSection(t.id, dept));
   drawDeptCardBoard(dept);
 }
-function canWriteBoard(dept){ return canEditDept(dept); }
+function canWriteBoard(dept){
+  if(!me) return false;
+  if(me.role === 'representative') return true;
+  if(me.permBoard === 'allow') return true;
+  if(me.permBoard === 'deny') return false;
+  return canEditDept(dept);
+}
 function drawDeptCardBoard(dept){
   const el = $('#dept-card-board'); if(!el) return;
   const list = deptBoards.filter(x => x.dept === dept).sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
@@ -2268,7 +2282,7 @@ function renderMyPage(root){
     '<section class="blk"><h2>マイ情報</h2>' +
     '<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">' + avaHtml(m, 'width:52px;height:52px;font-size:1.3rem;') +
     '<div><b style="font-size:1.1rem">'+esc(m.name)+'</b> '+roleChip(m)+'<br><span class="small muted">'+esc(affilText(m))+'</span></div></div>' +
-    '<div class="kv"><span class="k">活動時間</span><span class="v">'+esc(activityHoursText(m))+'</span></div>' +
+    '<div class="kv"><span class="k">活動時間</span><span class="v" style="white-space:pre-wrap">'+esc(activityHoursSummary(m))+'</span></div>' +
     '<div class="kv"><span class="k">自己紹介</span><span class="v" style="white-space:pre-wrap">'+esc(m.intro || '')+'</span></div>' +
     '<div class="kv"><span class="k">年代</span><span class="v">' + esc(m.ageGroup || '未選択') + '</span></div>' +
     '<div class="kv"><span class="k">出身地</span><span class="v">' + esc(m.prefecture || '未選択') + '</span></div>' +
@@ -2629,22 +2643,47 @@ function nextStageHint(list){
 }
 let faqCatF = '';
 let faqOpen = '';
+let faqQuery = '';
+let faqOpenCats = new Set();
+let faqCatsInit = false;
 function renderFaqPage(root){
   const isRep = me.role === 'representative';
   const cats = [...new Set(faqs.map(f => f.category || 'その他'))];
-  const list = faqs.filter(f => !faqCatF || (f.category || 'その他') === faqCatF).slice().sort((a, b) => String(a.category || '').localeCompare(String(b.category || '')) || (a.createdAt || 0) - (b.createdAt || 0));
   root.innerHTML = '<section class="blk"><div class="sec-head-row"><h2 style="margin:0">❓ よくある質問（FAQ）</h2>' +
     (isRep ? '<button class="btn small sub" id="faq-new">＋ 追加</button>' : '') + '</div>' +
-    '<p class="blk-note">困ったときに見る場所です。質問をタップすると説明が開きます。追加・編集・削除は代表のみ可能です。</p>' +
+    '<p class="blk-note">困ったときに見る場所です。項目（カテゴリ）を開いて、質問をタップすると説明が開きます。上の検索窓や項目チップでも絞り込めます。追加・編集・削除は代表のみ可能です。</p>' +
+    '<div class="search-row"><input type="text" id="faq-q" placeholder="質問・答えの言葉で検索" value="' + esc(faqQuery) + '"></div>' +
     (cats.length > 1 ? '<div class="dept-chips" style="margin-bottom:10px"><button data-faqcat="" class="' + (!faqCatF ? 'on' : '') + '"' + (!faqCatF ? ' style="background:var(--accent);border-color:var(--accent)"' : '') + '>すべて</button>' + cats.map(c => '<button data-faqcat="' + esc(c) + '" class="' + (faqCatF === c ? 'on' : '') + '"' + (faqCatF === c ? ' style="background:var(--accent);border-color:var(--accent)"' : '') + '>' + esc(c) + '</button>').join('') + '</div>' : '') +
-    (list.length ? list.map(f => '<div class="faq-item' + (faqOpen === f._id ? ' open' : '') + '"><button class="faq-head" data-faq="' + esc(f._id) + '" aria-expanded="' + (faqOpen === f._id ? 'true' : 'false') + '"><span class="grow"><b>' + esc(f.title) + '</b><br><span class="small muted">' + esc(f.category || 'その他') + '</span></span><span class="faq-arrow">▼</span></button>' +
-      (faqOpen === f._id ? '<div class="faq-body">' + esc(f.body || '').replace(/\n/g, '<br>') + (isRep ? '<div style="margin-top:10px;display:flex;gap:8px"><button class="btn small sub" data-faq-edit="' + esc(f._id) + '">編集</button><button class="btn small danger" data-faq-del="' + esc(f._id) + '">削除</button></div>' : '') + '</div>' : '') + '</div>').join('') : '<p class="muted">FAQはまだありません。</p>') +
+    '<div id="faq-list"></div>' +
     '</section>';
   const nb = $('#faq-new'); if(nb) nb.onclick = () => openFaqForm(null);
+  const qi = $('#faq-q'); if(qi) qi.oninput = e => { faqQuery = e.target.value; drawFaqList(); };
   root.querySelectorAll('[data-faqcat]').forEach(b => { b.onclick = () => { faqCatF = b.dataset.faqcat; renderFaqPage(root); }; });
-  root.querySelectorAll('[data-faq]').forEach(b => { b.onclick = () => { faqOpen = faqOpen === b.dataset.faq ? '' : b.dataset.faq; renderFaqPage(root); }; });
-  root.querySelectorAll('[data-faq-edit]').forEach(b => { b.onclick = () => openFaqForm(faqs.find(x => x._id === b.dataset.faqEdit)); });
-  root.querySelectorAll('[data-faq-del]').forEach(b => { b.onclick = async () => { const f = faqs.find(x => x._id === b.dataset.faqDel); if(!f) return; if(!(await askConfirm('「' + f.title + '」を削除しますか？'))) return; try{ await fsDelete('faqs/' + f._id); await audit('faq-delete', 'FAQを削除: ' + f.title); faqs = faqs.filter(x => x._id !== f._id); faqOpen = ''; renderFaqPage(root); toast('削除しました'); }catch(e){ toast('削除に失敗しました'); } }; });
+  drawFaqList();
+}
+function drawFaqList(){
+  const box = $('#faq-list'); if(!box) return;
+  const isRep = me.role === 'representative';
+  const q = faqQuery.trim();
+  const sorted = faqs.slice().sort((a, b) => String(a.category || '').localeCompare(String(b.category || '')) || (a.createdAt || 0) - (b.createdAt || 0));
+  const cats = [...new Set(sorted.map(f => f.category || 'その他'))].filter(c => !faqCatF || c === faqCatF);
+  if(!faqCatsInit && cats.length){ faqOpenCats.add(cats[0]); faqCatsInit = true; }
+  const hit = f => !q || (f.title || '').includes(q) || (f.body || '').includes(q);
+  let anyShown = false;
+  box.innerHTML = cats.map(c => {
+    const items = sorted.filter(f => (f.category || 'その他') === c).filter(hit);
+    if(q && !items.length) return '';
+    anyShown = true;
+    const open = q ? true : faqOpenCats.has(c);
+    return '<div class="faq-cat' + (open ? ' open' : '') + '"><button class="faq-cat-head" data-faqcat-head="' + esc(c) + '" aria-expanded="' + (open ? 'true' : 'false') + '"><span class="grow">' + esc(c) + ' <span class="faq-cnt">' + items.length + '件</span></span><span class="faq-arrow">▼</span></button>' +
+      '<div class="faq-cat-body' + (open ? '' : ' hidden') + '">' + items.map(f => '<div class="faq-item' + (faqOpen === f._id ? ' open' : '') + '"><button class="faq-head" data-faq="' + esc(f._id) + '" data-faq-ofcat="' + esc(c) + '" aria-expanded="' + (faqOpen === f._id ? 'true' : 'false') + '"><span class="grow"><b>' + esc(f.title) + '</b></span><span class="faq-arrow">▼</span></button>' +
+        (faqOpen === f._id ? '<div class="faq-body">' + esc(f.body || '').replace(/\n/g, '<br>') + (isRep ? '<div style="margin-top:10px;display:flex;gap:8px"><button class="btn small sub" data-faq-edit="' + esc(f._id) + '">編集</button><button class="btn small danger" data-faq-del="' + esc(f._id) + '">削除</button></div>' : '') + '</div>' : '') + '</div>').join('') + '</div>' +
+      '</div>';
+  }).join('') + (anyShown ? '' : '<p class="muted">' + (faqs.length ? '当てはまる質問がありません。' : 'FAQはまだありません。') + '</p>');
+  box.querySelectorAll('[data-faqcat-head]').forEach(b => { b.onclick = () => { const c = b.dataset.faqcatHead; if(faqOpenCats.has(c)) faqOpenCats.delete(c); else faqOpenCats.add(c); drawFaqList(); }; });
+  box.querySelectorAll('[data-faq]').forEach(b => { b.onclick = () => { faqOpenCats.add(b.dataset.faqOfcat); faqOpen = faqOpen === b.dataset.faq ? '' : b.dataset.faq; drawFaqList(); }; });
+  box.querySelectorAll('[data-faq-edit]').forEach(b => { b.onclick = () => openFaqForm(faqs.find(x => x._id === b.dataset.faqEdit)); });
+  box.querySelectorAll('[data-faq-del]').forEach(b => { b.onclick = async () => { const f = faqs.find(x => x._id === b.dataset.faqDel); if(!f) return; if(!(await askConfirm('「' + f.title + '」を削除しますか？'))) return; try{ await fsDelete('faqs/' + f._id); await audit('faq-delete', 'FAQを削除: ' + f.title); faqs = faqs.filter(x => x._id !== f._id); faqOpen = ''; drawFaqList(); toast('削除しました'); }catch(e){ toast('削除に失敗しました'); } }; });
 }
 function openFaqForm(f){
   const isNew = !f;
@@ -2870,10 +2909,6 @@ async function renderAdmin(root){
     '<div class="field"><label>状況確認中への切替</label><select id="cfg-check-hours"><option value="24" ' + (siteConfig.checkTimeoutHours === 36 ? '' : 'selected') + '>24時間後</option><option value="36" ' + (siteConfig.checkTimeoutHours === 36 ? 'selected' : '') + '>36時間後</option></select></div>' +
     '<button class="btn sub" id="cfg-save">設定を保存する</button></section>' +
     '<section class="blk"><h2>端末ロックの解除</h2><p class="blk-note">パスワードを間違えてロックされた端末は、ここから解除できます。</p><div id="adm-locks"><p class="muted small">読み込み中…</p></div></section>' +
-    '<section class="blk"><h2>切符記録の権限</h2><p class="blk-note">切符記録を「編集できる／見るだけ／見られない」を設定します。代表・総責任者・担当責任者は最初から「編集できる」、管理人は最初は「見られない」です。メンバーにチェックを入れて、権限を選んで「反映する」を押すと、まとめて変更できます（すぐに反映されます）。</p>' +
-    '<div>' + members.filter(m => m.role !== 'representative').map(m => '<label class="check-row"><input type="checkbox" data-tkp="' + esc(m.loginId) + '"><span>' + esc(m.name) + '（現在：' + esc(tkPermLabel(m)) + '）</span></label>').join('') + '</div>' +
-    '<div class="seg" id="adm-tkperm-seg" style="margin:10px 0"><button data-v="edit">編集できる</button><button data-v="view" class="on">見るだけ</button><button data-v="none">見られない</button></div>' +
-    '<button class="btn sub" id="adm-tkperm-apply">チェックした人に反映する</button></section>' +
     '<section class="blk"><h2>切符の対象者タグ</h2><p class="blk-note">切符を記録するときに付けられる、対象者の特徴タグです（例：常連／新規／再三の注意あり など）。ここで用意したものだけが選べます。</p>' +
     '<div id="adm-tktags">' + ((siteConfig.ticketTags || []).length ? siteConfig.ticketTags.map(x => '<span class="chip">' + esc(x) + ' <a href="#" data-tktag-del="' + esc(x) + '" style="color:#c00;text-decoration:none">×</a></span>').join(' ') : '<span class="small muted">まだタグがありません。</span>') + '</div>' +
     '<div class="field" style="margin-top:10px"><input type="text" id="adm-tktag-new" placeholder="新しいタグ"></div>' +
@@ -2912,17 +2947,6 @@ async function renderAdmin(root){
       toast('解除しました'); renderAdmin($('#page-root'));
     };});
   }catch(e){ $('#adm-locks').innerHTML = '<p class="muted small">読み込めませんでした。</p>'; }
-  let tkPermVal = 'view';
-  document.querySelectorAll('#adm-tkperm-seg button').forEach(b => { b.onclick = () => { tkPermVal = b.dataset.v; document.querySelectorAll('#adm-tkperm-seg button').forEach(x => x.classList.toggle('on', x === b)); }; });
-  const tpa = $('#adm-tkperm-apply'); if(tpa) tpa.onclick = async () => {
-    const ids = Array.from(document.querySelectorAll('[data-tkp]:checked')).map(x => x.dataset.tkp);
-    if(!ids.length){ toast('メンバーを選んでください'); return; }
-    try{
-      for(const id of ids){ await fsUpdate('members/' + id, { ticketAccess: tkPermVal }); const mm = members.find(x => x.loginId === id); if(mm) mm.ticketAccess = tkPermVal; }
-      await audit('切符権限を変更', ids.length + '人に「' + tkPermVal + '」を設定');
-      toast('反映しました'); renderAdmin($('#page-root'));
-    }catch(e){ toast('反映に失敗しました'); }
-  };
   const tta = $('#adm-tktag-add'); if(tta) tta.onclick = async () => {
     const v = $('#adm-tktag-new').value.trim(); if(!v) return;
     const tags = Array.from(new Set([].concat(siteConfig.ticketTags || [], [v])));
@@ -3023,11 +3047,45 @@ function openMemberEditor(m){
     '<button class="btn small sub" id="meah-tpl-apply" type="button">この時間で設定する</button></div></div>' +
     '<div id="meah-days"></div></div>' +
     '<div class="field"><label>自己紹介</label><textarea id="me-intro">'+esc(m.intro||'')+'</textarea></div>' +
+    (m.role === 'representative' ? '' :
+    '<hr class="hr"><p class="small" style="margin:0 0 8px"><b>権限設定（このメンバーだけ）</b></p>' +
+    '<div class="field"><label>切符記録</label><select id="me-perm-ticket">' +
+      '<option value=""' + (!m.ticketAccess ? ' selected' : '') + ' id="me-perm-ticket-std">標準</option>' +
+      '<option value="edit"' + (m.ticketAccess === 'edit' ? ' selected' : '') + '>編集できる</option>' +
+      '<option value="view"' + (m.ticketAccess === 'view' ? ' selected' : '') + '>見るだけ</option>' +
+      '<option value="none"' + (m.ticketAccess === 'none' ? ' selected' : '') + '>見られない</option></select></div>' +
+    '<div class="field"><label>運営連絡の作成</label><select id="me-perm-notice">' +
+      '<option value=""' + (!m.permNotice ? ' selected' : '') + ' id="me-perm-notice-std">標準</option>' +
+      '<option value="allow"' + (m.permNotice === 'allow' ? ' selected' : '') + '>許可する</option>' +
+      '<option value="deny"' + (m.permNotice === 'deny' ? ' selected' : '') + '>許可しない</option></select></div>' +
+    '<div class="field"><label>課題の書き込み</label><select id="me-perm-board">' +
+      '<option value=""' + (!m.permBoard ? ' selected' : '') + ' id="me-perm-board-std">標準</option>' +
+      '<option value="allow"' + (m.permBoard === 'allow' ? ' selected' : '') + '>許可する</option>' +
+      '<option value="deny"' + (m.permBoard === 'deny' ? ' selected' : '') + '>許可しない</option></select></div>' +
+    '<p class="small muted">「標準」は役職のルール通りです（切符記録：総責任者・担当責任者は編集できる、管理人は見られない／運営連絡の作成：責任者だけ／課題の書き込み：その課の担当責任者・総責任者だけ）。下の保存ボタンで、他の項目と一緒に保存されます。</p>') +
     '<p class="err-msg" id="me-err"></p>' +
     '<button class="btn" id="me-save">'+(isNew?'アカウントを発行する':'保存する')+'</button>' +
     (isNew ? '' : '<hr class="hr"><button class="btn sub" id="me-reissue">パスワードを再発行する</button>' +
       (m.loginId !== me.loginId ? '<button class="btn danger" id="me-deactivate" style="margin-top:8px">このメンバーを無効化する</button>' : '')), {kb:true});
   let meIconImage = m.iconImage || '';
+  const updPermStd = ()=>{
+    const t = $('#me-perm-ticket-std'); if(!t) return;
+    const resp = ($('#me-role').value === 'chief' || $('#me-role').value === 'leader');
+    t.textContent = '標準（' + (resp ? '編集できる' : '見られない') + '）';
+    $('#me-perm-notice-std').textContent = '標準（' + (resp ? '作成できる' : '作成できない') + '）';
+    $('#me-perm-board-std').textContent = '標準（' + (resp ? '書ける' : '書けない') + '）';
+  };
+  if($('#me-perm-ticket')){ updPermStd(); $('#me-role').addEventListener('change', updPermStd); }
+  const permLabels = { ticketAccess:'切符記録の権限', permNotice:'運営連絡の作成権限', permBoard:'課題の書き込み権限' };
+  const auditPermChanges = async (dispName, before, after, sels)=>{
+    for(const f of Object.keys(permLabels)){
+      const sel = sels[f]; if(!sel || !(f in after)) continue;
+      const oldV = before ? (before[f] || '') : '';
+      if(oldV !== (after[f] || '')){
+        await audit('権限を変更', dispName + 'の' + permLabels[f] + 'を「' + sel.options[sel.selectedIndex].textContent + '」に設定');
+      }
+    }
+  };
   const iconFile = $('#me-icon-file');
   if(iconFile) iconFile.onchange = ()=>{
     const f = iconFile.files && iconFile.files[0]; if(!f) return;
@@ -3123,6 +3181,8 @@ function openMemberEditor(m){
     const affils = readAffils();
     if(!affils.length && roleVal !== 'representative'){ err.textContent = '所属を1つ以上設定してください（所属を空にできるのは代表のみです）'; return; }
     const data = { name, role: roleVal, iconColor: $('#me-color').value, iconImage: meIconImage, activityHours: (m.activityHours || ''), activitySchedule: readMeah(), intro: $('#me-intro').value, affiliations: affils, dutyNames: readDuties(), updatedAt: Date.now() };
+    const permSels = { ticketAccess: $('#me-perm-ticket'), permNotice: $('#me-perm-notice'), permBoard: $('#me-perm-board') };
+    if(permSels.ticketAccess){ data.ticketAccess = permSels.ticketAccess.value; data.permNotice = permSels.permNotice.value; data.permBoard = permSels.permBoard.value; }
     const btn = $('#me-save'); btn.disabled = true;
     try{
       if(isNew){
@@ -3135,6 +3195,7 @@ function openMemberEditor(m){
         roster.members.push({loginId, name});
         await fsUpdate('meta/roster', { members: roster.members });
         await audit('member-add', 'メンバーを追加: '+name);
+        await auditPermChanges(name, null, data, permSels);
         members.push(newMember);
         openModal('<h3>アカウントを発行しました</h3><p><b>'+esc(name)+'</b> さんのログイン用パスワードです。本人にだけ伝えてください。</p>' +
           '<div class="pass-show">'+esc(password)+'</div>' +
@@ -3148,6 +3209,7 @@ function openMemberEditor(m){
         const idx = roster.members.findIndex(x=>x.loginId===m.loginId);
         if(idx>=0){ roster.members[idx].name = name; await fsUpdate('meta/roster', { members: roster.members }); }
         await audit('member-edit', 'メンバーを編集: '+name);
+        await auditPermChanges(name, m, data, permSels);
         await loadAll(); closeModal(); toast('保存しました'); renderAdmin($('#page-root'));
       }
     }catch(e){ err.textContent = '失敗しました（'+(e.code||e.message||'')+'）'; btn.disabled = false; }
@@ -3189,7 +3251,13 @@ function openMemberEditor(m){
 /* ---------- 運営連絡・意見交換 ---------- */
 const OPINION_STATUSES = ['確認待ち','検討中','実行中','保留','完了'];
 function fmtDate(ts){ if(!ts) return ''; const d = new Date(ts); return (d.getMonth()+1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
-function canPostNotice(){ return ['representative','chief','leader'].includes(me.role); }
+function canPostNotice(){
+  if(!me) return false;
+  if(me.role === 'representative') return true;
+  if(me.permNotice === 'allow') return true;
+  if(me.permNotice === 'deny') return false;
+  return ['chief', 'leader'].includes(me.role);
+}
 
 async function renderComms(root){
   const tabs = ['notices', 'opinions', 'consults', 'reports'];
