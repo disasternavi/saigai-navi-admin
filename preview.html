@@ -100,7 +100,7 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
 .tl2-bar{position:relative;display:block;height:20px;border-radius:999px;overflow:hidden}
 .tl2-seg{position:absolute;top:0;bottom:0}
 .tl2-rest{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.5) 0 5px,rgba(0,0,0,.14) 5px 10px)}
-.tl2-status{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:.68rem;font-weight:700;color:#1c2733;display:flex;align-items:center;gap:4px;text-shadow:0 0 3px rgba(255,255,255,.85),0 0 3px rgba(255,255,255,.85);white-space:nowrap}
+.tl2-status{position:absolute;left:calc(var(--tlsl,0px) + 6px);top:50%;transform:translateY(-50%);font-size:.68rem;font-weight:700;color:#1c2733;display:flex;align-items:center;gap:4px;text-shadow:0 0 3px rgba(255,255,255,.85),0 0 3px rgba(255,255,255,.85);white-space:nowrap}
 .tl2-nowline{position:absolute;top:0;bottom:0;width:2px;background:#ff2d55;box-shadow:0 0 6px 2px rgba(255,45,85,.75),0 0 16px 5px rgba(255,45,85,.4);z-index:4;pointer-events:none}
 .tl2-nowlab{position:absolute;top:0;left:50%;transform:translateX(-50%);background:#ff2d55;color:#fff;font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap;box-shadow:0 0 8px rgba(255,45,85,.8)}
 .sched-tpl{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-bottom:6px;background:var(--accent-soft)}
@@ -450,7 +450,7 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 /* ================= 基本設定 ================= */
 const APP_VERSION = '1.21.1';
 const APP_CHANGELOG = [
-  { v:'1.21.1', date:'2026-12-07', text:'モーダル（上に重なって開く画面）の背景を、タブよりも透明なすりガラス風に変更。後ろのページが透けて見えるので、別のページに移動したと勘違いしにくくなりました／活動状況グラフの「時間外」「未記載」などの状態表示を、現在時刻の赤線の位置から、アイコンのすぐ右（バーの左端）に移動しました' },
+  { v:'1.21.1', date:'2026-12-07', text:'モーダル（上に重なって開く画面）の背景を、タブよりも透明なすりガラス風に変更。後ろのページが透けて見えるので、別のページに移動したと勘違いしにくくなりました／活動状況グラフの「時間外」「未記載」などの状態表示を、現在時刻の赤線の位置からアイコンのすぐ右に移動しました（横にスクロールしてもアイコンの横に留まります）' },
   { v:'1.21.0', date:'2026-12-06', text:'担当課ページのヘッダーカードを刷新：課名を大きくし、「メンバー ○人」の横に全員のアイコンを並べました（タップで名簿モーダル、個人タップで詳細が重なって開きます）。従来の名簿欄とサブタブは無くし、セクションはスケジュール／タスク／マニュアル・テンプレートの3つに。紹介文の「もっと見る」は文章が切れる位置の横に置き、課題も同じカード内に合体。編集ボタンや各セクションへのスクロールボタンもカード内にまとめました（セクションの並び替えは3つで継続）／説明文は「？」ボタンに統一し、タップで説明が開くようにしました／モーダルを開いている間は後ろのページがスクロールしないようにしました（重ねて開いても正しく動き、閉じると元の位置に戻ります）' },
   { v:'1.20.0', date:'2026-12-06', text:'マニュアルとテンプレートをFAQと同じ仕組みに統一：検索窓とカテゴリの絞り込み、カテゴリ→項目の二段開閉で探しやすくしました。マニュアルの編集は「カテゴリー／本文」だけに簡素化し、題名・編集者・編集日時・分類の選択は無くしました（本文の最初の行が見出しになります）。テンプレートの編集は「カテゴリー／用途区分／本文」だけにし、用途区分は色丸（🟣緊急／🔴やや速報／🟡普段）だけで表示。掲載順は、編集できる人がドラッグで並び替えできるようになりました／担当課ページのセクション（名簿・スケジュール・タスク・マニュアル・テンプレート）の並び順を、この端末だけの設定として「セクションの並び替え」から変更できるようにしました（既定に戻すこともできます）' },
   { v:'1.19.1', date:'2026-12-04', text:'権限の設定場所をメンバー管理の中に移動：メンバー編集の画面で、その人の「切符記録」「運営連絡の作成」「課題の書き込み」の権限をプルダウンでまとめて設定できるようにしました（代表専用設定に独立していた「権限管理」の欄は廃止）。権限の動き方（標準は役職ルール通り、代表は常に全て可能）は今まで通り' },
@@ -1596,6 +1596,8 @@ function renderHome(root){
   bindEmgHome();
   if(!emgPlansLoaded && (siteConfig.emergencyOn || me.role === 'representative')){ loadEmgPlans().then(() => { if(currentPage === 'home') renderHome($('#page-root')); }); }
   const sc = $('#tl-scroll');
+  const syncTlSl = () => { if(sc) sc.style.setProperty('--tlsl', sc.scrollLeft + 'px'); };
+  if(sc) sc.addEventListener('scroll', syncTlSl, { passive:true });
   const applyTlLayout = keepCenter => {
     const zl = $('#tl-zlab'); if(zl) zl.textContent = TL_ZOOMS[tlZoomIdx] + '時間表示';
     const zo0 = $('#tl-zout'); if(zo0) zo0.disabled = tlZoomIdx >= TL_ZOOMS.length - 1;
@@ -1610,6 +1612,7 @@ function renderHome(root){
     inner.style.width = newW + 'px';
     const maxS = Math.max(0, newW - sc.clientWidth);
     sc.scrollLeft = Math.min(Math.max(0, (ct - w0) / spanMs * newW - (keepCenter ? sc.clientWidth / 2 : sc.clientWidth * 0.25)), maxS);
+    syncTlSl();
   };
   applyTlLayout(false);
   const zo = $('#tl-zout'); if(zo) zo.onclick = () => { tlZoomIdx = Math.min(TL_ZOOMS.length - 1, tlZoomIdx + 1); applyTlLayout(true); };
