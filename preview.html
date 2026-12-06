@@ -128,6 +128,24 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
 .tl2-gline{position:absolute;top:0;bottom:0;width:1px;background:rgba(128,128,128,.16)}
 .dept-intro-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word;margin:0 0 8px}
 .dept-intro-text.open{display:block;-webkit-line-clamp:none}
+/* Ver.1.21.0：担当課ページヘッダーカード（全課共通） */
+.dept-card-head{display:flex;gap:12px;align-items:stretch}
+.dept-accent{flex:none;width:5px;border-radius:3px;background:var(--accent)}
+.dept-title{font-size:1.75rem;line-height:1.25;margin:0;font-weight:800}
+.dept-members-row{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+.dept-members-label{font-weight:700;color:var(--muted);white-space:nowrap}
+.dept-avatars{display:flex;align-items:center;padding:2px;cursor:pointer;border-radius:999px}
+.dept-avatars .avatar-sm{width:34px;height:34px;font-size:.85rem;margin-left:-9px;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.18);box-sizing:border-box}
+.dept-avatars .avatar-sm:first-child{margin-left:0}
+body.dark .dept-avatars .avatar-sm{border-color:#1f1f26}
+body.emg .dept-avatars .avatar-sm{border-color:#1e1e27}
+.dept-avatars-ellipsis{color:var(--muted);font-weight:800;margin-left:5px;letter-spacing:.05em}
+.intro-more-btn{display:inline;color:var(--accent);font-weight:700;padding:0 2px;font-size:inherit;vertical-align:baseline;white-space:nowrap}
+.dept-card-btns{display:flex;flex-wrap:wrap;gap:8px}
+.dept-card-btns .pill-btn{width:auto;display:inline-block;padding:9px 18px;font-size:.92rem;font-weight:700;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink);cursor:pointer}
+body.dark .dept-card-btns .pill-btn{background:#26262f;color:#f2f2f5}
+body.emg .dept-card-btns .pill-btn{background:#26262f;color:#f2f2f5}
+.dept-card-btns .pill-btn.on{border-color:var(--accent);color:var(--accent)}
 .list-row{display:flex;align-items:center;gap:12px;padding:14px 8px;border-bottom:1px solid var(--line);width:100%;text-align:left}
 .list-row .grow{flex:1;min-width:0}
 .avatar-sm{width:38px;height:38px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
@@ -430,8 +448,9 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.20.0';
+const APP_VERSION = '1.21.0';
 const APP_CHANGELOG = [
+  { v:'1.21.0', date:'2026-12-06', text:'担当課ページのヘッダーカードを刷新：課名を大きくし、「メンバー ○人」の横に全員のアイコンを並べました（タップで名簿モーダル、個人タップで詳細が重なって開きます）。従来の名簿欄とサブタブは無くし、セクションはスケジュール／タスク／マニュアル・テンプレートの3つに。紹介文の「もっと見る」は文章が切れる位置の横に置き、課題も同じカード内に合体。編集ボタンや各セクションへのスクロールボタンもカード内にまとめました（セクションの並び替えは3つで継続）／説明文は「？」ボタンに統一し、タップで説明が開くようにしました／モーダルを開いている間は後ろのページがスクロールしないようにしました（重ねて開いても正しく動き、閉じると元の位置に戻ります）' },
   { v:'1.20.0', date:'2026-12-06', text:'マニュアルとテンプレートをFAQと同じ仕組みに統一：検索窓とカテゴリの絞り込み、カテゴリ→項目の二段開閉で探しやすくしました。マニュアルの編集は「カテゴリー／本文」だけに簡素化し、題名・編集者・編集日時・分類の選択は無くしました（本文の最初の行が見出しになります）。テンプレートの編集は「カテゴリー／用途区分／本文」だけにし、用途区分は色丸（🟣緊急／🔴やや速報／🟡普段）だけで表示。掲載順は、編集できる人がドラッグで並び替えできるようになりました／担当課ページのセクション（名簿・スケジュール・タスク・マニュアル・テンプレート）の並び順を、この端末だけの設定として「セクションの並び替え」から変更できるようにしました（既定に戻すこともできます）' },
   { v:'1.19.1', date:'2026-12-04', text:'権限の設定場所をメンバー管理の中に移動：メンバー編集の画面で、その人の「切符記録」「運営連絡の作成」「課題の書き込み」の権限をプルダウンでまとめて設定できるようにしました（代表専用設定に独立していた「権限管理」の欄は廃止）。権限の動き方（標準は役職ルール通り、代表は常に全て可能）は今まで通り' },
   { v:'1.19.0', date:'2026-12-04', text:'よくある質問（FAQ）を探しやすく改善：検索窓と項目（カテゴリ）の絞り込みを追加し、項目ごとに開閉できるグループ表示に（その中の質問も1つずつ開閉。検索するとヒットした項目が自動で開きます）／マイ情報の活動時間も、名簿詳細と同じ「まとめ表示」（平日・土日・毎日など）に変更／代表専用設定に「権限管理」を新設：切符記録・お知らせ作成・担当課ページの「課題」書き込みの権限を、メンバーごとにプルダウンでまとめて設定できるようにしました（切符記録の権限設定はこの画面に一本化）。標準では今まで通りの役職ルールで動き、代表は常に全て可能' },
@@ -570,14 +589,59 @@ function fmtDT(ts){ if(!ts) return ''; const d=new Date(ts); return d.getFullYea
 function deptColor(name){ const d=DEPTS.find(x=>x.name===normDept(name)); return d?d.color:'#797979'; }
 function genPassword(){ const chars='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'; let p=''; for(let i=0;i<20;i++){ p+=chars[Math.floor(Math.random()*chars.length)]; if(i%6===5 && i<19) p+='-'; } return p; }
 
-/* モーダル */
-function openModal(html, opts){
-  const root=$('#modal-root');
-  root.innerHTML='<div class="modal-bg'+(opts && opts.kb ? ' kb' : '')+'"><div class="modal modal-wrap"><button class="x pressable" id="modal-x">✕</button>'+html+'</div></div>';
-  root.querySelector('.modal-bg').addEventListener('click', e=>{ if(e.target.classList.contains('modal-bg')) closeModal(); });
-  $('#modal-x').onclick=closeModal;
+/* モーダル（Ver.1.21.0：重ね表示対応＋背面スクロールロック）
+   openModal は通常は置き換え、opts.stack のときだけ上に重ねる。
+   closeModal は一番上の1枚だけを閉じ、全て閉じたら背面ロックを解除して元の位置に戻す。 */
+let modalSavedScrollY = null;
+function lockBodyScroll(){
+  if(modalSavedScrollY !== null) return;
+  modalSavedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+  const b = document.body;
+  b.style.position = 'fixed';
+  b.style.top = (-modalSavedScrollY) + 'px';
+  b.style.left = '0';
+  b.style.right = '0';
+  b.style.width = '100%';
+  b.style.overflow = 'hidden';
+  b.classList.add('modal-lock');
 }
-function closeModal(){ $('#modal-root').innerHTML=''; }
+function unlockBodyScroll(){
+  if(modalSavedScrollY === null) return;
+  const y = modalSavedScrollY;
+  modalSavedScrollY = null;
+  const b = document.body;
+  b.style.position = '';
+  b.style.top = '';
+  b.style.left = '';
+  b.style.right = '';
+  b.style.width = '';
+  b.style.overflow = '';
+  b.classList.remove('modal-lock');
+  try{ window.scrollTo(0, y); }catch(e){}
+}
+function openModal(html, opts){
+  const root = $('#modal-root');
+  if(!(opts && opts.stack)) root.innerHTML = '';
+  const bg = document.createElement('div');
+  bg.className = 'modal-bg' + (opts && opts.kb ? ' kb' : '');
+  bg.style.zIndex = String(80 + root.children.length * 10);
+  bg.innerHTML = '<div class="modal modal-wrap"><button class="x pressable" id="modal-x">✕</button>' + html + '</div>';
+  bg.querySelector('.x').onclick = closeModal;
+  bg.addEventListener('click', e => { if(e.target === bg) closeModal(); });
+  root.appendChild(bg);
+  if(root.children.length === 1) lockBodyScroll();
+  helpify(bg);
+  return bg;
+}
+function closeModal(){
+  const root = $('#modal-root');
+  if(root.lastElementChild) root.removeChild(root.lastElementChild);
+  if(!root.children.length) unlockBodyScroll();
+}
+function closeAllModals(){
+  $('#modal-root').innerHTML = '';
+  unlockBodyScroll();
+}
 const helpTexts = [];
 function helpify(container){
   if(!container || !container.querySelectorAll) return;
@@ -595,7 +659,7 @@ function helpify(container){
     else n.replaceWith(btn);
   });
 }
-function showHelp(title, text){ openModal('<h3>'+esc(title)+'</h3><p style="white-space:pre-wrap">'+esc(text)+'</p><button class="btn" onclick="void(0)" id="help-ok">閉じる</button>'); $('#help-ok').onclick=closeModal; }
+function showHelp(title, text){ openModal('<h3>'+esc(title)+'</h3><p style="white-space:pre-wrap">'+esc(text)+'</p><button class="btn" onclick="void(0)" id="help-ok">閉じる</button>', { stack:true }); $('#help-ok').onclick=closeModal; }
 function askConfirm(msg){
   return new Promise(res=>{
     openModal('<h3>確認</h3><p>'+esc(msg)+'</p><div style="display:flex;gap:8px"><button class="btn ghost" id="cf-no">キャンセル</button><button class="btn danger" id="cf-yes">実行する</button></div>');
@@ -997,7 +1061,7 @@ function openQuickActions(){
   items.push({ id:'tpl', icon:'📋', label:'テンプレートをコピー' });
   if(ticketAccess() === 'edit') items.push({ id:'ticket', icon:'🎫', label:'切符記録を作成' });
   items.push({ id:'rest', icon:'🌙', label:'活動の休止・予約設定' });
-  openModal('<h3>クイックアクション</h3><p class="small muted" style="margin:0 0 6px">ページを移動せず、その場で作成・設定できます。</p>' +
+  openModal('<h3>クイックアクション</h3><p class="blk-note">ページを移動せず、その場で作成・設定できます。</p>' +
     items.map(i => '<button class="list-row pressable" data-qa="' + i.id + '"><span class="qa-ic">' + i.icon + '</span><span class="grow"><b>' + i.label + '</b></span></button>').join(''));
   document.querySelectorAll('[data-qa]').forEach(b => { b.onclick = () => {
     const k = b.dataset.qa;
@@ -1020,7 +1084,7 @@ function quickTaskStart(){
 }
 function openQuickTemplates(){
   const list = [...templates].sort((a, b) => tplCat(a).localeCompare(tplCat(b)) || tplSortKey(a) - tplSortKey(b) || (b.updatedAt || 0) - (a.updatedAt || 0));
-  openModal('<h3>テンプレートをコピー</h3><p class="small muted" style="margin:0 0 6px">選ぶとそのままコピーされます。</p>' +
+  openModal('<h3>テンプレートをコピー</h3><p class="blk-note">選ぶとそのままコピーされます。</p>' +
     (list.length ? list.map(t => '<button class="list-row pressable" data-qa-tpl="' + esc(t._id) + '"><span>' + tplUseDot(tplUse(t)) + '</span><span class="grow"><b>' + esc(bodyHeadline(t.body)) + '</b><br><span class="small muted">' + esc(tplCat(t)) + '／' + esc(t.dept) + '</span></span><span class="chip">コピー</span></button>').join('') : '<p class="muted">テンプレートはまだありません。</p>'));
   document.querySelectorAll('[data-qa-tpl]').forEach(b => { b.onclick = async () => { const t = templates.find(x => x._id === b.dataset.qaTpl); if(!t) return; await copyText(t.body || ''); closeModal(); }; });
 }
@@ -1283,7 +1347,7 @@ function navItems(){
 function renderNav(){
   $('#main-nav').innerHTML = navItems().map(i =>
     '<button data-page="' + i.id + '"' + (i.dept ? ' data-dept="' + esc(i.dept) + '"' : '') + (i.keep ? ' data-deptkeep="1"' : '') + ' class="' + ((currentPage === i.id && (!i.dept || i.keep || (currentDept && currentDept.dept === i.dept))) ? 'on' : '') + '">' + esc(i.label) + (i.id === 'comms' && mentionUnreadTotal() ? '<span class="nav-badge">' + mentionUnreadTotal() + '</span>' : '') + (i.id === 'dept' && deptHasNewTask(me && me.role === 'representative' ? null : i.dept) ? '<span class="nt-dot"></span>' : '') + '</button>').join('');
-  document.querySelectorAll('#main-nav button').forEach(b => { b.onclick = () => { if(b.dataset.dept){ if(!(b.dataset.deptkeep && currentPage === 'dept' && currentDept && canOpenDept(currentDept.dept))){ currentDept = { dept: b.dataset.dept, team: '' }; deptTab = 'members'; } goPage('dept'); } else goPage(b.dataset.page); }; });
+  document.querySelectorAll('#main-nav button').forEach(b => { b.onclick = () => { if(b.dataset.dept){ if(!(b.dataset.deptkeep && currentPage === 'dept' && currentDept && canOpenDept(currentDept.dept))){ currentDept = { dept: b.dataset.dept, team: '' }; deptTab = 'schedule'; } goPage('dept'); } else goPage(b.dataset.page); }; });
   const bn = $('#bottom-nav');
   if(bn){
     const items = [
@@ -1624,7 +1688,7 @@ function openDeptDetail(deptName){
     (inDept.length ? inDept.map(m => '<button class="list-row pressable" data-od-login="' + esc(m.loginId) + '">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '</span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">所属者はまだいません。</p>') +
     (canOpenDept(deptName) ? '<button class="btn" id="od-gopage" style="margin-top:12px">この課のページを開く</button>' : '<p class="muted" style="margin-top:10px">この課のページは所属メンバーだけが見られます。</p>'));
   document.querySelectorAll('[data-od-login]').forEach(b => { b.onclick = () => showMemberDetail(b.dataset.odLogin); });
-  const gp = $('#od-gopage'); if(gp) gp.onclick = () => { closeModal(); currentDept = { dept: deptName, team: '' }; deptTab = 'members'; goPage('dept'); };
+  const gp = $('#od-gopage'); if(gp) gp.onclick = () => { closeModal(); currentDept = { dept: deptName, team: '' }; deptTab = 'schedule'; goPage('dept'); };
 }
 function openOrgFrame(kind){
   if(kind === 'rep'){
@@ -1637,7 +1701,7 @@ function openOrgFrame(kind){
     (chiefs.length ? chiefs.map(m => '<button class="list-row pressable" data-od-login="' + esc(m.loginId) + '">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b></span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">総責任者はまだいません。</p>'));
   document.querySelectorAll('[data-od-login]').forEach(b => { b.onclick = () => showMemberDetail(b.dataset.odLogin); });
 }
-function showMemberDetail(loginId){
+function showMemberDetail(loginId, opts){
   const m = members.find(x=>x.loginId===loginId);
   if(!m) return;
   const st = m.status || 'active';
@@ -1658,19 +1722,19 @@ function showMemberDetail(loginId){
     (m.prefecture ? '<div class="kv"><span class="k">出身地</span><span class="v">' + esc(m.prefecture) + '</span></div>' : '');
   if(m.loginId !== me.loginId && m.role !== 'representative') html += '<button class="btn" id="md-consult" style="margin-top:14px">この人に相談・問い合わせする</button>';
   if(me.role === 'representative') html += '<button class="btn sub" id="md-edit" style="margin-top:14px">代表として編集する</button>';
-  openModal(html);
+  openModal(html, (opts && opts.stack) ? { stack:true } : undefined);
   const cb2 = $('#md-consult'); if(cb2) cb2.onclick = () => openConsultForm(m.loginId);
-  const eb = $('#md-edit'); if(eb) eb.onclick = ()=>{ closeModal(); goPage('admin'); setTimeout(()=> openMemberEditor(m), 50); };
+  const eb = $('#md-edit'); if(eb) eb.onclick = ()=>{ closeAllModals(); goPage('admin'); setTimeout(()=> openMemberEditor(m), 50); };
 }
 
 /* ---------- 課・担当ページ ---------- */
+/* Ver.1.21.0：名簿はヘッダーカードのアバター列→モーダル表示になったため、セクションからは外した */
 const DEPT_TABS = [
-  {id:'members', label:'名簿'},
   {id:'schedule', label:'スケジュール'},
   {id:'tasks', label:'タスク'},
   {id:'manualtpl', label:'マニュアル・テンプレート'}
 ];
-let deptTab = 'members';
+let deptTab = 'schedule';
 let mtTab = 'manual';
 let deptInfo = {};
 let deptSchedules = [], deptTasks = [], deptHandovers = [], deptBoards = [];
@@ -1759,12 +1823,21 @@ function orderedDeptTabs(dept){
     return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
   });
 }
-function drawDeptSubtabs(dept){
-  const box = $('#dept-subtabs'); if(!box) return;
+/* Ver.1.21.0：従来の追従サブタブバーは廃止し、ヘッダーカード内のピル群が自動スクロールの役割を持つ。
+   ピルはセクション順（端末内保存）に連動して並ぶ。 */
+function drawDeptJumpPills(dept){
+  const box = $('#dept-jump-pills'); if(!box) return;
   const tabs = orderedDeptTabs(dept);
-  if(!tabs.some(t => t.id === deptTab)) deptTab = 'members';
-  box.innerHTML = tabs.map(t => '<button data-dtab="' + t.id + '" class="' + (deptTab === t.id ? 'on' : '') + '">' + t.label + '</button>').join('');
-  box.querySelectorAll('[data-dtab]').forEach(b => { b.onclick = () => { deptTab = b.dataset.dtab; box.querySelectorAll('[data-dtab]').forEach(x => x.classList.toggle('on', x === b)); const el = document.querySelector('#dsec-' + deptTab); if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+  if(!tabs.some(t => t.id === deptTab)) deptTab = tabs.length ? tabs[0].id : 'schedule';
+  box.innerHTML = tabs.map(t => '<button class="pill-btn" data-dtab="' + t.id + '" data-djump="' + t.id + '">' + t.label + '</button>').join('');
+  box.querySelectorAll('[data-djump]').forEach(b => { b.onclick = () => { deptTab = b.dataset.djump; const el = document.querySelector('#dsec-' + deptTab); if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+}
+/* ヘッダーカードのアバター列タップで開く名簿モーダル。個人タップでメンバー詳細が上に重なる。 */
+function openDeptRoster(dept){
+  const inDept = members.filter(m => (m.affiliations || []).some(a => a.dept === dept));
+  openModal('<h3>' + esc(deptLabel(dept)) + 'の名簿（' + inDept.length + '人）</h3>' +
+    (inDept.length ? inDept.map(m => '<button class="list-row pressable" data-dr-login="' + esc(m.loginId) + '">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '</span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">メンバーがいません。</p>'));
+  document.querySelectorAll('[data-dr-login]').forEach(b => { b.onclick = () => showMemberDetail(b.dataset.drLogin, { stack:true }); });
 }
 function moveDeptSec(dept, id, dir){
   const ids = orderedDeptTabs(dept).map(t => t.id);
@@ -1772,7 +1845,7 @@ function moveDeptSec(dept, id, dir){
   if(i < 0 || j < 0 || j >= ids.length) return;
   const tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp;
   const s = localSettings(); s.deptSecOrder = ids; saveJSON('sn_local', s);
-  drawDeptBody(dept); drawDeptSubtabs(dept);
+  drawDeptBody(dept);
 }
 
 async function renderDeptPage(root){
@@ -1784,30 +1857,43 @@ async function renderDeptPage(root){
     const mine = (me.affiliations || [])[0];
     root.innerHTML = '<section class="blk"><h2>' + esc(deptLabel(dept)) + '</h2><p class="muted">この課のページは所属メンバーだけが見られます。</p>' +
       (mine ? '<button class="btn" id="dept-goto-mine">' + esc(deptLabel(mine.dept)) + 'のページへ</button>' : '') + '</section>';
-    const gm = $('#dept-goto-mine'); if(gm) gm.onclick = () => { currentDept = { dept: mine.dept, team: '' }; deptTab = 'members'; renderDeptPage(root); };
+    const gm = $('#dept-goto-mine'); if(gm) gm.onclick = () => { currentDept = { dept: mine.dept, team: '' }; deptTab = 'schedule'; renderDeptPage(root); };
     return;
   }
   const tabs = orderedDeptTabs(dept);
-  if(!tabs.some(t => t.id === deptTab)) deptTab = 'members';
+  if(!tabs.some(t => t.id === deptTab)) deptTab = tabs.length ? tabs[0].id : 'schedule';
   const inDept = members.filter(m => (m.affiliations || []).some(a => a.dept === dept));
+  const AVA_CAP = 10;
+  const avaRow = inDept.slice(0, AVA_CAP).map(m => avaHtml(m)).join('') + (inDept.length > AVA_CAP ? '<span class="dept-avatars-ellipsis">…</span>' : '');
   root.innerHTML =
     '<div class="dept-chips">' + DEPTS.filter(dd => canOpenDept(dd.name)).map(dd => '<button data-dchip="' + esc(dd.name) + '" class="' + (dd.name === dept ? 'on' : '') + '" style="' + (dd.name === dept ? 'background:' + dd.color + ';border-color:' + dd.color : '') + '">' + esc(deptLabel(dd.name)) + '</button>').join('') + '</div>' +
-    '<section class="blk"><h2><span class="dot" style="background:' + deptColor(dept) + '"></span>' + esc(deptLabel(dept)) + '</h2>' +
-    '<p class="small muted" style="margin:0 0 8px">メンバー ' + inDept.length + '人' + (isDeptMember(dept) ? '／あなたの所属です' : '') + '</p>' +
-    '<div id="dept-card-intro"></div>' +
+    '<section class="blk dept-card">' +
+    '<div class="dept-card-head"><span class="dept-accent"></span><div class="grow">' +
+    '<h2 class="dept-title">' + esc(deptLabel(dept)) + '</h2>' +
+    '<div class="dept-members-row"><span class="dept-members-label">メンバー ' + inDept.length + '人</span>' +
+    '<button class="dept-avatars pressable" id="dept-avatars" aria-label="名簿を開く">' + avaRow + '</button></div>' +
+    '</div></div>' +
+    '<div id="dept-card-intro" style="margin-top:10px"></div>' +
     '<div id="dept-card-board"></div>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
-    (me.role === 'representative' ? '<button class="btn small ghost" id="dept-tabset">表示するタブの設定</button>' : '') +
-    '<button class="btn small ghost" id="dept-reorder">セクションの並び替え</button></div>' +
+    '<hr class="hr">' +
+    '<div class="dept-card-btns">' +
+    '<button class="pill-btn" id="dept-reorder">セクションの並び替え</button>' +
+    (canEditDept(dept) ? '<button class="pill-btn" id="dc-intro-edit">紹介文を編集</button>' : '') +
+    '<button class="pill-btn" id="dept-board-edit"' + (canWriteBoard(dept) ? '' : ' style="display:none"') + '>課題を編集</button>' +
+    (me.role === 'representative' ? '<button class="pill-btn" id="dept-tabset">表示するタブの設定</button>' : '') +
+    '<span id="dept-jump-pills" style="display:contents"></span>' +
+    '</div>' +
     '</section>' +
-    '<div class="subtabs dept-subtabs" id="dept-subtabs"></div>' +
     '<div id="dept-body"><p class="muted">読み込み中…</p></div>' +
     '<button class="btn ghost" id="dept-back">マイページに戻る</button>';
-  document.querySelectorAll('[data-dchip]').forEach(b => { b.onclick = () => { currentDept = { dept: b.dataset.dchip, team: '' }; deptTab = 'members'; renderDeptPage(root); }; });
+  document.querySelectorAll('[data-dchip]').forEach(b => { b.onclick = () => { currentDept = { dept: b.dataset.dchip, team: '' }; deptTab = 'schedule'; renderDeptPage(root); }; });
   { const crow = document.querySelector('.dept-chips'); const con = crow ? crow.querySelector('button.on') : null; if(crow && con) crow.scrollLeft = Math.max(0, con.offsetLeft - 8); }
-  drawDeptSubtabs(dept);
+  drawDeptJumpPills(dept);
   $('#dept-back').onclick = () => goPage('mypage');
+  const av = $('#dept-avatars'); if(av) av.onclick = () => openDeptRoster(dept);
   const ts = $('#dept-tabset'); if(ts) ts.onclick = () => openDeptTabSettings(dept);
+  const be = $('#dept-board-edit'); if(be) be.onclick = () => openBoardForm(dept);
+  const ie = $('#dc-intro-edit'); if(ie) ie.onclick = () => openDeptIntroEditor(dept);
   const ro = $('#dept-reorder'); if(ro) ro.onclick = () => { deptSecReorder = true; drawDeptBody(dept); const el = document.querySelector('#dept-body'); if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   await loadDeptData();
   if(seq !== deptRenderSeq) return;
@@ -1823,35 +1909,56 @@ function capList(key, list, cap){ return deptExpand[key] ? list : list.slice(0, 
 function bindMore(body, tab, dept){
   body.querySelectorAll('[data-more]').forEach(b => { b.onclick = () => { const k = b.dataset.more; deptExpand[k] = !deptExpand[k]; drawDeptSection(document.querySelector('#dbody-' + tab) ? tab : 'manualtpl', dept); }; });
 }
-function drawDeptBody(dept){
-  const ci = $('#dept-card-intro');
-  if(ci){
-    const cint = (deptInfo[dept] && deptInfo[dept].intro) || '';
-    if(cint){
-      // 2行に収まるかを概算（全角18文字/行＋改行数）し、超える場合だけ2行に折りたたんで「もっと見る」を出す
-      const estLines = cint.split('\n').reduce((n, ln) => n + Math.max(1, Math.ceil(ln.length / 18)), 0);
-      const longIntro = estLines > 2;
-      ci.innerHTML = (longIntro ? '<p class="dept-intro-text" id="dc-intro-text">' + esc(cint) + '</p>' : '<p id="dc-intro-text" style="white-space:pre-wrap;margin:0 0 8px">' + esc(cint) + '</p>') +
-        (longIntro ? '<button class="btn small ghost" id="dc-intro-more" style="margin:0 6px 8px 0">もっと見る</button>' : '') +
-        (canEditDept(dept) ? '<button class="btn small ghost" id="dc-intro-edit">紹介文を編集</button>' : '');
-      const imb = $('#dc-intro-more'); if(imb) imb.onclick = () => { const p = $('#dc-intro-text'); const open = p.classList.toggle('open'); imb.textContent = open ? '閉じる' : 'もっと見る'; };
-    }
-    else ci.innerHTML = canEditDept(dept) ? '<button class="btn small ghost" id="dc-intro-edit">紹介文を追加</button>' : '';
-    const ceb = $('#dc-intro-edit'); if(ceb) ceb.onclick = () => openDeptIntroEditor(dept);
+/* 紹介文：2行に収まるかを概算（全角18文字/行）し、長い場合は本文を2行分に切り詰めて、
+   切れた位置の同じ行の直後に「もっと見る」をインラインで置く（Ver.1.21.0） */
+let deptIntroOpen = {};
+function truncateIntroTo2Lines(text){
+  const LIMITS = [18, 11]; // 2行目は「… もっと見る」の分を空ける
+  let line = 0, w = 0, out = '';
+  for(const ch of text){
+    if(ch === '\n'){ line++; w = 0; if(line > 1) break; out += ch; continue; }
+    const cw = ch.charCodeAt(0) > 255 ? 1 : 0.5;
+    if(w + cw > LIMITS[line]){ line++; w = 0; if(line > 1) break; }
+    out += ch; w += cw;
   }
+  return out.replace(/[\s　]+$/, '');
+}
+function drawDeptIntro(dept){
+  const ci = $('#dept-card-intro'); if(!ci) return;
+  const cint = (deptInfo[dept] && deptInfo[dept].intro) || '';
+  const ie = $('#dc-intro-edit'); if(ie) ie.textContent = cint ? '紹介文を編集' : '紹介文を追加';
+  if(!cint){ ci.innerHTML = ''; return; }
+  const estLines = cint.split('\n').reduce((n, ln) => n + Math.max(1, Math.ceil(ln.length / 18)), 0);
+  const longIntro = estLines > 2;
+  if(!longIntro){
+    ci.innerHTML = '<p class="dept-intro-text" id="dc-intro-text" style="margin:0">' + esc(cint) + '</p>';
+    return;
+  }
+  if(deptIntroOpen[dept]){
+    ci.innerHTML = '<p class="dept-intro-text open" id="dc-intro-text" style="margin:0">' + esc(cint) + ' <button class="intro-more-btn pressable" id="dc-intro-more">閉じる</button></p>';
+  }else{
+    ci.innerHTML = '<p class="dept-intro-text" id="dc-intro-text" style="margin:0">' + esc(truncateIntroTo2Lines(cint)) + '… <button class="intro-more-btn pressable" id="dc-intro-more">もっと見る</button></p>';
+  }
+  const imb = $('#dc-intro-more'); if(imb) imb.onclick = () => { deptIntroOpen[dept] = !deptIntroOpen[dept]; drawDeptIntro(dept); };
+}
+function drawDeptBody(dept){
+  drawDeptIntro(dept);
+  const be2 = $('#dept-board-edit'); if(be2) be2.style.display = canWriteBoard(dept) ? '' : 'none';
   const body = $('#dept-body'); if(!body) return;
   const tabs = orderedDeptTabs(dept);
   const secs = tabs.map(t => ({ id: t.id, label: t.label }));
-  body.innerHTML = (deptSecReorder ? '<div class="sec-reorder-bar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><b>セクションの並び替え中</b><span class="small muted grow">各セクションの ↑ ↓ で順番を変えられます。この端末だけの設定です（他の人には影響しません）。</span><button class="btn small" id="dsec-done">完了</button><button class="btn small ghost" id="dsec-reset">既定に戻す</button></div>' : '') +
+  body.innerHTML = (deptSecReorder ? '<div class="sec-reorder-bar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><b>セクションの並び替え中</b><p class="blk-note">各セクションの ↑ ↓ で順番を変えられます。この端末だけの設定です（他の人には影響しません）。</p><span class="grow"></span><button class="btn small" id="dsec-done">完了</button><button class="btn small ghost" id="dsec-reset">既定に戻す</button></div>' : '') +
     secs.map(t => '<div class="dept-sec" id="dsec-' + t.id + '"><div class="dept-sec-head"><h3 class="dept-sec-title">' + esc(t.label) + '</h3>' + (deptSecReorder ? '<span class="sec-move"><button class="btn small ghost" data-sec-up="' + t.id + '" aria-label="上へ">↑</button><button class="btn small ghost" data-sec-down="' + t.id + '" aria-label="下へ">↓</button></span>' : '') + '<span class="dept-sec-act" id="dact-' + t.id + '"></span></div><div id="dbody-' + t.id + '"></div></div>').join('');
   secs.forEach(t => drawDeptSection(t.id, dept));
   drawDeptCardBoard(dept);
   if(deptSecReorder){
     const done = $('#dsec-done'); if(done) done.onclick = () => { deptSecReorder = false; drawDeptBody(dept); };
-    const rst = $('#dsec-reset'); if(rst) rst.onclick = () => { const s = localSettings(); delete s.deptSecOrder; saveJSON('sn_local', s); deptSecReorder = false; drawDeptBody(dept); drawDeptSubtabs(dept); toast('既定の順番に戻しました'); };
+    const rst = $('#dsec-reset'); if(rst) rst.onclick = () => { const s = localSettings(); delete s.deptSecOrder; saveJSON('sn_local', s); deptSecReorder = false; drawDeptBody(dept); toast('既定の順番に戻しました'); };
     body.querySelectorAll('[data-sec-up]').forEach(b => { b.onclick = () => moveDeptSec(dept, b.dataset.secUp, -1); });
     body.querySelectorAll('[data-sec-down]').forEach(b => { b.onclick = () => moveDeptSec(dept, b.dataset.secDown, 1); });
   }
+  drawDeptJumpPills(dept);
+  helpify(body);
 }
 function canWriteBoard(dept){
   if(!me) return false;
@@ -1863,22 +1970,15 @@ function canWriteBoard(dept){
 function drawDeptCardBoard(dept){
   const el = $('#dept-card-board'); if(!el) return;
   const list = deptBoards.filter(x => x.dept === dept).sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
-  el.innerHTML = '<hr class="hr"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><h3 style="font-size:.95rem;margin:0">課題</h3><span class="grow"></span>' +
-    (canWriteBoard(dept) ? '<button class="btn small sub" id="db-new">＋ 追加</button>' : '') + '</div>' +
+  el.innerHTML = '<hr class="hr"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><h3 style="font-size:1.05rem;margin:0">課題</h3></div>' +
     (list.length ? capList('board', list, 3).map(x => '<button class="list-row pressable" data-db="' + esc(x._id) + '"><span class="grow"><b>' + esc(x.title) + '</b><br><span class="small muted">' + esc(x.authorName || '') + '／' + esc(fmtDate(x.createdAt)) + '／コメント ' + ((x.comments || []).length) + '件</span></span></button>').join('') : '<p class="muted">課題はまだありません。</p>') +
     (list.length > 3 ? '<button class="btn small ghost" data-board-more style="margin-top:6px">' + (deptExpand.board ? '閉じる' : 'もっと見る（あと' + (list.length - 3) + '件）') + '</button>' : '');
-  const nb = $('#db-new'); if(nb) nb.onclick = () => openBoardForm(dept);
   el.querySelectorAll('[data-db]').forEach(b => { b.onclick = () => openBoardDetail(b.dataset.db, dept); });
   const mb = el.querySelector('[data-board-more]'); if(mb) mb.onclick = () => { deptExpand.board = !deptExpand.board; drawDeptCardBoard(dept); };
 }
 function drawDeptSection(tab, dept){
   const body = $('#dbody-' + tab); if(!body) return;
-  const inDept = members.filter(m => (m.affiliations || []).some(a => a.dept === dept));
-  if(tab === 'members'){
-    body.innerHTML = (inDept.length ? capList('members', inDept, 5).map(m => '<button class="list-row pressable" data-dm="' + esc(m.loginId) + '">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '</span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">メンバーがいません。</p>') + moreBtn('members', inDept.length, 5);
-    document.querySelectorAll('[data-dm]').forEach(b => { b.onclick = () => showMemberDetail(b.dataset.dm); });
-  }
-  else if(tab === 'schedule'){
+  if(tab === 'schedule'){
     const list = deptSchedules.filter(s => s.dept === dept).sort((a, b) => (a.startAt || 0) - (b.startAt || 0));
     const actS = $('#dact-schedule'); if(actS) actS.innerHTML = canEditDept(dept) ? '<button class="btn small sub" id="ds-new">＋ 追加</button>' : '';
     const sview = viewMode('schedView');
@@ -1907,7 +2007,7 @@ function drawDeptSection(tab, dept){
       '<div class="seg"><button id="dt-v-list" class="' + (tview === 'list' ? 'on' : '') + '">リスト</button><button id="dt-v-cal" class="' + (tview === 'cal' ? 'on' : '') + '">カレンダー</button></div></div>';
     if(tview === 'cal'){
       body.innerHTML = headHtml + calendarHtml('tasks', list, t => t.dueAt) + '<div class="cal-day-list"></div>' +
-        '<p class="small muted" style="margin-top:8px">期限のないタスクはカレンダーには表示されません。</p>';
+        '<p class="blk-note">期限のないタスクはカレンダーには表示されません。</p>';
       fillCalDayList(body, 'tasks', list, t => t.dueAt, t => taskRowHtml(t), 'この日のタスクはありません。');
     }else{
       body.innerHTML = headHtml +
@@ -1931,6 +2031,7 @@ function drawDeptSection(tab, dept){
     $('#mt-template').onclick = () => { mtTab = 'template'; drawDeptSection('manualtpl', dept); };
   }
   bindMore(body, tab, dept);
+  helpify(body);
 }
 
 /* ---------- マニュアル・テンプレート（第5段階） ---------- */
@@ -1991,7 +2092,7 @@ function drawTemplateSection(body, dept){
   body.innerHTML =
     '<p class="blk-note">テンプレートは、コピーしても改行や配置が一切変わりません。色丸は用途の目安です（🟣緊急／🔴やや速報／🟡普段）。並びはFAQと同じくカテゴリごとです。</p>' +
     (tpUi.sortMode ?
-      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><b>掲載順の並び替え中</b><span class="small muted grow">☰ をドラッグすると順番を変えられます（同じカテゴリの中だけ移動できます）。離した時点で保存されます。</span><button class="btn small" id="tp-sort-done">完了</button></div>' :
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><b>掲載順の並び替え中</b><p class="blk-note">☰ をドラッグすると順番を変えられます（同じカテゴリの中だけ移動できます）。離した時点で保存されます。</p><span class="grow"></span><button class="btn small" id="tp-sort-done">完了</button></div>' :
       '<div class="search-row"><input type="text" id="tp-q" placeholder="本文・カテゴリで検索" value="' + esc(tpUi.q) + '"></div>' +
       (cats.length > 1 ? '<div class="dept-chips" style="margin-bottom:10px"><button data-tpcatf="" class="' + (!tpUi.catF ? 'on' : '') + '"' + (!tpUi.catF ? ' style="background:var(--accent);border-color:var(--accent)"' : '') + '>すべて</button>' + cats.map(c => '<button data-tpcatf="' + esc(c) + '" class="' + (tpUi.catF === c ? 'on' : '') + '"' + (tpUi.catF === c ? ' style="background:var(--accent);border-color:var(--accent)"' : '') + '>' + esc(c) + '</button>').join('') + '</div>' : '') +
       (canEdit && items.length > 1 ? '<div style="margin-bottom:10px"><button class="btn small ghost" id="tp-sort-start">⇅ 掲載順を並び替え</button></div>' : '')) +
@@ -2128,7 +2229,7 @@ function openManualForm(dept, existing){
   const cats = [...new Set(manuals.map(x => x.category || ''))].filter(Boolean);
   openModal('<h3>' + (existing ? 'マニュアルを編集' : 'マニュアルを追加') + '</h3>' +
     '<div class="field"><label>カテゴリー</label><input type="text" id="mf-cat" list="mf-cat-list" value="' + esc(m.category || '') + '" placeholder="例：初動対応・連絡方法"><datalist id="mf-cat-list">' + cats.map(c => '<option value="' + esc(c) + '">').join('') + '</datalist></div>' +
-    '<div class="field"><label>本文</label><textarea id="mf-body" rows="12">' + esc(m.body || '') + '</textarea><p class="small muted" style="margin-top:4px">一覧では本文の最初の行が見出しとして表示されます。「# 見出し」「## 小見出し」と書くと太字で表示されます。</p></div>' +
+    '<div class="field"><label>本文</label><textarea id="mf-body" rows="12">' + esc(m.body || '') + '</textarea><p class="blk-note">一覧では本文の最初の行が見出しとして表示されます。「# 見出し」「## 小見出し」と書くと太字で表示されます。</p></div>' +
     '<p class="err-msg" id="mf-err"></p>' +
     '<button class="btn" id="mf-save">保存する</button>', {kb:true});
   $('#mf-save').onclick = async () => {
@@ -2173,7 +2274,7 @@ function openTemplateForm(dept, existing){
   openModal('<h3>' + (existing ? 'テンプレートを編集' : 'テンプレートを追加') + '</h3>' +
     '<div class="field"><label>カテゴリー</label><input type="text" id="tf-cat" list="tf-cat-list" value="' + esc(curCat) + '" placeholder="例：速報・定時連絡"><datalist id="tf-cat-list">' + cats.map(c => '<option value="' + esc(c) + '">').join('') + '</datalist></div>' +
     '<div class="field"><label>用途区分</label><select id="tf-use">' + TPL_USES.map(u => '<option value="' + u.id + '" ' + (curUse === u.id ? 'selected' : '') + '>' + u.dot + ' ' + u.label + '</option>').join('') + '</select></div>' +
-    '<div class="field"><label>本文</label><textarea id="tf-body" rows="10" style="font-family:ui-monospace,Menlo,monospace">' + esc(existing ? (existing.body || '') : '') + '</textarea><p class="small muted" style="margin-top:4px">改行・配置は、コピーしたときにそのまま保持されます。一覧では本文の最初の行が見出しとして表示され、用途区分は色丸だけで表示されます。</p></div>' +
+    '<div class="field"><label>本文</label><textarea id="tf-body" rows="10" style="font-family:ui-monospace,Menlo,monospace">' + esc(existing ? (existing.body || '') : '') + '</textarea><p class="blk-note">改行・配置は、コピーしたときにそのまま保持されます。一覧では本文の最初の行が見出しとして表示され、用途区分は色丸だけで表示されます。</p></div>' +
     '<p class="err-msg" id="tf-err"></p>' +
     '<button class="btn" id="tf-save">保存する</button>', {kb:true});
   $('#tf-save').onclick = async () => {
@@ -2200,9 +2301,9 @@ function openTemplateForm(dept, existing){
 
 function openDeptTabSettings(dept){
   const hidden = deptHiddenTabs(dept);
-  const targets = DEPT_TABS.filter(t => !['members'].includes(t.id));
+  const targets = DEPT_TABS.slice();
   openModal('<h3>表示するタブの設定（' + esc(dept) + '）</h3>' +
-    '<p class="small muted">名簿は常に表示されます。不要なタブはオフにできます。</p>' +
+    '<p class="blk-note">不要なセクションはオフにできます。名簿は、課カードのメンバーアイコンからいつでも見られます。</p>' +
     targets.map(t => '<label class="check-row"><input type="checkbox" data-ts-tab="' + t.id + '" ' + (hidden.includes(t.id) ? '' : 'checked') + '><span>' + t.label + '</span></label>').join('') +
     '<button class="btn" id="ts-save" style="margin-top:12px">保存する</button>');
   $('#ts-save').onclick = async () => {
@@ -2360,9 +2461,9 @@ function openTaskForm(dept){
     '<div class="field"><label>内容</label><textarea id="dtf-body" rows="5"></textarea></div>' +
     '<div class="field"><label>宛先</label><div class="seg" id="dtf-target"><button data-tt="dept">課全体</button><button data-tt="members" class="on">担当者を選ぶ</button></div></div>' +
     '<div class="field" id="dtf-asn-wrap"><label>担当者</label>' + (inDept.map(m => '<label class="check-row"><input type="checkbox" data-dtf-asn="' + esc(m.loginId) + '"><span>' + esc(m.name) + '</span></label>').join('') || '<p class="small muted">この課のメンバーがいません</p>') + '</div>' +
-    '<div class="field"><label>期限（任意）</label><div style="display:flex;gap:8px"><input type="date" id="dtf-due" style="flex:1;min-width:0"><input type="time" id="dtf-due-time" style="flex:1;min-width:0"></div><p class="small muted" style="margin-top:4px">時刻は未選択でも大丈夫です（その日中が期限になります）</p></div>' +
-    '<div class="field"><label>開始日時（任意）</label><input type="datetime-local" id="dtf-start"><p class="small muted" style="margin-top:4px">設定すると、その時刻になったら自動で「進行中」に変わります</p></div>' +
-    '<div class="field"><label>開始前の表示</label><div class="seg" id="dtf-label"><button data-lb="未着手" class="on">未着手</button><button data-lb="進行前" id="dtf-lb-pre" disabled>進行前</button></div><p class="small muted" style="margin-top:4px">「進行前」は開始日時を設定したときだけ選べます</p></div>' +
+    '<div class="field"><label>期限（任意）</label><div style="display:flex;gap:8px"><input type="date" id="dtf-due" style="flex:1;min-width:0"><input type="time" id="dtf-due-time" style="flex:1;min-width:0"></div><p class="blk-note">時刻は未選択でも大丈夫です（その日中が期限になります）</p></div>' +
+    '<div class="field"><label>開始日時（任意）</label><input type="datetime-local" id="dtf-start"><p class="blk-note">設定すると、その時刻になったら自動で「進行中」に変わります</p></div>' +
+    '<div class="field"><label>開始前の表示</label><div class="seg" id="dtf-label"><button data-lb="未着手" class="on">未着手</button><button data-lb="進行前" id="dtf-lb-pre" disabled>進行前</button></div><p class="blk-note">「進行前」は開始日時を設定したときだけ選べます</p></div>' +
     '<div class="field"><label>繰り返し</label><select id="dtf-repeat">' + TASK_REPEATS.map(r => '<option value="' + r.id + '">' + r.label + '</option>').join('') + '</select></div>' +
     '<div class="field"><label>連携するスケジュール（任意）</label><select id="dtf-sched"><option value="">連携しない</option>' + schedOpts + '</select></div>' +
     '<p class="err-msg" id="dtf-err"></p>' +
@@ -2404,7 +2505,7 @@ function openTaskDetail(id, dept){
     (t.status === '完了'
       ? '<button class="btn ghost" id="dt-done"' + (canChk ? '' : ' disabled') + '>完了を取り消す</button>'
       : '<button class="btn" id="dt-done"' + (canChk ? '' : ' disabled') + '>✓ 完了にする</button>');
-  if(!canChk) html += '<p class="small muted" style="margin-top:6px">' + (taskTargetType(t) === 'dept' ? '課全体のタスクは、その課の担当責任者だけがチェックできます。' : '個人宛てのタスクは、宛先の本人だけがチェックできます。') + '</p>';
+  if(!canChk) html += '<p class="blk-note">' + (taskTargetType(t) === 'dept' ? '課全体のタスクは、その課の担当責任者だけがチェックできます。' : '個人宛てのタスクは、宛先の本人だけがチェックできます。') + '</p>';
   if(t.authorId === me.loginId || canEditDept(dept)) html += '<hr class="hr"><button class="btn danger" id="dt-del">このタスクを削除する</button>';
   openModal(html);
   const db = $('#dt-done'); if(db && canChk) db.onclick = async () => { const done = t.status !== '完了'; try{ await setTaskDone(t, dept, done); toast(done ? '完了にしました' : '未完了に戻しました'); openTaskDetail(id, dept); drawDeptBody(dept); }catch(e){ toast('保存に失敗しました'); } };
@@ -2456,7 +2557,7 @@ function renderMyPage(root){
     '<div class="kv"><span class="k">年代</span><span class="v">' + esc(m.ageGroup || '未選択') + '</span></div>' +
     '<div class="kv"><span class="k">出身地</span><span class="v">' + esc(m.prefecture || '未選択') + '</span></div>' +
     '<button class="btn small sub" id="intro-edit" style="margin:6px 0 10px">プロフィールを変更する</button>' +
-    '<p class="small muted">名前・所属・アイコンなどの変更は代表が行います（プロフィールと活動時間は自分で変更できます）。</p></section>' +
+    '<p class="blk-note">名前・所属・アイコンなどの変更は代表が行います（プロフィールと活動時間は自分で変更できます）。</p></section>' +
     '<section class="blk"><h2>活動休止・休止予約</h2><p class="blk-note">自分の状況は自分で変更できます。先の日付の休止は「休止の予約」からあらかじめ登録でき、予約の時間になると自動で休止中になります。</p>' +
     (myRestEnded() ? restEndedBoxHTML() : '') +
     '<p>現在： <b>'+statusChip(m)+'</b></p>' +
@@ -2735,7 +2836,7 @@ function bindEmgHome(){
 }
 function openEmgPlanEditor(type){
   const items = (emgPlans[type] || []).slice().sort((a, b) => (a.atMin || 0) - (b.atMin || 0));
-  openModal('<h3>時間予測の編集</h3><p class="small muted">' + esc(emgTypeLabel(type)) + ' のときに、発災からの時間ごとにやるべきことです。</p>' +
+  openModal('<h3>時間予測の編集</h3><p class="blk-note">' + esc(emgTypeLabel(type)) + ' のときに、発災からの時間ごとにやるべきことです。</p>' +
     (items.length ? items.map((i, ix) => '<div class="list-row"><span class="grow"><b>' + esc(emgTimeLabel(i.atMin || 0)) + '</b><br><span class="small">' + esc(i.text || '') + '</span></span><button class="btn small sub" data-emgi-edit="' + ix + '">編集</button><button class="btn small danger" data-emgi-del="' + ix + '">削除</button></div>').join('') : '<p class="muted">まだ登録がありません。</p>') +
     '<button class="btn" id="emgi-new" style="margin-top:10px">＋ やるべきことを追加する</button>');
   const sorted = items;
@@ -3203,14 +3304,14 @@ function openMemberEditor(m){
     '<div class="field"><label>アイコンの色</label><div style="display:flex;align-items:center;gap:10px"><input type="color" id="me-color" value="'+esc(m.iconColor||'#006CBA')+'"><span class="small muted">タップして色を選べます</span></div></div>' +
     '<div class="field"><label>アイコン画像（任意）</label><div style="display:flex;gap:10px;align-items:center"><span id="me-icon-prev">' + avaHtml(m) + '</span><input type="file" id="me-icon-file" accept="image/*" style="flex:1"></div>' +
     '<div style="margin-top:6px"><button class="btn small ghost" id="me-icon-del" type="button">画像を削除する</button></div>' +
-    '<p class="small muted" style="margin-top:4px">端末の写真から選べます。画像は自動で小さく圧縮して保存します（128×128・約10KB）。丸く表示されます。設定できるのは代表だけです。</p></div>' +
+    '<p class="blk-note">端末の写真から選べます。画像は自動で小さく圧縮して保存します（128×128・約10KB）。丸く表示されます。設定できるのは代表だけです。</p></div>' +
     '<div class="field"><label>所属（課・担当）</label><div id="me-affils">'+affilRows(isNew ? (m.affiliations||[]) : (m.affiliations||[]))+'</div>' +
-    '<button class="btn small ghost" id="me-affil-add">＋ 所属を追加（兼務）</button><p class="small muted" style="margin-top:6px">所属を空にできるのは代表のみです。</p></div>' +
+    '<button class="btn small ghost" id="me-affil-add">＋ 所属を追加（兼務）</button><p class="blk-note">所属を空にできるのは代表のみです。</p></div>' +
     '<div class="field"><label>担当名（複数ある場合は追加できます）</label><div id="me-duties"></div>' +
     '<button class="btn small ghost" id="me-duty-add" type="button">＋ 担当名を追加</button></div>' +
     '<div class="field"><label>活動時間（曜日別・30分単位）</label>' +
     '<button class="btn small sub" id="meah-tpl-toggle" type="button">まとめて設定する（複数曜日に一括）</button>' +
-    '<div class="sched-tpl hidden" id="meah-tpl-box" style="margin-top:8px"><p class="small muted" style="margin:0 0 6px">時間を入れて対象を選ぶと、その曜日に同じ時間が入ります。1日に何回かに分かれる場合は「＋ 時間を追加」で増やせます。</p>' +
+    '<div class="sched-tpl hidden" id="meah-tpl-box" style="margin-top:8px"><p class="blk-note">時間を入れて対象を選ぶと、その曜日に同じ時間が入ります。1日に何回かに分かれる場合は「＋ 時間を追加」で増やせます。</p>' +
     '<div id="meah-tpl-rows"></div>' +
     '<button class="btn small ghost" id="meah-tpl-add" type="button">＋ 時間を追加</button>' +
     '<div class="sched-apply"><select id="meah-tpl-target"><option value="all">全曜日</option><option value="weekday">平日（月〜金）</option><option value="weekend">土日</option></select>' +
@@ -3232,7 +3333,7 @@ function openMemberEditor(m){
       '<option value=""' + (!m.permBoard ? ' selected' : '') + ' id="me-perm-board-std">標準</option>' +
       '<option value="allow"' + (m.permBoard === 'allow' ? ' selected' : '') + '>許可する</option>' +
       '<option value="deny"' + (m.permBoard === 'deny' ? ' selected' : '') + '>許可しない</option></select></div>' +
-    '<p class="small muted">「標準」は役職のルール通りです（切符記録：総責任者・担当責任者は編集できる、管理人は見られない／運営連絡の作成：責任者だけ／課題の書き込み：その課の担当責任者・総責任者だけ）。下の保存ボタンで、他の項目と一緒に保存されます。</p>') +
+    '<p class="blk-note">「標準」は役職のルール通りです（切符記録：総責任者・担当責任者は編集できる、管理人は見られない／運営連絡の作成：責任者だけ／課題の書き込み：その課の担当責任者・総責任者だけ）。下の保存ボタンで、他の項目と一緒に保存されます。</p>') +
     '<p class="err-msg" id="me-err"></p>' +
     '<button class="btn" id="me-save">'+(isNew?'アカウントを発行する':'保存する')+'</button>' +
     (isNew ? '' : '<hr class="hr"><button class="btn sub" id="me-reissue">パスワードを再発行する</button>' +
@@ -3747,7 +3848,7 @@ function drawConsults(body){
 }
 function openConsultPicker(){
   const others = members.filter(m => m.loginId !== me.loginId);
-  openModal('<h3>相談・問い合わせ</h3><p class="small muted" style="margin:0 0 6px">相談したい相手を選んでください。既にやり取りが始まっている相手は、その続きが開きます。内容は、あなた・相手・代表だけが見られます。</p>' +
+  openModal('<h3>相談・問い合わせ</h3><p class="blk-note">相談したい相手を選んでください。既にやり取りが始まっている相手は、その続きが開きます。内容は、あなた・相手・代表だけが見られます。</p>' +
     (others.length ? others.map(m => {
       const open = findOpenConsultWith(m.loginId);
       return '<button class="cs-pick" data-cs-pick="' + esc(m.loginId) + '">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '<br><span class="small muted">' + esc(affilText(m)) + '</span></span>' + (open ? '<span class="chip">対応中</span>' : '') + '</button>';
@@ -3768,7 +3869,7 @@ function openConsultForm(presetId){
   openModal('<h3>相談・問い合わせ</h3>' +
     '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">' + avaHtml(partner) + '<span><b>' + esc(partner.name) + '</b> <span class="small muted">さんへの相談</span></span></div>' +
     '<div class="field"><label>内容</label><textarea id="cf-body" rows="6"></textarea></div>' +
-    '<p class="small muted">内容は、あなた・' + esc(partner.name) + 'さん・代表だけが見られます。</p>' +
+    '<p class="blk-note">内容は、あなた・' + esc(partner.name) + 'さん・代表だけが見られます。</p>' +
     '<p class="err-msg" id="cf-err"></p>' +
     '<button class="btn" id="cf-save">送信する</button><button class="btn ghost" id="cf-back" style="margin-top:8px">戻る</button>', {kb:true});
   $('#cf-back').onclick = () => showMemberDetail(presetId);
@@ -3956,11 +4057,11 @@ function openSettings(){
   const latest = APP_CHANGELOG[0];
   const rest = APP_CHANGELOG.slice(1);
   openModal('<h3>一般設定</h3>' +
-    '<div class="field"><label>画面の明るさ</label><div class="seg" id="set-theme"><button data-th="light" class="' + (s.theme === 'dark' ? '' : 'on') + '">ライトモード</button><button data-th="dark" class="' + (s.theme === 'dark' ? 'on' : '') + '">ダークモード</button></div><p class="small muted" style="margin-top:4px">ダークモードでは背景が暗くなり、文字は白で表示されます。この端末にだけ保存されます。</p></div>' +
+    '<div class="field"><label>画面の明るさ</label><div class="seg" id="set-theme"><button data-th="light" class="' + (s.theme === 'dark' ? '' : 'on') + '">ライトモード</button><button data-th="dark" class="' + (s.theme === 'dark' ? 'on' : '') + '">ダークモード</button></div><p class="blk-note">ダークモードでは背景が暗くなり、文字は白で表示されます。この端末にだけ保存されます。</p></div>' +
     '<div class="field"><label>文字の大きさ： <b id="set-fs-val">' + s.fontSize + 'px</b></label><input type="range" id="set-fs-range" min="14" max="22" step="1" value="' + s.fontSize + '"><div style="display:flex;justify-content:space-between" class="small muted"><span>小さい</span><span>大きい</span></div></div>' +
     '<div class="field"><label>文字の太さ</label><div class="seg" id="set-fw">' +
       '<button data-v="400" class="' + (s.fontWeight===400?'on':'') + '">標準</button><button data-v="700" class="' + (s.fontWeight===700?'on':'') + '">太字</button></div></div>' +
-    '<div class="field"><label>アクセントカラー</label><div style="display:flex;align-items:center;gap:10px"><input type="color" id="set-ac-input" value="' + esc(s.accent) + '"><span class="small" id="set-ac-val">' + esc(s.accent) + '</span></div><p class="small muted" style="margin-top:4px">タップして色を選ぶと、その場で画面に反映されます</p></div>' +
+    '<div class="field"><label>アクセントカラー</label><div style="display:flex;align-items:center;gap:10px"><input type="color" id="set-ac-input" value="' + esc(s.accent) + '"><span class="small" id="set-ac-val">' + esc(s.accent) + '</span></div><p class="blk-note">タップして色を選ぶと、その場で画面に反映されます</p></div>' +
     '<p class="blk-note">設定はこの端末にだけ保存されます。</p>' +
     '<hr class="hr"><div class="field"><label>バージョン履歴（Ver.' + APP_VERSION + '）</label>' +
     '<p class="small" style="margin:4px 0"><b>Ver.' + esc(latest.v) + '</b>（' + esc(latest.date) + '）' + esc(latest.text) + '</p>' +
