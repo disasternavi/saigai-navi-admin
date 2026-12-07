@@ -450,7 +450,7 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 /* ================= 基本設定 ================= */
 const APP_VERSION = '1.21.1';
 const APP_CHANGELOG = [
-  { v:'1.21.1', date:'2026-12-07', text:'モーダル（上に重なって開く画面）の背景を、タブよりも透明なすりガラス風に変更。後ろのページが透けて見えるので、別のページに移動したと勘違いしにくくなりました／活動状況グラフの「時間外」「未記載」などの状態表示を、現在時刻の赤線の位置からアイコンのすぐ右に移動しました（横にスクロールしてもアイコンの横に留まります）' },
+  { v:'1.21.1', date:'2026-12-07', text:'モーダル（上に重なって開く画面）の背景を、タブよりも透明なすりガラス風に変更。後ろのページが透けて見えるので、別のページに移動したと勘違いしにくくなりました／活動状況グラフの「時間外」「未記載」などの状態表示を、現在時刻の赤線の位置からアイコンのすぐ右に移動しました（横にスクロールしてもアイコンの横に留まります）／タスクを作成できるのは、その課の担当責任者（と総責任者・代表）だけに変更しました。クイックアクションの「タスクを作成」も、作成できる課がある人だけに表示されます' },
   { v:'1.21.0', date:'2026-12-06', text:'担当課ページのヘッダーカードを刷新：課名を大きくし、「メンバー ○人」の横に全員のアイコンを並べました（タップで名簿モーダル、個人タップで詳細が重なって開きます）。従来の名簿欄とサブタブは無くし、セクションはスケジュール／タスク／マニュアル・テンプレートの3つに。紹介文の「もっと見る」は文章が切れる位置の横に置き、課題も同じカード内に合体。編集ボタンや各セクションへのスクロールボタンもカード内にまとめました（セクションの並び替えは3つで継続）／説明文は「？」ボタンに統一し、タップで説明が開くようにしました／モーダルを開いている間は後ろのページがスクロールしないようにしました（重ねて開いても正しく動き、閉じると元の位置に戻ります）' },
   { v:'1.20.0', date:'2026-12-06', text:'マニュアルとテンプレートをFAQと同じ仕組みに統一：検索窓とカテゴリの絞り込み、カテゴリ→項目の二段開閉で探しやすくしました。マニュアルの編集は「カテゴリー／本文」だけに簡素化し、題名・編集者・編集日時・分類の選択は無くしました（本文の最初の行が見出しになります）。テンプレートの編集は「カテゴリー／用途区分／本文」だけにし、用途区分は色丸（🟣緊急／🔴やや速報／🟡普段）だけで表示。掲載順は、編集できる人がドラッグで並び替えできるようになりました／担当課ページのセクション（名簿・スケジュール・タスク・マニュアル・テンプレート）の並び順を、この端末だけの設定として「セクションの並び替え」から変更できるようにしました（既定に戻すこともできます）' },
   { v:'1.19.1', date:'2026-12-04', text:'権限の設定場所をメンバー管理の中に移動：メンバー編集の画面で、その人の「切符記録」「運営連絡の作成」「課題の書き込み」の権限をプルダウンでまとめて設定できるようにしました（代表専用設定に独立していた「権限管理」の欄は廃止）。権限の動き方（標準は役職ルール通り、代表は常に全て可能）は今まで通り' },
@@ -1058,7 +1058,7 @@ function myDeptNames(){ return [...new Set(((me && me.affiliations) || []).map(a
 function openQuickActions(){
   const items = [];
   if(canPostNotice()) items.push({ id:'notice', icon:'📣', label:'運営連絡を作成' });
-  items.push({ id:'task', icon:'✅', label:'タスクを作成' });
+  if(myDeptNames().some(dn => canEditDept(dn))) items.push({ id:'task', icon:'✅', label:'タスクを作成' });
   items.push({ id:'tpl', icon:'📋', label:'テンプレートをコピー' });
   if(ticketAccess() === 'edit') items.push({ id:'ticket', icon:'🎫', label:'切符記録を作成' });
   items.push({ id:'rest', icon:'🌙', label:'活動の休止・予約設定' });
@@ -1075,9 +1075,9 @@ function openQuickActions(){
 }
 function quickTaskStart(){
   // 担当課ページを見ているときはその課。それ以外は所属課が1つなら自動、複数なら選ばせる
-  if(currentPage === 'dept' && currentDept && canOpenDept(currentDept.dept)){ openTaskForm(currentDept.dept); return; }
-  const mine = myDeptNames().filter(dn => canOpenDept(dn));
-  if(!mine.length){ toast('所属している課がありません'); return; }
+  if(currentPage === 'dept' && currentDept && canEditDept(currentDept.dept)){ openTaskForm(currentDept.dept); return; }
+  const mine = myDeptNames().filter(dn => canEditDept(dn));
+  if(!mine.length){ toast('タスクを作成できる課がありません'); return; }
   if(mine.length === 1){ openTaskForm(mine[0]); return; }
   openModal('<h3>タスクを作成</h3><p class="small muted" style="margin:0 0 6px">作成する課を選んでください。</p>' +
     mine.map(dn => '<button class="list-row pressable" data-qa-dept="' + esc(dn) + '"><span class="dot" style="background:' + deptColor(dn) + '"></span><span class="grow"><b>' + esc(deptLabel(dn)) + '</b></span></button>').join(''));
@@ -2456,6 +2456,7 @@ function openScheduleDetail(id, dept){
   const del = $('#ds-del'); if(del) del.onclick = async () => { if(!(await askConfirm('この予定を削除しますか？'))) return; try{ await fsDelete('deptSchedules/' + id); deptSchedules = deptSchedules.filter(x => x._id !== id); await audit('dept-schedule-delete', dept + 'の予定を削除: ' + s.title); closeModal(); toast('削除しました'); drawDeptBody(dept); }catch(e){ toast('削除に失敗しました'); } };
 }
 function openTaskForm(dept){
+  if(!canEditDept(dept)){ toast('タスクを作成できるのは、その課の担当責任者だけです'); return; }
   const inDept = members.filter(m => (m.affiliations || []).some(a => a.dept === dept));
   const schedOpts = deptSchedules.filter(s => s.dept === dept).sort((a, b) => (a.startAt || 0) - (b.startAt || 0)).map(s => '<option value="' + esc(s._id) + '">' + esc(s.title) + '（' + esc(fmtDT(s.startAt)) + '）</option>').join('');
   openModal('<h3>タスクを追加（' + esc(dept) + '）</h3>' +
