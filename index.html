@@ -100,7 +100,7 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
 .tl2-bar{position:relative;display:block;height:20px;border-radius:999px;overflow:hidden}
 .tl2-seg{position:absolute;top:0;bottom:0}
 .tl2-rest{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.5) 0 5px,rgba(0,0,0,.14) 5px 10px)}
-.tl2-status{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:.68rem;font-weight:700;color:#1c2733;display:flex;align-items:center;gap:4px;text-shadow:0 0 3px rgba(255,255,255,.85),0 0 3px rgba(255,255,255,.85);white-space:nowrap}
+.tl2-status{position:absolute;left:calc(var(--tlsl,0px) + 6px);top:50%;transform:translateY(-50%);font-size:.68rem;font-weight:700;color:#1c2733;display:flex;align-items:center;gap:4px;text-shadow:0 0 3px rgba(255,255,255,.85),0 0 3px rgba(255,255,255,.85);white-space:nowrap}
 .tl2-nowline{position:absolute;top:0;bottom:0;width:2px;background:#ff2d55;box-shadow:0 0 6px 2px rgba(255,45,85,.75),0 0 16px 5px rgba(255,45,85,.4);z-index:4;pointer-events:none}
 .tl2-nowlab{position:absolute;top:0;left:50%;transform:translateX(-50%);background:#ff2d55;color:#fff;font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap;box-shadow:0 0 8px rgba(255,45,85,.8)}
 .sched-tpl{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-bottom:6px;background:var(--accent-soft)}
@@ -168,8 +168,8 @@ body.emg .dept-card-btns .pill-btn{background:#26262f;color:#f2f2f5}
 .dept-member:last-child{border-bottom:none}
 
 /* モーダル */
-.modal-bg{position:fixed;inset:0;background:rgba(20,24,32,.5);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px}
-.modal{background:#fff;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;overflow-x:hidden;border-radius:22px;padding:22px;touch-action:pan-y}
+.modal-bg{position:fixed;inset:0;background:rgba(20,24,32,.18);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(255,255,255,.55);box-shadow:0 18px 44px -12px rgba(16,24,40,.35);width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;overflow-x:hidden;border-radius:22px;padding:22px;touch-action:pan-y}
 .modal-bg{overflow:hidden;touch-action:pan-y}
 .modal img,.modal table{max-width:100%}
 .pass-show{overflow-wrap:anywhere}
@@ -320,7 +320,7 @@ body.dark nav.subnav button.on{background:rgba(255,255,255,.14);color:#fff}
 body.dark section.blk{background:#1c1c22;border-color:var(--line);color:#f2f2f5;box-shadow:none}
 body.dark .dept-sec{background:#1c1c22;color:#f2f2f5;box-shadow:none}
 body.dark .dept-subtabs{background:#26262f}
-body.dark .modal{background:#1f1f26;color:#f2f2f5}
+body.dark .modal{background:rgba(31,31,38,.45);border-color:rgba(255,255,255,.14);color:#f2f2f5}
 body.dark .org-card{background:#1c1c22;color:#f2f2f5}
 body.dark .dept-box{background:#1c1c22;color:#f2f2f5;box-shadow:none}
 body.dark .org-group{background:transparent}
@@ -342,7 +342,7 @@ body.emg nav.subnav button.on{background:rgba(255,48,64,.3);color:#fff}
 body.emg section.blk{background:#1b1b23;border-color:#ff3040;color:#f2f2f5;box-shadow:none}
 body.emg .dept-sec{background:#1b1b23;border-color:#ff3040;color:#f2f2f5;box-shadow:none}
 body.emg .dept-subtabs{background:#26262f}
-body.emg .modal{background:#1e1e27;color:#f2f2f5}
+body.emg .modal{background:rgba(30,30,39,.45);border-color:rgba(255,48,64,.35);color:#f2f2f5}
 body.emg .org-card{background:#1b1b23;color:#f2f2f5}
 body.emg .dept-box{background:#1b1b23;color:#f2f2f5;box-shadow:none}
 body.emg .org-group{background:transparent}
@@ -448,8 +448,10 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.21.0';
+const APP_VERSION = '1.22.0';
 const APP_CHANGELOG = [
+  { v:'1.22.0', date:'2026-12-07', text:'「📜管理運営ルール」のページを追加：上のタブから開けます。管理人として活動する上での規約（目的・適用範囲・定義・基本ルール・禁止事項・例外規定・ルールの見直し・罰則対応措置・問い合わせ・施行日）を、章ごとにタップで開閉する形で表示し、施行日と最終改定日も出ます。編集・章の追加や削除・並び替え・施行日の変更は代表のみ可能です。最初は、代表が「用意した文案を読み込む」ボタンで全10章の文案を取り込んでから運用を始められます' },
+  { v:'1.21.1', date:'2026-12-07', text:'モーダル（上に重なって開く画面）の背景を、タブよりも透明なすりガラス風に変更。後ろのページが透けて見えるので、別のページに移動したと勘違いしにくくなりました／活動状況グラフの「時間外」「未記載」などの状態表示を、現在時刻の赤線の位置からアイコンのすぐ右に移動しました（横にスクロールしてもアイコンの横に留まります）／タスクを作成できるのは、その課の担当責任者（と総責任者・代表）だけに変更しました。クイックアクションの「タスクを作成」も、作成できる課がある人だけに表示されます' },
   { v:'1.21.0', date:'2026-12-06', text:'担当課ページのヘッダーカードを刷新：課名を大きくし、「メンバー ○人」の横に全員のアイコンを並べました（タップで名簿モーダル、個人タップで詳細が重なって開きます）。従来の名簿欄とサブタブは無くし、セクションはスケジュール／タスク／マニュアル・テンプレートの3つに。紹介文の「もっと見る」は文章が切れる位置の横に置き、課題も同じカード内に合体。編集ボタンや各セクションへのスクロールボタンもカード内にまとめました（セクションの並び替えは3つで継続）／説明文は「？」ボタンに統一し、タップで説明が開くようにしました／モーダルを開いている間は後ろのページがスクロールしないようにしました（重ねて開いても正しく動き、閉じると元の位置に戻ります）' },
   { v:'1.20.0', date:'2026-12-06', text:'マニュアルとテンプレートをFAQと同じ仕組みに統一：検索窓とカテゴリの絞り込み、カテゴリ→項目の二段開閉で探しやすくしました。マニュアルの編集は「カテゴリー／本文」だけに簡素化し、題名・編集者・編集日時・分類の選択は無くしました（本文の最初の行が見出しになります）。テンプレートの編集は「カテゴリー／用途区分／本文」だけにし、用途区分は色丸（🟣緊急／🔴やや速報／🟡普段）だけで表示。掲載順は、編集できる人がドラッグで並び替えできるようになりました／担当課ページのセクション（名簿・スケジュール・タスク・マニュアル・テンプレート）の並び順を、この端末だけの設定として「セクションの並び替え」から変更できるようにしました（既定に戻すこともできます）' },
   { v:'1.19.1', date:'2026-12-04', text:'権限の設定場所をメンバー管理の中に移動：メンバー編集の画面で、その人の「切符記録」「運営連絡の作成」「課題の書き込み」の権限をプルダウンでまとめて設定できるようにしました（代表専用設定に独立していた「権限管理」の欄は廃止）。権限の動き方（標準は役職ルール通り、代表は常に全て可能）は今まで通り' },
@@ -1057,7 +1059,7 @@ function myDeptNames(){ return [...new Set(((me && me.affiliations) || []).map(a
 function openQuickActions(){
   const items = [];
   if(canPostNotice()) items.push({ id:'notice', icon:'📣', label:'運営連絡を作成' });
-  items.push({ id:'task', icon:'✅', label:'タスクを作成' });
+  if(myDeptNames().some(dn => canEditDept(dn))) items.push({ id:'task', icon:'✅', label:'タスクを作成' });
   items.push({ id:'tpl', icon:'📋', label:'テンプレートをコピー' });
   if(ticketAccess() === 'edit') items.push({ id:'ticket', icon:'🎫', label:'切符記録を作成' });
   items.push({ id:'rest', icon:'🌙', label:'活動の休止・予約設定' });
@@ -1074,9 +1076,9 @@ function openQuickActions(){
 }
 function quickTaskStart(){
   // 担当課ページを見ているときはその課。それ以外は所属課が1つなら自動、複数なら選ばせる
-  if(currentPage === 'dept' && currentDept && canOpenDept(currentDept.dept)){ openTaskForm(currentDept.dept); return; }
-  const mine = myDeptNames().filter(dn => canOpenDept(dn));
-  if(!mine.length){ toast('所属している課がありません'); return; }
+  if(currentPage === 'dept' && currentDept && canEditDept(currentDept.dept)){ openTaskForm(currentDept.dept); return; }
+  const mine = myDeptNames().filter(dn => canEditDept(dn));
+  if(!mine.length){ toast('タスクを作成できる課がありません'); return; }
   if(mine.length === 1){ openTaskForm(mine[0]); return; }
   openModal('<h3>タスクを作成</h3><p class="small muted" style="margin:0 0 6px">作成する課を選んでください。</p>' +
     mine.map(dn => '<button class="list-row pressable" data-qa-dept="' + esc(dn) + '"><span class="dot" style="background:' + deptColor(dn) + '"></span><span class="grow"><b>' + esc(deptLabel(dn)) + '</b></span></button>').join(''));
@@ -1342,6 +1344,7 @@ function navItems(){
     (me.affiliations || []).forEach(a => { if(!seen.has(a.dept)){ seen.add(a.dept); items.push({id:'dept', dept:a.dept, label:deptLabel(a.dept)}); } });
   }
   items.push({id:'tickets', label:'🎫切符記録'});
+  items.push({id:'rules', label:'📜管理運営ルール'});
   return items;
 }
 function renderNav(){
@@ -1394,6 +1397,7 @@ function goPage(p){
   else if(p==='dept') renderDeptPage(root);
   else if(p==='comms') renderComms(root);
   else if(p==='tickets') renderTicketsPage(root);
+  else if(p==='rules') renderRulesPage(root);
   else if(p==='admin') renderAdminGate(root);
   else if(p==='faq') renderFaqPage(root);
   window.scrollTo(0,0);
@@ -1540,8 +1544,6 @@ function renderHome(root){
   const ticks = scale0.ticks;
   const rows = visSorted.map(m => {
     const col = m.iconColor || '#797979';
-    const npct = pct(now);
-    const stPos = npct <= 78 ? 'left:calc(' + npct.toFixed(2) + '% + 6px)' : 'left:calc(' + npct.toFixed(2) + '% - 6px);transform:translate(-100%,-50%)';
     const rivs = restIntervals(m, w0, w1);
     // 休止区間を活動帯から切り抜く（斜線が濃い帯の上に重なると線種の意味が崩れるため）。薄い地（時間外）の上に斜線だけが残り、effStatus の判定と帯の見た目が一致する
     let asegs = actSegs(m);
@@ -1552,7 +1554,7 @@ function renderHome(root){
     return '<div class="tl2-row" data-tl="' + esc(m.loginId) + '">' +
       '<span class="tl2-ava">' + avaHtml(m) + '</span>' +
       '<span class="tl2-track"><span class="tl2-bar" style="background:' + hexA(col, 0.22) + '">' + segs + rests +
-      '<span class="tl2-status" style="' + stPos + '"><span class="dot ' + effK + '"></span>' + esc(STATUSES[effK] || '') + '</span></span></span></div>';
+      '<span class="tl2-status"><span class="dot ' + effK + '"></span>' + esc(STATUSES[effK] || '') + '</span></span></span></div>';
   }).join('');
   const nd = new Date(now);
   const nowLab = nd.getHours() + ':' + String(nd.getMinutes()).padStart(2, '0');
@@ -1597,6 +1599,8 @@ function renderHome(root){
   bindEmgHome();
   if(!emgPlansLoaded && (siteConfig.emergencyOn || me.role === 'representative')){ loadEmgPlans().then(() => { if(currentPage === 'home') renderHome($('#page-root')); }); }
   const sc = $('#tl-scroll');
+  const syncTlSl = () => { if(sc) sc.style.setProperty('--tlsl', sc.scrollLeft + 'px'); };
+  if(sc) sc.addEventListener('scroll', syncTlSl, { passive:true });
   const applyTlLayout = keepCenter => {
     const zl = $('#tl-zlab'); if(zl) zl.textContent = TL_ZOOMS[tlZoomIdx] + '時間表示';
     const zo0 = $('#tl-zout'); if(zo0) zo0.disabled = tlZoomIdx >= TL_ZOOMS.length - 1;
@@ -1611,6 +1615,7 @@ function renderHome(root){
     inner.style.width = newW + 'px';
     const maxS = Math.max(0, newW - sc.clientWidth);
     sc.scrollLeft = Math.min(Math.max(0, (ct - w0) / spanMs * newW - (keepCenter ? sc.clientWidth / 2 : sc.clientWidth * 0.25)), maxS);
+    syncTlSl();
   };
   applyTlLayout(false);
   const zo = $('#tl-zout'); if(zo) zo.onclick = () => { tlZoomIdx = Math.min(TL_ZOOMS.length - 1, tlZoomIdx + 1); applyTlLayout(true); };
@@ -2454,6 +2459,7 @@ function openScheduleDetail(id, dept){
   const del = $('#ds-del'); if(del) del.onclick = async () => { if(!(await askConfirm('この予定を削除しますか？'))) return; try{ await fsDelete('deptSchedules/' + id); deptSchedules = deptSchedules.filter(x => x._id !== id); await audit('dept-schedule-delete', dept + 'の予定を削除: ' + s.title); closeModal(); toast('削除しました'); drawDeptBody(dept); }catch(e){ toast('削除に失敗しました'); } };
 }
 function openTaskForm(dept){
+  if(!canEditDept(dept)){ toast('タスクを作成できるのは、その課の担当責任者だけです'); return; }
   const inDept = members.filter(m => (m.affiliations || []).some(a => a.dept === dept));
   const schedOpts = deptSchedules.filter(s => s.dept === dept).sort((a, b) => (a.startAt || 0) - (b.startAt || 0)).map(s => '<option value="' + esc(s._id) + '">' + esc(s.title) + '（' + esc(fmtDT(s.startAt)) + '）</option>').join('');
   openModal('<h3>タスクを追加（' + esc(dept) + '）</h3>' +
@@ -2976,6 +2982,143 @@ function openFaqForm(f){
       else { const data = { category, title, body }; await fsUpdate('faqs/' + f._id, data); Object.assign(f, data); await audit('faq-edit', 'FAQを編集: ' + title); }
       closeModal(); renderFaqPage($('#page-root')); toast('保存しました');
     }catch(e){ $('#fq-err').textContent = '保存に失敗しました'; btn.disabled = false; }
+  };
+}
+/* ================= 管理運営ルール ================= */
+/* 「共通マニュアル」の正体は、管理人として活動する上での規約。保存先は meta/config の adminRules（新規コレクションは作らない）。
+   編集はアプリ側で代表のみに制限する（config の書き込み自体は代表・総責任者がデータレベルで可能）。 */
+const DEFAULT_RULES = {
+  effective: '2026-12-07',
+  sections: [
+    { id:'r1', title:'第1章 目的', body:'・このルールは、災害ナビの管理人が、正確で役に立つ災害情報を届けるために、安心して活動できるようにするための決まりです。\n・災害情報は人の安全に直結します。情報を扱う立場としての責任と、メンバー同士の信頼を守ることが、このルールの目的です。\n・判断に迷ったときは、「その行動は、情報を受け取る人の安全につながるか」を基準に考えてください。' },
+    { id:'r2', title:'第2章 適用範囲', body:'・このルールは、代表・総責任者・担当責任者・管理人など、災害ナビの管理運営に関わる全員に適用されます。\n・対象となるのは、災害情報の発信、各課・部での活動、この管理運営サイトの利用、メンバー同士の連絡など、管理人としての活動すべてです。\n・管理人として活動を始めた時点で、このルールに同意したものとみなします。' },
+    { id:'r3', title:'第3章 定義', body:'・「管理人」とは、災害ナビの管理運営に参加するメンバー全員のことです。\n・「役職」は4段階あります。代表（全体の責任者）、総責任者（代表の補佐と全体の調整）、担当責任者（各課・部の責任者）、管理人（各課・部で活動するメンバー）です。\n・「課・部」とは、地震課、津波課、台風課、大雨課、噴火課、Jアラート課、運行課、防災課と、管理課の管轄するクイズ部、リクルーター部、コンプラ部のことです。\n・「切符記録」とは、ルール違反への対応を段階ごとに記録する仕組みです（第8章）。\n・「内部通報」とは、不正や問題を代表へ直接伝える仕組みで、内容は代表だけが読めます。\n・「緊急モード」とは、大きな災害が起きたときに、代表・総責任者がこのサイトで開始する特別な体制のことです。' },
+    { id:'r4', title:'第4章 基本ルール', body:'## 情報の取り扱い\n・災害情報は、公的機関など信頼できる情報源を確認してから扱ってください。確認できていない情報を、確かなことのように広めないでください。\n・間違いに気づいたら、すぐに訂正し、担当責任者へ報告してください。隠さないことが信頼につながります。\n・個人が特定できる情報（住所、電話番号、写真など）は、本人の許可なく扱わないでください。\n## 活動の基本\n・自分の所属する課・部の担当範囲を基本とし、担当外のことは担当責任者に相談してから対応してください。\n・活動は無理のない範囲で大丈夫です。休止や休止予約は、このサイトの機能で正直に登録してください。\n・分からないことは一人で判断せず、相談・問い合わせや、担当責任者への相談を使ってください。\n## アカウントとパスワード\n・このサイトのパスワードは、「誰が操作したか」という責任の所在を明確にするためのものです。自分のパスワードは自分だけが使い、他人に教えないでください。\n・パスワードを他人に教えた場合、そのパスワードで行われた操作は、教えた本人の責任となります。\n・ログインしたままの端末を、他人に渡したり使わせたりしないでください。' },
+    { id:'r5', title:'第5章 禁止事項', body:'次の行為を禁止します。\n・確認できていない災害情報を、事実として発信すること\n・他の管理人や利用者への誹謗中傷、嫌がらせ、差別的な言動\n・内部の情報（このサイトの内容、メンバーの個人情報など）を、許可なく外部に持ち出すこと\n・他人のアカウントやパスワードを使うこと、自分のパスワードを他人に教えること\n・切符記録や編集履歴など、運営の記録を不正に書き換えること\n・内部通報の内容を、通報した人の許可なく他のメンバーに漏らすこと\n・その他、災害ナビの信頼を損なう行為' },
+    { id:'r6', title:'第6章 例外規定', body:'・人命に関わる緊急事態では、このルールの一部よりも、人命の安全を優先して行動してよい場合があります。その場合は、事後に必ず担当責任者または代表へ報告してください。\n・緊急モードの間は、代表・総責任者の指示が、通常の運用より優先されます。\n・やむを得ない事情でルール通りにできなかった場合でも、正直に報告すれば、その事情を考慮して対応します。' },
+    { id:'r7', title:'第7章 ルールの見直し', body:'・このルールは、代表が中心となり、必要に応じて見直します。\n・大きく変更するときは、運営連絡などで事前に全員へ知らせます。\n・ルールへの意見や提案は、「意見・提案」や「相談・問い合わせ」からいつでも出せます。コンプラ部でもルールの検討を行います。\n・変更した場合は、最終改定日を更新し、このページでいつでも確認できるようにします。' },
+    { id:'r8', title:'第8章 罰則・対応措置', body:'・ルールに違反した場合は、内容に応じて「注意」「警告」「強制退会」の3段階で対応し、切符記録に残します。\n・1回目は注意（黄）、2回目は警告（赤）、3回目は強制退会（紫）が目安です。\n・ただし、故意の不正や個人情報の漏えいなど重大な違反は、回数に関係なく、直ちに強制退会などの重い措置を取ることがあります。\n・切符記録は、権限を持つ担当だけが見られます。措置を取るときは、本人に理由を説明します。\n・措置に納得できない場合は、「相談・問い合わせ」から代表へ申し出ることができます。内部通報を使うこともできます。' },
+    { id:'r9', title:'第9章 問い合わせ', body:'・ルールの内容で分からないことがあれば、「相談・問い合わせ」から気軽に聞いてください。\n・自分の課・部のことなら担当責任者へ、全体のことなら代表へ相談してください。\n・不正を見つけた場合や、通常の相談では言いにくいことは、内部通報を使ってください。通報の内容は代表だけが読みます。' },
+    { id:'r10', title:'第10章 施行日・附則', body:'・このルールは、2026年12月7日から施行します。\n・このルールの変更は代表が行い、変更した場合は最終改定日を更新します。\n## 改定履歴\n・2026年12月7日：制定' }
+  ]
+};
+let rulesOpen = '';
+let rulesReorder = false;
+function adminRules(){
+  const r = siteConfig.adminRules;
+  if(r && Array.isArray(r.sections)) return { effective: r.effective || '', updatedAt: r.updatedAt || 0, sections: r.sections };
+  return { effective:'', updatedAt:0, sections:[] };
+}
+async function saveAdminRules(rules, detail){
+  const data = { effective: rules.effective || '', updatedAt: Date.now(), sections: (rules.sections || []).map(s => ({ id: s.id || genId('rs'), title: s.title || '', body: s.body || '' })) };
+  await fsUpdate('meta/config', { adminRules: data });
+  siteConfig.adminRules = data;
+  if(detail) await audit('admin-rules', detail);
+  return data;
+}
+function fmtEffDate(s){
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(s || ''));
+  return m ? (+m[1]) + '年' + (+m[2]) + '月' + (+m[3]) + '日' : '';
+}
+function fmtYMD(ts){ if(!ts) return ''; const d = new Date(ts); return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
+function renderRulesPage(root){
+  const isRep = me.role === 'representative';
+  const rules = adminRules();
+  const secs = rules.sections;
+  root.innerHTML = '<section class="blk"><div class="sec-head-row"><h2 style="margin:0">📜 管理運営ルール</h2>' +
+    (isRep && secs.length ? '<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small sub" id="rules-reorder">' + (rulesReorder ? '並び替えを終わる' : '⇅ 並び替え') + '</button><button class="btn small sub" id="rules-eff">施行日を変更</button><button class="btn small sub" id="rules-new">＋ 章を追加</button></span>' : '') +
+    '</div>' +
+    '<p class="small" style="margin:8px 0">このルールは、災害ナビの管理人として活動する上での決まり（規約）です。全員が安心して活動できるよう、活動の前に一度目を通してください。</p>' +
+    '<p class="small muted" style="margin:4px 0 10px">' + (rules.effective ? '施行日：' + esc(fmtEffDate(rules.effective)) : '施行日：未設定') + (rules.updatedAt ? '／最終改定日：' + esc(fmtYMD(rules.updatedAt)) : '') + '</p>' +
+    '<div id="rules-list"></div>' +
+    '</section>';
+  const nb = $('#rules-new'); if(nb) nb.onclick = () => openRuleSectionForm(null);
+  const eb = $('#rules-eff'); if(eb) eb.onclick = () => openRulesEffectiveForm();
+  const rb = $('#rules-reorder'); if(rb) rb.onclick = () => { rulesReorder = !rulesReorder; renderRulesPage(root); };
+  drawRulesList();
+  helpify(root);
+}
+function drawRulesList(){
+  const box = $('#rules-list'); if(!box) return;
+  const isRep = me.role === 'representative';
+  const rules = adminRules();
+  const secs = rules.sections;
+  if(!secs.length){
+    box.innerHTML = '<p class="muted">管理運営ルールはまだ登録されていません。</p>' +
+      (isRep ? '<p class="small" style="margin:8px 0">用意した文案（全10章）を読み込んで、内容を確認してから運用を始められます。読み込んだ後も、章ごとに編集できます。</p><button class="btn" id="rules-load-default">用意した文案を読み込む</button><p style="margin-top:10px"><button class="btn sub" id="rules-new2">＋ 章を追加して自分で作る</button></p>' : '');
+    const lb = $('#rules-load-default'); if(lb) lb.onclick = async () => {
+      if(!(await askConfirm('用意した文案（全10章）を読み込みますか？'))) return;
+      lb.disabled = true;
+      try{ await saveAdminRules(JSON.parse(JSON.stringify(DEFAULT_RULES)), '管理運営ルールの文案を読み込み'); renderRulesPage($('#page-root')); toast('文案を読み込みました'); }
+      catch(e){ toast('読み込みに失敗しました'); lb.disabled = false; }
+    };
+    const nb2 = $('#rules-new2'); if(nb2) nb2.onclick = () => openRuleSectionForm(null);
+    return;
+  }
+  if(rulesReorder && isRep){
+    box.innerHTML = secs.map((s, i) => '<div class="list-row"><span class="grow"><b>' + esc(s.title) + '</b></span>' +
+      '<button class="btn small sub" data-rule-up="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+      '<button class="btn small sub" data-rule-down="' + i + '"' + (i === secs.length - 1 ? ' disabled' : '') + '>↓</button></div>').join('');
+    box.querySelectorAll('[data-rule-up]').forEach(b => { b.onclick = () => moveRuleSection(+b.dataset.ruleUp, -1); });
+    box.querySelectorAll('[data-rule-down]').forEach(b => { b.onclick = () => moveRuleSection(+b.dataset.ruleDown, 1); });
+    return;
+  }
+  box.innerHTML = secs.map(s => '<div class="faq-item' + (rulesOpen === s.id ? ' open' : '') + '"><button class="faq-head" data-rule="' + esc(s.id) + '" aria-expanded="' + (rulesOpen === s.id ? 'true' : 'false') + '"><span class="grow"><b>' + esc(s.title) + '</b></span><span class="faq-arrow">▼</span></button>' +
+    (rulesOpen === s.id ? '<div class="faq-body">' + mtBodyHtml(s.body || '') + (isRep ? '<div style="margin-top:10px;display:flex;gap:8px"><button class="btn small sub" data-rule-edit="' + esc(s.id) + '">編集</button><button class="btn small danger" data-rule-del="' + esc(s.id) + '">削除</button></div>' : '') + '</div>' : '') + '</div>').join('');
+  box.querySelectorAll('[data-rule]').forEach(b => { b.onclick = () => { rulesOpen = rulesOpen === b.dataset.rule ? '' : b.dataset.rule; drawRulesList(); }; });
+  box.querySelectorAll('[data-rule-edit]').forEach(b => { b.onclick = () => openRuleSectionForm(adminRules().sections.find(x => x.id === b.dataset.ruleEdit)); });
+  box.querySelectorAll('[data-rule-del]').forEach(b => { b.onclick = async () => {
+    const cur = adminRules(); const s = cur.sections.find(x => x.id === b.dataset.ruleDel); if(!s) return;
+    if(!(await askConfirm('「' + s.title + '」を削除しますか？'))) return;
+    try{ await saveAdminRules({ effective: cur.effective, sections: cur.sections.filter(x => x.id !== s.id) }, '管理運営ルールの章を削除: ' + s.title); rulesOpen = ''; renderRulesPage($('#page-root')); toast('削除しました'); }
+    catch(e){ toast('削除に失敗しました'); }
+  }; });
+}
+async function moveRuleSection(idx, dir){
+  const cur = adminRules();
+  const secs = cur.sections.slice();
+  const j = idx + dir;
+  if(j < 0 || j >= secs.length) return;
+  const t = secs[idx]; secs[idx] = secs[j]; secs[j] = t;
+  try{ await saveAdminRules({ effective: cur.effective, sections: secs }, '管理運営ルールの章を並び替え'); renderRulesPage($('#page-root')); }
+  catch(e){ toast('保存に失敗しました'); }
+}
+function openRuleSectionForm(sec){
+  const isNew = !sec;
+  sec = sec || { title:'', body:'' };
+  openModal('<h3>' + (isNew ? '章を追加' : '章を編集') + '</h3>' +
+    '<div class="field"><label>章タイトル</label><input type="text" id="rs-title" value="' + esc(sec.title || '') + '" placeholder="例：第1章 目的"></div>' +
+    '<div class="field"><label>本文</label><textarea id="rs-body" rows="12">' + esc(sec.body || '') + '</textarea><p class="blk-note">「# 見出し」「## 小見出し」と書くと太字で表示されます。箇条書きは「・」で始めると読みやすくなります。</p></div>' +
+    '<p class="err-msg" id="rs-err"></p>' +
+    '<button class="btn" id="rs-save">' + (isNew ? '追加する' : '保存する') + '</button>', {kb:true});
+  $('#rs-save').onclick = async () => {
+    const title = $('#rs-title').value.trim();
+    const body = $('#rs-body').value;
+    if(!title){ $('#rs-err').textContent = '章タイトルを入力してください'; return; }
+    const btn = $('#rs-save'); btn.disabled = true;
+    try{
+      const cur = adminRules();
+      let secs;
+      if(isNew){ secs = cur.sections.concat([{ id: genId('rs'), title, body }]); }
+      else { secs = cur.sections.map(x => x.id === sec.id ? { id: x.id, title, body } : x); }
+      await saveAdminRules({ effective: cur.effective, sections: secs }, isNew ? '管理運営ルールに章を追加: ' + title : '管理運営ルールの章を編集: ' + title);
+      if(isNew) rulesOpen = secs[secs.length - 1].id;
+      closeModal(); renderRulesPage($('#page-root')); toast('保存しました');
+    }catch(e){ $('#rs-err').textContent = '保存に失敗しました'; btn.disabled = false; }
+  };
+}
+function openRulesEffectiveForm(){
+  const cur = adminRules();
+  openModal('<h3>施行日を変更</h3>' +
+    '<div class="field"><label>施行日</label><input type="date" id="re-date" value="' + esc(cur.effective || '') + '"></div>' +
+    '<p class="err-msg" id="re-err"></p>' +
+    '<button class="btn" id="re-save">保存する</button>', {kb:true});
+  $('#re-save').onclick = async () => {
+    const v = $('#re-date').value;
+    if(!v){ $('#re-err').textContent = '施行日を選んでください'; return; }
+    const btn = $('#re-save'); btn.disabled = true;
+    try{ await saveAdminRules({ effective: v, sections: adminRules().sections }, '管理運営ルールの施行日を変更: ' + v); closeModal(); renderRulesPage($('#page-root')); toast('保存しました'); }
+    catch(e){ $('#re-err').textContent = '保存に失敗しました'; btn.disabled = false; }
   };
 }
 async function renderTicketsPage(root){
