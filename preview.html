@@ -448,9 +448,9 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.22.1';
+const APP_VERSION = '1.23.0';
 const APP_CHANGELOG = [
-  { v:'1.22.1', date:'2026-12-07', text:'担当課ページのスケジュール欄で、終わった予定はリスト表示に出さないようにしました（カレンダー表示には今まで通り残ります。データも消えません）' },
+  { v:'1.23.0', date:'2026-12-11', text:'担当課ページのスケジュール欄で、終わった予定はリスト表示に出さないようにしました（カレンダー表示には今まで通り残ります。データも消えません）／期限を過ぎた未完了タスクは、担当課ページのタスク一覧・ホームの担当タスク・マイページの今日やることでも赤く「期限切れ」と表示するようにしました（通知センターと同じ表示に統一）／上のタブの課表示を「👨‍💼担当課」1つにまとめ、課の切り替えは担当課ページ内のサブタブ（所属している課だけ表示）で行うようにしました' },
   { v:'1.22.0', date:'2026-12-07', text:'「📜管理運営ルール」のページを追加：上のタブから開けます。管理人として活動する上での規約（目的・適用範囲・定義・基本ルール・禁止事項・例外規定・ルールの見直し・罰則対応措置・問い合わせ・施行日）を、章ごとにタップで開閉する形で表示し、施行日と最終改定日も出ます。編集・章の追加や削除・並び替え・施行日の変更は代表のみ可能です。最初は、代表が「用意した文案を読み込む」ボタンで全10章の文案を取り込んでから運用を始められます' },
   { v:'1.21.1', date:'2026-12-07', text:'モーダル（上に重なって開く画面）の背景を、タブよりも透明なすりガラス風に変更。後ろのページが透けて見えるので、別のページに移動したと勘違いしにくくなりました／活動状況グラフの「時間外」「未記載」などの状態表示を、現在時刻の赤線の位置からアイコンのすぐ右に移動しました（横にスクロールしてもアイコンの横に留まります）／タスクを作成できるのは、その課の担当責任者（と総責任者・代表）だけに変更しました。クイックアクションの「タスクを作成」も、作成できる課がある人だけに表示されます' },
   { v:'1.21.0', date:'2026-12-06', text:'担当課ページのヘッダーカードを刷新：課名を大きくし、「メンバー ○人」の横に全員のアイコンを並べました（タップで名簿モーダル、個人タップで詳細が重なって開きます）。従来の名簿欄とサブタブは無くし、セクションはスケジュール／タスク／マニュアル・テンプレートの3つに。紹介文の「もっと見る」は文章が切れる位置の横に置き、課題も同じカード内に合体。編集ボタンや各セクションへのスクロールボタンもカード内にまとめました（セクションの並び替えは3つで継続）／説明文は「？」ボタンに統一し、タップで説明が開くようにしました／モーダルを開いている間は後ろのページがスクロールしないようにしました（重ねて開いても正しく動き、閉じると元の位置に戻ります）' },
@@ -1337,12 +1337,9 @@ function navItems(){
     {id:'home', label:'ホーム'},
     {id:'comms', label:'💬メンション'}
   ];
-  if(me.role === 'representative'){
-    const first = (me.affiliations || [])[0];
-    items.push({id:'dept', dept: first ? first.dept : 'クイズ部', label:'担当課', keep:true});
-  }else{
-    const seen = new Set();
-    (me.affiliations || []).forEach(a => { if(!seen.has(a.dept)){ seen.add(a.dept); items.push({id:'dept', dept:a.dept, label:deptLabel(a.dept)}); } });
+  const firstAffil = (me.affiliations || [])[0];
+  if(me.role === 'representative' || firstAffil){
+    items.push({id:'dept', dept: firstAffil ? firstAffil.dept : 'クイズ部', label:'👨‍💼担当課', keep:true});
   }
   items.push({id:'tickets', label:'🎫切符記録'});
   items.push({id:'rules', label:'📜管理運営ルール'});
@@ -1350,7 +1347,7 @@ function navItems(){
 }
 function renderNav(){
   $('#main-nav').innerHTML = navItems().map(i =>
-    '<button data-page="' + i.id + '"' + (i.dept ? ' data-dept="' + esc(i.dept) + '"' : '') + (i.keep ? ' data-deptkeep="1"' : '') + ' class="' + ((currentPage === i.id && (!i.dept || i.keep || (currentDept && currentDept.dept === i.dept))) ? 'on' : '') + '">' + esc(i.label) + (i.id === 'comms' && mentionUnreadTotal() ? '<span class="nav-badge">' + mentionUnreadTotal() + '</span>' : '') + (i.id === 'dept' && deptHasNewTask(me && me.role === 'representative' ? null : i.dept) ? '<span class="nt-dot"></span>' : '') + '</button>').join('');
+    '<button data-page="' + i.id + '"' + (i.dept ? ' data-dept="' + esc(i.dept) + '"' : '') + (i.keep ? ' data-deptkeep="1"' : '') + ' class="' + ((currentPage === i.id && (!i.dept || i.keep || (currentDept && currentDept.dept === i.dept))) ? 'on' : '') + '">' + esc(i.label) + (i.id === 'comms' && mentionUnreadTotal() ? '<span class="nav-badge">' + mentionUnreadTotal() + '</span>' : '') + (i.id === 'dept' && deptHasNewTask(null) ? '<span class="nt-dot"></span>' : '') + '</button>').join('');
   document.querySelectorAll('#main-nav button').forEach(b => { b.onclick = () => { if(b.dataset.dept){ if(!(b.dataset.deptkeep && currentPage === 'dept' && currentDept && canOpenDept(currentDept.dept))){ currentDept = { dept: b.dataset.dept, team: '' }; deptTab = 'schedule'; } goPage('dept'); } else goPage(b.dataset.page); }; });
   const bn = $('#bottom-nav');
   if(bn){
@@ -1584,7 +1581,7 @@ function renderHome(root){
     '</section>' +
     '<section class="blk"><h2>担当タスク</h2><p class="blk-note">あなたが担当しているタスクだけを表示しています。</p>' +
     (()=>{ const mine = deptTasks.filter(t => (t.assigneeIds || []).includes(me.loginId) && t.status !== '完了').sort((a, b) => (a.dueAt || 9007199254740991) - (b.dueAt || 9007199254740991)).slice(0, 5);
-      return mine.length ? mine.map(t => '<button class="list-row pressable" data-home-task="' + esc(t._id) + '"><span class="dot" style="background:' + deptColor(t.dept) + '"></span><span class="grow"><b>' + esc(t.title) + '</b><br><span class="small muted">' + esc(t.dept) + (t.dueAt ? '／期限 ' + esc(fmtDue(t)) : '') + '</span></span><span class="chip">' + esc(taskDispStatus(t)) + '</span></button>').join('') : '<p class="muted">担当タスクはありません。</p>'; })() +
+      return mine.length ? mine.map(t => '<button class="list-row pressable" data-home-task="' + esc(t._id) + '"><span class="dot" style="background:' + deptColor(t.dept) + '"></span><span class="grow"><b>' + esc(t.title) + '</b><br><span class="small muted">' + esc(t.dept) + dueSegHtml(t) + '</span></span><span class="chip">' + esc(taskDispStatus(t)) + '</span></button>').join('') : '<p class="muted">担当タスクはありません。</p>'; })() +
     '</section>' +
     '<section class="blk"><h2>💬メンション</h2><p class="blk-note">あなた宛てのメンションだけを表示しています。</p>' +
     '<p>未読のメンション： <b>' + mentionUnreadTotal() + '件</b><br><span class="small muted">運営連絡 ' + unreadNoticeCount() + '／意見・提案 ' + unreadOpinionCount() + '／相談・問い合わせ ' + unreadConsultCount() + (me.role === 'representative' ? '／内部通報 ' + unreadReportCount() : '') + '</span></p>' +
@@ -2397,6 +2394,11 @@ function fmtDue(t){
   if(t.dueHasTime) return fmtDT(t.dueAt);
   const d = new Date(t.dueAt); return (d.getMonth() + 1) + '/' + d.getDate();
 }
+function taskOverdue(t){ return !!(t && t.dueAt && t.status !== '完了' && t.dueAt < Date.now()); }
+function dueSegHtml(t){
+  if(!t || !t.dueAt) return '';
+  return taskOverdue(t) ? '／<span class="nt-due-over">期限切れ（期限 ' + esc(fmtDue(t)) + '）</span>' : '／期限 ' + esc(fmtDue(t));
+}
 function shiftByRepeat(ts, rep){
   if(!ts) return 0;
   const d = new Date(ts);
@@ -2423,7 +2425,7 @@ async function setTaskDone(t, dept, done){
 function taskRowHtml(t){
   const canChk = canCheckTask(t);
   return '<div class="list-row"><button class="dt-check' + (t.status === '完了' ? ' done' : '') + '" data-dt-check="' + esc(t._id) + '"' + (canChk ? '' : ' disabled') + ' aria-label="完了チェック">' + (t.status === '完了' ? '✓' : '') + '</button>' +
-    '<button class="dt-main pressable" data-dt="' + esc(t._id) + '"><b>' + esc(t.title) + '</b><br><span class="small muted">' + (taskTargetType(t) === 'dept' ? esc(t.dept) + '全体' : '担当： ' + esc((t.assigneeIds || []).map(memberName).filter(Boolean).join('、') || 'なし')) + (t.dueAt ? '／期限 ' + esc(fmtDue(t)) : '') + (t.repeat ? '／' + esc(repeatLabel(t.repeat)) : '') + '</span></button>' +
+    '<button class="dt-main pressable" data-dt="' + esc(t._id) + '"><b>' + esc(t.title) + '</b><br><span class="small muted">' + (taskTargetType(t) === 'dept' ? esc(t.dept) + '全体' : '担当： ' + esc((t.assigneeIds || []).map(memberName).filter(Boolean).join('、') || 'なし')) + dueSegHtml(t) + (t.repeat ? '／' + esc(repeatLabel(t.repeat)) : '') + '</span></button>' +
     '<span class="chip">' + esc(taskDispStatus(t)) + '</span></div>';
 }
 function bindTaskRows(scope, dept){
@@ -2606,7 +2608,7 @@ function renderMyPage(root){
     '</section>' +
     '<section class="blk"><h2>今日やること</h2>' +
     (()=>{ const mine = deptTasks.filter(t => (t.assigneeIds || []).includes(me.loginId) && t.status !== '完了').sort((a, b) => (a.dueAt || 9007199254740991) - (b.dueAt || 9007199254740991)).slice(0, 5);
-      return mine.length ? mine.map(t => '<button class="list-row pressable" data-my-task="' + esc(t._id) + '"><span class="dot" style="background:' + deptColor(t.dept) + '"></span><span class="grow"><b>' + esc(t.title) + '</b><br><span class="small muted">' + esc(t.dept) + (t.dueAt ? '／期限 ' + esc(fmtDue(t)) : '') + '</span></span><span class="chip">' + esc(taskDispStatus(t)) + '</span></button>').join('') : '<p class="muted">担当中のタスクはありません。</p>'; })() +
+      return mine.length ? mine.map(t => '<button class="list-row pressable" data-my-task="' + esc(t._id) + '"><span class="dot" style="background:' + deptColor(t.dept) + '"></span><span class="grow"><b>' + esc(t.title) + '</b><br><span class="small muted">' + esc(t.dept) + dueSegHtml(t) + '</span></span><span class="chip">' + esc(taskDispStatus(t)) + '</span></button>').join('') : '<p class="muted">担当中のタスクはありません。</p>'; })() +
     '</section>' +
     '<section class="blk"><h2>担当切り替え</h2><p class="blk-note">タップすると、その担当のページへ移動します。</p>' +
     ((m.affiliations||[]).map((a,i)=>{ const key = a.dept+'|'+(a.team||''); const curKey = localSettings().currentAffil || ((m.affiliations||[])[0] ? (m.affiliations[0].dept+'|'+(m.affiliations[0].team||'')) : ''); return '<button class="list-row pressable" data-affil-go="'+i+'"><span class="dot" style="background:'+deptColor(a.dept)+'"></span><span class="grow"><b>'+esc(a.dept)+'</b>'+(a.team?' <span class="muted small">'+esc(a.team)+'</span>':'')+'</span>'+(curKey===key?'<span class="chip">選択中</span>':'')+'</button>'; }).join('') || '<p class="muted">所属がありません。</p>') +
