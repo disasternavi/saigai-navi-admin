@@ -136,6 +136,7 @@ body.dark .tk-hist-row,body.emg .tk-hist-row{background:#26262f;color:#f2f2f5}
 .tk-tl-item{position:relative;padding:8px 0}
 .tk-tl-item::before{content:'';position:absolute;left:-20px;top:14px;width:9px;height:9px;border-radius:50%;background:var(--muted)}
 .tk-tl-item.cur::before{background:var(--accent)}
+.tk-reason{display:inline-block;background:rgba(128,128,128,.16);color:var(--muted);border-radius:8px;padding:2px 9px;font-size:.8rem;margin-left:8px;vertical-align:middle}
 .tk-cats-btn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:16px;color:var(--ink);cursor:pointer;text-align:left}
 body.dark .tk-cats-btn,body.emg .tk-cats-btn{background:#26262f;color:#f2f2f5}
 #tkf-cats-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -463,8 +464,9 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.25.1';
+const APP_VERSION = '1.25.2';
 const APP_CHANGELOG = [
+  { v:'1.25.2', date:'2026-12-11', text:'切符記録の一覧を見やすくしました：交付したトークルームの表示を外し、違反内容に背景色の札を付け、日時は「2026.12.11 17:46」の形にしました（詳細・履歴も同じ形）。説明の「？」はサイト全体で題名の右側に置くよう統一しました。「対応した人」の初期選択は開いている自分にし、選択肢は切符記録を編集できる人だけに絞りました' },
   { v:'1.25.1', date:'2026-12-11', text:'切符記録の更新画面を整理：閲覧画面のボタンは「切符を更新」に変更し、画面の題名に「切符を記録する（○回目）」と表示します。これまでの記録は画面の下に分けて表示し、間違って編集しないよう各回目の「編集」ボタンから別画面で直す形にしました。違反内容のドロップダウンは開くと全16項目がスクロールなしで表示されます。「対応した人」の選択肢は管理人全員に戻し、変更できるのは総責任者・代表のみにしました（責任の所在を曖昧にしないため）' },
   { v:'1.25.0', date:'2026-12-11', text:'切符記録を「1人＝1記録」に作り替えました：同じ人の記録を開いて段階を注意→警告→強制退会と進めていく形になり、違反内容は回目ごとにドロップダウン式の複数選択で選べます（警告から始まった人は2回目だけ、一発で強制退会の人は3回目だけ表示）。段階は下へ戻せません。交付したトークルームもドロップダウンにし、「対応した人」の選択肢は総責任者と代表だけに絞りました。閲覧画面の時系列には1回目・2回目・3回目が並びます。これまで別々の記録になっていた人も、名前・別名で同じ人としてまとめて表示し、保存時に1つの記録へ統合します（元の記録は消さずに残ります）' },
   { v:'1.24.0', date:'2026-12-11', text:'切符記録を大幅に改修：違反内容は自由記述から項目の複数選択（情報発信・トピック外のトーク・過度な連投・宣伝行為・個人情報・不適切投稿・荒らし行為・管理妨害行為・真偽不明投稿・迷惑投稿・連続入退室行為・不適切アイコン・不適切ユーザー名・なりすまし行為・不適切なリアクション行為・その他（規約違反））に変更し、1回目・2回目・3回目ごとに必須で選びます（警告から始まった人は2回目のみ、一発で強制退会の人は3回目のみ）。「日時」は「交付日時」に改め、交付したトークルーム（メイン／サブ）を追加。「対応内容」は廃止して補足メモに一本化し、「対応した人」は編集者ではなく実際に対応した管理人を選べるようにしました。名前を入れると出る過去の記録はタップでその記録の編集画面へ移動できます。閲覧画面ではその人の記録を時系列（履歴）で確認でき、一覧は編集した順に並びます。編集画面は1画面に収まるよう段階と交付日時を左右に配置しました。記録の削除は不正防止のため代表の承諾が必要で、削除ボタンを押すと代表へ相談・問い合わせで連絡できます' },
@@ -606,6 +608,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','
 function genId(p){ return p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function hashPass(s){ let h1=0xdeadbeef, h2=0x41c6ce57; const str='sn::'+s; for(let i=0;i<str.length;i++){ const ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); } h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0'); }
 function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; $('#toast-root').appendChild(t); setTimeout(()=>t.remove(), 2600); }
+function fmtDTDot(ts){ if(!ts) return ''; const d=new Date(ts); return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
 function fmtDT(ts){ if(!ts) return ''; const d=new Date(ts); return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
 function deptColor(name){ const d=DEPTS.find(x=>x.name===normDept(name)); return d?d.color:'#797979'; }
 function genPassword(){ const chars='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'; let p=''; for(let i=0;i<20;i++){ p+=chars[Math.floor(Math.random()*chars.length)]; if(i%6===5 && i<19) p+='-'; } return p; }
@@ -674,8 +677,14 @@ function helpify(container){
     btn.type = 'button'; btn.className = 'help-btn'; btn.textContent = '？';
     btn.setAttribute('aria-label', '説明を見る');
     btn.onclick = e => { e.stopPropagation(); showHelp('説明', helpTexts[idx]); };
-    const scope = n.parentElement;
-    const head = scope ? scope.querySelector(':scope > h2, :scope > h3') : null;
+    const scope = n.closest('section.blk, .card, .modal-box, .field') || n.parentElement;
+    let head = null;
+    if(scope){
+      scope.querySelectorAll('h2, h3, label').forEach(h => {
+        if(h.contains(n)) return;
+        if(h.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING) head = h;
+      });
+    }
     if(head){ head.appendChild(btn); n.remove(); }
     else n.replaceWith(btn);
   });
@@ -3231,7 +3240,8 @@ function drawTicketList(){
   if(q) list = list.filter(p => (p.name || '').includes(q) || (p.aliases || '').includes(q));
   if(tkStageF) list = list.filter(p => p.stage === tkStageF);
   if(tkPeriod) list = list.filter(p => (p.occurredAt || 0) >= Date.now() - tkPeriod * 86400000);
-  box.innerHTML = list.length ? pageSlice('tk', list, 20).map(p => { const st = tkStageOf(p.stage); const latest = p.entries[p.entries.length - 1] || {}; return '<button class="list-row pressable" data-tk="' + esc(p._id) + '"><span class="tk-chip ' + st.cls + '">' + st.label + '</span><span class="grow"><b>' + esc(p.name || '') + '</b><br><span class="small muted">' + esc(fmtDT(p.occurredAt)) + (p.room ? '／' + esc(p.room) : '') + '／' + esc(tkEntryText(latest).slice(0, 40)) + '</span></span></button>'; }).join('') + pagerHtml('tk', list.length, 20) : '<p class="muted">記録がありません。</p>';
+  box.innerHTML = list.length ? pageSlice('tk', list, 20).map(p => { const st = tkStageOf(p.stage); const latest = p.entries[p.entries.length - 1] || {}; const reasons = (latest.cats || []).length ? latest.cats : (latest.violation ? [latest.violation.slice(0, 24)] : []);
+    return '<button class="list-row pressable" data-tk="' + esc(p._id) + '"><span class="tk-chip ' + st.cls + '">' + st.label + '</span><span class="grow"><b>' + esc(p.name || '') + '</b><br><span class="small muted">' + esc(fmtDTDot(p.occurredAt)) + '</span>' + reasons.map(c => '<span class="tk-reason">' + esc(c) + '</span>').join('') + '</span></button>'; }).join('') + pagerHtml('tk', list.length, 20) : '<p class="muted">記録がありません。</p>';
   document.querySelectorAll('[data-tk]').forEach(b => { b.onclick = () => openTicket(b.dataset.tk); });
   bindPager(box, drawTicketList);
 }
@@ -3241,13 +3251,13 @@ function openTicket(id){
   const acc = ticketAccess();
   const tlItem = (e, i) => { const es = tkStageOf(e.stage);
     return '<div class="tk-tl-item' + (i === p.entries.length - 1 ? ' cur' : '') + '">' +
-      '<span class="tk-chip ' + es.cls + '">' + es.label + '</span> <b>' + tkStageNum(e.stage) + '回目</b> <span class="small muted">' + esc(fmtDT(e.at)) + (e.room ? '／' + esc(e.room) : '') + '／対応した人：' + esc(e.handlerName || '—') + '</span>' +
+      '<span class="tk-chip ' + es.cls + '">' + es.label + '</span> <b>' + tkStageNum(e.stage) + '回目</b> <span class="small muted">' + esc(fmtDTDot(e.at)) + (e.room ? '／' + esc(e.room) : '') + '／対応した人：' + esc(e.handlerName || '—') + '</span>' +
       '<div style="margin-top:3px">' + esc(tkEntryText(e) || '（違反内容の記録なし）') + '</div>' +
       (e.memo ? '<div class="small muted" style="white-space:pre-wrap;margin-top:2px">補足メモ：' + esc(e.memo) + '</div>' : '') +
       '</div>'; };
   openModal('<h3><span class="tk-chip ' + st.cls + '">' + st.label + '</span> ' + esc(p.name || '') + '</h3>' +
     (p.aliases ? '<p class="small muted">過去の別名：' + esc(p.aliases) + '</p>' : '') +
-    '<p class="small muted">交付日時：' + esc(fmtDT(p.occurredAt)) + (p.room ? '／' + esc(p.room) : '') + '／対応した人：' + esc(p.handlerName || '—') + '</p>' +
+    '<p class="small muted">交付日時：' + esc(fmtDTDot(p.occurredAt)) + (p.room ? '／' + esc(p.room) : '') + '／対応した人：' + esc(p.handlerName || '—') + '</p>' +
     ((p.profileTags || []).length ? '<p>' + p.profileTags.map(x => '<span class="chip">' + esc(x) + '</span>').join(' ') + '</p>' : '') +
     '<h4>履歴（時系列）</h4><div class="tk-tl">' + p.entries.map(tlItem).join('') + '</div>' +
     '<div class="small" style="background:#f4f6fb;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px">この人の記録は ' + p.entries.length + ' 件あります。<b>' + esc(nextStageHint(p.entries)) + '</b></div>' +
@@ -3312,9 +3322,14 @@ async function tkSavePerson(person, fields, entries){
   tickets.unshift(Object.assign({ _id:id }, data));
   return id;
 }
+function ticketAccessOf(m){
+  if(m.role === 'representative') return 'edit';
+  if(m.ticketAccess) return m.ticketAccess;
+  return (m.role === 'chief' || m.role === 'leader') ? 'edit' : 'none';
+}
 function tkHandlerSelectHtml(curId, legacyName){
   const roleOrd = { representative:0, chief:1, leader:2, member:3 };
-  const opts = members.slice().sort((a, b) => (roleOrd[a.role] ?? 9) - (roleOrd[b.role] ?? 9) || String(a.name).localeCompare(String(b.name)));
+  const opts = members.filter(m => ticketAccessOf(m) === 'edit').sort((a, b) => (roleOrd[a.role] ?? 9) - (roleOrd[b.role] ?? 9) || String(a.name).localeCompare(String(b.name)));
   const canEditHandler = me.role === 'representative' || me.role === 'chief';
   const legacy = legacyName && !opts.some(m => m.loginId === curId);
   return '<select id="tkf-handler" style="flex:1;min-width:0"' + (canEditHandler ? '' : ' disabled') + '>' +
@@ -3408,7 +3423,7 @@ function openTicketForm(person){
   const drawPast = () => {
     const box = $('#tkf-past'); if(!box) return;
     box.innerHTML = entries.map((e, i) => { const es = tkStageOf(e.stage);
-      return '<div class="tk-hist-row" style="cursor:default"><span class="tk-chip ' + es.cls + '">' + es.label + '</span><span class="grow">' + tkStageNum(e.stage) + '回目／' + esc(fmtDate(e.at)) + (e.room ? '／' + esc(e.room) : '') + '／' + esc(tkEntryText(e).slice(0, 30) || '—') + '</span><button type="button" class="btn small sub" data-tkf-past-edit="' + i + '">編集</button></div>';
+      return '<div class="tk-hist-row" style="cursor:default"><span class="tk-chip ' + es.cls + '">' + es.label + '</span><span class="grow">' + tkStageNum(e.stage) + '回目／' + esc(fmtDTDot(e.at)) + (e.room ? '／' + esc(e.room) : '') + '／' + esc(tkEntryText(e).slice(0, 30) || '—') + '</span><button type="button" class="btn small sub" data-tkf-past-edit="' + i + '">編集</button></div>';
     }).join('');
     box.querySelectorAll('[data-tkf-past-edit]').forEach(b => { b.onclick = () => openTicketEntryEdit(existing, Number(b.dataset.tkfPastEdit)); });
   };
