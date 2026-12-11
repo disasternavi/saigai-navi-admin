@@ -136,6 +136,9 @@ body.dark .tk-hist-row,body.emg .tk-hist-row{background:#26262f;color:#f2f2f5}
 .tk-tl-item{position:relative;padding:8px 0}
 .tk-tl-item::before{content:'';position:absolute;left:-20px;top:14px;width:9px;height:9px;border-radius:50%;background:var(--muted)}
 .tk-tl-item.cur::before{background:var(--accent)}
+.tk-cats-btn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:16px;color:var(--ink);cursor:pointer;text-align:left}
+body.dark .tk-cats-btn,body.emg .tk-cats-btn{background:#26262f;color:#f2f2f5}
+#tkf-cats-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tl2-grid{position:absolute;left:40px;right:0;top:0;bottom:0;pointer-events:none}
 .tl2-gline{position:absolute;top:0;bottom:0;width:1px;background:rgba(128,128,128,.16)}
 .dept-intro-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word;margin:0 0 8px}
@@ -460,8 +463,9 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.24.0';
+const APP_VERSION = '1.25.0';
 const APP_CHANGELOG = [
+  { v:'1.25.0', date:'2026-12-11', text:'切符記録を「1人＝1記録」に作り替えました：同じ人の記録を開いて段階を注意→警告→強制退会と進めていく形になり、違反内容は回目ごとにドロップダウン式の複数選択で選べます（警告から始まった人は2回目だけ、一発で強制退会の人は3回目だけ表示）。段階は下へ戻せません。交付したトークルームもドロップダウンにし、「対応した人」の選択肢は総責任者と代表だけに絞りました。閲覧画面の時系列には1回目・2回目・3回目が並びます。これまで別々の記録になっていた人も、名前・別名で同じ人としてまとめて表示し、保存時に1つの記録へ統合します（元の記録は消さずに残ります）' },
   { v:'1.24.0', date:'2026-12-11', text:'切符記録を大幅に改修：違反内容は自由記述から項目の複数選択（情報発信・トピック外のトーク・過度な連投・宣伝行為・個人情報・不適切投稿・荒らし行為・管理妨害行為・真偽不明投稿・迷惑投稿・連続入退室行為・不適切アイコン・不適切ユーザー名・なりすまし行為・不適切なリアクション行為・その他（規約違反））に変更し、1回目・2回目・3回目ごとに必須で選びます（警告から始まった人は2回目のみ、一発で強制退会の人は3回目のみ）。「日時」は「交付日時」に改め、交付したトークルーム（メイン／サブ）を追加。「対応内容」は廃止して補足メモに一本化し、「対応した人」は編集者ではなく実際に対応した管理人を選べるようにしました。名前を入れると出る過去の記録はタップでその記録の編集画面へ移動できます。閲覧画面ではその人の記録を時系列（履歴）で確認でき、一覧は編集した順に並びます。編集画面は1画面に収まるよう段階と交付日時を左右に配置しました。記録の削除は不正防止のため代表の承諾が必要で、削除ボタンを押すと代表へ相談・問い合わせで連絡できます' },
   { v:'1.23.0', date:'2026-12-11', text:'担当課ページのスケジュール欄で、終わった予定はリスト表示に出さないようにしました（カレンダー表示には今まで通り残ります。データも消えません）／期限を過ぎた未完了タスクは、担当課ページのタスク一覧・ホームの担当タスク・マイページの今日やることでも赤く「期限切れ」と表示するようにしました（通知センターと同じ表示に統一）／上のタブの課表示を「👨‍💼担当課」1つにまとめ、課の切り替えは担当課ページ内のサブタブ（所属している課だけ表示）で行うようにしました' },
   { v:'1.22.0', date:'2026-12-07', text:'「📜管理運営ルール」のページを追加：上のタブから開けます。管理人として活動する上での規約（目的・適用範囲・定義・基本ルール・禁止事項・例外規定・ルールの見直し・罰則対応措置・問い合わせ・施行日）を、章ごとにタップで開閉する形で表示し、施行日と最終改定日も出ます。編集・章の追加や削除・並び替え・施行日の変更は代表のみ可能です。最初は、代表が「用意した文案を読み込む」ボタンで全10章の文案を取り込んでから運用を始められます' },
@@ -2927,11 +2931,6 @@ function tkPermLabel(m){
   const v = m.ticketAccess || ((m.role === 'chief' || m.role === 'leader') ? 'edit' : 'none');
   return v === 'edit' ? '編集できる' : v === 'view' ? '見るだけ' : '見られない';
 }
-function personTickets(name){
-  const nm = String(name || '').trim(); if(!nm) return [];
-  const splitA = s => String(s || '').split(/[、,・\s]+/).filter(Boolean);
-  return tickets.filter(t => t.name === nm || splitA(t.aliases).includes(nm));
-}
 function nextStageHint(list){
   if(!list.length) return 'まだ記録がありません（次回は注意から）';
   if(list.some(t => t.stage === 'ban')) return '強制退会の記録があります';
@@ -3149,7 +3148,7 @@ async function renderTicketsPage(root){
     helpify(root); return;
   }
   root.innerHTML = '<section class="blk"><div class="sec-head-row"><h2>🎫切符記録</h2>' + (acc === 'edit' ? '<button class="btn small sub" id="tk-new">＋ 記録</button>' : '') + '</div>' +
-    '<p class="blk-note">オープンチャットでの違反対応の記録です。編集した順に並びます。新しい切符を記録するときは、名前を入れると過去の記録と「次回の目安」が出ます（過去の記録をタップするとその記録の編集画面へ移ります）。段階は注意（黄）→警告（赤）→強制退会（紫）で、基本は3回目で強制退会です。記録は不正を防ぐため簡単には削除できません。削除するには代表の承諾が必要です（削除ボタンから代表へ連絡できます）。</p>' +
+    '<p class="blk-note">オープンチャットでの違反対応の記録です。編集した順に並びます。記録は1人につき1つで、同じ記録を開いて段階を進めていきます。新しい切符を記録するときに名前を入れると、すでに記録がある人はその記録を開けます。段階は注意（黄）→警告（赤）→強制退会（紫）で、基本は3回目で強制退会です。記録は不正を防ぐため簡単には削除できません。削除するには代表の承諾が必要です（削除ボタンから代表へ連絡できます）。</p>' +
     '<button class="btn sub" id="tk-filter" style="width:100%">🔍 条件検索：' + esc(tkFilterSummary()) + '</button>' +
     '<div id="tk-list" style="margin-top:12px"><p class="muted small">読み込み中…</p></div></section>' +
     '<section class="blk"><h2>関連マニュアル・テンプレート</h2><p class="blk-note">本文に「切符」と入っているマニュアル・テンプレートがここに出ます。</p><div id="tk-related"><p class="muted small">読み込み中…</p></div></section>';
@@ -3192,133 +3191,226 @@ function openTicketFilter(){
   $('#tkq-apply').onclick = () => { tkQuery = $('#tkq-q').value; tkStageF = st; tkPeriod = pd; pagerState.tk = 1; closeModal(); apply(); };
   $('#tkq-reset').onclick = () => { tkQuery = ''; tkStageF = ''; tkPeriod = 0; pagerState.tk = 1; closeModal(); apply(); };
 }
+function tkSplitAliases(s){ return String(s || '').split(/[、,・\s]+/).filter(Boolean); }
+function tkDocEntries(d){
+  if(Array.isArray(d.entries) && d.entries.length) return d.entries.map(e => ({ stage:e.stage || 'notice', at:e.at || 0, room:e.room || '', cats:(e.cats || []).slice(), violation:e.violation || '', handlerId:e.handlerId || '', handlerName:e.handlerName || '', memo:e.memo || '' }));
+  return [{ stage:d.stage || 'notice', at:d.occurredAt || d.createdAt || 0, room:d.room || '', cats:(d.violCats || []).slice(), violation:d.violation || '', handlerId:d.handlerId || '', handlerName:d.handlerName || '', memo:tkMemoText(d) }];
+}
+function tkPersons(){
+  const docs = tickets.filter(d => !d.mergedInto);
+  const parent = docs.map((_, i) => i);
+  const find = i => parent[i] === i ? i : (parent[i] = find(parent[i]));
+  const namesOf = d => new Set([String(d.name || '').trim(), ...tkSplitAliases(d.aliases)].filter(Boolean));
+  docs.forEach((d, i) => { const ns = namesOf(d); docs.forEach((e, j) => { if(j <= i) return; const es = namesOf(e); if([...ns].some(n => es.has(n))) parent[find(i)] = find(j); }); });
+  const groups = {};
+  docs.forEach((d, i) => { const r = find(i); (groups[r] = groups[r] || []).push(d); });
+  return Object.values(groups).map(ds => {
+    const primary = ds.slice().sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0))[0];
+    let entries = [];
+    ds.forEach(d => { entries = entries.concat(tkDocEntries(d)); });
+    const seen = new Set();
+    entries = entries.filter(e => { const k = e.stage + '|' + e.at + '|' + e.handlerName + '|' + (e.cats || []).join(','); if(seen.has(k)) return false; seen.add(k); return true; });
+    entries.sort((a, b) => (a.at || 0) - (b.at || 0));
+    const stageNum = Math.max(tkStageNum(primary.stage), ...entries.map(e => tkStageNum(e.stage)));
+    const latest = entries[entries.length - 1] || {};
+    return { _id:primary._id, docIds:ds.map(d => d._id), name:primary.name || '', aliases:primary.aliases || '',
+      stage:TK_STAGES[stageNum - 1].id, entries,
+      occurredAt:latest.at || primary.occurredAt || 0, room:latest.room || primary.room || '',
+      handlerId:latest.handlerId || primary.handlerId || '', handlerName:latest.handlerName || primary.handlerName || '',
+      memo:latest.memo || '', profileTags:[...new Set(ds.flatMap(d => d.profileTags || []))],
+      updatedAt:Math.max(...ds.map(d => d.updatedAt || d.createdAt || 0)),
+      createdAt:Math.min(...ds.map(d => d.createdAt || d.occurredAt || Date.now())) };
+  });
+}
+function tkEntryText(e){ const cats = (e.cats || []).filter(Boolean); return cats.length ? cats.join('・') : String(e.violation || ''); }
 function drawTicketList(){
   const box = $('#tk-list'); if(!box) return;
   const q = tkQuery.trim();
-  let list = tickets.slice().sort((a, b) => (b.updatedAt || b.createdAt || b.occurredAt || 0) - (a.updatedAt || a.createdAt || a.occurredAt || 0));
-  if(q) list = list.filter(t => (t.name || '').includes(q) || (t.aliases || '').includes(q));
-  if(tkStageF) list = list.filter(t => t.stage === tkStageF);
-  if(tkPeriod) list = list.filter(t => (t.occurredAt || 0) >= Date.now() - tkPeriod * 86400000);
-  box.innerHTML = list.length ? pageSlice('tk', list, 20).map(t => { const st = tkStageOf(t.stage); return '<button class="list-row pressable" data-tk="' + esc(t._id) + '"><span class="tk-chip ' + st.cls + '">' + st.label + '</span><span class="grow"><b>' + esc(t.name || '') + '</b><br><span class="small muted">' + esc(fmtDT(t.occurredAt)) + (t.room ? '／' + esc(t.room) : '') + '／' + esc(tkViolText(t).slice(0, 40)) + '</span></span></button>'; }).join('') + pagerHtml('tk', list.length, 20) : '<p class="muted">記録がありません。</p>';
+  let list = tkPersons().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  if(q) list = list.filter(p => (p.name || '').includes(q) || (p.aliases || '').includes(q));
+  if(tkStageF) list = list.filter(p => p.stage === tkStageF);
+  if(tkPeriod) list = list.filter(p => (p.occurredAt || 0) >= Date.now() - tkPeriod * 86400000);
+  box.innerHTML = list.length ? pageSlice('tk', list, 20).map(p => { const st = tkStageOf(p.stage); const latest = p.entries[p.entries.length - 1] || {}; return '<button class="list-row pressable" data-tk="' + esc(p._id) + '"><span class="tk-chip ' + st.cls + '">' + st.label + '</span><span class="grow"><b>' + esc(p.name || '') + '</b><br><span class="small muted">' + esc(fmtDT(p.occurredAt)) + (p.room ? '／' + esc(p.room) : '') + '／' + esc(tkEntryText(latest).slice(0, 40)) + '</span></span></button>'; }).join('') + pagerHtml('tk', list.length, 20) : '<p class="muted">記録がありません。</p>';
   document.querySelectorAll('[data-tk]').forEach(b => { b.onclick = () => openTicket(b.dataset.tk); });
   bindPager(box, drawTicketList);
 }
 function openTicket(id){
-const t = tickets.find(x => x._id === id); if(!t) return;
-const st = tkStageOf(t.stage);
-const acc = ticketAccess();
-const hist = personTickets(t.name).slice().sort((a, b) => (a.occurredAt || a.createdAt || 0) - (b.occurredAt || b.createdAt || 0));
-const tlItem = h => { const hs = tkStageOf(h.stage); const memo = tkMemoText(h);
-return '<div class="tk-tl-item' + (h._id === t._id? ' cur': '') + '">' +
-'<span class="tk-chip ' + hs.cls + '">' + hs.label + '</span> <b>' + tkStageNum(h.stage) + '回目</b> <span class="small muted">' + esc(fmtDT(h.occurredAt)) + (h.room? '／' + esc(h.room): '') + '／対応した人：' + esc(h.handlerName || '—') + '</span>' +
-'<div style="margin-top:3px">' + esc(tkViolText(h) || '（違反内容の記録なし）') + '</div>' +
-(memo? '<div class="small muted" style="white-space:pre-wrap;margin-top:2px">補足メモ：' + esc(memo) + '</div>': '') +
-(h._id!== t._id? '<button class="btn small ghost" data-tk-open="' + esc(h._id) + '" style="margin-top:4px">この記録を開く</button>': '') +
-'</div>';};
-openModal('<h3><span class="tk-chip ' + st.cls + '">' + st.label + '</span> ' + esc(t.name || '') + '</h3>' +
-(t.aliases? '<p class="small muted">過去の別名：' + esc(t.aliases) + '</p>': '') +
-'<p class="small muted">交付日時：' + esc(fmtDT(t.occurredAt)) + (t.room? '／' + esc(t.room): '') + '／対応した人：' + esc(t.handlerName || '—') + '</p>' +
-((t.profileTags || []).length? '<p>' + t.profileTags.map(x => '<span class="chip">' + esc(x) + '</span>').join(' ') + '</p>': '') +
-'<h4>履歴（時系列）</h4><div class="tk-tl">' + hist.map(tlItem).join('') + '</div>' +
-'<div class="small" style="background:#f4f6fb;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px">この人の記録は ' + hist.length + ' 件あります。<b>' + esc(nextStageHint(hist)) + '</b></div>' +
-(acc === 'edit'? '<hr class="hr"><button class="btn sub" id="tk-edit">編集する</button>' +
-'<button class="btn danger" id="tk-del" style="margin-top:8px">この記録を削除する</button>' +
-'<p class="small muted" style="margin-top:6px">記録は不正を防ぐため簡単には削除できません。削除するには代表の承諾が必要です。</p>': ''));
-document.querySelectorAll('[data-tk-open]').forEach(b => { b.onclick = () => openTicket(b.dataset.tkOpen);});
-const eb = $('#tk-edit'); if(eb) eb.onclick = () => openTicketForm(t);
-const db = $('#tk-del'); if(db) db.onclick = async () => {
-if(me.role === 'representative'){
-if(!(await askConfirm('この切符記録を削除しますか？'))) return;
-try{ await fsDelete('tickets/' + t._id); tickets = tickets.filter(x => x._id!== t._id); await audit('切符記録を削除', t.name + '／' + st.label); closeModal(); drawTicketList(); toast('削除しました');}
-catch(e){ toast('削除に失敗しました');}
-return;
+  const p = tkPersons().find(x => x._id === id); if(!p) return;
+  const st = tkStageOf(p.stage);
+  const acc = ticketAccess();
+  const tlItem = (e, i) => { const es = tkStageOf(e.stage);
+    return '<div class="tk-tl-item' + (i === p.entries.length - 1 ? ' cur' : '') + '">' +
+      '<span class="tk-chip ' + es.cls + '">' + es.label + '</span> <b>' + tkStageNum(e.stage) + '回目</b> <span class="small muted">' + esc(fmtDT(e.at)) + (e.room ? '／' + esc(e.room) : '') + '／対応した人：' + esc(e.handlerName || '—') + '</span>' +
+      '<div style="margin-top:3px">' + esc(tkEntryText(e) || '（違反内容の記録なし）') + '</div>' +
+      (e.memo ? '<div class="small muted" style="white-space:pre-wrap;margin-top:2px">補足メモ：' + esc(e.memo) + '</div>' : '') +
+      '</div>'; };
+  openModal('<h3><span class="tk-chip ' + st.cls + '">' + st.label + '</span> ' + esc(p.name || '') + '</h3>' +
+    (p.aliases ? '<p class="small muted">過去の別名：' + esc(p.aliases) + '</p>' : '') +
+    '<p class="small muted">交付日時：' + esc(fmtDT(p.occurredAt)) + (p.room ? '／' + esc(p.room) : '') + '／対応した人：' + esc(p.handlerName || '—') + '</p>' +
+    ((p.profileTags || []).length ? '<p>' + p.profileTags.map(x => '<span class="chip">' + esc(x) + '</span>').join(' ') + '</p>' : '') +
+    '<h4>履歴（時系列）</h4><div class="tk-tl">' + p.entries.map(tlItem).join('') + '</div>' +
+    '<div class="small" style="background:#f4f6fb;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px">この人の記録は ' + p.entries.length + ' 件あります。<b>' + esc(nextStageHint(p.entries)) + '</b></div>' +
+    (acc === 'edit' ? '<hr class="hr"><button class="btn sub" id="tk-edit">編集する</button>' +
+      '<button class="btn danger" id="tk-del" style="margin-top:8px">この記録を削除する</button>' +
+      '<p class="small muted" style="margin-top:6px">記録は不正を防ぐため簡単には削除できません。削除するには代表の承諾が必要です。</p>' : ''));
+  const eb = $('#tk-edit'); if(eb) eb.onclick = () => openTicketForm(p);
+  const db = $('#tk-del'); if(db) db.onclick = async () => {
+    if(me.role === 'representative'){
+      if(!(await askConfirm('この切符記録を削除しますか？'))) return;
+      try{
+        for(const did of p.docIds) await fsDelete('tickets/' + did);
+        tickets = tickets.filter(x => !p.docIds.includes(x._id));
+        await audit('切符記録を削除', p.name + '／' + st.label);
+        closeModal(); drawTicketList(); toast('削除しました');
+      }catch(e){ toast('削除に失敗しました'); }
+      return;
+    }
+    openModal('<h3>削除の承諾について</h3>' +
+      '<p>切符記録は、不正を防ぐため簡単には削除できません。削除するには代表の承諾が必要です。</p>' +
+      '<p>削除を代表に承諾する連絡をしますか？</p>' +
+      '<div style="display:flex;gap:8px"><button class="btn ghost" id="tk-del-no">いいえ</button><button class="btn" id="tk-del-yes">はい</button></div>', { stack:true });
+    $('#tk-del-no').onclick = () => closeModal();
+    $('#tk-del-yes').onclick = async () => {
+      const repId = repLoginId();
+      if(!repId){ toast('代表が見つかりませんでした'); return; }
+      const latest = p.entries[p.entries.length - 1] || {};
+      const body = '切符記録の削除の承諾依頼\n対象：' + (p.name || '') + '（' + st.label + '／交付日時 ' + fmtDT(p.occurredAt) + (p.room ? '／' + p.room : '') + '）\n違反内容：' + (tkEntryText(latest) || '—') + '\nこの記録の削除について、承諾をお願いします。事情はこの相談でお伝えします。';
+      const doc = { body, authorId: me.loginId, authorName: me.name, toIds: [repId], visibleTo: expandVisible([repId]), status: '対応中', comments: [], reads: {}, createdAt: Date.now(), updatedAt: Date.now() };
+      try{
+        const cid = genId('c');
+        await fsCreate('consults', cid, doc);
+        doc._id = cid; consults.push(doc);
+        await audit('consult', '切符記録の削除承諾を代表へ依頼: ' + (p.name || ''));
+        closeModal(); toast('代表へ連絡しました');
+      }catch(e){ toast('送信に失敗しました'); }
+    };
+  };
 }
-openModal('<h3>削除の承諾について</h3>' +
-'<p>切符記録は、不正を防ぐため簡単には削除できません。削除するには代表の承諾が必要です。</p>' +
-'<p>削除を代表に承諾する連絡をしますか？</p>' +
-'<div style="display:flex;gap:8px"><button class="btn ghost" id="tk-del-no">いいえ</button><button class="btn" id="tk-del-yes">はい</button></div>', { stack:true});
-$('#tk-del-no').onclick = () => closeModal();
-$('#tk-del-yes').onclick = async () => {
-const repId = repLoginId();
-if(!repId){ toast('代表が見つかりませんでした'); return;}
-const body = '切符記録の削除の承諾依頼\n対象：' + (t.name || '') + '（' + st.label + '／交付日時 ' + fmtDT(t.occurredAt) + (t.room? '／' + t.room: '') + '）\n違反内容：' + (tkViolText(t) || '—') + '\nこの記録の削除について、承諾をお願いします。事情はこの相談でお伝えします。';
-const doc = { body, authorId: me.loginId, authorName: me.name, toIds: [repId], visibleTo: expandVisible([repId]), status: '対応中', comments: [], reads: {}, createdAt: Date.now(), updatedAt: Date.now()};
-try{
-const id = genId('c');
-await fsCreate('consults', id, doc);
-doc._id = id; consults.push(doc);
-await audit('consult', '切符記録の削除承諾を代表へ依頼: ' + (t.name || ''));
-closeModal(); toast('代表へ連絡しました');
-}catch(e){ toast('送信に失敗しました');}
-};
-};
-}
-function openTicketForm(existing){
-const t = existing || { name:'', aliases:'', stage:'notice', violCats:[], memo:'', profileTags:[], room:'メイン', occurredAt: Date.now()};
-const tags = (siteConfig.ticketTags || []);
-const localVal = ts => new Date((ts || Date.now()) - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-const roleOrd = { representative:0, chief:1, leader:2, member:3};
-const handlerOpts = members.slice().sort((a, b) => (roleOrd[a.role]?? 9) - (roleOrd[b.role]?? 9) || String(a.name).localeCompare(String(b.name)));
-const curHandlerId = t.handlerId || (handlerOpts.find(m => m.name === t.handlerName) || {}).loginId || me.loginId;
-const legacyHandler = t.handlerName &&!handlerOpts.some(m => m.loginId === curHandlerId);
-let room = t.room === 'サブ'? 'サブ': 'メイン';
-const selCats = new Set(t.violCats || []);
-openModal('<h3>' + (existing? '切符記録を編集': '切符を記録する') + '</h3>' +
-'<div class="field" style="margin-bottom:10px"><label>名前（オープンチャットの表示名）</label><input type="text" id="tkf-name" value="' + esc(t.name || '') + '" placeholder="表示名"></div>' +
-'<div id="tkf-history"></div>' +
-'<div class="field" style="margin-bottom:10px"><label>過去の別名・以前の名前（任意）</label><input type="text" id="tkf-aliases" value="' + esc(t.aliases || '') + '" placeholder="、で区切って入力"></div>' +
-'<div class="field" style="margin-bottom:10px"><label>段階・交付日時</label><div style="display:flex;gap:8px">' +
-'<select id="tkf-stage" style="flex:1;min-width:0">' + TK_STAGES.map(s => '<option value="' + s.id + '" ' + (t.stage === s.id? 'selected': '') + '>' + s.label + '（' + tkStageNum(s.id) + '回目）</option>').join('') + '</select>' +
-'<input type="datetime-local" id="tkf-at" value="' + localVal(t.occurredAt) + '" style="flex:1.5;min-width:0"></div></div>' +
-'<div class="field" style="margin-bottom:10px"><label>交付したトークルーム・対応した人</label><div style="display:flex;gap:8px;align-items:center">' +
-'<div class="seg" id="tkf-room">' + ['メイン','サブ'].map(r => '<button data-room="' + r + '" class="' + (room === r? 'on': '') + '">' + r + '</button>').join('') + '</div>' +
-'<select id="tkf-handler" style="flex:1;min-width:0">' +
-(legacyHandler? '<option value="" selected>' + esc(t.handlerName) + '</option>': '') +
-handlerOpts.map(m => '<option value="' + esc(m.loginId) + '" ' + (m.loginId === curHandlerId? 'selected': '') + '>' + esc(m.name) + '（' + esc(ROLES[m.role] || m.role) + '）</option>').join('') +
-'</select></div></div>' +
-'<div class="field" style="margin-bottom:10px"><label>違反内容（<span id="tkf-cat-stage">' + tkStageNum(t.stage) + '回目</span>・複数選択可）※必須</label>' +
-'<div class="tk-cats">' + TK_CATS.map(c => '<button type="button" class="tk-cat' + (selCats.has(c)? ' on': '') + '" data-tkcat="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>' +
-(t.violation? '<p class="small muted" style="margin-top:6px">これまでの記録（旧・自由記述）：' + esc(t.violation) + '</p>': '') + '</div>' +
-(tags.length? '<div class="field" style="margin-bottom:10px"><label>対象者のタグ（代表が用意したものから選択）</label>' + tags.map(x => '<label class="check-row"><input type="checkbox" data-tktag="' + esc(x) + '" ' + ((t.profileTags || []).includes(x)? 'checked': '') + '><span>' + esc(x) + '</span></label>').join('') + '</div>': '') +
-'<div class="field" style="margin-bottom:10px"><label>補足メモ</label><textarea id="tkf-memo" rows="2">' + esc(t.memo || '') + '</textarea>' +
-(t.response? '<p class="small muted" style="margin-top:4px">旧・対応内容：' + esc(t.response) + '（閲覧画面の補足メモに表示されます）</p>': '') + '</div>' +
-'<p class="err-msg" id="tkf-err"></p>' +
-'<button class="btn" id="tkf-save">' + (existing? '保存する': '記録する') + '</button>');
-document.querySelectorAll('#tkf-room button').forEach(b => { b.onclick = () => { room = b.dataset.room; document.querySelectorAll('#tkf-room button').forEach(x => x.classList.toggle('on', x === b));};});
-document.querySelectorAll('[data-tkcat]').forEach(b => { b.onclick = () => { const c = b.dataset.tkcat; if(selCats.has(c)) selCats.delete(c); else selCats.add(c); b.classList.toggle('on', selCats.has(c));};});
-$('#tkf-stage').addEventListener('change', e => { $('#tkf-cat-stage').textContent = tkStageNum(e.target.value) + '回目';});
-const updHist = () => {
-const nm = $('#tkf-name').value.trim();
-const box = $('#tkf-history'); if(!box) return;
-if(!nm){ box.innerHTML = ''; return;}
-const hist = personTickets(nm).filter(x =>!existing || x._id!== existing._id)
-.sort((a, b) => (a.occurredAt || a.createdAt || 0) - (b.occurredAt || b.createdAt || 0));
-box.innerHTML = '<div class="small" style="background:#f4f6fb;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px">' +
-(hist.length
-? '過去の記録 ' + hist.length + ' 件（タップでその記録の編集画面へ）：<div style="margin-top:6px">' +
-hist.map(h => { const hs = tkStageOf(h.stage); return '<button type="button" class="tk-hist-row" data-tkf-hist="' + esc(h._id) + '"><span class="tk-chip ' + hs.cls + '">' + hs.label + '</span><span class="grow">' + tkStageNum(h.stage) + '回目／' + esc(fmtDate(h.occurredAt)) + (h.room? '／' + esc(h.room): '') + '／' + esc(tkViolText(h).slice(0, 30) || '—') + '</span><span>›</span></button>';}).join('') +
-'</div><b>' + esc(nextStageHint(hist)) + '</b>'
-: 'この名前の過去の記録はありません。') + '</div>';
-box.querySelectorAll('[data-tkf-hist]').forEach(b => { b.onclick = () => { const h = tickets.find(x => x._id === b.dataset.tkfHist); if(h) openTicketForm(h);};});
-};
-$('#tkf-name').addEventListener('input', updHist); updHist();
-$('#tkf-save').onclick = async () => {
-const name = $('#tkf-name').value.trim();
-if(!name){ $('#tkf-err').textContent = '名前を入れてください。'; return;}
-if(!selCats.size){ $('#tkf-err').textContent = '違反内容を1つ以上選んでください（必須です）。'; return;}
-const handlerId = $('#tkf-handler').value;
-const handler = members.find(m => m.loginId === handlerId);
-const data = { name, aliases: $('#tkf-aliases').value.trim(), stage: $('#tkf-stage').value,
-occurredAt: new Date($('#tkf-at').value).getTime() || Date.now(),
-room, violCats: TK_CATS.filter(c => selCats.has(c)), memo: $('#tkf-memo').value,
-profileTags: Array.from(document.querySelectorAll('[data-tktag]:checked')).map(x => x.dataset.tktag),
-handlerId: handlerId || '', handlerName: handler? handler.name: (t.handlerName || me.name), updatedAt: Date.now()};
-try{
-if(existing){ await fsUpdate('tickets/' + existing._id, data); Object.assign(existing, data); await audit('切符記録を編集', name + '／' + tkStageOf(data.stage).label);}
-else { data.authorId = me.loginId; data.createdAt = Date.now(); const id = genId('tk'); await fsCreate('tickets', id, data); tickets.unshift(Object.assign({ _id: id}, data)); await audit('切符を記録', name + '／' + tkStageOf(data.stage).label);}
-closeModal(); drawTicketList(); toast('記録しました');
-}catch(e){ $('#tkf-err').textContent = '保存に失敗しました。';}
-};
+function openTicketForm(person){
+  const existing = person || null;
+  const entries = existing ? existing.entries.map(e => ({ ...e, cats:(e.cats || []).slice() })) : [];
+  const curStageNum = existing ? tkStageNum(existing.stage) : 1;
+  const latest = entries[entries.length - 1] || null;
+  const tags = (siteConfig.ticketTags || []);
+  const localVal = ts => new Date((ts || Date.now()) - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  const roleOrd = { representative:0, chief:1, leader:2, member:3 };
+  const handlerOpts = members.filter(m => m.role === 'representative' || m.role === 'chief')
+    .sort((a, b) => (roleOrd[a.role] ?? 9) - (roleOrd[b.role] ?? 9) || String(a.name).localeCompare(String(b.name)));
+  const curHandlerId = (handlerOpts.some(m => m.loginId === (existing && existing.handlerId)) ? existing.handlerId : '')
+    || (handlerOpts.find(m => m.name === (existing && existing.handlerName)) || {}).loginId
+    || (handlerOpts.some(m => m.loginId === me.loginId) ? me.loginId : (handlerOpts[0] || {}).loginId || '');
+  const legacyHandler = existing && existing.handlerName && !handlerOpts.some(m => m.loginId === curHandlerId);
+  const selCats = { 1:new Set(), 2:new Set(), 3:new Set() };
+  entries.forEach(e => { const n = tkStageNum(e.stage); (e.cats || []).forEach(c => selCats[n].add(c)); });
+  openModal('<h3>' + (existing ? '切符記録を編集' : '切符を記録する') + '</h3>' +
+    '<div class="field" style="margin-bottom:10px"><label>名前（オープンチャットの表示名）</label><input type="text" id="tkf-name" value="' + esc(existing ? existing.name : '') + '" placeholder="表示名"></div>' +
+    '<div id="tkf-history"></div>' +
+    '<div class="field" style="margin-bottom:10px"><label>過去の別名・以前の名前（任意）</label><input type="text" id="tkf-aliases" value="' + esc(existing ? existing.aliases : '') + '" placeholder="、で区切って入力"></div>' +
+    '<div class="field" style="margin-bottom:10px"><label>段階・交付日時</label><div style="display:flex;gap:8px">' +
+      '<select id="tkf-stage" style="flex:1;min-width:0">' + TK_STAGES.map(s => '<option value="' + s.id + '" ' + ((existing ? existing.stage : 'notice') === s.id ? 'selected' : '') + (existing && tkStageNum(s.id) < curStageNum ? ' disabled' : '') + '>' + s.label + '</option>').join('') + '</select>' +
+      '<input type="datetime-local" id="tkf-at" value="' + localVal(latest ? latest.at : Date.now()) + '" style="flex:1.5;min-width:0"></div></div>' +
+    '<div class="field" style="margin-bottom:10px"><label>交付したトークルーム・対応した人</label><div style="display:flex;gap:8px;align-items:center">' +
+      '<select id="tkf-room" style="flex:1;min-width:0">' + ['メイン','サブ'].map(r => '<option value="' + r + '" ' + ((existing && existing.room === 'サブ' ? 'サブ' : 'メイン') === r ? 'selected' : '') + '>' + r + '</option>').join('') + '</select>' +
+      '<select id="tkf-handler" style="flex:1;min-width:0">' +
+        (legacyHandler ? '<option value="" selected>' + esc(existing.handlerName) + '</option>' : '') +
+        handlerOpts.map(m => '<option value="' + esc(m.loginId) + '" ' + (m.loginId === curHandlerId ? 'selected' : '') + '>' + esc(m.name) + '（' + esc(ROLES[m.role] || m.role) + '）</option>').join('') +
+      '</select></div></div>' +
+    '<div id="tkf-cats-area"></div>' +
+    (tags.length ? '<div class="field" style="margin-bottom:10px"><label>対象者のタグ（代表が用意したものから選択）</label>' + tags.map(x => '<label class="check-row"><input type="checkbox" data-tktag="' + esc(x) + '" ' + ((existing && existing.profileTags || []).includes(x) ? 'checked' : '') + '><span>' + esc(x) + '</span></label>').join('') + '</div>' : '') +
+    '<div class="field" style="margin-bottom:10px"><label>補足メモ</label><textarea id="tkf-memo" rows="2" style="min-height:0">' + esc(latest ? latest.memo : '') + '</textarea></div>' +
+    '<p class="err-msg" id="tkf-err"></p>' +
+    '<button class="btn" id="tkf-save">' + (existing ? '保存する' : '記録する') + '</button>');
+  const shownLevels = () => {
+    const lv = new Set(entries.map(e => tkStageNum(e.stage)));
+    lv.add(tkStageNum($('#tkf-stage').value));
+    return [...lv].sort((a, b) => a - b);
+  };
+  const drawCats = () => {
+    const area = $('#tkf-cats-area'); if(!area) return;
+    area.innerHTML = shownLevels().map(n => {
+      const legacy = (entries.find(e => tkStageNum(e.stage) === n) || {}).violation;
+      return '<div class="field" style="margin-bottom:10px"><label>違反内容（' + n + '回目・複数選択可）※必須</label>' +
+        '<button type="button" class="tk-cats-btn" data-cats-btn="' + n + '"><span data-cats-label="' + n + '"></span><span>▾</span></button>' +
+        '<div class="hidden" data-cats-panel="' + n + '" style="border:1px solid var(--line);border-radius:12px;padding:2px 12px 8px;margin-top:6px;max-height:230px;overflow:auto">' +
+        TK_CATS.map(c => '<label class="check-row"><input type="checkbox" data-tkcat-level="' + n + '" data-tkcat="' + esc(c) + '" ' + (selCats[n].has(c) ? 'checked' : '') + '><span>' + esc(c) + '</span></label>').join('') +
+        '<button type="button" class="btn small sub" data-cats-close="' + n + '" style="margin-top:8px;width:100%">閉じる</button></div>' +
+        (legacy ? '<p class="small muted" style="margin-top:6px">これまでの記録（旧・自由記述）：' + esc(legacy) + '</p>' : '') + '</div>';
+    }).join('');
+    const updLabel = n => { const arr = TK_CATS.filter(c => selCats[n].has(c)); const el = area.querySelector('[data-cats-label="' + n + '"]'); if(el) el.textContent = arr.length ? arr.join('・') : '選択してください'; };
+    shownLevels().forEach(updLabel);
+    area.querySelectorAll('[data-cats-btn]').forEach(b => { b.onclick = () => area.querySelector('[data-cats-panel="' + b.dataset.catsBtn + '"]').classList.toggle('hidden'); });
+    area.querySelectorAll('[data-cats-close]').forEach(b => { b.onclick = () => area.querySelector('[data-cats-panel="' + b.dataset.catsClose + '"]').classList.add('hidden'); });
+    area.querySelectorAll('[data-tkcat]').forEach(cb => { cb.onchange = () => { const n = Number(cb.dataset.tkcatLevel); if(cb.checked) selCats[n].add(cb.dataset.tkcat); else selCats[n].delete(cb.dataset.tkcat); updLabel(n); }; });
+  };
+  drawCats();
+  $('#tkf-stage').addEventListener('change', e => {
+    if(tkStageNum(e.target.value) > curStageNum) $('#tkf-at').value = localVal(Date.now());
+    drawCats();
+  });
+  const updHist = () => {
+    const box = $('#tkf-history'); if(!box) return;
+    if(existing){ box.innerHTML = ''; return; }
+    const nm = $('#tkf-name').value.trim();
+    if(!nm){ box.innerHTML = ''; return; }
+    const hit = tkPersons().find(p => p.name === nm || tkSplitAliases(p.aliases).includes(nm));
+    box.innerHTML = hit
+      ? '<div class="small" style="background:#f4f6fb;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px">この人の記録があります（' + hit.entries.length + ' 件）。<b>' + esc(nextStageHint(hit.entries)) + '</b><button type="button" class="tk-hist-row" id="tkf-open-existing" style="margin-top:6px"><span class="tk-chip ' + tkStageOf(hit.stage).cls + '">' + tkStageOf(hit.stage).label + '</span><span class="grow">' + esc(hit.name) + 'の記録を開く</span><span>›</span></button></div>'
+      : '<div class="small" style="background:#f4f6fb;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px">この名前の過去の記録はありません。</div>';
+    const ob = $('#tkf-open-existing'); if(ob) ob.onclick = () => openTicketForm(hit);
+  };
+  $('#tkf-name').addEventListener('input', updHist); updHist();
+  $('#tkf-save').onclick = async () => {
+    const name = $('#tkf-name').value.trim();
+    if(!name){ $('#tkf-err').textContent = '名前を入れてください。'; return; }
+    const levels = shownLevels();
+    for(const n of levels){ if(!selCats[n].size){ $('#tkf-err').textContent = '違反内容（' + n + '回目）を1つ以上選んでください（必須です）。'; return; } }
+    const stageId = $('#tkf-stage').value;
+    const stageNum = tkStageNum(stageId);
+    const handlerId = $('#tkf-handler').value;
+    const handler = members.find(m => m.loginId === handlerId);
+    const handlerName = handler ? handler.name : (existing ? existing.handlerName : me.name);
+    const at = new Date($('#tkf-at').value).getTime() || Date.now();
+    const room = $('#tkf-room').value;
+    const memo = $('#tkf-memo').value;
+    const outEntries = entries.map(e => ({ ...e }));
+    levels.forEach(n => {
+      const idx = outEntries.findIndex(e => tkStageNum(e.stage) === n);
+      const cats = TK_CATS.filter(c => selCats[n].has(c));
+      if(idx >= 0){
+        outEntries[idx].cats = cats;
+        if(n === stageNum){ outEntries[idx].at = at; outEntries[idx].room = room; outEntries[idx].handlerId = handlerId || ''; outEntries[idx].handlerName = handlerName; outEntries[idx].memo = memo; }
+      }else{
+        outEntries.push({ stage:TK_STAGES[n - 1].id, at, room, cats, violation:'', handlerId:handlerId || '', handlerName, memo });
+      }
+    });
+    outEntries.sort((a, b) => (a.at || 0) - (b.at || 0));
+    const latestOut = outEntries[outEntries.length - 1];
+    const data = { name, aliases: $('#tkf-aliases').value.trim(), stage: stageId,
+      occurredAt: latestOut.at, room: latestOut.room, violCats: latestOut.cats.slice(),
+      entries: outEntries, memo: latestOut.memo,
+      profileTags: Array.from(document.querySelectorAll('[data-tktag]:checked')).map(x => x.dataset.tktag),
+      handlerId: latestOut.handlerId || '', handlerName: latestOut.handlerName, updatedAt: Date.now() };
+    try{
+      if(existing){
+        await fsUpdate('tickets/' + existing._id, data);
+        const primary = tickets.find(x => x._id === existing._id);
+        if(primary) Object.assign(primary, data);
+        for(const did of existing.docIds){
+          if(did === existing._id) continue;
+          await fsUpdate('tickets/' + did, { mergedInto: existing._id, updatedAt: Date.now() });
+          const d = tickets.find(x => x._id === did); if(d) d.mergedInto = existing._id;
+        }
+        await audit('切符記録を編集', name + '／' + tkStageOf(stageId).label);
+      }else{
+        data.authorId = me.loginId; data.createdAt = Date.now();
+        const id = genId('tk');
+        await fsCreate('tickets', id, data);
+        tickets.unshift(Object.assign({ _id:id }, data));
+        await audit('切符を記録', name + '／' + tkStageOf(stageId).label);
+      }
+      closeModal(); drawTicketList(); toast('記録しました');
+    }catch(e){ $('#tkf-err').textContent = '保存に失敗しました。'; }
+  };
 }
 
 function renderAdminGate(root){
