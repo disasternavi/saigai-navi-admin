@@ -266,6 +266,7 @@ body.dark .tour-card{background:#1c1c22;color:#f2f2f5}
 .tour-dot.on{background:var(--accent);width:16px;border-radius:99px}
 .tour-card{overscroll-behavior:contain}
 body.tour-on{overscroll-behavior:none}
+body.tour-on section.blk,body.tour-on .dept-sec{scroll-margin-top:150px}
 .tour-resume{position:fixed;right:16px;bottom:calc(166px + env(safe-area-inset-bottom));z-index:190;background:var(--accent);color:#fff;font-weight:700;border-radius:999px;padding:12px 18px;box-shadow:0 12px 26px -8px rgba(16,24,40,.5)}
 .top-banner{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-150%);z-index:210;width:min(92vw,430px);display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(16,24,40,.08);border-radius:20px;padding:12px 16px;box-shadow:0 14px 36px -10px rgba(0,0,0,.4);transition:transform .45s cubic-bezier(.2,.9,.3,1.15);cursor:pointer;color:var(--ink)}
 .top-banner.show{transform:translate(-50%,0)}
@@ -5229,9 +5230,9 @@ function tourSteps(){
         body:'やることを「課全体」か「担当者を選んで」割り振れます。期限と開始日時を設定でき、開始時刻になると自動で「進行中」に変わります。繰り返しや、スケジュールとの連携もできます。' },
       { page:'dept', sel:'#dsec-tasks', title:'担当課：タスクの決まり',
         body:'タスクを作れるのは、その課の担当責任者（と総責任者・代表）だけです。完了のチェックは宛先の本人だけができます。\n誰が何を任されているかが曖昧にならないための決まりです。' },
-      { page:'dept', sel:'#dsec-manualtpl', title:'担当課：マニュアル',
+      { page:'dept', sel:'#dsec-manualtpl .dept-sec-head', title:'担当課：マニュアル',
         body:'課の手順書（マニュアル）の置き場所です。検索と分類で絞り込めます。「共通」のものは全課で共通です。\n編集・削除は、登録した本人と代表だけです。' },
-      { page:'dept', sel:'#dsec-manualtpl', title:'担当課：テンプレート',
+      { page:'dept', sel:'#dsec-manualtpl .dept-sec-head', title:'担当課：テンプレート',
         body:'定型文（テンプレート）は、コピーしても改行や配置が一切崩れません。「LINEへ移動」を押すとLINEの送信画面が開きます。\n切符記録のテンプレートで本文に「@」があるものは、相手の名前を入れるだけで「@名前」が自動で入ります。編集画面ではLINEの文字サイズごとの見え方もその場で確認できます。' }
     );
   }
@@ -5240,21 +5241,21 @@ function tourSteps(){
       body:'右下の＋ボタンはクイックアクションです。ページを移動しなくても、その場で作成や設定ができます。' },
     { page:'home', sel:'#qa-fab', title:'クイックアクションの中身',
       body:'運営連絡の作成、タスクの作成、テンプレートのコピーとLINE移動、切符記録の作成（権限のある人だけ）、活動の休止・予約設定が入っています。\n表示される項目は、自分の権限に合わせて変わります。' },
-    { page:'mypage', sel:'[data-tour="my-profile"]', title:'マイ情報：プロフィール',
+    { page:'mypage', sel:'[data-tour="my-profile"] > h2', title:'マイ情報：プロフィール',
       body:'年代・出身地・自己紹介は、この画面でそのまま入力して保存できます（別の画面を開く必要はありません）。' },
-    { page:'mypage', sel:'[data-tour="my-profile"]', title:'マイ情報：変えられないもの',
+    { page:'mypage', sel:'[data-tour="my-profile"] > h2', title:'マイ情報：変えられないもの',
       body:'名前・所属・アイコン・活動時間は代表が設定します。\n自分で勝手に変えられないのは、誰が誰か・いつ動けるかが運営の責任に関わるためです。' },
-    { page:'mypage', sel:'[data-tour="my-rest"]', title:'マイ情報：活動休止',
+    { page:'mypage', sel:'[data-tour="my-rest"] > h2', title:'マイ情報：活動休止',
       body:'休むときはここで活動休止にできます。理由は「全員に表示」か「代表のみ」かを選べます。\n設定した状態は、ホームの活動状況の表にもそのまま反映されます。' },
-    { page:'mypage', sel:'[data-tour="my-rest"]', title:'マイ情報：休止予約',
+    { page:'mypage', sel:'[data-tour="my-rest"] > h2', title:'マイ情報：休止予約',
       body:'先の日付の休止は「休止予約」であらかじめ登録でき、時間が来ると自動で休止中になります。\n休むことをはっきり共有できるのが、このサイトの大事な考え方です。' },
     { page:'roster', sel:'#page-root .subtabs', title:'名簿・組織図：組織図',
       body:'組織図では、代表・総責任者・各課の構成が一目で分かります。\n課の枠をタップすると、その課の詳細と所属者の詳細が見られます。' },
     { page:'roster', sel:'#page-root .subtabs', title:'名簿・組織図：名簿',
       body:'名簿では、全管理人の状態や活動時間が確認できます。\nメンバーの詳細から、そのまま相談を始めることもできます。' },
-    { page:'rules', sel:'#page-root section.blk', title:'📜管理運営ルール',
+    { page:'rules', sel:'#page-root .sec-head-row', title:'📜管理運営ルール',
       body:'管理人として活動する上での決まり（規約）が、章ごとにまとまっています。章をタップすると開閉します。施行日と最終改定日も表示されます。\n活動の前に一度目を通してください。編集できるのは代表だけです。' },
-    { page:'faq', sel:'#page-root section.blk', title:'❓よくある質問（FAQ）',
+    { page:'faq', sel:'#page-root .sec-head-row', title:'❓よくある質問（FAQ）',
       body:'困ったときにまず見る場所です。検索窓に言葉を入れるか、分類のボタンで絞り込めます。質問をタップすると答えが開きます。\n操作方法で分からないことがあれば、まずここを探してみてください。' },
     { page:'home', sel:'[data-bnav="settings"]', title:'一般設定：見た目の調整',
       body:'下の「一般設定」ボタン（右上の歯車の印からも開けます）では、ダークモード（暗い画面）や、文字の大きさと太さ、ボタンなどの色を自分の好みに変えられます。\n設定はこの端末にだけ保存されます。' },
@@ -5416,6 +5417,16 @@ function positionTourCard(){
     hlH = Math.min(hlH, Math.max(60, top - 12 - hlTop));
   }
   if(hlTop < 8){ hlH -= (8 - hlTop); hlTop = 8; }
+  const rootEl = document.getElementById('page-root');
+  if(rootEl && rootEl.contains(t)){
+    let minTop = 8;
+    const hdr = document.querySelector('header.app-header');
+    if(hdr) minTop = Math.max(minTop, hdr.getBoundingClientRect().bottom + 6);
+    const sn = document.querySelector('nav.subnav');
+    if(sn) minTop = Math.max(minTop, sn.getBoundingClientRect().bottom + 6);
+    if(hlTop < minTop){ hlH -= (minTop - hlTop); hlTop = minTop; }
+    if(top < minTop) top = Math.min(minTop, Math.max(8, vh - ch - 12));
+  }
   hl.style.display = '';
   hl.style.left = (r.left - pad) + 'px';
   hl.style.top = hlTop + 'px';
