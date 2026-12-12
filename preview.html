@@ -252,21 +252,19 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .modal-wrap{position:relative}
 .help-btn{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:.75rem;font-weight:800;align-items:center;justify-content:center;vertical-align:middle;margin-left:6px}
 .tour-block{position:fixed;inset:0;z-index:200;background:transparent}
-.tour-hl{position:fixed;z-index:201;border:3px solid var(--accent);border-radius:16px;box-shadow:0 0 0 9999px rgba(10,14,22,.58);pointer-events:none;transition:all .35s ease}
-.tour-card{position:fixed;z-index:202;width:min(92vw,430px);max-height:52dvh;overflow-y:auto;background:#fff;color:var(--ink);border-radius:18px;padding:18px;box-shadow:0 18px 44px -12px rgba(0,0,0,.5)}
-body.tour-on #page-root{transform:scale(.7);transform-origin:top center;transition:transform .35s ease}
-#page-root{transition:transform .35s ease}
-body.dark .tour-card{background:#1c1c22;color:#f2f2f5}
-.tour-card h3{margin:0 0 8px;font-size:1.05rem}
-.tour-card p{margin:0;font-size:.94rem;line-height:1.75;white-space:pre-wrap}
-.tour-count{font-size:.78rem;color:var(--muted);margin-bottom:6px;font-weight:700}
+.tour-hl{position:fixed;z-index:201;border:3px solid var(--accent);border-radius:16px;box-shadow:0 0 0 9999px rgba(10,14,22,.58);pointer-events:none}
+.tour-card{position:fixed;z-index:202;left:12px;right:12px;margin:0 auto;max-width:430px;background:var(--tour-bg,#fff);color:var(--ink);border-radius:18px;padding:16px 18px;box-shadow:0 18px 44px -12px rgba(0,0,0,.5)}
+body.dark .tour-card{--tour-bg:#1c1c22;color:#f2f2f5}
+.tour-tail{position:absolute;width:18px;height:18px;background:var(--tour-bg,#fff);transform:rotate(45deg);border-radius:3px}
+.tour-card h3{margin:0 0 8px;font-size:17px}
+.tour-body{margin:0;font-size:15px;line-height:1.6;max-height:96px;overflow-y:auto;white-space:pre-wrap;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.tour-count{font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700}
+.tour-btns .btn{font-size:14px}
 .tour-btns{display:flex;gap:8px;margin-top:16px;align-items:center;flex-wrap:wrap}
 .tour-dots{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 10px}
 .tour-dot{width:6px;height:6px;border-radius:50%;background:var(--line)}
 .tour-dot.on{background:var(--accent);width:16px;border-radius:99px}
-.tour-card{overscroll-behavior:contain}
 body.tour-on{overscroll-behavior:none}
-body.tour-on section.blk,body.tour-on .dept-sec{scroll-margin-top:150px}
 .tour-resume{position:fixed;right:16px;bottom:calc(166px + env(safe-area-inset-bottom));z-index:190;background:var(--accent);color:#fff;font-weight:700;border-radius:999px;padding:12px 18px;box-shadow:0 12px 26px -8px rgba(16,24,40,.5)}
 .top-banner{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-150%);z-index:210;width:min(92vw,430px);display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(16,24,40,.08);border-radius:20px;padding:12px 16px;box-shadow:0 14px 36px -10px rgba(0,0,0,.4);transition:transform .45s cubic-bezier(.2,.9,.3,1.15);cursor:pointer;color:var(--ink)}
 .top-banner.show{transform:translate(-50%,0)}
@@ -496,7 +494,7 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 /* ================= 基本設定 ================= */
 const APP_VERSION = '1.29.0';
 const APP_CHANGELOG = [
-  { v:'1.29.0', date:'2026-12-12', text:'編集できる範囲を見直しました：今まで追加と削除しかできなかったスケジュール・タスク・課題も、登録した本人（と代表）があとから編集できるようになりました。マニュアル・テンプレートも登録した本人が編集できます（今までは担当責任者・総責任者・代表だけでした）。逆に、他人のマニュアル・テンプレートは担当責任者・総責任者でも編集できなくなり、編集と削除は登録した本人と代表だけになりました（不正な書き換え防止のためです）。ホームの担当スケジュールと担当タスクでは、課・部の色丸の代わりに絵文字（クイズ部は🔥など）を表示します。クイックアクションの「テンプレートをコピー」にも「LINEへ移動」を付けました（切符記録の「@」付きテンプレートは名前入力も出ます）。意見・提案は、自分の投稿と自分のコメントをいつでも削除できるようにしました（誤字脱字の訂正用）。さらに、機能紹介の「使い方ガイド」を追加しました。初回ログイン時に自動で始まり、画面の各場所を明るく抜いて説明します。一般設定のボタンから何度でも見直せます。ガイドは31ステップに細かく分け、対象の大きさに合わせてページを縮小し、説明と重ならないようにしました。「ちょっと見る」で一時的に外れて確認し、「使い方ガイドに戻る」で続きから再開できます。アンケートの通知は、画面の上から出る通知バナーに変えました（約7秒表示、上にスワイプで消え、タップか下スワイプでアンケートへ移動）' },
+  { v:'1.29.0', date:'2026-12-12', text:'編集できる範囲を見直しました：今まで追加と削除しかできなかったスケジュール・タスク・課題も、登録した本人（と代表）があとから編集できるようになりました。マニュアル・テンプレートも登録した本人が編集できます（今までは担当責任者・総責任者・代表だけでした）。逆に、他人のマニュアル・テンプレートは担当責任者・総責任者でも編集できなくなり、編集と削除は登録した本人と代表だけになりました（不正な書き換え防止のためです）。ホームの担当スケジュールと担当タスクでは、課・部の色丸の代わりに絵文字（クイズ部は🔥など）を表示します。クイックアクションの「テンプレートをコピー」にも「LINEへ移動」を付けました（切符記録の「@」付きテンプレートは名前入力も出ます）。意見・提案は、自分の投稿と自分のコメントをいつでも削除できるようにしました（誤字脱字の訂正用）。さらに、機能紹介の「使い方ガイド」を追加しました。初回ログイン時に自動で始まり、画面の各場所を明るく抜いて説明します。一般設定のボタンから何度でも見直せます。ガイドは31ステップに細かく分け、説明は画面の下（対象が下にあるときは上）に固定して明るい範囲と重ならない仕組みにし、説明文は最大4行でスクロール、対象を指す尻尾も付けました。文字の大きさの設定は10〜20pxにしました。「ちょっと見る」で一時的に外れて確認し、「使い方ガイドに戻る」で続きから再開できます。アンケートの通知は、画面の上から出る通知バナーに変えました（約7秒表示、上にスワイプで消え、タップか下スワイプでアンケートへ移動）' },
   { v:'1.28.0', date:'2026-12-12', text:'テンプレートまわりを改善：切符記録ページの「関連マニュアル・テンプレート」から、その場で追加・編集・削除できるようにしました（切符記録に関係するものだけが表示されます）／テンプレートに題名を付けられるようにし、一覧では題名が表示されます（題名が無いものは今まで通り本文の最初の行）／切符記録のテンプレートで本文に「@」があるものは、LINEへ移動する前に相手の名前を入れる欄が出て、「@」のあとに名前が自動で入ります／テンプレート編集画面の本文の下に、LINEの文字サイズ（小・中・大・特大）ごとの見え方プレビューを追加しました（横の文字数：小18文字・中14文字・大14文字・特大12文字）' },
   { v:'1.27.0', date:'2026-12-12', text:'編集を直感的に改善：マイ情報の年代・出身地・自己紹介は、モーダルを開かずそのまま入力して保存できるようにしました／相談・問い合わせは、連絡できるメンバーが一覧で表示され、相手を押すと画面いっぱいのモーダルでその人とのやり取りが開きます（既にやり取りがある相手は続きが開き、完了した相談は下にまとめて表示されます）' },
   { v:'1.26.0', date:'2026-12-12', text:'アンケート機能を追加：専用ページは作らず、実施中のアンケートだけが対象者の通知センターと運営連絡に表示され、回答は画面いっぱいのモーダルで行います。必須アンケートは未回答の間ログインのたび、任意は1回だけトーストで知らせ、タブとベルのバッジにも未回答数が入ります（緊急モード中は通知しません）。作成・編集・結果の閲覧は代表のみで、代表専用設定のメンバー管理の下に置きました（メンバー管理は開閉式に）。対象者は全員／課別／人別、記名／匿名、開始日時と期限（延長・自動締切・締切時に代表へ通知）、1人1回答か何回でもか、回答後の修正可否（全体／問別）を設定できます。質問の種類はラジオボタン・チェックボックス・プルダウン・一行テキスト・長文テキスト・マトリクス・ランキング・数字入力で、問ごとに説明・注記と必須設定が付けられます。結果は代表だけが見られ、未回答の人へ催促の通知も送れます。回答データは代表と本人だけが読めるようデータ側でも制限しています' },
@@ -5268,9 +5266,9 @@ function tourSteps(){
 }
 function tourBlockScroll(e){
   if(!tourState || tourState.peeking) return;
-  const card = e.target && e.target.closest ? e.target.closest('#tour-card') : null;
+  const card = e.target && e.target.closest ? e.target.closest('#tour-body') : null;
   if(!card){ e.preventDefault(); return; }
-  const el = document.getElementById('tour-card');
+  const el = document.getElementById('tour-body');
   if(!el || el.scrollHeight <= el.clientHeight + 2){ e.preventDefault(); return; }
   const y = e.touches && e.touches[0] ? e.touches[0].clientY : null;
   if(y === null || tourState.touchY == null) return;
@@ -5291,7 +5289,7 @@ function startTour(auto){
   const hl = document.createElement('div'); hl.className = 'tour-hl'; hl.id = 'tour-hl'; hl.style.display = 'none';
   const card = document.createElement('div'); card.className = 'tour-card'; card.id = 'tour-card';
   document.body.appendChild(block); document.body.appendChild(hl); document.body.appendChild(card);
-  tourState = { steps: tourSteps(), idx: 0, auto: !!auto, scale: 0.7, peeking: false, touchY: null };
+  tourState = { steps: tourSteps(), idx: 0, auto: !!auto, peeking: false, touchY: null };
   window.addEventListener('resize', tourReposition);
   showTourStep(0);
 }
@@ -5299,7 +5297,7 @@ function peekTour(){
   if(!tourState) return;
   tourState.peeking = true;
   document.body.classList.remove('tour-on');
-  const root = document.getElementById('page-root'); if(root) root.style.transform = '';
+  document.body.style.paddingBottom = '';
   ['tour-block', 'tour-hl', 'tour-card'].forEach(id => { const el = document.getElementById(id); if(el) el.style.display = 'none'; });
   let rb = document.getElementById('tour-resume');
   if(!rb){
@@ -5327,7 +5325,7 @@ function endTour(){
   document.removeEventListener('wheel', tourBlockScroll);
   window.removeEventListener('resize', tourReposition);
   ['tour-block', 'tour-hl', 'tour-card', 'tour-resume'].forEach(id => { const el = document.getElementById(id); if(el) el.remove(); });
-  const root = document.getElementById('page-root'); if(root) root.style.transform = '';
+  document.body.style.paddingBottom = '';
   goPage('home');
 }
 function tourReposition(){ if(tourState) positionTourCard(); }
@@ -5341,9 +5339,10 @@ async function showTourStep(i){
   if(st.page && st.page !== currentPage) goPage(st.page);
   const card = document.getElementById('tour-card');
   if(!card) return;
-  card.innerHTML = '<div class="tour-count">使い方ガイド ' + (i + 1) + ' / ' + steps.length + '</div>' +
+  card.innerHTML = '<div class="tour-tail" id="tour-tail" style="display:none"></div>' +
+    '<div class="tour-count">使い方ガイド ' + (i + 1) + ' / ' + steps.length + '</div>' +
     '<div class="tour-dots">' + steps.map((x, k) => '<span class="tour-dot' + (k === i ? ' on' : '') + '"></span>').join('') + '</div>' +
-    '<h3>' + esc(st.title) + '</h3><p>' + esc(st.body) + '</p>' +
+    '<h3>' + esc(st.title) + '</h3><div class="tour-body" id="tour-body">' + esc(st.body) + '</div>' +
     '<div class="tour-btns">' +
     (i < steps.length - 1 ? '<button class="btn small ghost" id="tour-skip">とばす</button><button class="btn small ghost" id="tour-peek">👀 ちょっと見る</button>' : '') +
     '<span class="grow"></span>' +
@@ -5362,78 +5361,70 @@ async function showTourStep(i){
       if(!tourState || tourState.idx !== i) return;
     }
   }
-  if(tourState.target){
-    const ch0 = card.offsetHeight || 240;
-    const cur = tourState.scale || 0.7;
-    const naturalH = tourState.target.getBoundingClientRect().height / cur;
-    const avail = window.innerHeight - ch0 - 72;
-    let desired = Math.min(0.7, avail / Math.max(1, naturalH));
-    desired = Math.max(0.42, desired);
-    if(Math.abs(desired - cur) > 0.03){
-      tourState.scale = desired;
-      const root = document.getElementById('page-root');
-      if(root) root.style.transform = 'scale(' + desired + ')';
-      await sleepMs(400);
-      if(!tourState || tourState.idx !== i) return;
-    }
-    const th = tourState.target.getBoundingClientRect().height;
-    try{ tourState.target.scrollIntoView({ block: th > window.innerHeight * 0.5 ? 'start' : 'center', behavior:'smooth' }); }catch(e){}
-    await sleepMs(650);
-    if(!tourState || tourState.idx !== i) return;
-  }
   positionTourCard();
-  setTimeout(() => { if(tourState && tourState.idx === i) positionTourCard(); }, 350);
+  setTimeout(() => { if(tourState && tourState.idx === i) positionTourCard(); }, 80);
 }
 function sleepMs(ms){ return new Promise(r => setTimeout(r, ms)); }
 function positionTourCard(){
-  if(!tourState) return;
+  if(!tourState || tourState.peeking) return;
   const card = document.getElementById('tour-card');
   const hl = document.getElementById('tour-hl');
+  const tail = document.getElementById('tour-tail');
   if(!card || !hl) return;
   const vw = window.innerWidth, vh = window.innerHeight;
-  const cw = Math.min(vw * 0.92, 430);
-  card.style.width = cw + 'px';
-  const ch = card.offsetHeight || 260;
+  const hdr = document.querySelector('header.app-header');
+  const sn = document.querySelector('nav.subnav');
+  const chromeBottom = Math.max(hdr ? hdr.getBoundingClientRect().bottom : 0,
+                                sn ? sn.getBoundingClientRect().bottom : 0);
   const t = tourState.target;
+  // 説明カードの高さ分だけページ下に余白を作り、最後の欄でも上まで送れるようにする
+  document.body.style.paddingBottom = (card.offsetHeight + 180) + 'px';
   if(!t){
     hl.style.display = 'none';
-    card.style.left = Math.max(8, (vw - cw) / 2) + 'px';
-    card.style.top = Math.max(8, (vh - ch) / 2) + 'px';
+    if(tail) tail.style.display = 'none';
+    card.style.top = ''; card.style.bottom = 'calc(84px + env(safe-area-inset-bottom))';
     return;
   }
-  const r = t.getBoundingClientRect();
-  const pad = 6;
-  let left = r.left + r.width / 2 - cw / 2;
-  left = Math.max(8, Math.min(left, vw - cw - 8));
-  let hlTop = r.top - pad, hlH = r.height + pad * 2, top;
-  if(r.bottom + 14 + ch <= vh - 8){
-    top = r.bottom + 14;
-  }else if(r.top - 14 - ch >= 8){
-    top = r.top - 14 - ch;
-  }else{
-    // 対象が大きいときはカードを下に置き、明るい範囲はカードの上までに収めて重ねない
-    top = Math.max(8, vh - ch - 12);
-    if(hlTop < 8){ hlH -= (8 - hlTop); hlTop = 8; }
-    hlH = Math.min(hlH, Math.max(60, top - 12 - hlTop));
-  }
-  if(hlTop < 8){ hlH -= (8 - hlTop); hlTop = 8; }
   const rootEl = document.getElementById('page-root');
-  if(rootEl && rootEl.contains(t)){
-    let minTop = 8;
-    const hdr = document.querySelector('header.app-header');
-    if(hdr) minTop = Math.max(minTop, hdr.getBoundingClientRect().bottom + 6);
-    const sn = document.querySelector('nav.subnav');
-    if(sn) minTop = Math.max(minTop, sn.getBoundingClientRect().bottom + 6);
-    if(hlTop < minTop){ hlH -= (minTop - hlTop); hlTop = minTop; }
-    if(top < minTop) top = Math.min(minTop, Math.max(8, vh - ch - 12));
+  const inRoot = !!(rootEl && rootEl.contains(t));
+  let r = t.getBoundingClientRect();
+  // 対象が画面の下側に固定されているもの（＋ボタン・下のボタン）は、説明を上に置く
+  const dockTop = !inRoot && (r.top + r.height / 2 > vh * 0.6);
+  card.style.top = ''; card.style.bottom = '';
+  if(dockTop) card.style.top = (chromeBottom + 14) + 'px';
+  else card.style.bottom = 'calc(84px + env(safe-area-inset-bottom))';
+  const cardR = card.getBoundingClientRect();
+  // 明るくできる範囲は「説明カードの外側」だけに限るので、構造上重ならない
+  const zoneTop = dockTop ? cardR.bottom + 16 : (inRoot ? chromeBottom + 8 : 8);
+  const zoneBottom = dockTop ? vh - 8 : cardR.top - 16;
+  if(inRoot){
+    r = t.getBoundingClientRect();
+    const dy = r.top - zoneTop;
+    if(Math.abs(dy) > 2) window.scrollTo(0, window.scrollY + dy);
+    r = t.getBoundingClientRect();
+  }
+  const pad = 6;
+  const hlLeft = Math.max(4, r.left - pad);
+  const hlRight = Math.min(vw - 4, r.right + pad);
+  let hlTop = Math.max(zoneTop, r.top - pad);
+  let hlBottom = Math.min(zoneBottom, r.bottom + pad);
+  if(hlBottom - hlTop < 28){
+    // 対象が範囲の外にあるときは、範囲の端に目印の帯を出す
+    if(r.top >= zoneBottom){ hlBottom = zoneBottom; hlTop = zoneBottom - 28; }
+    else { hlTop = zoneTop; hlBottom = zoneTop + 28; }
   }
   hl.style.display = '';
-  hl.style.left = (r.left - pad) + 'px';
+  hl.style.left = hlLeft + 'px';
   hl.style.top = hlTop + 'px';
-  hl.style.width = (r.width + pad * 2) + 'px';
-  hl.style.height = Math.max(40, hlH) + 'px';
-  card.style.left = left + 'px';
-  card.style.top = top + 'px';
+  hl.style.width = Math.max(28, hlRight - hlLeft) + 'px';
+  hl.style.height = (hlBottom - hlTop) + 'px';
+  if(tail){
+    tail.style.display = '';
+    const tx = r.left + r.width / 2 - cardR.left - 9;
+    tail.style.left = Math.max(18, Math.min(tx, cardR.width - 36)) + 'px';
+    if(dockTop){ tail.style.top = 'auto'; tail.style.bottom = '-9px'; }
+    else { tail.style.bottom = 'auto'; tail.style.top = '-9px'; }
+  }
 }
 
 /* ---------- 一般設定 ---------- */
@@ -5484,7 +5475,7 @@ function importDeviceData(file){
 }
 function applyLocalSettings(){
   const s = localSettings();
-  document.documentElement.style.setProperty('--fs', s.fontSize+'px');
+  document.documentElement.style.setProperty('--fs', Math.min(20, Math.max(10, s.fontSize || 16)) + 'px');
   document.documentElement.style.setProperty('--fw', s.fontWeight);
   document.documentElement.style.setProperty('--accent', s.accent);
   document.body.classList.toggle('dark', s.theme === 'dark');
@@ -5496,7 +5487,7 @@ function openSettings(){
   openModal('<h3>一般設定</h3>' +
     '<button class="btn sub" id="set-tour" style="margin-bottom:16px">📖 使い方ガイド（機能紹介）を見る</button>' +
     '<div class="field"><label>画面の明るさ</label><div class="seg" id="set-theme"><button data-th="light" class="' + (s.theme === 'dark' ? '' : 'on') + '">ライトモード</button><button data-th="dark" class="' + (s.theme === 'dark' ? 'on' : '') + '">ダークモード</button></div><p class="blk-note">ダークモードでは背景が暗くなり、文字は白で表示されます。この端末にだけ保存されます。</p></div>' +
-    '<div class="field"><label>文字の大きさ： <b id="set-fs-val">' + s.fontSize + 'px</b></label><input type="range" id="set-fs-range" min="14" max="22" step="1" value="' + s.fontSize + '"><div style="display:flex;justify-content:space-between" class="small muted"><span>小さい</span><span>大きい</span></div></div>' +
+    '<div class="field"><label>文字の大きさ： <b id="set-fs-val">' + s.fontSize + 'px</b></label><input type="range" id="set-fs-range" min="10" max="20" step="1" value="' + s.fontSize + '"><div style="display:flex;justify-content:space-between" class="small muted"><span>小さい</span><span>大きい</span></div></div>' +
     '<div class="field"><label>文字の太さ</label><div class="seg" id="set-fw">' +
       '<button data-v="400" class="' + (s.fontWeight===400?'on':'') + '">標準</button><button data-v="700" class="' + (s.fontWeight===700?'on':'') + '">太字</button></div></div>' +
     '<div class="field"><label>アクセントカラー</label><div style="display:flex;align-items:center;gap:10px"><input type="color" id="set-ac-input" value="' + esc(s.accent) + '"><span class="small" id="set-ac-val">' + esc(s.accent) + '</span></div><p class="blk-note">タップして色を選ぶと、その場で画面に反映されます</p></div>' +
