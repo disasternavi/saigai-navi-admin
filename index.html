@@ -473,8 +473,9 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.27.0';
+const APP_VERSION = '1.28.0';
 const APP_CHANGELOG = [
+  { v:'1.28.0', date:'2026-12-12', text:'テンプレートまわりを改善：切符記録ページの「関連マニュアル・テンプレート」から、その場で追加・編集・削除できるようにしました（切符記録に関係するものだけが表示されます）／テンプレートに題名を付けられるようにし、一覧では題名が表示されます（題名が無いものは今まで通り本文の最初の行）／切符記録のテンプレートで本文に「@」があるものは、LINEへ移動する前に相手の名前を入れる欄が出て、「@」のあとに名前が自動で入ります／テンプレート編集画面の本文の下に、LINEの文字サイズ（小・中・大・特大）ごとの見え方プレビューを追加しました（横の文字数：小18文字・中14文字・大14文字・特大12文字）' },
   { v:'1.27.0', date:'2026-12-12', text:'編集を直感的に改善：マイ情報の年代・出身地・自己紹介は、モーダルを開かずそのまま入力して保存できるようにしました／相談・問い合わせは、連絡できるメンバーが一覧で表示され、相手を押すと画面いっぱいのモーダルでその人とのやり取りが開きます（既にやり取りがある相手は続きが開き、完了した相談は下にまとめて表示されます）' },
   { v:'1.26.0', date:'2026-12-12', text:'アンケート機能を追加：専用ページは作らず、実施中のアンケートだけが対象者の通知センターと運営連絡に表示され、回答は画面いっぱいのモーダルで行います。必須アンケートは未回答の間ログインのたび、任意は1回だけトーストで知らせ、タブとベルのバッジにも未回答数が入ります（緊急モード中は通知しません）。作成・編集・結果の閲覧は代表のみで、代表専用設定のメンバー管理の下に置きました（メンバー管理は開閉式に）。対象者は全員／課別／人別、記名／匿名、開始日時と期限（延長・自動締切・締切時に代表へ通知）、1人1回答か何回でもか、回答後の修正可否（全体／問別）を設定できます。質問の種類はラジオボタン・チェックボックス・プルダウン・一行テキスト・長文テキスト・マトリクス・ランキング・数字入力で、問ごとに説明・注記と必須設定が付けられます。結果は代表だけが見られ、未回答の人へ催促の通知も送れます。回答データは代表と本人だけが読めるようデータ側でも制限しています' },
   { v:'1.25.3', date:'2026-12-11', text:'管理運営ルールのページで題名が縦に潰れて表示される不具合を修正しました（右側のボタンが多い画面では、ボタンが題名の下に回るようにしました）' },
@@ -1128,7 +1129,7 @@ function quickTaskStart(){
 function openQuickTemplates(){
   const list = [...templates].sort((a, b) => tplCat(a).localeCompare(tplCat(b)) || tplSortKey(a) - tplSortKey(b) || (b.updatedAt || 0) - (a.updatedAt || 0));
   openModal('<h3>テンプレートをコピー</h3><p class="blk-note">選ぶとそのままコピーされます。</p>' +
-    (list.length ? list.map(t => '<button class="list-row pressable" data-qa-tpl="' + esc(t._id) + '"><span>' + tplUseDot(tplUse(t)) + '</span><span class="grow"><b>' + esc(bodyHeadline(t.body)) + '</b><br><span class="small muted">' + esc(tplCat(t)) + '／' + esc(t.dept) + '</span></span><span class="chip">コピー</span></button>').join('') : '<p class="muted">テンプレートはまだありません。</p>'));
+    (list.length ? list.map(t => '<button class="list-row pressable" data-qa-tpl="' + esc(t._id) + '"><span>' + tplUseDot(tplUse(t)) + '</span><span class="grow"><b>' + esc(tplTitle(t)) + '</b><br><span class="small muted">' + esc(tplCat(t)) + '／' + esc(t.dept) + '</span></span><span class="chip">コピー</span></button>').join('') : '<p class="muted">テンプレートはまだありません。</p>'));
   document.querySelectorAll('[data-qa-tpl]').forEach(b => { b.onclick = async () => { const t = templates.find(x => x._id === b.dataset.qaTpl); if(!t) return; await copyText(t.body || ''); closeModal(); }; });
 }
 function openQuickRest(){
@@ -1810,6 +1811,43 @@ function tplCat(t){ return (t && t.cat) || 'その他'; }
 function tplSortKey(t){ return (t && t.sortOrder != null) ? t.sortOrder : 1000000 + (parseInt(t && t.order, 10) || 0); }
 function mnCat(m){ return (m && m.category) || 'その他'; }
 /* 題名の無いマニュアル・テンプレートの見出し＝本文の最初の行（# 記号は除く） */
+function tplTitle(t){ return (t && t.title && String(t.title).trim()) ? String(t.title).trim() : bodyHeadline(t && t.body); }
+function isTicketRelated(x){
+  if(!x) return false;
+  if(x.forTickets) return true;
+  const tagText = Array.isArray(x.tags) ? x.tags.join(' ') : String(x.tags || '');
+  return tagText.includes('切符') || String(x.title || '').includes('切符') || String(x.category || x.cat || '').includes('切符') || String(x.body || '').includes('切符');
+}
+function canEditTicketRelated(x){ return canEditManual(x.dept) || ticketAccess() === 'edit'; }
+function lineMoveHtml(t){
+  if(isTicketRelated(t) && String(t.body || '').includes('@')){
+    return '<button class="btn small sub" data-tp-line="' + esc(t._id) + '" style="flex:1">LINEへ移動</button>';
+  }
+  const lineUrl = 'https://line.me/R/msg/text/?' + encodeURIComponent(t.body || '');
+  return '<a class="btn small sub" href="' + lineUrl + '" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none">LINEへ移動</a>';
+}
+function openLineNameModal(t){
+  openModal('<h3>相手の名前を入れてください</h3>' +
+    '<p class="blk-note">本文の「@」のあとに、この名前が自動で入ります。</p>' +
+    '<div class="field"><label>名前</label><input type="text" id="ln-name" placeholder="例：山田太郎"></div>' +
+    '<div class="tpl-full" id="ln-preview">' + esc(t.body || '') + '</div>' +
+    '<div style="display:flex;gap:8px"><button class="btn" id="ln-copy" style="flex:1">コピーする</button>' +
+    '<a class="btn sub" id="ln-go" href="#" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;line-height:2.4">LINEへ移動</a></div>', {kb:true});
+  const upd = () => {
+    const name = $('#ln-name').value.trim();
+    const text = String(t.body || '').replace(/@/g, '@' + name);
+    $('#ln-preview').textContent = text;
+    $('#ln-go').href = 'https://line.me/R/msg/text/?' + encodeURIComponent(text);
+    return text;
+  };
+  $('#ln-name').oninput = upd; upd();
+  $('#ln-copy').onclick = () => copyText(upd());
+  setTimeout(() => { const i = $('#ln-name'); if(i) i.focus(); }, 50);
+}
+function bindLineButtons(scope){
+  scope.querySelectorAll('[data-tp-line]').forEach(b => { b.onclick = () => { const t = templates.find(x => x._id === b.dataset.tpLine); if(t) openLineNameModal(t); }; });
+}
+const TPL_PREVIEW_SIZES = [['小', 18, 13], ['中', 14, 15], ['大', 14, 17], ['特大', 12, 20]];
 function bodyHeadline(body){
   const lines = String(body || '').split('\n').map(s => s.replace(/^#+\s*/, '').trim()).filter(Boolean);
   const t = lines.length ? lines[0] : '（本文なし）';
@@ -2168,7 +2206,7 @@ function drawTemplateList(){
     if(!items.length){ box.innerHTML = '<p class="muted">テンプレートはまだありません。</p>'; return; }
     const cats = [...new Set(items.map(tplCat))];
     box.innerHTML = cats.map(c => '<p class="small muted" style="margin:10px 0 6px"><b>' + esc(c) + '</b></p><div data-tpl-group="' + esc(c) + '">' +
-      items.filter(x => tplCat(x) === c).map(t => '<div class="tpl-sort-item" data-tpl-sort="' + esc(t._id) + '"><span class="drag-handle" data-tpl-handle="' + esc(t._id) + '" title="ドラッグで並び替え">☰</span><span>' + tplUseDot(tplUse(t)) + '</span><span class="grow">' + esc(bodyHeadline(t.body)) + '</span><span class="chip">' + esc(t.dept) + '</span></div>').join('') + '</div>').join('');
+      items.filter(x => tplCat(x) === c).map(t => '<div class="tpl-sort-item" data-tpl-sort="' + esc(t._id) + '"><span class="drag-handle" data-tpl-handle="' + esc(t._id) + '" title="ドラッグで並び替え">☰</span><span>' + tplUseDot(tplUse(t)) + '</span><span class="grow">' + esc(tplTitle(t)) + '</span><span class="chip">' + esc(t.dept) + '</span></div>').join('') + '</div>').join('');
     bindTplDrag(box);
     return;
   }
@@ -2178,16 +2216,16 @@ function drawTemplateList(){
     .sort((a, b) => tplCat(a).localeCompare(tplCat(b)) || tplSortKey(a) - tplSortKey(b) || (b.updatedAt || 0) - (a.updatedAt || 0));
   if(!items.length){ box.innerHTML = '<p class="muted">' + (templates.length ? '当てはまるテンプレートがありません。' : 'テンプレートはまだありません。') + '</p>'; return; }
   box.innerHTML = mtGroupsHtml(tpUi, items, tplCat, t => {
-    const lineUrl = 'https://line.me/R/msg/text/?' + encodeURIComponent(t.body || '');
     return mtItemHtml(tpUi, t._id,
-      '<span>' + tplUseDot(tplUse(t)) + '</span> <b>' + esc(bodyHeadline(t.body)) + '</b> <span class="chip">' + esc(t.dept) + '</span>',
+      '<span>' + tplUseDot(tplUse(t)) + '</span> <b>' + esc(tplTitle(t)) + '</b> <span class="chip">' + esc(t.dept) + '</span>',
       '<div class="tpl-full">' + esc(t.body || '') + '</div>' +
       '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn small" data-tp-copy="' + esc(t._id) + '" style="flex:1">コピーする</button>' +
-      '<a class="btn small sub" href="' + lineUrl + '" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none">LINEへ移動</a></div>' +
+      lineMoveHtml(t) + '</div>' +
       (canEditManual(t.dept) ? '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn small sub" data-tp-edit="' + esc(t._id) + '">編集</button><button class="btn small danger" data-tp-del="' + esc(t._id) + '">削除</button></div>' : ''));
   });
   mtBindGroups(box, tpUi, drawTemplateList);
   box.querySelectorAll('[data-tp-copy]').forEach(b => { b.onclick = () => { const t = templates.find(x => x._id === b.dataset.tpCopy); if(t) copyText(t.body || ''); }; });
+  bindLineButtons(box);
   box.querySelectorAll('[data-tp-edit]').forEach(b => { b.onclick = () => { const t = templates.find(x => x._id === b.dataset.tpEdit); if(t) openTemplateForm(dept, t); }; });
   box.querySelectorAll('[data-tp-del]').forEach(b => { b.onclick = async () => { const t = templates.find(x => x._id === b.dataset.tpDel); if(!t) return; if(!(await askConfirm('このテンプレートを削除しますか？'))) return; try{ await fsDelete('templates/' + t._id); templates = templates.filter(x => x._id !== t._id); await audit('template-delete', 'テンプレートを削除: ' + bodyHeadline(t.body)); if(tpUi.openId === t._id) tpUi.openId = ''; toast('削除しました'); drawDeptBody(dept); }catch(e){ toast('削除に失敗しました'); } }; });
 }
@@ -2254,17 +2292,19 @@ async function saveTplOrder(orderedIds){
   }catch(e){ toast('並び替えの保存に失敗しました'); }
   drawTemplateList();
 }
-function openManual(id, dept){
+function openManual(id, dept, opts){
   const m = manuals.find(x => x._id === id); if(!m) return;
+  const fromTickets = !!(opts && opts.fromTickets);
+  const done = () => { if(fromTickets) renderTicketsPage($('#page-root')); else drawDeptBody(dept); };
   let html = '<h3>' + esc(bodyHeadline(m.body)) + '</h3>' +
     '<p class="small muted">' + esc(mnCat(m)) + '／' + esc(m.dept) + '</p>' +
     '<div class="mt-body-text">' + mtBodyHtml(m.body) + '</div>';
   if(canPostNotice()) html += '<button class="btn sub" id="mn-post" style="margin-top:10px">運営連絡に掲載する</button>';
-  if(canEditManual(m.dept)) html += '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" id="mn-edit" style="flex:1">編集する</button><button class="btn danger" id="mn-del" style="flex:1">削除する</button></div>';
+  if(fromTickets ? canEditTicketRelated(m) : canEditManual(m.dept)) html += '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" id="mn-edit" style="flex:1">編集する</button><button class="btn danger" id="mn-del" style="flex:1">削除する</button></div>';
   openModal(html, {kb:true});
   const pb = $('#mn-post'); if(pb) pb.onclick = () => postManualNotice(m);
-  const eb = $('#mn-edit'); if(eb) eb.onclick = () => openManualForm(dept, m);
-  const db = $('#mn-del'); if(db) db.onclick = async () => { if(!(await askConfirm('このマニュアルを削除しますか？'))) return; try{ await fsDelete('manuals/' + id); manuals = manuals.filter(x => x._id !== id); await audit('manual-delete', 'マニュアルを削除: ' + bodyHeadline(m.body)); closeModal(); toast('削除しました'); drawDeptBody(dept); }catch(e){ toast('削除に失敗しました'); } };
+  const eb = $('#mn-edit'); if(eb) eb.onclick = () => openManualForm(dept, m, { onDone: done, forTickets: fromTickets });
+  const db = $('#mn-del'); if(db) db.onclick = async () => { if(!(await askConfirm('このマニュアルを削除しますか？'))) return; try{ await fsDelete('manuals/' + id); manuals = manuals.filter(x => x._id !== id); await audit('manual-delete', 'マニュアルを削除: ' + bodyHeadline(m.body)); closeModal(); toast('削除しました'); done(); }catch(e){ toast('削除に失敗しました'); } };
 }
 async function postManualNotice(m){
   if(!(await askConfirm('このマニュアルの更新を運営連絡に掲載しますか？'))) return;
@@ -2279,7 +2319,8 @@ async function postManualNotice(m){
     toast('運営連絡に掲載しました');
   }catch(e){ toast('掲載に失敗しました'); }
 }
-function openManualForm(dept, existing){
+function openManualForm(dept, existing, opts){
+  const onDone = (opts && opts.onDone) || (() => drawDeptBody(dept));
   const m = existing || { category: '', dept, body: '' };
   const cats = [...new Set(manuals.map(x => x.category || ''))].filter(Boolean);
   openModal('<h3>' + (existing ? 'マニュアルを編集' : 'マニュアルを追加') + '</h3>' +
@@ -2301,55 +2342,80 @@ function openManualForm(dept, existing){
       }else{
         const id = genId('mn');
         const doc = Object.assign({}, data, { dept, authorId: me.loginId, authorName: me.name, createdAt: Date.now() });
+        if(opts && opts.forTickets) doc.forTickets = true;
         await fsCreate('manuals', id, doc); doc._id = id; manuals.push(doc);
         await audit('manual-add', 'マニュアルを追加: ' + bodyHeadline(bodyText));
       }
-      closeModal(); toast('保存しました'); drawDeptBody(dept);
+      closeModal(); toast('保存しました'); onDone();
     }catch(e){ err.textContent = '保存に失敗しました'; }
   };
 }
-function openTemplate(id, dept){
+function openTemplate(id, dept, opts){
   const t = templates.find(x => x._id === id); if(!t) return;
-  const lineUrl = 'https://line.me/R/msg/text/?' + encodeURIComponent(t.body || '');
-  let html = '<h3>' + esc(bodyHeadline(t.body)) + '</h3>' +
+  const fromTickets = !!(opts && opts.fromTickets);
+  const canEdit = fromTickets ? canEditTicketRelated(t) : canEditManual(t.dept);
+  const done = () => { if(fromTickets) renderTicketsPage($('#page-root')); else drawDeptBody(dept); };
+  let html = '<h3>' + esc(tplTitle(t)) + '</h3>' +
     '<p class="small muted">' + tplUseDot(tplUse(t)) + ' ' + esc(tplCat(t)) + '／' + esc(t.dept) + '</p>' +
     '<div class="tpl-full">' + esc(t.body || '') + '</div>' +
     '<div style="display:flex;gap:8px"><button class="btn" id="tp-copy" style="flex:1">コピーする</button>' +
-    '<a class="btn sub" href="' + lineUrl + '" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;line-height:2.4">LINEへ移動</a></div>';
-  if(canEditManual(t.dept)) html += '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" id="tp-edit" style="flex:1">編集する</button><button class="btn danger" id="tp-del" style="flex:1">削除する</button></div>';
-  openModal(html, {kb:true});
+    lineMoveHtml(t) + '</div>';
+  if(canEdit) html += '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" id="tp-edit" style="flex:1">編集する</button><button class="btn danger" id="tp-del" style="flex:1">削除する</button></div>';
+  const bg = openModal(html, {kb:true});
+  bindLineButtons(bg);
   $('#tp-copy').onclick = () => copyText(t.body || '');
-  const eb = $('#tp-edit'); if(eb) eb.onclick = () => openTemplateForm(dept, t);
-  const db = $('#tp-del'); if(db) db.onclick = async () => { if(!(await askConfirm('このテンプレートを削除しますか？'))) return; try{ await fsDelete('templates/' + id); templates = templates.filter(x => x._id !== id); await audit('template-delete', 'テンプレートを削除: ' + bodyHeadline(t.body)); closeModal(); toast('削除しました'); drawDeptBody(dept); }catch(e){ toast('削除に失敗しました'); } };
+  const eb = $('#tp-edit'); if(eb) eb.onclick = () => openTemplateForm(dept, t, { onDone: done, forTickets: fromTickets });
+  const db = $('#tp-del'); if(db) db.onclick = async () => { if(!(await askConfirm('このテンプレートを削除しますか？'))) return; try{ await fsDelete('templates/' + id); templates = templates.filter(x => x._id !== id); await audit('template-delete', 'テンプレートを削除: ' + tplTitle(t)); closeModal(); toast('削除しました'); done(); }catch(e){ toast('削除に失敗しました'); } };
 }
-function openTemplateForm(dept, existing){
+function openTemplateForm(dept, existing, opts){
+  const onDone = (opts && opts.onDone) || (() => drawDeptBody(dept));
   const curUse = existing ? tplUse(existing) : 'normal';
   const curCat = existing ? (existing.cat || '') : '';
   const cats = [...new Set(templates.map(x => x.cat || ''))].filter(Boolean);
   openModal('<h3>' + (existing ? 'テンプレートを編集' : 'テンプレートを追加') + '</h3>' +
+    '<div class="field"><label>題名</label><input type="text" id="tf-title" value="' + esc(existing ? (existing.title || '') : '') + '" placeholder="例：注意喚起（1回目）"></div>' +
     '<div class="field"><label>カテゴリー</label><input type="text" id="tf-cat" list="tf-cat-list" value="' + esc(curCat) + '" placeholder="例：速報・定時連絡"><datalist id="tf-cat-list">' + cats.map(c => '<option value="' + esc(c) + '">').join('') + '</datalist></div>' +
     '<div class="field"><label>用途区分</label><select id="tf-use">' + TPL_USES.map(u => '<option value="' + u.id + '" ' + (curUse === u.id ? 'selected' : '') + '>' + u.dot + ' ' + u.label + '</option>').join('') + '</select></div>' +
-    '<div class="field"><label>本文</label><textarea id="tf-body" rows="10" style="font-family:ui-monospace,Menlo,monospace">' + esc(existing ? (existing.body || '') : '') + '</textarea><p class="blk-note">改行・配置は、コピーしたときにそのまま保持されます。一覧では本文の最初の行が見出しとして表示され、用途区分は色丸だけで表示されます。</p></div>' +
+    '<div class="field"><label>本文</label><textarea id="tf-body" rows="10" style="font-family:ui-monospace,Menlo,monospace">' + esc(existing ? (existing.body || '') : '') + '</textarea><p class="blk-note">改行・配置は、コピーしたときにそのまま保持されます。用途区分は色丸だけで表示されます。切符記録のテンプレートでは、本文に「@」を書いておくと、LINEへ移動する前に名前を入れる欄が出て「@」のあとに名前が自動で入ります。</p></div>' +
+    '<div class="field"><label>LINEでの見え方プレビュー（文字サイズ）</label>' +
+    '<div class="seg" id="tf-pv-seg">' + TPL_PREVIEW_SIZES.map((z, i) => '<button type="button" data-pv="' + i + '"' + (i === 1 ? ' class="on"' : '') + '>' + z[0] + '</button>').join('') + '</div>' +
+    '<p class="small muted" id="tf-pv-note" style="margin:6px 0"></p>' +
+    '<div id="tf-pv-box" style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(128,128,128,.06);white-space:pre-wrap;word-break:break-all;line-height:1.5;overflow-x:auto"></div></div>' +
     '<p class="err-msg" id="tf-err"></p>' +
     '<button class="btn" id="tf-save">保存する</button>', {kb:true});
+  let pvIdx = 1;
+  const drawPv = () => {
+    const z = TPL_PREVIEW_SIZES[pvIdx];
+    const box = $('#tf-pv-box'); if(!box) return;
+    box.style.fontSize = z[2] + 'px';
+    box.style.width = 'calc(' + z[1] + 'em + 24px)';
+    box.style.maxWidth = '100%';
+    box.textContent = $('#tf-body').value || '（本文を入力すると、ここに見え方が出ます）';
+    $('#tf-pv-note').textContent = '文字サイズ「' + z[0] + '」では、横に全角' + z[1] + '文字が入ります。';
+    document.querySelectorAll('#tf-pv-seg button').forEach(b => b.classList.toggle('on', Number(b.dataset.pv) === pvIdx));
+  };
+  document.querySelectorAll('#tf-pv-seg button').forEach(b => { b.onclick = () => { pvIdx = Number(b.dataset.pv); drawPv(); }; });
+  $('#tf-body').oninput = drawPv;
+  drawPv();
   $('#tf-save').onclick = async () => {
     const bodyText = $('#tf-body').value;
     const err = $('#tf-err');
     if(!bodyText.trim()){ err.textContent = '本文を入力してください'; return; }
-    const data = { cat: $('#tf-cat').value.trim() || 'その他', use: $('#tf-use').value, body: bodyText, updatedAt: Date.now() };
+    const data = { title: $('#tf-title').value.trim(), cat: $('#tf-cat').value.trim() || 'その他', use: $('#tf-use').value, body: bodyText, updatedAt: Date.now() };
     try{
       if(existing){
         await fsUpdate('templates/' + existing._id, data);
         Object.assign(existing, data);
-        await audit('template-edit', 'テンプレートを編集: ' + bodyHeadline(bodyText));
+        await audit('template-edit', 'テンプレートを編集: ' + (data.title || bodyHeadline(bodyText)));
       }else{
         const id = genId('tp');
         const maxKey = templates.reduce((mx, x) => Math.max(mx, tplSortKey(x)), 0);
         const doc = Object.assign({}, data, { dept, sortOrder: maxKey + 1, authorId: me.loginId, authorName: me.name, createdAt: Date.now() });
+        if(opts && opts.forTickets) doc.forTickets = true;
         await fsCreate('templates', id, doc); doc._id = id; templates.push(doc);
-        await audit('template-add', 'テンプレートを追加: ' + bodyHeadline(bodyText));
+        await audit('template-add', 'テンプレートを追加: ' + (data.title || bodyHeadline(bodyText)));
       }
-      closeModal(); toast('保存しました'); drawDeptBody(dept);
+      closeModal(); toast('保存しました'); onDone();
     }catch(e){ err.textContent = '保存に失敗しました'; }
   };
 }
@@ -3176,7 +3242,7 @@ async function renderTicketsPage(root){
     '<p class="blk-note">オープンチャットでの違反対応の記録です。編集した順に並びます。記録は1人につき1つで、同じ記録を開いて段階を進めていきます。新しい切符を記録するときに名前を入れると、すでに記録がある人はその記録を開けます。段階は注意（黄）→警告（赤）→強制退会（紫）で、基本は3回目で強制退会です。記録は不正を防ぐため簡単には削除できません。削除するには代表の承諾が必要です（削除ボタンから代表へ連絡できます）。</p>' +
     '<button class="btn sub" id="tk-filter" style="width:100%">🔍 条件検索：' + esc(tkFilterSummary()) + '</button>' +
     '<div id="tk-list" style="margin-top:12px"><p class="muted small">読み込み中…</p></div></section>' +
-    '<section class="blk"><h2>関連マニュアル・テンプレート</h2><p class="blk-note">本文に「切符」と入っているマニュアル・テンプレートがここに出ます。</p><div id="tk-related"><p class="muted small">読み込み中…</p></div></section>';
+    '<section class="blk"><h2>関連マニュアル・テンプレート</h2><p class="blk-note">切符記録に関係するマニュアル・テンプレートだけがここに出ます。この画面からそのまま追加・編集できます。</p><div id="tk-related"><p class="muted small">読み込み中…</p></div></section>';
   helpify(root);
   const nb = $('#tk-new'); if(nb) nb.onclick = () => openTicketForm(null);
   const fb = $('#tk-filter'); if(fb) fb.onclick = () => openTicketFilter();
@@ -3185,16 +3251,39 @@ async function renderTicketsPage(root){
   try{
     if(!manuals.length){ try{ manuals = await fsList('manuals'); }catch(e){} }
     if(!templates.length){ try{ templates = await fsList('templates'); }catch(e){} }
-    const tagText = x => Array.isArray(x.tags) ? x.tags.join(' ') : String(x.tags || '');
-    const rel = x => tagText(x).includes('切符') || String(x.title || '').includes('切符') || String(x.body || '').includes('切符');
-    const rm = manuals.filter(rel), rt = templates.filter(rel);
+    const rm = manuals.filter(isTicketRelated), rt = templates.filter(isTicketRelated);
     const relBox = $('#tk-related'); if(!relBox) return;
-    relBox.innerHTML = (rm.length || rt.length) ?
-      rm.map(x => '<button class="list-row pressable" data-rm="' + esc(x._id) + '"><span class="grow"><b>📖 ' + esc(bodyHeadline(x.body)) + '</b><br><span class="small muted">マニュアル／' + esc(x.dept || '共通') + '</span></span></button>').join('') +
-      rt.map(x => '<button class="list-row pressable" data-rt="' + esc(x._id) + '"><span class="grow"><b>📄 ' + esc(bodyHeadline(x.body)) + '</b><br><span class="small muted">テンプレート／' + esc(tplCat(x)) + '</span></span></button>').join('')
-      : '<p class="muted small">まだありません。マニュアルやテンプレートの本文に「切符」と入っているものが表示されます。</p>';
-    document.querySelectorAll('[data-rm]').forEach(b => { b.onclick = () => openManual(b.dataset.rm, '共通'); });
-    document.querySelectorAll('[data-rt]').forEach(b => { b.onclick = () => openTemplate(b.dataset.rt, '共通'); });
+    const canAdd = ticketAccess() === 'edit';
+    const rowBtns = (kind, x) => canEditTicketRelated(x)
+      ? '<button class="btn small sub" data-rel-edit="' + kind + ':' + esc(x._id) + '">編集</button><button class="btn small danger" data-rel-del="' + kind + ':' + esc(x._id) + '">削除</button>' : '';
+    relBox.innerHTML =
+      (canAdd ? '<div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn small sub" id="tk-mn-new" style="flex:1">＋ マニュアルを追加</button><button class="btn small sub" id="tk-tp-new" style="flex:1">＋ テンプレートを追加</button></div>' : '') +
+      ((rm.length || rt.length) ?
+        rm.map(x => '<div class="list-row"><button class="grow pressable" data-rm="' + esc(x._id) + '" style="text-align:left;background:none;border:none;padding:0;color:inherit"><b>📖 ' + esc(bodyHeadline(x.body)) + '</b><br><span class="small muted">マニュアル／' + esc(mnCat(x)) + '</span></button>' + rowBtns('mn', x) + '</div>').join('') +
+        rt.map(x => '<div class="list-row"><button class="grow pressable" data-rt="' + esc(x._id) + '" style="text-align:left;background:none;border:none;padding:0;color:inherit"><b>📄 ' + esc(tplTitle(x)) + '</b><br><span class="small muted">テンプレート／' + esc(tplCat(x)) + '</span></button>' + rowBtns('tp', x) + '</div>').join('')
+        : '<p class="muted small">まだありません。上のボタンから追加できます（ここで追加したものは切符記録専用として表示されます）。</p>');
+    const done = () => renderTicketsPage($('#page-root'));
+    const mnNew = $('#tk-mn-new'); if(mnNew) mnNew.onclick = () => openManualForm('共通', null, { onDone: done, forTickets: true });
+    const tpNew = $('#tk-tp-new'); if(tpNew) tpNew.onclick = () => openTemplateForm('共通', null, { onDone: done, forTickets: true });
+    document.querySelectorAll('[data-rm]').forEach(b => { b.onclick = () => openManual(b.dataset.rm, '共通', { fromTickets: true }); });
+    document.querySelectorAll('[data-rt]').forEach(b => { b.onclick = () => openTemplate(b.dataset.rt, '共通', { fromTickets: true }); });
+    document.querySelectorAll('[data-rel-edit]').forEach(b => { b.onclick = () => {
+      const p = b.dataset.relEdit.split(':');
+      if(p[0] === 'mn'){ const x = manuals.find(v => v._id === p[1]); if(x) openManualForm(x.dept || '共通', x, { onDone: done, forTickets: true }); }
+      else { const x = templates.find(v => v._id === p[1]); if(x) openTemplateForm(x.dept || '共通', x, { onDone: done, forTickets: true }); }
+    }; });
+    document.querySelectorAll('[data-rel-del]').forEach(b => { b.onclick = async () => {
+      const p = b.dataset.relDel.split(':');
+      const isMn = p[0] === 'mn';
+      const x = (isMn ? manuals : templates).find(v => v._id === p[1]); if(!x) return;
+      if(!(await askConfirm(isMn ? 'このマニュアルを削除しますか？' : 'このテンプレートを削除しますか？'))) return;
+      try{
+        await fsDelete((isMn ? 'manuals/' : 'templates/') + x._id);
+        if(isMn) manuals = manuals.filter(v => v._id !== x._id); else templates = templates.filter(v => v._id !== x._id);
+        await audit(isMn ? 'manual-delete' : 'template-delete', (isMn ? 'マニュアルを削除: ' : 'テンプレートを削除: ') + (isMn ? bodyHeadline(x.body) : tplTitle(x)));
+        toast('削除しました'); done();
+      }catch(e){ toast('削除に失敗しました'); }
+    }; });
   }catch(e){}
 }
 function tkFilterSummary(){
