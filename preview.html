@@ -196,6 +196,10 @@ body.emg .dept-card-btns .pill-btn{background:#26262f;color:#f2f2f5}
 .sv-matrix{border-collapse:collapse;width:100%;font-size:.88rem}
 .sv-matrix th,.sv-matrix td{border:1px solid var(--line);padding:8px 6px;text-align:center}
 .sv-matrix th{background:rgba(128,128,128,.1)}
+.sv-opt-mark{flex:none;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);font-weight:800}
+.sv-opt-mark.radio{border:2px solid var(--muted);border-radius:50%;width:20px;height:20px}
+.sv-opt-mark.check{border:2px solid var(--muted);border-radius:5px;width:20px;height:20px}
+.sv-opt-mark.rank{background:var(--accent-soft);color:var(--accent);border-radius:50%;font-size:.8rem}
 .org-avatars{display:flex;flex-wrap:wrap;gap:0;justify-content:center;padding:6px 0}
 .org-ava{width:54px;height:54px;border-radius:50%;flex:none;margin-left:-38px}
 .org-ava:first-child{margin-left:0}
@@ -471,7 +475,7 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 /* ================= 基本設定 ================= */
 const APP_VERSION = '1.26.0';
 const APP_CHANGELOG = [
-  { v:'1.26.0', date:'2026-12-12', text:'アンケート機能を追加：専用ページは作らず、実施中のアンケートだけが対象者の通知センターと運営連絡に表示され、回答は画面いっぱいのモーダルで行います。必須アンケートは未回答の間ログインのたび、任意は1回だけトーストで知らせ、タブとベルのバッジにも未回答数が入ります（緊急モード中は通知しません）。作成・編集・結果の閲覧は代表のみで、代表専用設定のメンバー管理の下に置きました（メンバー管理は開閉式に）。対象者は全員／課別／人別、記名／匿名、期限（延長・自動締切・締切時に代表へ通知）、1人1回答か何回でもか、回答後の修正可否（全体／問別）を設定できます。質問の種類はラジオボタン・チェックボックス・プルダウン・一行テキスト・長文テキスト・マトリクス・ランキング・数字入力で、問ごとに説明・注記と必須設定が付けられます。結果は代表だけが見られ、未回答の人へ催促の通知も送れます。回答データは代表と本人だけが読めるようデータ側でも制限しています' },
+  { v:'1.26.0', date:'2026-12-12', text:'アンケート機能を追加：専用ページは作らず、実施中のアンケートだけが対象者の通知センターと運営連絡に表示され、回答は画面いっぱいのモーダルで行います。必須アンケートは未回答の間ログインのたび、任意は1回だけトーストで知らせ、タブとベルのバッジにも未回答数が入ります（緊急モード中は通知しません）。作成・編集・結果の閲覧は代表のみで、代表専用設定のメンバー管理の下に置きました（メンバー管理は開閉式に）。対象者は全員／課別／人別、記名／匿名、開始日時と期限（延長・自動締切・締切時に代表へ通知）、1人1回答か何回でもか、回答後の修正可否（全体／問別）を設定できます。質問の種類はラジオボタン・チェックボックス・プルダウン・一行テキスト・長文テキスト・マトリクス・ランキング・数字入力で、問ごとに説明・注記と必須設定が付けられます。結果は代表だけが見られ、未回答の人へ催促の通知も送れます。回答データは代表と本人だけが読めるようデータ側でも制限しています' },
   { v:'1.25.3', date:'2026-12-11', text:'管理運営ルールのページで題名が縦に潰れて表示される不具合を修正しました（右側のボタンが多い画面では、ボタンが題名の下に回るようにしました）' },
   { v:'1.25.2', date:'2026-12-11', text:'切符記録の一覧を見やすくしました：交付したトークルームの表示を外し、違反内容に背景色の札を付け、日時は「2026.12.11 17:46」の形にしました（詳細・履歴も同じ形）。説明の「？」はサイト全体で題名の右側に置くよう統一しました。「対応した人」の初期選択は開いている自分にし、選択肢は切符記録を編集できる人だけに絞りました' },
   { v:'1.25.1', date:'2026-12-11', text:'切符記録の更新画面を整理：閲覧画面のボタンは「切符を更新」に変更し、画面の題名に「切符を記録する（○回目）」と表示します。これまでの記録は画面の下に分けて表示し、間違って編集しないよう各回目の「編集」ボタンから別画面で直す形にしました。違反内容のドロップダウンは開くと全16項目がスクロールなしで表示されます。「対応した人」の選択肢は管理人全員に戻し、変更できるのは総責任者・代表のみにしました（責任の所在を曖昧にしないため）' },
@@ -3533,7 +3537,8 @@ async function loadSurveys(){
   ]);
   surveys = sv; mySurveyAnswers = mine;
 }
-function svIsOpen(sv){ return sv.status !== 'closed' && !(sv.deadline && Date.now() > sv.deadline); }
+function svIsOpen(sv){ return sv.status !== 'closed' && !(sv.startAt && Date.now() < sv.startAt) && !(sv.deadline && Date.now() > sv.deadline); }
+function svNotStarted(sv){ return sv.status !== 'closed' && sv.startAt && Date.now() < sv.startAt; }
 function svTargetIds(sv){
   if(sv.targetType === 'members') return (sv.targetIds || []).slice();
   let ids;
@@ -3555,8 +3560,10 @@ function svClosedUnnotified(){
   return surveys.filter(sv => !svIsOpen(sv) && !sv.closedNotified);
 }
 function svDeadlineLabel(sv){
-  if(!sv.deadline) return '期限なし';
-  return '期限 ' + fmtDTDot(sv.deadline) + (Date.now() > sv.deadline ? '（締切済み）' : '');
+  const parts = [];
+  if(sv.startAt) parts.push('開始 ' + fmtDTDot(sv.startAt));
+  parts.push(sv.deadline ? '期限 ' + fmtDTDot(sv.deadline) + (Date.now() > sv.deadline ? '（締切済み）' : '') : '期限なし');
+  return parts.join('／');
 }
 function svToastCheck(){
   if(!me || siteConfig.emergencyOn) return;
@@ -3732,7 +3739,7 @@ function svAdminSectionHtml(){
     '<button class="btn" id="sv-new">＋ アンケートを作成する</button>' +
     '<div style="margin-top:10px">' + (list.length ? list.map(sv =>
       '<div class="list-row"><span class="grow"><b>' + esc(sv.title) + '</b> ' +
-      (svIsOpen(sv) ? '<span class="chip">実施中</span>' : '<span class="chip">締切済み</span>') +
+      (svNotStarted(sv) ? '<span class="chip">開始前</span>' : svIsOpen(sv) ? '<span class="chip">実施中</span>' : '<span class="chip">締切済み</span>') +
       (sv.required ? ' <span class="badge-imp">必須</span>' : '') + (sv.anonymous ? ' <span class="chip">匿名</span>' : '') +
       '<br><span class="small muted">' + esc(svDeadlineLabel(sv)) + '／対象 ' + svTargetIds(sv).length + '人</span></span>' +
       '<button class="btn small sub" data-sv-results="' + esc(sv._id) + '">結果</button>' +
@@ -3747,7 +3754,7 @@ function bindSurveyAdmin(scope){
 function openSurveyEditor(existing){
   const sv = existing ? JSON.parse(JSON.stringify(existing)) : {
     title: '', desc: '', required: true, anonymous: false, targetType: 'all',
-    targetDepts: [], targetIds: [], deadline: 0, allowEdit: true, onePerPerson: true,
+    targetDepts: [], targetIds: [], startAt: 0, deadline: 0, allowEdit: true, onePerPerson: true,
     status: 'open', questions: [{ id: genId('q'), type: 'radio', text: '', note: '', required: true, allowEdit: 'inherit', options: ['', ''], rows: [], cols: [] }]
   };
   const localVal = ts => ts ? new Date(ts - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
@@ -3782,6 +3789,8 @@ function openSurveyEditor(existing){
       DEPTS.map(d => '<label class="check-row"><input type="checkbox" data-sve-dept="' + esc(d.name) + '"' + ((sv.targetDepts || []).includes(d.name) ? ' checked' : '') + '><span>' + d.emoji + ' ' + esc(d.name) + '</span></label>').join('') + '</div>' +
     '<div id="sve-members" class="' + (sv.targetType === 'members' ? '' : 'hidden') + '" style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:2px 12px">' +
       members.map(m => '<label class="check-row"><input type="checkbox" data-sve-member="' + esc(m.loginId) + '"' + ((sv.targetIds || []).includes(m.loginId) ? ' checked' : '') + '><span>' + esc(m.name) + '（' + esc(ROLES[m.role] || m.role) + '）</span></label>').join('') + '</div>' +
+    '<div class="field"><label>開始日時（任意）</label><input type="datetime-local" id="sve-start" value="' + localVal(sv.startAt) + '">' +
+      '<p class="small muted">設定すると、その日時までは対象者に表示されず通知も出ません。空欄ならすぐ開始します。</p></div>' +
     '<div class="field"><label>期限（日時・任意）</label><input type="datetime-local" id="sve-deadline" value="' + localVal(sv.deadline) + '">' +
       '<p class="small muted">過ぎると自動で締め切ります。あとから延長もできます。</p></div>' +
     '<h4>質問</h4><div id="sve-questions"></div>' +
@@ -3810,15 +3819,17 @@ function openSurveyEditor(existing){
         drawQs();
       };
       const optsBox = card.querySelector('[data-q-opts]');
-      const bindOpts = () => {
-        const ta = optsBox.querySelector('[data-q-options]');
-        if(ta) ta.oninput = () => { q.options = ta.value.split('\n'); };
-        const tr = optsBox.querySelector('[data-q-rows]');
-        if(tr) tr.oninput = () => { q.rows = tr.value.split('\n'); };
-        const tc = optsBox.querySelector('[data-q-cols]');
-        if(tc) tc.oninput = () => { q.cols = tc.value.split('\n'); };
-      };
-      bindOpts();
+      optsBox.querySelectorAll('[data-q-list]').forEach(inp => {
+        inp.oninput = () => { q[inp.dataset.qList][Number(inp.dataset.qLi)] = inp.value; };
+      });
+      optsBox.querySelectorAll('[data-q-list-add]').forEach(b => {
+        b.onclick = () => { q[b.dataset.qListAdd].push(''); drawQs();
+          const inputs = bg.querySelectorAll('.sv-qcard[data-qi="' + i + '"] [data-q-list="' + b.dataset.qListAdd + '"]');
+          const last = inputs[inputs.length - 1]; if(last) last.focus(); };
+      });
+      optsBox.querySelectorAll('[data-q-list-del]').forEach(b => {
+        b.onclick = () => { const p = b.dataset.qListDel.split(':'); q[p[0]].splice(Number(p[1]), 1); drawQs(); };
+      });
       const up = card.querySelector('[data-q-up]'), down = card.querySelector('[data-q-down]'), del = card.querySelector('[data-q-del]');
       up.onclick = () => { if(i > 0){ [sv.questions[i - 1], sv.questions[i]] = [sv.questions[i], sv.questions[i - 1]]; drawQs(); } };
       down.onclick = () => { if(i < sv.questions.length - 1){ [sv.questions[i + 1], sv.questions[i]] = [sv.questions[i], sv.questions[i + 1]]; drawQs(); } };
@@ -3846,6 +3857,7 @@ function openSurveyEditor(existing){
       targetType: bg.querySelector('#sve-target').value,
       targetDepts: [...bg.querySelectorAll('[data-sve-dept]:checked')].map(x => x.dataset.sveDept),
       targetIds: [...bg.querySelectorAll('[data-sve-member]:checked')].map(x => x.dataset.sveMember),
+      startAt: bg.querySelector('#sve-start').value ? new Date(bg.querySelector('#sve-start').value).getTime() : 0,
       deadline: bg.querySelector('#sve-deadline').value ? new Date(bg.querySelector('#sve-deadline').value).getTime() : 0,
       questions: sv.questions.map(q => ({
         id: q.id, type: q.type, text: String(q.text || '').trim(), note: String(q.note || ''),
@@ -3863,7 +3875,7 @@ function openSurveyEditor(existing){
       const q = data.questions[i];
       if(!q.text){ err.textContent = 'Q' + (i + 1) + ' の質問文を入れてください。'; return; }
       if(['radio', 'checkbox', 'dropdown', 'ranking'].includes(q.type) && q.options.length < 2){
-        err.textContent = 'Q' + (i + 1) + ' の選択肢を2つ以上入れてください（1行に1つ）。'; return;
+        err.textContent = 'Q' + (i + 1) + ' の選択肢を2つ以上入れてください。'; return;
       }
       if(q.type === 'matrix' && (q.rows.length < 1 || q.cols.length < 2)){
         err.textContent = 'Q' + (i + 1) + ' のマトリクスは、行を1つ以上・列を2つ以上入れてください。'; return;
@@ -3871,6 +3883,7 @@ function openSurveyEditor(existing){
     }
     if(data.targetType === 'depts' && !data.targetDepts.length){ err.textContent = '対象の課を選んでください。'; return; }
     if(data.targetType === 'members' && !data.targetIds.length){ err.textContent = '対象の人を選んでください。'; return; }
+    if(data.startAt && data.deadline && data.startAt >= data.deadline){ err.textContent = '開始日時は期限より前にしてください。'; return; }
     try{
       if(existing){
         data.updatedAt = Date.now();
@@ -3926,14 +3939,27 @@ function openSurveyEditor(existing){
     }catch(e){ toast('削除に失敗しました'); }
   };
 }
+function svOptMark(type, i){
+  if(type === 'radio') return '<span class="sv-opt-mark radio"></span>';
+  if(type === 'checkbox') return '<span class="sv-opt-mark check"></span>';
+  if(type === 'ranking') return '<span class="sv-opt-mark rank">' + (i + 1) + '</span>';
+  return '<span class="sv-opt-mark drop">▾</span>';
+}
+function svListEditorHtml(q, field, label, placeholder){
+  const items = q[field] || [];
+  return '<div class="field"><label>' + label + '</label>' +
+    items.map((v, i) =>
+      '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">' + svOptMark(q.type, i) +
+      '<input type="text" data-q-list="' + field + '" data-q-li="' + i + '" value="' + esc(v) + '" placeholder="' + placeholder + (i + 1) + '" style="flex:1;min-width:0">' +
+      '<button type="button" class="btn small ghost" data-q-list-del="' + field + ':' + i + '" aria-label="削除">✕</button></div>').join('') +
+    '<button type="button" class="btn small sub" data-q-list-add="' + field + '">＋ ' + label + 'を追加</button></div>';
+}
 function svQOptsHtml(q){
   if(['radio', 'checkbox', 'dropdown', 'ranking'].includes(q.type)){
-    return '<div class="field"><label>' + (q.type === 'ranking' ? '順位を付ける項目' : '選択肢') + '（1行に1つ）</label>' +
-      '<textarea data-q-options rows="4">' + esc((q.options || []).join('\n')) + '</textarea></div>';
+    return svListEditorHtml(q, 'options', q.type === 'ranking' ? '順位を付ける項目' : '選択肢', q.type === 'ranking' ? '項目' : '選択肢');
   }
   if(q.type === 'matrix'){
-    return '<div class="field"><label>行（1行に1つ）</label><textarea data-q-rows rows="3">' + esc((q.rows || []).join('\n')) + '</textarea></div>' +
-      '<div class="field"><label>列（1行に1つ）</label><textarea data-q-cols rows="3">' + esc((q.cols || []).join('\n')) + '</textarea></div>';
+    return svListEditorHtml(q, 'rows', '行（質問の項目）', '行') + svListEditorHtml(q, 'cols', '列（選ぶ段階）', '列');
   }
   return '';
 }
