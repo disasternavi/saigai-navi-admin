@@ -473,8 +473,9 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.26.0';
+const APP_VERSION = '1.27.0';
 const APP_CHANGELOG = [
+  { v:'1.27.0', date:'2026-12-12', text:'編集を直感的に改善：マイ情報の年代・出身地・自己紹介は、モーダルを開かずそのまま入力して保存できるようにしました／相談・問い合わせは、連絡できるメンバーが一覧で表示され、相手を押すと画面いっぱいのモーダルでその人とのやり取りが開きます（既にやり取りがある相手は続きが開き、完了した相談は下にまとめて表示されます）' },
   { v:'1.26.0', date:'2026-12-12', text:'アンケート機能を追加：専用ページは作らず、実施中のアンケートだけが対象者の通知センターと運営連絡に表示され、回答は画面いっぱいのモーダルで行います。必須アンケートは未回答の間ログインのたび、任意は1回だけトーストで知らせ、タブとベルのバッジにも未回答数が入ります（緊急モード中は通知しません）。作成・編集・結果の閲覧は代表のみで、代表専用設定のメンバー管理の下に置きました（メンバー管理は開閉式に）。対象者は全員／課別／人別、記名／匿名、開始日時と期限（延長・自動締切・締切時に代表へ通知）、1人1回答か何回でもか、回答後の修正可否（全体／問別）を設定できます。質問の種類はラジオボタン・チェックボックス・プルダウン・一行テキスト・長文テキスト・マトリクス・ランキング・数字入力で、問ごとに説明・注記と必須設定が付けられます。結果は代表だけが見られ、未回答の人へ催促の通知も送れます。回答データは代表と本人だけが読めるようデータ側でも制限しています' },
   { v:'1.25.3', date:'2026-12-11', text:'管理運営ルールのページで題名が縦に潰れて表示される不具合を修正しました（右側のボタンが多い画面では、ボタンが題名の下に回るようにしました）' },
   { v:'1.25.2', date:'2026-12-11', text:'切符記録の一覧を見やすくしました：交付したトークルームの表示を外し、違反内容に背景色の札を付け、日時は「2026.12.11 17:46」の形にしました（詳細・履歴も同じ形）。説明の「？」はサイト全体で題名の右側に置くよう統一しました。「対応した人」の初期選択は開いている自分にし、選択肢は切符記録を編集できる人だけに絞りました' },
@@ -2613,11 +2614,11 @@ function renderMyPage(root){
     '<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">' + avaHtml(m, 'width:52px;height:52px;font-size:1.3rem;') +
     '<div><b style="font-size:1.1rem">'+esc(m.name)+'</b> '+roleChip(m)+'<br><span class="small muted">'+esc(affilText(m))+'</span></div></div>' +
     '<div class="kv"><span class="k">活動時間</span><span class="v" style="white-space:pre-wrap">'+esc(activityHoursSummary(m))+'</span></div>' +
-    '<div class="kv"><span class="k">自己紹介</span><span class="v" style="white-space:pre-wrap">'+esc(m.intro || '')+'</span></div>' +
-    '<div class="kv"><span class="k">年代</span><span class="v">' + esc(m.ageGroup || '未選択') + '</span></div>' +
-    '<div class="kv"><span class="k">出身地</span><span class="v">' + esc(m.prefecture || '未選択') + '</span></div>' +
-    '<button class="btn small sub" id="intro-edit" style="margin:6px 0 10px">プロフィールを変更する</button>' +
-    '<p class="blk-note">名前・所属・アイコンなどの変更は代表が行います（プロフィールと活動時間は自分で変更できます）。</p></section>' +
+    '<div class="field" style="margin-top:10px"><label>年代</label><select id="pf-age"><option value="">未選択</option>' + AGE_GROUPS.map(a => '<option value="' + a + '"' + (m.ageGroup === a ? ' selected' : '') + '>' + a + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label>出身地（都道府県）</label><select id="pf-pref"><option value="">未選択</option>' + PREFECTURES.map(pf => '<option value="' + pf + '"' + (m.prefecture === pf ? ' selected' : '') + '>' + pf + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label>自己紹介</label><textarea id="intro-text" rows="4" placeholder="自己紹介を入力">' + esc(m.intro || '') + '</textarea></div>' +
+    '<p class="err-msg" id="intro-err"></p><button class="btn sub" id="intro-save" style="margin-bottom:10px">プロフィールを保存する</button>' +
+    '<p class="blk-note">名前・所属・アイコン・活動時間の変更は代表が行います（年代・出身地・自己紹介はここでそのまま変更できます）。</p></section>' +
     '<section class="blk"><h2>活動休止・休止予約</h2><p class="blk-note">自分の状況は自分で変更できます。先の日付の休止は「休止の予約」からあらかじめ登録でき、予約の時間になると自動で休止中になります。</p>' +
     (myRestEnded() ? restEndedBoxHTML() : '') +
     '<p>現在： <b>'+statusChip(m)+'</b></p>' +
@@ -2744,26 +2745,17 @@ function renderMyPage(root){
   }; });
   const fm = $('#fresh-more'); if(fm) fm.onclick = () => { myFreshAll = !myFreshAll; renderMyPage($('#page-root')); };
   document.querySelectorAll('[data-my-task]').forEach(b => { b.onclick = () => { const t = deptTasks.find(x => x._id === b.dataset.myTask); if(t){ currentDept = { dept: t.dept, team: '' }; deptTab = 'tasks'; goPage('dept'); } }; });
-  const ie = $('#intro-edit');
-  if(ie) ie.onclick = ()=>{
-    const ageOpts = '<option value="">未選択</option>' + AGE_GROUPS.map(a => '<option value="' + a + '"' + (m.ageGroup === a ? ' selected' : '') + '>' + a + '</option>').join('');
-    const prefOpts = '<option value="">未選択</option>' + PREFECTURES.map(p => '<option value="' + p + '"' + (m.prefecture === p ? ' selected' : '') + '>' + p + '</option>').join('');
-    openModal('<h3>プロフィールを変更</h3>' +
-      '<div class="field"><label>年代</label><select id="pf-age">' + ageOpts + '</select></div>' +
-      '<div class="field"><label>出身地（都道府県）</label><select id="pf-pref">' + prefOpts + '</select></div>' +
-      '<div class="field"><label>自己紹介</label><textarea id="intro-text" rows="5">' + esc(m.intro || '') + '</textarea></div>' +
-      '<p class="err-msg" id="intro-err"></p><button class="btn" id="intro-save">保存する</button>', {kb:true});
-    $('#intro-save').onclick = async ()=>{
-      const patch = { intro: $('#intro-text').value, ageGroup: $('#pf-age').value, prefecture: $('#pf-pref').value, updatedAt: Date.now() };
-      try{
-        await fsUpdate('members/' + me.loginId, patch);
-        Object.assign(me, patch);
-        const idx = members.findIndex(x => x.loginId === me.loginId);
-        if(idx >= 0) Object.assign(members[idx], patch);
-        await audit('intro', 'プロフィールを変更');
-        closeModal(); toast('保存しました'); renderMyPage($('#page-root'));
-      }catch(e){ const er = $('#intro-err'); if(er) er.textContent = '保存に失敗しました'; }
-    };
+  const isv = $('#intro-save');
+  if(isv) isv.onclick = async ()=>{
+    const patch = { intro: $('#intro-text').value, ageGroup: $('#pf-age').value, prefecture: $('#pf-pref').value, updatedAt: Date.now() };
+    try{
+      await fsUpdate('members/' + me.loginId, patch);
+      Object.assign(me, patch);
+      const idx = members.findIndex(x => x.loginId === me.loginId);
+      if(idx >= 0) Object.assign(members[idx], patch);
+      await audit('intro', 'プロフィールを変更');
+      toast('保存しました');
+    }catch(e){ const er = $('#intro-err'); if(er) er.textContent = '保存に失敗しました'; }
   };
   const devex = $('#dev-export'); if(devex) devex.onclick = exportDeviceData;
   const devin = $('#dev-import-btn'); if(devin) devin.onclick = () => { const f = $('#dev-import-file'); if(f) f.click(); };
@@ -4803,28 +4795,33 @@ function findOpenConsultWith(loginId){
   return consults.find(c => c.status !== '完了' && ((c.authorId === me.loginId && (c.toIds || []).includes(loginId)) || (c.authorId === loginId && (c.visibleTo || []).includes(me.loginId))));
 }
 function drawConsults(body){
-  const list = consults.filter(visibleToMe).sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
-  body.innerHTML = '<button class="btn" id="cs-new" style="margin-bottom:12px">＋ 相談・問い合わせをする</button>' +
-    '<p class="blk-note">相談・問い合わせは、特定の相手にだけ相談したいときに使います。上のボタンから相手を選ぶと、その人とのチャットが始まります（既にやり取りがある相手は続きが開きます）。内容は、あなた・相手・代表だけが見られます（他の管理人には見えません）。例：「担当を交代してほしい」「活動時間を変更してほしい」「この対応で合っているか確認したい」など。自分の投稿・返信は、投稿から5分以内だけ削除できます。完了した相談も記録として残ります。</p>' +
-    (list.length ? pageSlice('cs', list, 20).map(c => {
-      const p = csPartner(c);
-      return '<button class="cs-card" data-cs="' + esc(c._id) + '">' + avaHtml(p) +
-        '<span class="grow"><b>' + esc(p.name || '') + '</b>' + (isUnreadItem(c) ? ' <span class="unread-dot"></span>' : '') + '<br><span class="cs-prev">' + esc(csLastText(c)) + '</span><br><span class="small muted">やり取り ' + ((c.comments || []).length) + '件</span></span>' +
-        '<span style="flex:none;text-align:right"><span class="chip">' + esc(c.status || '対応中') + '</span><br><span class="small muted">' + esc(fmtFeedDate(c.updatedAt || c.createdAt)) + '</span></span></button>';
-    }).join('') + pagerHtml('cs', list.length, 20) : '<p class="muted">相談・問い合わせはまだありません。</p>');
-  $('#cs-new').onclick = () => openConsultPicker();
+  const mine = consults.filter(visibleToMe);
+  const others = members.filter(m => m.loginId !== me.loginId);
+  const done = mine.filter(c => c.status === '完了').sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+  body.innerHTML =
+    '<p class="blk-note">相談・問い合わせは、特定の相手にだけ相談したいときに使います。下のメンバーを押すと、その人とのやり取りが画面いっぱいに開きます（既にやり取りがある相手は続きが開きます）。内容は、あなた・相手・代表だけが見られます（他の管理人には見えません）。例：「担当を交代してほしい」「活動時間を変更してほしい」「この対応で合っているか確認したい」など。自分の投稿・返信は、投稿から5分以内だけ削除できます。完了した相談も記録として残ります。</p>' +
+    '<h4 class="nt-h">連絡できるメンバー</h4>' +
+    (others.length ? others.map(m => {
+      const open = findOpenConsultWith(m.loginId);
+      return '<button class="cs-card" data-cs-pick="' + esc(m.loginId) + '">' + avaHtml(m) +
+        '<span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + (open && isUnreadItem(open) ? ' <span class="unread-dot"></span>' : '') + '<br>' +
+        (open ? '<span class="cs-prev">' + esc(csLastText(open)) + '</span>'
+              : '<span class="small muted">' + esc(affilText(m)) + '</span>') + '</span>' +
+        (open ? '<span style="flex:none;text-align:right"><span class="chip">対応中</span><br><span class="small muted">' + esc(fmtFeedDate(open.updatedAt || open.createdAt)) + '</span></span>' : '<span class="arrow">›</span>') +
+        '</button>';
+    }).join('') : '<p class="muted">連絡できるメンバーがいません。</p>') +
+    (done.length ? '<h4 class="nt-h" style="margin-top:18px">完了した相談（' + done.length + '件）</h4>' +
+      pageSlice('cs', done, 20).map(c => {
+        const p = csPartner(c);
+        return '<button class="cs-card" data-cs="' + esc(c._id) + '">' + avaHtml(p) +
+          '<span class="grow"><b>' + esc(p.name || '') + '</b><br><span class="cs-prev">' + esc(csLastText(c)) + '</span></span>' +
+          '<span style="flex:none;text-align:right"><span class="chip">完了</span><br><span class="small muted">' + esc(fmtFeedDate(c.updatedAt || c.createdAt)) + '</span></span></button>';
+      }).join('') + pagerHtml('cs', done.length, 20) : '');
+  document.querySelectorAll('[data-cs-pick]').forEach(b => { b.onclick = () => startConsultWith(b.dataset.csPick); });
   document.querySelectorAll('[data-cs]').forEach(b => { b.onclick = () => openConsult(b.dataset.cs); });
   bindPager(body, () => drawCommsBody());
 }
-function openConsultPicker(){
-  const others = members.filter(m => m.loginId !== me.loginId);
-  openModal('<h3>相談・問い合わせ</h3><p class="blk-note">相談したい相手を選んでください。既にやり取りが始まっている相手は、その続きが開きます。内容は、あなた・相手・代表だけが見られます。</p>' +
-    (others.length ? others.map(m => {
-      const open = findOpenConsultWith(m.loginId);
-      return '<button class="cs-pick" data-cs-pick="' + esc(m.loginId) + '">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '<br><span class="small muted">' + esc(affilText(m)) + '</span></span>' + (open ? '<span class="chip">対応中</span>' : '') + '</button>';
-    }).join('') : '<p class="muted">相談できる相手がいません。</p>'));
-  document.querySelectorAll('[data-cs-pick]').forEach(b => { b.onclick = () => startConsultWith(b.dataset.csPick); });
-}
+function openConsultPicker(){ commsTab = 'consults'; goPage('comms'); }
 function startConsultWith(loginId){
   const open = findOpenConsultWith(loginId);
   if(open){ openConsult(open._id); return; }
@@ -4841,7 +4838,7 @@ function openConsultForm(presetId){
     '<div class="field"><label>内容</label><textarea id="cf-body" rows="6"></textarea></div>' +
     '<p class="blk-note">内容は、あなた・' + esc(partner.name) + 'さん・代表だけが見られます。</p>' +
     '<p class="err-msg" id="cf-err"></p>' +
-    '<button class="btn" id="cf-save">送信する</button><button class="btn ghost" id="cf-back" style="margin-top:8px">戻る</button>', {kb:true});
+    '<button class="btn" id="cf-save">送信する</button><button class="btn ghost" id="cf-back" style="margin-top:8px">戻る</button>', {full:true});
   $('#cf-back').onclick = () => showMemberDetail(presetId);
   $('#cf-save').onclick = async () => {
     const text = $('#cf-body').value.trim();
@@ -4902,7 +4899,7 @@ async function openConsult(id){
     '<div class="field" style="margin-top:10px"><textarea id="cs-cmt" rows="3" placeholder="返信を書く"></textarea></div>' +
     '<button class="btn sub" id="cs-cmt-save">返信する</button>' +
     '<hr class="hr"><button class="btn" id="cs-status" style="background:#111;border-color:#111">' + ((c.status === '完了') ? '対応中に戻す' : '対応完了にする') + '</button>';
-  openModal(html, {kb:true});
+  openModal(html, {full:true});
   $('#cs-cmt-save').onclick = async () => {
     const t = $('#cs-cmt').value.trim(); if(!t) return;
     const comments = [...(c.comments || []), { byId: me.loginId, byName: me.name, text: t, at: Date.now() }];
