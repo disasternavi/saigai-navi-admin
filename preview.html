@@ -253,7 +253,9 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .help-btn{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:.75rem;font-weight:800;align-items:center;justify-content:center;vertical-align:middle;margin-left:6px}
 .tour-block{position:fixed;inset:0;z-index:200;background:transparent}
 .tour-hl{position:fixed;z-index:201;border:3px solid var(--accent);border-radius:16px;box-shadow:0 0 0 9999px rgba(10,14,22,.58);pointer-events:none;transition:all .35s ease}
-.tour-card{position:fixed;z-index:202;width:min(92vw,430px);background:#fff;color:var(--ink);border-radius:18px;padding:18px;box-shadow:0 18px 44px -12px rgba(0,0,0,.5)}
+.tour-card{position:fixed;z-index:202;width:min(92vw,430px);max-height:calc(100dvh - 24px);overflow-y:auto;background:#fff;color:var(--ink);border-radius:18px;padding:18px;box-shadow:0 18px 44px -12px rgba(0,0,0,.5)}
+body.tour-on #page-root{transform:scale(.78);transform-origin:top center;transition:transform .35s ease}
+#page-root{transition:transform .35s ease}
 body.dark .tour-card{background:#1c1c22;color:#f2f2f5}
 .tour-card h3{margin:0 0 8px;font-size:1.05rem}
 .tour-card p{margin:0;font-size:.94rem;line-height:1.75;white-space:pre-wrap}
@@ -2161,7 +2163,7 @@ function drawManualSection(body, dept){
   const items = manuals.filter(x => x.dept === dept || x.dept === '共通');
   const cats = [...new Set(items.map(mnCat))].sort((a, b) => a.localeCompare(b));
   body.innerHTML =
-    '<p class="blk-note">マニュアルはカテゴリごとに分かれています。カテゴリを開いて、見たい項目をタップすると本文が開きます（FAQと同じ仕組み）。編集できるのは代表・総責任者・その課の担当責任者です。</p>' +
+    '<p class="blk-note">マニュアルはカテゴリごとに分かれています。カテゴリを開いて、見たい項目をタップすると本文が開きます（FAQと同じ仕組み）。編集・削除できるのは、登録した本人と代表だけです。</p>' +
     '<div class="search-row"><input type="text" id="mn-q" placeholder="本文・カテゴリで検索" value="' + esc(mnUi.q) + '"></div>' +
     (cats.length > 1 ? '<div class="dept-chips" style="margin-bottom:10px"><button data-mncatf="" class="' + (!mnUi.catF ? 'on' : '') + '"' + (!mnUi.catF ? ' style="background:var(--accent);border-color:var(--accent)"' : '') + '>すべて</button>' + cats.map(c => '<button data-mncatf="' + esc(c) + '" class="' + (mnUi.catF === c ? 'on' : '') + '"' + (mnUi.catF === c ? ' style="background:var(--accent);border-color:var(--accent)"' : '') + '>' + esc(c) + '</button>').join('') + '</div>' : '') +
     '<div id="mn-list"></div>';
@@ -5138,7 +5140,7 @@ function tourSteps(){
   const hasDept = me.role === 'representative' || (me.affiliations || []).length > 0;
   const steps = [
     { page:'home', sel:'', title:'📖 使い方ガイドへようこそ',
-      body:'ここは災害ナビの管理人だけが入れる管理運営サイトです。LINEのトークに散らばっていた連絡・記録・資料を、一つの場所にまとめるために作られました。\nこのガイドでは、操作方法よりも「何ができる場所か」を順番に紹介します。途中で「スキップ」しても大丈夫です。一般設定から何度でも見直せます。' },
+      body:'ここは災害ナビの管理人だけが入れる管理運営サイトです。LINEのトークに散らばっていた連絡・記録・資料を、一つの場所にまとめるために作られました。\nこのガイドでは、操作方法よりも「何ができる場所か」を順番に紹介します。途中で「とばす」を押して終わらせても大丈夫です。一般設定から何度でも見直せます。' },
     { page:'home', sel:'[data-tour="home-activity"]', title:'ホーム：管理人の活動状況',
       body:'ホームは、自分の状況と全体の状況を一目で分かる場所です。\nこのグラフは全管理人の活動時間帯で、色が濃い部分が活動時間、薄い部分が時間外、斜線が休止中です。光っている赤い線が今の時刻で、活動時間が未設定の人は「未記載」と出ます。\n−／＋で表示幅を変えられ、「全体」では今活動中の人だけ、課を選ぶとその課の全員が見られます。バーをタップするとその人の詳細が開きます。災害が起きたときに「今すぐ動ける人は誰か」がすぐ分かるのが一番のこだわりです。' },
     { page:'home', sel:'[data-tour="home-important"]', title:'ホーム：重要なお知らせ',
@@ -5148,29 +5150,29 @@ function tourSteps(){
     { page:'home', sel:'[data-tour="home-tasks"]', title:'ホーム：担当タスク',
       body:'自分が担当している未完了のタスクが、期限の近い順に出ます。期限を過ぎたものは赤く「期限切れ」と表示されるので、見落としに気づけます。\n状態（未着手・進行中など）もここで分かります。タップすると担当課ページのタスク欄へ移動します。' },
     { page:'home', sel:'[data-tour="home-mention"]', title:'ホーム：💬メンション',
-      body:'自分宛ての未読が何件あるかを、種類ごとに分けて表示します。上のタブやベルのバッジにも同じ数が入るので、どこを見ていても新着に気づけます。' },
+      body:'自分宛ての未読が何件あるかを、種類ごとに分けて表示します。上の切り替えボタンやベルの数字の印にも同じ数が入るので、どこを見ていても新着に気づけます。' },
     { page:'comms', sel:'#page-root .subtabs', title:'💬メンション：連絡の中心',
-      body:'連絡まわりはこの4つに分かれています。\n「運営連絡」は対象者（全員／課別／人別）を絞って掲載でき、重要なものや「確認した」ボタンを付けるものも作れます。誰が読んだかも分かります。\n「意見・提案」は♥いいねやコメントで議論でき、代表が状態（確認待ち／検討中／対応済みなど）を付けます。自分の投稿とコメントはいつでも削除できます。\n「相談・問い合わせ」は相手を選んで1対1でやり取りする場所で、終わったら完了にできます。\n「内部通報」は代表だけが読める場所で、データの仕組み上も他の人は開けません。\nアンケートが実施中のときは、運営連絡と通知センターに回答カードが出ます。' },
+      body:'連絡まわりはこの4つに分かれています。\n「運営連絡」は対象者（全員／課別／人別）を絞って掲載でき、重要なものや「確認した」ボタンを付けるものも作れます。誰が読んだかも分かります。\n「意見・提案」は♥いいねやコメントで議論でき、代表が状態（確認待ち／検討中／対応済みなど）を付けます。自分の投稿とコメントはいつでも削除できます。\n「相談・問い合わせ」は相手を選んで1対1でやり取りする場所で、終わったら完了にできます。\n「内部通報」は代表だけが読める場所で、仕組みの上でも他の人は開けません。\nアンケートが実施中のときは、運営連絡と通知センターに回答の枠が出ます。' },
     { page:'comms', sel:'#hdr-bell', title:'通知センター（🔔）',
-      body:'右上のベルは通知センターです。自分宛ての連絡、未回答のアンケート、期限が近いタスクなどが新しい順にまとまります。\n未読の数だけバッジが付くので、まずここを開けば「自分が対応すべきもの」が分かります。' }
+      body:'右上のベルは通知センターです。自分宛ての連絡、未回答のアンケート、期限が近いタスクなどが新しい順にまとまります。\n未読の数だけ数字の印が付くので、まずここを開けば「自分が対応すべきもの」が分かります。' }
   ];
   if(hasDept){
     steps.push(
       { page:'dept', sel:'.dept-chips', title:'👨‍💼担当課：課ごとの作業場',
-        body:'担当課ページは、課・部ごとの作業場です。上のチップで課を切り替えられます（見られるのは所属している課だけ。代表と総責任者は全課）。\n課のカードには紹介文と「課題」が入っています。課題は課の中で議論したいことを投稿してコメントで話し合う場所です。メンバーのアイコンをタップするとその課の名簿が開きます。\nセクションの並び順は自分の端末だけの好みで変えられます。' },
+        body:'担当課ページは、課・部ごとの作業場です。上の課の名前ボタンで課を切り替えられます（見られるのは所属している課だけ。代表と総責任者は全課）。\n課の枠には紹介文と「課題」が入っています。課題は課の中で議論したいことを投稿してコメントで話し合う場所です。メンバーの顔の絵をタップするとその課の名簿が開きます。\n欄の並び順は自分の端末だけの好みで変えられます。' },
       { page:'dept', sel:'#dsec-schedule', title:'担当課：スケジュール',
-        body:'課の予定をリスト表示とカレンダー表示で見られます。終わった予定はリストからは消えますが、カレンダーには残るので記録として振り返れます。\n担当者やタグも付けられます。予定の編集・削除ができるのは、登録した本人と代表だけです（他人が勝手に書き換えられないようにするためです）。' },
+        body:'課の予定を一覧表示とカレンダー表示で見られます。終わった予定は一覧からは消えますが、カレンダーには残るので記録として振り返れます。\n担当者やタグも付けられます。予定の編集・削除ができるのは、登録した本人と代表だけです（他人が勝手に書き換えられないようにするためです）。' },
       { page:'dept', sel:'#dsec-tasks', title:'担当課：タスク',
         body:'やることを「課全体」か「担当者を選んで」割り振れます。期限と開始日時を設定でき、開始時刻になると自動で「進行中」に変わります。毎日・毎週などの繰り返しや、スケジュールとの連携もできます。\nタスクを作れるのはその課の担当責任者（と総責任者・代表）だけ、完了チェックは宛先の本人だけです。誰が何を任されているかが曖昧にならないための決まりです。' },
       { page:'dept', sel:'#dsec-manualtpl', title:'担当課：マニュアル・テンプレート',
-        body:'課の手順書（マニュアル）と、定型文（テンプレート）の置き場所です。検索とカテゴリで絞り込めます。「共通」のものは全課で共通です。\nテンプレートはコピーしても改行や配置が一切崩れません。「LINEへ移動」を押すとLINEの送信画面が開き、切符記録のテンプレートで本文に「@」があるものは、相手の名前を入れるだけで「@名前」が自動で入ります。編集画面ではLINEの文字サイズごとの見え方もプレビューできます。\n編集・削除は登録した本人と代表だけです。' }
+        body:'課の手順書（マニュアル）と、定型文（テンプレート）の置き場所です。検索と分類で絞り込めます。「共通」のものは全課で共通です。\nテンプレートはコピーしても改行や配置が一切崩れません。「LINEへ移動」を押すとLINEの送信画面が開き、切符記録のテンプレートで本文に「@」があるものは、相手の名前を入れるだけで「@名前」が自動で入ります。編集画面ではLINEの文字サイズごとの見え方もその場で確認できます。\n編集・削除は登録した本人と代表だけです。' }
     );
   }
   steps.push(
     { page:'home', sel:'#qa-fab', title:'クイックアクション（＋ボタン）',
       body:'右下の＋ボタンはクイックアクションです。ページを移動しなくても、その場で作成や設定ができます。\n運営連絡の作成、タスクの作成、テンプレートのコピーとLINE移動、切符記録の作成（権限のある人だけ）、活動の休止・予約設定が入っています。表示される項目は、自分の権限に合わせて変わります。' },
     { page:'mypage', sel:'[data-tour="my-profile"]', title:'マイ情報：自分のプロフィール',
-      body:'年代・出身地・自己紹介は、この画面でそのまま入力して保存できます（モーダルを開く必要はありません）。\n名前・所属・アイコン・活動時間は代表が設定します。自分で勝手に変えられないのは、誰が誰か・いつ動けるかが運営の責任に関わるためです。' },
+      body:'年代・出身地・自己紹介は、この画面でそのまま入力して保存できます（別の画面を開く必要はありません）。\n名前・所属・顔の絵・活動時間は代表が設定します。自分で勝手に変えられないのは、誰が誰か・いつ動けるかが運営の責任に関わるためです。' },
     { page:'mypage', sel:'[data-tour="my-rest"]', title:'マイ情報：活動休止・休止予約',
       body:'休むときはここで活動休止にできます。理由は「全員に表示」か「代表のみ」かを選べます。先の日付の休止は「休止予約」であらかじめ登録でき、時間が来ると自動で休止中になります。\nここで設定した状態は、ホームの活動状況グラフにもそのまま反映されます。休むことをはっきり共有できるのが、このサイトの大事な考え方です。' },
     { page:'roster', sel:'#page-root .subtabs', title:'名簿・組織図',
@@ -5178,17 +5180,25 @@ function tourSteps(){
     { page:'rules', sel:'#page-root section.blk', title:'📜管理運営ルール',
       body:'管理人として活動する上での決まり（規約）が章ごとにまとまっています。章をタップすると開閉します。施行日と最終改定日も表示されます。\n活動の前に一度目を通してください。編集できるのは代表だけです。' },
     { page:'faq', sel:'#page-root section.blk', title:'❓よくある質問（FAQ）',
-      body:'困ったときにまず見る場所です。検索窓に言葉を入れるか、カテゴリのチップで絞り込めます。質問をタップすると答えが開きます。\n操作方法で分からないことがあれば、まずここを探してみてください。' },
+      body:'困ったときにまず見る場所です。検索窓に言葉を入れるか、分類のボタンで絞り込めます。質問をタップすると答えが開きます。\n操作方法で分からないことがあれば、まずここを探してみてください。' },
     { page:'home', sel:'[data-bnav="settings"]', title:'一般設定',
-      body:'下のタブの「一般設定」（右上の⚙からも開けます）では、画面の明るさ（ライト／ダーク）、文字の大きさと太さ、アクセントカラーを自分の好みに変えられます。設定はこの端末にだけ保存されます。\nバージョン履歴もここで見られます。そして、この使い方ガイドの再生ボタンも一般設定の中にあります。' },
+      body:'下の「一般設定」ボタン（右上の歯車の印からも開けます）では、画面の明るさ（明るい／暗い）、文字の大きさと太さ、ボタンなどの色を自分の好みに変えられます。設定はこの端末にだけ保存されます。\nこれまでの更新内容（バージョン履歴）もここで見られます。そして、この使い方ガイドの再生ボタンも一般設定の中にあります。' },
     { page:'home', sel:'', title:'ガイドはここまでです',
       body:'このサイトは「誰が何をしたか」が追えることを大事にしています。編集できる人を絞ったり、編集履歴を残したりするのは、不正や誤操作を防いで、みんなが安心して使えるようにするためです。\n分からないことはFAQを見るか、相談・問い合わせで聞いてください。ガイドは一般設定からいつでも見直せます。' }
   );
   return steps;
 }
+function tourBlockScroll(e){
+  if(!tourState) return;
+  if(e.target && e.target.closest && e.target.closest('#tour-card')) return;
+  e.preventDefault();
+}
 function startTour(auto){
   if(tourState) endTour();
   markTourSeen();
+  document.body.classList.add('tour-on');
+  document.addEventListener('touchmove', tourBlockScroll, { passive:false });
+  document.addEventListener('wheel', tourBlockScroll, { passive:false });
   const block = document.createElement('div'); block.className = 'tour-block'; block.id = 'tour-block';
   const hl = document.createElement('div'); hl.className = 'tour-hl'; hl.id = 'tour-hl'; hl.style.display = 'none';
   const card = document.createElement('div'); card.className = 'tour-card'; card.id = 'tour-card';
@@ -5200,6 +5210,9 @@ function startTour(auto){
 function endTour(){
   if(!tourState) return;
   tourState = null;
+  document.body.classList.remove('tour-on');
+  document.removeEventListener('touchmove', tourBlockScroll);
+  document.removeEventListener('wheel', tourBlockScroll);
   window.removeEventListener('resize', tourReposition);
   ['tour-block', 'tour-hl', 'tour-card'].forEach(id => { const el = document.getElementById(id); if(el) el.remove(); });
   goPage('home');
@@ -5218,7 +5231,7 @@ async function showTourStep(i){
   card.innerHTML = '<div class="tour-count">使い方ガイド ' + (i + 1) + ' / ' + steps.length + '</div>' +
     '<h3>' + esc(st.title) + '</h3><p>' + esc(st.body) + '</p>' +
     '<div class="tour-btns">' +
-    (i < steps.length - 1 ? '<button class="btn small ghost" id="tour-skip">スキップ</button>' : '') +
+    (i < steps.length - 1 ? '<button class="btn small ghost" id="tour-skip">とばす</button>' : '') +
     '<span class="grow"></span>' +
     (i > 0 ? '<button class="btn small ghost" id="tour-prev">戻る</button>' : '') +
     '<button class="btn small" id="tour-next">' + (i === steps.length - 1 ? '終わる' : '次へ') + '</button></div>';
@@ -5235,7 +5248,8 @@ async function showTourStep(i){
     }
   }
   if(tourState.target){
-    try{ tourState.target.scrollIntoView({ block:'center', behavior:'smooth' }); }catch(e){}
+    const th = tourState.target.getBoundingClientRect().height;
+    try{ tourState.target.scrollIntoView({ block: th > window.innerHeight * 0.5 ? 'start' : 'center', behavior:'smooth' }); }catch(e){}
     await sleepMs(420);
     if(!tourState || tourState.idx !== i) return;
   }
@@ -5260,17 +5274,25 @@ function positionTourCard(){
   }
   const r = t.getBoundingClientRect();
   const pad = 6;
-  hl.style.display = '';
-  hl.style.left = (r.left - pad) + 'px';
-  hl.style.top = (r.top - pad) + 'px';
-  hl.style.width = (r.width + pad * 2) + 'px';
-  hl.style.height = (r.height + pad * 2) + 'px';
   let left = r.left + r.width / 2 - cw / 2;
   left = Math.max(8, Math.min(left, vw - cw - 8));
-  let top;
-  if(r.bottom + 14 + ch <= vh - 8) top = r.bottom + 14;
-  else if(r.top - 14 - ch >= 8) top = r.top - 14 - ch;
-  else top = Math.max(8, vh - ch - 96);
+  let hlTop = r.top - pad, hlH = r.height + pad * 2, top;
+  if(r.bottom + 14 + ch <= vh - 8){
+    top = r.bottom + 14;
+  }else if(r.top - 14 - ch >= 8){
+    top = r.top - 14 - ch;
+  }else{
+    // 対象が大きいときはカードを下に置き、明るい範囲はカードの上までに収めて重ねない
+    top = Math.max(8, vh - ch - 12);
+    if(hlTop < 8){ hlH -= (8 - hlTop); hlTop = 8; }
+    hlH = Math.min(hlH, Math.max(60, top - 12 - hlTop));
+  }
+  if(hlTop < 8){ hlH -= (8 - hlTop); hlTop = 8; }
+  hl.style.display = '';
+  hl.style.left = (r.left - pad) + 'px';
+  hl.style.top = hlTop + 'px';
+  hl.style.width = (r.width + pad * 2) + 'px';
+  hl.style.height = Math.max(40, hlH) + 'px';
   card.style.left = left + 'px';
   card.style.top = top + 'px';
 }
