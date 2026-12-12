@@ -260,7 +260,17 @@ body.dark .tour-card{background:#1c1c22;color:#f2f2f5}
 .tour-card h3{margin:0 0 8px;font-size:1.05rem}
 .tour-card p{margin:0;font-size:.94rem;line-height:1.75;white-space:pre-wrap}
 .tour-count{font-size:.78rem;color:var(--muted);margin-bottom:6px;font-weight:700}
-.tour-btns{display:flex;gap:8px;margin-top:16px;align-items:center}
+.tour-btns{display:flex;gap:8px;margin-top:16px;align-items:center;flex-wrap:wrap}
+.tour-dots{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 10px}
+.tour-dot{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.tour-dot.on{background:var(--accent);width:16px;border-radius:99px}
+.tour-card{overscroll-behavior:contain}
+body.tour-on{overscroll-behavior:none}
+.tour-resume{position:fixed;right:16px;bottom:calc(166px + env(safe-area-inset-bottom));z-index:190;background:var(--accent);color:#fff;font-weight:700;border-radius:999px;padding:12px 18px;box-shadow:0 12px 26px -8px rgba(16,24,40,.5)}
+.top-banner{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-150%);z-index:210;width:min(92vw,430px);display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(16,24,40,.08);border-radius:20px;padding:12px 16px;box-shadow:0 14px 36px -10px rgba(0,0,0,.4);transition:transform .45s cubic-bezier(.2,.9,.3,1.15);cursor:pointer;color:var(--ink)}
+.top-banner.show{transform:translate(-50%,0)}
+body.dark .top-banner{background:rgba(28,28,34,.94);color:#f2f2f5}
+.tb-ic{font-size:1.3rem;line-height:1}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#222;color:#fff;padding:11px 20px;border-radius:99px;font-size:.92rem;z-index:120;box-shadow:0 4px 18px rgba(0,0,0,.25);max-width:92vw;text-align:center}
 .seg{display:inline-flex;gap:2px;flex-wrap:nowrap;background:#eef1f5;border-radius:999px;padding:3px;overflow-x:auto;scrollbar-width:none;max-width:100%}
 .seg button{padding:6px 12px;border:none;border-radius:999px;background:transparent;font-size:.88rem;color:var(--muted);font-weight:600;white-space:nowrap;flex:none}
@@ -485,7 +495,7 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 /* ================= 基本設定 ================= */
 const APP_VERSION = '1.29.0';
 const APP_CHANGELOG = [
-  { v:'1.29.0', date:'2026-12-12', text:'編集できる範囲を見直しました：今まで追加と削除しかできなかったスケジュール・タスク・課題も、登録した本人（と代表）があとから編集できるようになりました。マニュアル・テンプレートも登録した本人が編集できます（今までは担当責任者・総責任者・代表だけでした）。逆に、他人のマニュアル・テンプレートは担当責任者・総責任者でも編集できなくなり、編集と削除は登録した本人と代表だけになりました（不正な書き換え防止のためです）。ホームの担当スケジュールと担当タスクでは、課・部の色丸の代わりに絵文字（クイズ部は🔥など）を表示します。クイックアクションの「テンプレートをコピー」にも「LINEへ移動」を付けました（切符記録の「@」付きテンプレートは名前入力も出ます）。意見・提案は、自分の投稿と自分のコメントをいつでも削除できるようにしました（誤字脱字の訂正用）。さらに、機能紹介の「使い方ガイド」を追加しました。初回ログイン時に自動で始まり、画面の各場所を明るく抜いて説明します。一般設定のボタンから何度でも見直せます' },
+  { v:'1.29.0', date:'2026-12-12', text:'編集できる範囲を見直しました：今まで追加と削除しかできなかったスケジュール・タスク・課題も、登録した本人（と代表）があとから編集できるようになりました。マニュアル・テンプレートも登録した本人が編集できます（今までは担当責任者・総責任者・代表だけでした）。逆に、他人のマニュアル・テンプレートは担当責任者・総責任者でも編集できなくなり、編集と削除は登録した本人と代表だけになりました（不正な書き換え防止のためです）。ホームの担当スケジュールと担当タスクでは、課・部の色丸の代わりに絵文字（クイズ部は🔥など）を表示します。クイックアクションの「テンプレートをコピー」にも「LINEへ移動」を付けました（切符記録の「@」付きテンプレートは名前入力も出ます）。意見・提案は、自分の投稿と自分のコメントをいつでも削除できるようにしました（誤字脱字の訂正用）。さらに、機能紹介の「使い方ガイド」を追加しました。初回ログイン時に自動で始まり、画面の各場所を明るく抜いて説明します。一般設定のボタンから何度でも見直せます。ガイドは31ステップに細かく分け、対象の大きさに合わせてページを縮小し、説明と重ならないようにしました。「ちょっと見る」で一時的に外れて確認し、「使い方ガイドに戻る」で続きから再開できます。アンケートの通知は、画面の上から出る通知バナーに変えました（約7秒表示、上にスワイプで消え、タップか下スワイプでアンケートへ移動）' },
   { v:'1.28.0', date:'2026-12-12', text:'テンプレートまわりを改善：切符記録ページの「関連マニュアル・テンプレート」から、その場で追加・編集・削除できるようにしました（切符記録に関係するものだけが表示されます）／テンプレートに題名を付けられるようにし、一覧では題名が表示されます（題名が無いものは今まで通り本文の最初の行）／切符記録のテンプレートで本文に「@」があるものは、LINEへ移動する前に相手の名前を入れる欄が出て、「@」のあとに名前が自動で入ります／テンプレート編集画面の本文の下に、LINEの文字サイズ（小・中・大・特大）ごとの見え方プレビューを追加しました（横の文字数：小18文字・中14文字・大14文字・特大12文字）' },
   { v:'1.27.0', date:'2026-12-12', text:'編集を直感的に改善：マイ情報の年代・出身地・自己紹介は、モーダルを開かずそのまま入力して保存できるようにしました／相談・問い合わせは、連絡できるメンバーが一覧で表示され、相手を押すと画面いっぱいのモーダルでその人とのやり取りが開きます（既にやり取りがある相手は続きが開き、完了した相談は下にまとめて表示されます）' },
   { v:'1.26.0', date:'2026-12-12', text:'アンケート機能を追加：専用ページは作らず、実施中のアンケートだけが対象者の通知センターと運営連絡に表示され、回答は画面いっぱいのモーダルで行います。必須アンケートは未回答の間ログインのたび、任意は1回だけトーストで知らせ、タブとベルのバッジにも未回答数が入ります（緊急モード中は通知しません）。作成・編集・結果の閲覧は代表のみで、代表専用設定のメンバー管理の下に置きました（メンバー管理は開閉式に）。対象者は全員／課別／人別、記名／匿名、開始日時と期限（延長・自動締切・締切時に代表へ通知）、1人1回答か何回でもか、回答後の修正可否（全体／問別）を設定できます。質問の種類はラジオボタン・チェックボックス・プルダウン・一行テキスト・長文テキスト・マトリクス・ランキング・数字入力で、問ごとに説明・注記と必須設定が付けられます。結果は代表だけが見られ、未回答の人へ催促の通知も送れます。回答データは代表と本人だけが読めるようデータ側でも制限しています' },
@@ -3710,18 +3720,61 @@ function svDeadlineLabel(sv){
   parts.push(sv.deadline ? '期限 ' + fmtDTDot(sv.deadline) + (Date.now() > sv.deadline ? '（締切済み）' : '') : '期限なし');
   return parts.join('／');
 }
+let topBannerTimer = null;
+function dismissTopBanner(now){
+  const el = document.getElementById('top-banner');
+  if(topBannerTimer){ clearTimeout(topBannerTimer); topBannerTimer = null; }
+  if(!el) return;
+  if(now){ el.remove(); return; }
+  el.classList.remove('show');
+  setTimeout(() => el.remove(), 400);
+}
+/* iPhoneの通知のような上部バナー：約7秒表示、上スワイプで消える、下スワイプ／タップで移動 */
+function showTopBanner(opts){
+  dismissTopBanner(true);
+  const el = document.createElement('div');
+  el.className = 'top-banner'; el.id = 'top-banner';
+  el.innerHTML = '<span class="tb-ic">' + esc(opts.icon || '📋') + '</span><span class="grow"><b>' + esc(opts.title) + '</b>' +
+    (opts.body ? '<br><span class="small muted">' + esc(opts.body) + '</span>' : '') + '</span>';
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  let startY = null, dy = 0, moved = false, done = false;
+  const act = () => { if(done) return; done = true; dismissTopBanner(); if(opts.onTap) opts.onTap(); };
+  el.addEventListener('touchstart', e => { startY = e.touches[0].clientY; dy = 0; moved = false; }, { passive:true });
+  el.addEventListener('touchmove', e => {
+    if(startY === null) return;
+    dy = e.touches[0].clientY - startY;
+    if(Math.abs(dy) > 6) moved = true;
+    el.style.transform = 'translate(-50%,' + Math.min(dy, 24) + 'px)';
+  }, { passive:true });
+  el.addEventListener('touchend', () => {
+    el.style.transform = '';
+    if(dy < -36){ done = true; dismissTopBanner(); }
+    else if(dy > 36 || !moved) act();
+    startY = null;
+  });
+  el.addEventListener('click', () => { if(!moved) act(); });
+  topBannerTimer = setTimeout(() => dismissTopBanner(), 7000);
+}
 function svToastCheck(){
   if(!me || siteConfig.emergencyOn) return;
   const closed = svClosedUnnotified();
-  if(closed.length) toast('アンケート「' + closed[0].title + '」が締め切られました。結果を確認できます');
   const un = svUnansweredForMe();
-  if(!un.length) return;
-  const s = localSettings();
-  const seen = s.surveyToastSeen || {};
-  const show = un.filter(sv => sv.required || !seen[sv._id]);
-  un.forEach(sv => { seen[sv._id] = Date.now(); });
-  s.surveyToastSeen = seen; saveJSON('sn_local', s);
-  if(show.length) toast('未回答のアンケートが' + show.length + '件あります（通知センター／運営連絡から回答できます）');
+  let show = [];
+  if(un.length){
+    const s = localSettings();
+    const seen = s.surveyToastSeen || {};
+    show = un.filter(sv => sv.required || !seen[sv._id]);
+    un.forEach(sv => { seen[sv._id] = Date.now(); });
+    s.surveyToastSeen = seen; saveJSON('sn_local', s);
+  }
+  if(show.length){
+    showTopBanner({ icon:'📋', title:'未回答のアンケートが' + show.length + '件あります', body:'タップして回答する',
+      onTap:() => { if(show.length === 1) openSurveyAnswer(show[0]._id); else { commsTab = 'notices'; goPage('comms'); } } });
+  }else if(closed.length){
+    showTopBanner({ icon:'📋', title:'アンケートが締め切られました', body:'「' + closed[0].title + '」の結果を確認できます',
+      onTap:() => openSurveyResults(closed[0]._id) });
+  }
 }
 function svCardHtml(sv){
   const answered = svAnswered(sv);
@@ -5169,7 +5222,7 @@ function tourSteps(){
       { page:'dept', sel:'.dept-chips', title:'👨‍💼担当課：課ごとの作業場',
         body:'担当課ページは、課・部ごとの作業場です。上の課の名前ボタンで課を切り替えられます。\n見られるのは所属している課だけです（代表と総責任者は全課）。' },
       { page:'dept', sel:'.dept-card', title:'担当課：紹介文と課題',
-        body:'課の枠には紹介文と「課題」が入っています。課題は、課の中で議論したいことを投稿してコメントで話し合う場所です。\nメンバーの顔の絵をタップすると、その課の名簿が開きます。欄の並び順は自分の好みで変えられます。' },
+        body:'課の枠には紹介文と「課題」が入っています。課題は、課の中で議論したいことを投稿してコメントで話し合う場所です。\nメンバーのアイコンをタップすると、その課の名簿が開きます。欄の並び順は自分の好みで変えられます。' },
       { page:'dept', sel:'#dsec-schedule', title:'担当課：スケジュール',
         body:'課の予定を一覧表示とカレンダー表示で見られます。終わった予定は一覧からは消えますが、カレンダーには残るので記録として振り返れます。\n予定の編集・削除ができるのは、登録した本人と代表だけです。他人が勝手に書き換えられないようにするためです。' },
       { page:'dept', sel:'#dsec-tasks', title:'担当課：タスクの割り振り',
@@ -5190,7 +5243,7 @@ function tourSteps(){
     { page:'mypage', sel:'[data-tour="my-profile"]', title:'マイ情報：プロフィール',
       body:'年代・出身地・自己紹介は、この画面でそのまま入力して保存できます（別の画面を開く必要はありません）。' },
     { page:'mypage', sel:'[data-tour="my-profile"]', title:'マイ情報：変えられないもの',
-      body:'名前・所属・顔の絵・活動時間は代表が設定します。\n自分で勝手に変えられないのは、誰が誰か・いつ動けるかが運営の責任に関わるためです。' },
+      body:'名前・所属・アイコン・活動時間は代表が設定します。\n自分で勝手に変えられないのは、誰が誰か・いつ動けるかが運営の責任に関わるためです。' },
     { page:'mypage', sel:'[data-tour="my-rest"]', title:'マイ情報：活動休止',
       body:'休むときはここで活動休止にできます。理由は「全員に表示」か「代表のみ」かを選べます。\n設定した状態は、ホームの活動状況の表にもそのまま反映されます。' },
     { page:'mypage', sel:'[data-tour="my-rest"]', title:'マイ情報：休止予約',
@@ -5204,7 +5257,7 @@ function tourSteps(){
     { page:'faq', sel:'#page-root section.blk', title:'❓よくある質問（FAQ）',
       body:'困ったときにまず見る場所です。検索窓に言葉を入れるか、分類のボタンで絞り込めます。質問をタップすると答えが開きます。\n操作方法で分からないことがあれば、まずここを探してみてください。' },
     { page:'home', sel:'[data-bnav="settings"]', title:'一般設定：見た目の調整',
-      body:'下の「一般設定」ボタン（右上の歯車の印からも開けます）では、画面の明るさ（明るい／暗い）、文字の大きさと太さ、ボタンなどの色を自分の好みに変えられます。\n設定はこの端末にだけ保存されます。' },
+      body:'下の「一般設定」ボタン（右上の歯車の印からも開けます）では、ダークモード（暗い画面）や、文字の大きさと太さ、ボタンなどの色を自分の好みに変えられます。\n設定はこの端末にだけ保存されます。' },
     { page:'home', sel:'[data-bnav="settings"]', title:'一般設定：更新の記録とガイド',
       body:'これまでの更新内容（バージョン履歴）も一般設定で見られます。\nそして、この使い方ガイドの再生ボタンも一般設定の中にあります。' },
     { page:'home', sel:'', title:'ガイドはここまでです',
@@ -5213,32 +5266,67 @@ function tourSteps(){
   return steps;
 }
 function tourBlockScroll(e){
-  if(!tourState) return;
-  if(e.target && e.target.closest && e.target.closest('#tour-card')) return;
-  e.preventDefault();
+  if(!tourState || tourState.peeking) return;
+  const card = e.target && e.target.closest ? e.target.closest('#tour-card') : null;
+  if(!card){ e.preventDefault(); return; }
+  const el = document.getElementById('tour-card');
+  if(!el || el.scrollHeight <= el.clientHeight + 2){ e.preventDefault(); return; }
+  const y = e.touches && e.touches[0] ? e.touches[0].clientY : null;
+  if(y === null || tourState.touchY == null) return;
+  const dy = y - tourState.touchY;
+  if((el.scrollTop <= 0 && dy > 0) || (el.scrollTop + el.clientHeight >= el.scrollHeight - 1 && dy < 0)) e.preventDefault();
+}
+function tourTouchStart(e){
+  if(tourState && e.touches && e.touches[0]) tourState.touchY = e.touches[0].clientY;
 }
 function startTour(auto){
   if(tourState) endTour();
   markTourSeen();
   document.body.classList.add('tour-on');
   document.addEventListener('touchmove', tourBlockScroll, { passive:false });
+  document.addEventListener('touchstart', tourTouchStart, { passive:true });
   document.addEventListener('wheel', tourBlockScroll, { passive:false });
   const block = document.createElement('div'); block.className = 'tour-block'; block.id = 'tour-block';
   const hl = document.createElement('div'); hl.className = 'tour-hl'; hl.id = 'tour-hl'; hl.style.display = 'none';
   const card = document.createElement('div'); card.className = 'tour-card'; card.id = 'tour-card';
   document.body.appendChild(block); document.body.appendChild(hl); document.body.appendChild(card);
-  tourState = { steps: tourSteps(), idx: 0, auto: !!auto };
+  tourState = { steps: tourSteps(), idx: 0, auto: !!auto, scale: 0.7, peeking: false, touchY: null };
   window.addEventListener('resize', tourReposition);
   showTourStep(0);
+}
+function peekTour(){
+  if(!tourState) return;
+  tourState.peeking = true;
+  document.body.classList.remove('tour-on');
+  const root = document.getElementById('page-root'); if(root) root.style.transform = '';
+  ['tour-block', 'tour-hl', 'tour-card'].forEach(id => { const el = document.getElementById(id); if(el) el.style.display = 'none'; });
+  let rb = document.getElementById('tour-resume');
+  if(!rb){
+    rb = document.createElement('button');
+    rb.id = 'tour-resume'; rb.className = 'tour-resume'; rb.textContent = '📖 使い方ガイドに戻る';
+    rb.onclick = () => resumeTour();
+    document.body.appendChild(rb);
+  }
+  rb.style.display = '';
+}
+function resumeTour(){
+  if(!tourState) return;
+  tourState.peeking = false;
+  const rb = document.getElementById('tour-resume'); if(rb) rb.style.display = 'none';
+  document.body.classList.add('tour-on');
+  ['tour-block', 'tour-card'].forEach(id => { const el = document.getElementById(id); if(el) el.style.display = ''; });
+  showTourStep(tourState.idx);
 }
 function endTour(){
   if(!tourState) return;
   tourState = null;
   document.body.classList.remove('tour-on');
   document.removeEventListener('touchmove', tourBlockScroll);
+  document.removeEventListener('touchstart', tourTouchStart);
   document.removeEventListener('wheel', tourBlockScroll);
   window.removeEventListener('resize', tourReposition);
-  ['tour-block', 'tour-hl', 'tour-card'].forEach(id => { const el = document.getElementById(id); if(el) el.remove(); });
+  ['tour-block', 'tour-hl', 'tour-card', 'tour-resume'].forEach(id => { const el = document.getElementById(id); if(el) el.remove(); });
+  const root = document.getElementById('page-root'); if(root) root.style.transform = '';
   goPage('home');
 }
 function tourReposition(){ if(tourState) positionTourCard(); }
@@ -5253,15 +5341,17 @@ async function showTourStep(i){
   const card = document.getElementById('tour-card');
   if(!card) return;
   card.innerHTML = '<div class="tour-count">使い方ガイド ' + (i + 1) + ' / ' + steps.length + '</div>' +
+    '<div class="tour-dots">' + steps.map((x, k) => '<span class="tour-dot' + (k === i ? ' on' : '') + '"></span>').join('') + '</div>' +
     '<h3>' + esc(st.title) + '</h3><p>' + esc(st.body) + '</p>' +
     '<div class="tour-btns">' +
-    (i < steps.length - 1 ? '<button class="btn small ghost" id="tour-skip">とばす</button>' : '') +
+    (i < steps.length - 1 ? '<button class="btn small ghost" id="tour-skip">とばす</button><button class="btn small ghost" id="tour-peek">👀 ちょっと見る</button>' : '') +
     '<span class="grow"></span>' +
     (i > 0 ? '<button class="btn small ghost" id="tour-prev">戻る</button>' : '') +
     '<button class="btn small" id="tour-next">' + (i === steps.length - 1 ? '終わる' : '次へ') + '</button></div>';
   const nx = document.getElementById('tour-next'); if(nx) nx.onclick = () => showTourStep(i + 1);
   const pv = document.getElementById('tour-prev'); if(pv) pv.onclick = () => showTourStep(i - 1);
   const sk = document.getElementById('tour-skip'); if(sk) sk.onclick = () => endTour();
+  const pk = document.getElementById('tour-peek'); if(pk) pk.onclick = () => peekTour();
   tourState.target = null;
   if(st.sel){
     for(let k = 0; k < 20; k++){
@@ -5272,6 +5362,19 @@ async function showTourStep(i){
     }
   }
   if(tourState.target){
+    const ch0 = card.offsetHeight || 240;
+    const cur = tourState.scale || 0.7;
+    const naturalH = tourState.target.getBoundingClientRect().height / cur;
+    const avail = window.innerHeight - ch0 - 72;
+    let desired = Math.min(0.7, avail / Math.max(1, naturalH));
+    desired = Math.max(0.42, desired);
+    if(Math.abs(desired - cur) > 0.03){
+      tourState.scale = desired;
+      const root = document.getElementById('page-root');
+      if(root) root.style.transform = 'scale(' + desired + ')';
+      await sleepMs(400);
+      if(!tourState || tourState.idx !== i) return;
+    }
     const th = tourState.target.getBoundingClientRect().height;
     try{ tourState.target.scrollIntoView({ block: th > window.innerHeight * 0.5 ? 'start' : 'center', behavior:'smooth' }); }catch(e){}
     await sleepMs(650);
