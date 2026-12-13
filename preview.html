@@ -346,6 +346,9 @@ body.emg .cal-day{background:#26262f;color:#f2f2f5}
 .op-foot{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .like-btn{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);background:none;border-radius:999px;padding:5px 14px;font-size:.85rem;font-weight:700;color:var(--muted);cursor:pointer}
 .like-btn .lk-ic{font-size:.95rem;line-height:1}
+.like-btn .ic,.op-count .ic{width:1.15em;height:1.15em;vertical-align:-.22em}
+.like-btn.on .ic{fill:currentColor}
+.chat-del .ic,.op-del .ic{width:1.05em;height:1.05em;vertical-align:-.15em}
 .like-btn.on{border-color:#ff2d55;color:#ff2d55;background:rgba(255,45,85,.08)}
 .badge-vis{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.7rem;font-weight:700;background:var(--accent-soft);color:var(--accent);border:1px solid #c3d4ec;vertical-align:middle}
 .cs-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);background:none;border-top:none;border-left:none;border-right:none;color:var(--text);cursor:pointer}
@@ -536,6 +539,10 @@ const ICONS = {
   'circle-play': '<path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /> <circle cx="12" cy="12" r="10" />',
   'eye': '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" />',
   'moon': '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />',
+  'message-circle-more': '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /> <path d="M8 12h.01" /> <path d="M12 12h.01" /> <path d="M16 12h.01" />',
+  'heart': '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />',
+  'chart-no-axes-column-increasing': '<path d="M5 21v-6" /> <path d="M12 21V9" /> <path d="M19 21V3" />',
+  'trash': '<path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />',
   'circle-dashed': '<path d="M10.1 2.182a10 10 0 0 1 3.8 0" /> <path d="M13.9 21.818a10 10 0 0 1-3.8 0" /> <path d="M17.609 3.721a10 10 0 0 1 2.69 2.7" /> <path d="M2.182 13.9a10 10 0 0 1 0-3.8" /> <path d="M20.279 17.609a10 10 0 0 1-2.7 2.69" /> <path d="M21.818 10.1a10 10 0 0 1 0 3.8" /> <path d="M3.721 6.391a10 10 0 0 1 2.7-2.69" /> <path d="M6.391 20.279a10 10 0 0 1-2.69-2.7" />'
 };
 const STATUS_ICONS = { active:['circle-dot','var(--ok)'], resting:['circle-pause','var(--warn)'], resumed:['circle-play','#007FC4'], checking:['eye','#F3823C'], out:['moon','#9aa3ad'], unset:['circle-dashed','#c4ccd4'] };
@@ -545,7 +552,7 @@ function statusIcon(st){
 }
 function icon(name){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
 const APP_CHANGELOG = [
-  { v:'1.30.0', date:'2026-12-13', text:'ヘッダー・メインタブ・下タブ・クイックアクションのアイコンを、絵文字からSVGアイコン（Lucide）に変えました。色はアクセントカラー設定に合わせて変わり、選択中のタブは色塗りになります。通知ボタンは未読があると点付きのベル、緊急モード中は鳴っているベルに変わります。アイコン画像が無い人のヘッダーの丸は、頭文字の代わりに人のアイコンを表示します。メインタブは選択中だけ文字を表示し（スマホで見切れないように）、下タブは文字を無くしてアイコンを大きくしました。ホームの各欄の題名横の縦線もアイコンに変え（活動状況・重要なお知らせ・担当スケジュール・担当タスク・メンション・緊急時の運営）、活動状態の丸印と「？」の説明ボタンもアイコンにしました' },
+  { v:'1.30.0', date:'2026-12-13', text:'ヘッダー・メインタブ・下タブ・クイックアクションのアイコンを、絵文字からSVGアイコン（Lucide）に変えました。色はアクセントカラー設定に合わせて変わり、選択中のタブは色塗りになります。通知ボタンは未読があると点付きのベル、緊急モード中は鳴っているベルに変わります。アイコン画像が無い人のヘッダーの丸は、頭文字の代わりに人のアイコンを表示します。メインタブは選択中だけ文字を表示し（スマホで見切れないように）、下タブは文字を無くしてアイコンを大きくしました。ホームの各欄の題名横の縦線もアイコンに変え（活動状況・重要なお知らせ・担当スケジュール・担当タスク・メンション・緊急時の運営）、活動状態の丸印と「？」の説明ボタン、意見・提案の返信・いいね・インプレッション、相談の削除ボタンもアイコンにしました' },
   { v:'1.29.0', date:'2026-12-12', text:'編集できる範囲を見直しました：今まで追加と削除しかできなかったスケジュール・タスク・課題も、登録した本人（と代表）があとから編集できるようになりました。マニュアル・テンプレートも登録した本人が編集できます（今までは担当責任者・総責任者・代表だけでした）。逆に、他人のマニュアル・テンプレートは担当責任者・総責任者でも編集できなくなり、編集と削除は登録した本人と代表だけになりました（不正な書き換え防止のためです）。ホームの担当スケジュールと担当タスクでは、課・部の色丸の代わりに絵文字（クイズ部は🔥など）を表示します。クイックアクションの「テンプレートをコピー」にも「LINEへ移動」を付けました（切符記録の「@」付きテンプレートは名前入力も出ます）。意見・提案は、自分の投稿と自分のコメントをいつでも削除できるようにしました（誤字脱字の訂正用）。さらに、機能紹介の「使い方ガイド」を追加しました。初回ログイン時に自動で始まり、画面の各場所を明るく抜いて説明します。一般設定のボタンから何度でも見直せます。ガイドは31ステップに細かく分け、説明は画面の下（対象が下にあるときは上）に固定して明るい範囲と重ならない仕組みにし、説明文は最大4行でスクロール、対象を指す尻尾も付けました。文字の大きさの設定は10〜20pxにしました。「ちょっと見る」で一時的に外れて確認し、「使い方ガイドに戻る」で続きから再開できます。アンケートの通知は、画面の上から出る通知バナーに変えました（約7秒表示、上にスワイプで消え、タップか下スワイプでアンケートへ移動）' },
   { v:'1.28.0', date:'2026-12-12', text:'テンプレートまわりを改善：切符記録ページの「関連マニュアル・テンプレート」から、その場で追加・編集・削除できるようにしました（切符記録に関係するものだけが表示されます）／テンプレートに題名を付けられるようにし、一覧では題名が表示されます（題名が無いものは今まで通り本文の最初の行）／切符記録のテンプレートで本文に「@」があるものは、LINEへ移動する前に相手の名前を入れる欄が出て、「@」のあとに名前が自動で入ります／テンプレート編集画面の本文の下に、LINEの文字サイズ（小・中・大・特大）ごとの見え方プレビューを追加しました（横の文字数：小18文字・中14文字・大14文字・特大12文字）' },
   { v:'1.27.0', date:'2026-12-12', text:'編集を直感的に改善：マイ情報の年代・出身地・自己紹介は、モーダルを開かずそのまま入力して保存できるようにしました／相談・問い合わせは、連絡できるメンバーが一覧で表示され、相手を押すと画面いっぱいのモーダルでその人とのやり取りが開きます（既にやり取りがある相手は続きが開き、完了した相談は下にまとめて表示されます）' },
@@ -4925,7 +4932,7 @@ async function deleteOpinionPost(oid){
 function likeBtnHtml(o){
   const likes = o.likes || [];
   const mine = likes.includes(me.loginId);
-  return '<button class="like-btn' + (mine ? ' on' : '') + '" data-like="' + esc(o._id) + '" aria-pressed="' + (mine ? 'true' : 'false') + '"><span class="lk-ic">' + (mine ? '♥' : '♡') + '</span>いいね ' + likes.length + '</button>';
+  return '<button class="like-btn' + (mine ? ' on' : '') + '" data-like="' + esc(o._id) + '" aria-pressed="' + (mine ? 'true' : 'false') + '">' + icon('heart') + 'いいね ' + likes.length + '</button>';
 }
 async function toggleOpinionLike(id){
   const o = opinions.find(x => x._id === id); if(!o) return;
@@ -4942,7 +4949,7 @@ function opCardHtml(o){
   let h = '<article class="op-card">' +
     '<div class="op-head">' + avaHtml(au) + '<span class="grow"><b>' + esc(o.authorName || au.name || '') + '</b>' + (isUnreadItem(o) ? ' <span class="unread-dot"></span>' : '') + '<br><span class="small muted">' + esc(opAffilText(o)) + '</span></span><span class="small muted">' + esc(fmtFeedDate(o.createdAt)) + '</span></div>' +
     '<button class="op-open" data-op="' + esc(o._id) + '" style="display:block;width:100%;text-align:left;background:none;border:none;padding:0;color:var(--text);cursor:pointer"><div class="op-body">' + esc(o.body || '') + '</div></button>' +
-    '<div class="op-foot"><button class="like-btn" data-opc="' + esc(o._id) + '">💬 ' + cmts.length + '</button>' + likeBtnHtml(o) + '<span class="op-count">👁 ' + views + '</span><span class="grow"></span>' + opRangeBadge(o) + '<span class="chip">' + esc(o.status || '確認待ち') + '</span></div>' +
+    '<div class="op-foot"><button class="like-btn" data-opc="' + esc(o._id) + '">' + icon('message-circle-more') + cmts.length + '</button>' + likeBtnHtml(o) + '<span class="op-count">' + icon('chart-no-axes-column-increasing') + ' ' + views + '</span><span class="grow"></span>' + opRangeBadge(o) + '<span class="chip">' + esc(o.status || '確認待ち') + '</span></div>' +
   '</article>';
   const last = cmts.length ? cmts[cmts.length - 1] : null;
   if(last){
@@ -4951,7 +4958,7 @@ function opCardHtml(o){
     const cMine = cl.includes(me.loginId);
     h += '<div class="op-reply"><div class="op-reply-head">' + avaHtml(lau) + '<b class="small">' + esc(last.byName || lau.name || '') + '</b><span class="small muted">' + esc(fmtDate(last.at)) + '</span></div>' +
       '<div style="white-space:pre-wrap;word-break:break-word">' + esc(last.text) + '</div>' +
-      '<div class="op-foot" style="border-top:none;margin-top:6px;padding-top:0"><button class="like-btn' + (cMine ? ' on' : '') + '" data-clike="' + esc(o._id) + ':' + (cmts.length - 1) + '"><span class="lk-ic">' + (cMine ? '♥' : '♡') + '</span>いいね ' + cl.length + '</button><span class="op-count">👁 ' + views + '</span></div></div>';
+      '<div class="op-foot" style="border-top:none;margin-top:6px;padding-top:0"><button class="like-btn' + (cMine ? ' on' : '') + '" data-clike="' + esc(o._id) + ':' + (cmts.length - 1) + '">' + icon('heart') + 'いいね ' + cl.length + '</button><span class="op-count">' + icon('chart-no-axes-column-increasing') + ' ' + views + '</span></div></div>';
   }
   return h;
 }
@@ -5011,11 +5018,11 @@ async function openOpinion(id){
   const o = opinions.find(x => x._id === id); if(!o) return;
   await markItemRead('opinions', o);
   await addOpinionView(o);
-  const cmts = (o.comments || []).map((c, i) => '<div class="list-row"><span class="grow"><b>' + esc(c.byName) + '</b> <span class="small muted">' + esc(fmtDate(c.at)) + '</span><br><span style="white-space:pre-wrap">' + esc(c.text) + '</span></span>' + (c.byId === me.loginId ? '<button class="op-del" data-op-cdel="' + i + '" title="削除">🗑</button>' : '') + '</div>').join('');
+  const cmts = (o.comments || []).map((c, i) => '<div class="list-row"><span class="grow"><b>' + esc(c.byName) + '</b> <span class="small muted">' + esc(fmtDate(c.at)) + '</span><br><span style="white-space:pre-wrap">' + esc(c.text) + '</span></span>' + (c.byId === me.loginId ? '<button class="op-del" data-op-cdel="' + i + '" title="削除">' + icon('trash') + '</button>' : '') + '</div>').join('');
   let html = '<h3>' + esc(excerptText(o.body, 40)) + '</h3>' +
     '<p class="small muted">' + esc(o.authorName || '') + '／' + esc(fmtDate(o.createdAt)) + '／状態： <b>' + esc(o.status || '確認待ち') + '</b> ' + opRangeBadge(o) + '</p>' +
     '<p style="white-space:pre-wrap">' + esc(o.body) + '</p>' +
-    '<div style="margin-top:10px">' + likeBtnHtml(o) + ' <span class="op-count">👁 ' + (o.views || []).length + '</span></div><hr class="hr">' +
+    '<div style="margin-top:10px">' + likeBtnHtml(o) + ' <span class="op-count">' + icon('chart-no-axes-column-increasing') + ' ' + (o.views || []).length + '</span></div><hr class="hr">' +
     '<h3 style="font-size:.95rem">コメント</h3>' + (cmts || '<p class="muted small">コメントはまだありません。</p>') +
     '<div class="field" style="margin-top:10px"><textarea id="op-cmt" rows="3" placeholder="コメントを書く"></textarea></div>' +
     '<button class="btn sub" id="op-cmt-save">コメントする</button>';
@@ -5125,8 +5132,8 @@ function chatBubble(byId, byName, text, at, ms){
   let del = '';
   if(ms && mine && canDeleteOwn(at)){
     del = ms.kind === 'post'
-      ? '<button class="chat-del" data-cs-delpost="1" title="削除（5分以内）">🗑</button>'
-      : '<button class="chat-del" data-cs-delcmt="' + ms.idx + '" title="削除（5分以内）">🗑</button>';
+      ? '<button class="chat-del" data-cs-delpost="1" title="削除（5分以内）">' + icon('trash') + '</button>'
+      : '<button class="chat-del" data-cs-delcmt="' + ms.idx + '" title="削除（5分以内）">' + icon('trash') + '</button>';
   }
   return '<div class="chat-row' + (mine ? ' me' : '') + '">' + (mine ? '' : avaHtml(m)) +
     '<div style="min-width:0"><div class="chat-meta">' + esc(byName || m.name || '') + '</div><div class="chat-bubble"><span class="chat-text">' + esc(text || '') + '</span></div></div>' +
