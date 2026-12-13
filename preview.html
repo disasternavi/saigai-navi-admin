@@ -343,13 +343,13 @@ body.emg .cal-day{background:#26262f;color:#f2f2f5}
 .op-head .grow{flex:1;min-width:0}
 .op-title{font-weight:800;font-size:1rem;margin:2px 0 4px}
 .op-body{white-space:pre-wrap;word-break:break-word;line-height:1.6}
-.op-foot{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-.like-btn{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);background:none;border-radius:999px;padding:5px 14px;font-size:.85rem;font-weight:700;color:var(--muted);cursor:pointer}
+.op-foot{display:flex;align-items:center;gap:22px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.like-btn{display:inline-flex;align-items:center;gap:5px;border:none;background:none;padding:4px 2px;font-size:.88rem;font-weight:600;color:var(--muted);cursor:pointer}
 .like-btn .lk-ic{font-size:.95rem;line-height:1}
 .like-btn .ic,.op-count .ic{width:1.15em;height:1.15em;vertical-align:-.22em}
 .like-btn.on .ic{fill:currentColor}
 .chat-del .ic,.op-del .ic{width:1.05em;height:1.05em;vertical-align:-.15em}
-.like-btn.on{border-color:#ff2d55;color:#ff2d55;background:rgba(255,45,85,.08)}
+.like-btn.on{color:#ff2d55}
 .badge-vis{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.7rem;font-weight:700;background:var(--accent-soft);color:var(--accent);border:1px solid #c3d4ec;vertical-align:middle}
 .cs-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);background:none;border-top:none;border-left:none;border-right:none;color:var(--text);cursor:pointer}
 .cs-card .grow{flex:1;min-width:0}
@@ -4932,7 +4932,7 @@ async function deleteOpinionPost(oid){
 function likeBtnHtml(o){
   const likes = o.likes || [];
   const mine = likes.includes(me.loginId);
-  return '<button class="like-btn' + (mine ? ' on' : '') + '" data-like="' + esc(o._id) + '" aria-pressed="' + (mine ? 'true' : 'false') + '">' + icon('heart') + 'いいね ' + likes.length + '</button>';
+  return '<button class="like-btn' + (mine ? ' on' : '') + '" data-like="' + esc(o._id) + '" aria-pressed="' + (mine ? 'true' : 'false') + '">' + icon('heart') + likes.length + '</button>';
 }
 async function toggleOpinionLike(id){
   const o = opinions.find(x => x._id === id); if(!o) return;
@@ -4958,7 +4958,7 @@ function opCardHtml(o){
     const cMine = cl.includes(me.loginId);
     h += '<div class="op-reply"><div class="op-reply-head">' + avaHtml(lau) + '<b class="small">' + esc(last.byName || lau.name || '') + '</b><span class="small muted">' + esc(fmtDate(last.at)) + '</span></div>' +
       '<div style="white-space:pre-wrap;word-break:break-word">' + esc(last.text) + '</div>' +
-      '<div class="op-foot" style="border-top:none;margin-top:6px;padding-top:0"><button class="like-btn' + (cMine ? ' on' : '') + '" data-clike="' + esc(o._id) + ':' + (cmts.length - 1) + '">' + icon('heart') + 'いいね ' + cl.length + '</button><span class="op-count">' + icon('chart-no-axes-column-increasing') + ' ' + views + '</span></div></div>';
+      '<div class="op-foot" style="border-top:none;margin-top:6px;padding-top:0"><button class="like-btn' + (cMine ? ' on' : '') + '" data-clike="' + esc(o._id) + ':' + (cmts.length - 1) + '">' + icon('heart') + cl.length + '</button><span class="op-count">' + icon('chart-no-axes-column-increasing') + ' ' + views + '</span></div></div>';
   }
   return h;
 }
@@ -5022,7 +5022,7 @@ async function openOpinion(id){
   let html = '<h3>' + esc(excerptText(o.body, 40)) + '</h3>' +
     '<p class="small muted">' + esc(o.authorName || '') + '／' + esc(fmtDate(o.createdAt)) + '／状態： <b>' + esc(o.status || '確認待ち') + '</b> ' + opRangeBadge(o) + '</p>' +
     '<p style="white-space:pre-wrap">' + esc(o.body) + '</p>' +
-    '<div style="margin-top:10px">' + likeBtnHtml(o) + ' <span class="op-count">' + icon('chart-no-axes-column-increasing') + ' ' + (o.views || []).length + '</span></div><hr class="hr">' +
+    '<div class="op-foot" style="margin-top:10px"><span class="op-count">' + icon('message-circle-more') + ' ' + (o.comments || []).length + '</span>' + likeBtnHtml(o) + '<span class="op-count">' + icon('chart-no-axes-column-increasing') + ' ' + (o.views || []).length + '</span></div><hr class="hr">' +
     '<h3 style="font-size:.95rem">コメント</h3>' + (cmts || '<p class="muted small">コメントはまだありません。</p>') +
     '<div class="field" style="margin-top:10px"><textarea id="op-cmt" rows="3" placeholder="コメントを書く"></textarea></div>' +
     '<button class="btn sub" id="op-cmt-save">コメントする</button>';
