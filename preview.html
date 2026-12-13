@@ -78,7 +78,9 @@ nav.subnav button{padding:8px 11px;border-radius:999px;font-size:.92rem;white-sp
 .ic{width:1.3em;height:1.3em;flex:none;vertical-align:-.28em;color:var(--accent);fill:none}
 nav.subnav button.on .ic,#bottom-nav button.on .ic{fill:currentColor;fill-opacity:.25;stroke-width:2.4}
 nav.subnav .ic{width:1.15em;height:1.15em}
-#bottom-nav button .bnav-ic .ic{width:1.35em;height:1.35em;vertical-align:0}
+nav.subnav button:not(.on) .nav-label{display:none}
+#bottom-nav button .bnav-ic .ic{width:1.7em;height:1.7em;vertical-align:0}
+#bottom-nav button{padding:9px 2px}
 .icon-btn .ic{width:22px;height:22px}
 .my-avatar .ic{width:24px;height:24px}
 .qa-fab .ic{width:30px;height:30px;color:#fff;stroke-width:2.5}
@@ -521,7 +523,7 @@ const ICONS = {
 };
 function icon(name){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
 const APP_CHANGELOG = [
-  { v:'1.30.0', date:'2026-12-13', text:'ヘッダー・メインタブ・下タブ・クイックアクションのアイコンを、絵文字からSVGアイコン（Lucide）に変えました。色はアクセントカラー設定に合わせて変わり、選択中のタブは色塗りになります。通知ボタンは未読があると点付きのベル、緊急モード中は鳴っているベルに変わります。アイコン画像が無い人のヘッダーの丸は、頭文字の代わりに人のアイコンを表示します' },
+  { v:'1.30.0', date:'2026-12-13', text:'ヘッダー・メインタブ・下タブ・クイックアクションのアイコンを、絵文字からSVGアイコン（Lucide）に変えました。色はアクセントカラー設定に合わせて変わり、選択中のタブは色塗りになります。通知ボタンは未読があると点付きのベル、緊急モード中は鳴っているベルに変わります。アイコン画像が無い人のヘッダーの丸は、頭文字の代わりに人のアイコンを表示します。メインタブは選択中だけ文字を表示し（スマホで見切れないように）、下タブは文字を無くしてアイコンを大きくしました' },
   { v:'1.29.0', date:'2026-12-12', text:'編集できる範囲を見直しました：今まで追加と削除しかできなかったスケジュール・タスク・課題も、登録した本人（と代表）があとから編集できるようになりました。マニュアル・テンプレートも登録した本人が編集できます（今までは担当責任者・総責任者・代表だけでした）。逆に、他人のマニュアル・テンプレートは担当責任者・総責任者でも編集できなくなり、編集と削除は登録した本人と代表だけになりました（不正な書き換え防止のためです）。ホームの担当スケジュールと担当タスクでは、課・部の色丸の代わりに絵文字（クイズ部は🔥など）を表示します。クイックアクションの「テンプレートをコピー」にも「LINEへ移動」を付けました（切符記録の「@」付きテンプレートは名前入力も出ます）。意見・提案は、自分の投稿と自分のコメントをいつでも削除できるようにしました（誤字脱字の訂正用）。さらに、機能紹介の「使い方ガイド」を追加しました。初回ログイン時に自動で始まり、画面の各場所を明るく抜いて説明します。一般設定のボタンから何度でも見直せます。ガイドは31ステップに細かく分け、説明は画面の下（対象が下にあるときは上）に固定して明るい範囲と重ならない仕組みにし、説明文は最大4行でスクロール、対象を指す尻尾も付けました。文字の大きさの設定は10〜20pxにしました。「ちょっと見る」で一時的に外れて確認し、「使い方ガイドに戻る」で続きから再開できます。アンケートの通知は、画面の上から出る通知バナーに変えました（約7秒表示、上にスワイプで消え、タップか下スワイプでアンケートへ移動）' },
   { v:'1.28.0', date:'2026-12-12', text:'テンプレートまわりを改善：切符記録ページの「関連マニュアル・テンプレート」から、その場で追加・編集・削除できるようにしました（切符記録に関係するものだけが表示されます）／テンプレートに題名を付けられるようにし、一覧では題名が表示されます（題名が無いものは今まで通り本文の最初の行）／切符記録のテンプレートで本文に「@」があるものは、LINEへ移動する前に相手の名前を入れる欄が出て、「@」のあとに名前が自動で入ります／テンプレート編集画面の本文の下に、LINEの文字サイズ（小・中・大・特大）ごとの見え方プレビューを追加しました（横の文字数：小18文字・中14文字・大14文字・特大12文字）' },
   { v:'1.27.0', date:'2026-12-12', text:'編集を直感的に改善：マイ情報の年代・出身地・自己紹介は、モーダルを開かずそのまま入力して保存できるようにしました／相談・問い合わせは、連絡できるメンバーが一覧で表示され、相手を押すと画面いっぱいのモーダルでその人とのやり取りが開きます（既にやり取りがある相手は続きが開き、完了した相談は下にまとめて表示されます）' },
@@ -1456,7 +1458,7 @@ function navItems(){
 }
 function renderNav(){
   $('#main-nav').innerHTML = navItems().map(i =>
-    '<button data-page="' + i.id + '"' + (i.dept ? ' data-dept="' + esc(i.dept) + '"' : '') + (i.keep ? ' data-deptkeep="1"' : '') + ' class="' + ((currentPage === i.id && (!i.dept || i.keep || (currentDept && currentDept.dept === i.dept))) ? 'on' : '') + '">' + icon(i.icon) + esc(i.label) + (i.id === 'comms' && (mentionUnreadTotal() + svUnansweredForMe().length) ? '<span class="nav-badge">' + (mentionUnreadTotal() + svUnansweredForMe().length) + '</span>' : '') + (i.id === 'dept' && deptHasNewTask(null) ? '<span class="nt-dot"></span>' : '') + '</button>').join('');
+    '<button data-page="' + i.id + '"' + (i.dept ? ' data-dept="' + esc(i.dept) + '"' : '') + (i.keep ? ' data-deptkeep="1"' : '') + ' class="' + ((currentPage === i.id && (!i.dept || i.keep || (currentDept && currentDept.dept === i.dept))) ? 'on' : '') + '" title="' + esc(i.label) + '">' + icon(i.icon) + '<span class="nav-label">' + esc(i.label) + '</span>' + (i.id === 'comms' && (mentionUnreadTotal() + svUnansweredForMe().length) ? '<span class="nav-badge">' + (mentionUnreadTotal() + svUnansweredForMe().length) + '</span>' : '') + (i.id === 'dept' && deptHasNewTask(null) ? '<span class="nt-dot"></span>' : '') + '</button>').join('');
   document.querySelectorAll('#main-nav button').forEach(b => { b.onclick = () => { if(b.dataset.dept){ if(!(b.dataset.deptkeep && currentPage === 'dept' && currentDept && canOpenDept(currentDept.dept))){ currentDept = { dept: b.dataset.dept, team: '' }; deptTab = 'schedule'; } goPage('dept'); } else goPage(b.dataset.page); }; });
   const bn = $('#bottom-nav');
   if(bn){
@@ -1468,7 +1470,7 @@ function renderNav(){
       {id:'faq', icon:'info', label:'FAQ'}
     ];
     if(me && me.role === 'representative') items.push({id:'admin', icon:'user-round-key', label:'代表専用設定'});
-    bn.innerHTML = items.map(i => '<button data-bnav="' + i.id + '" class="' + (currentPage === i.id ? 'on' : '') + '"><span class="bnav-ic">' + icon(i.icon) + '</span>' + esc(i.label) + '</button>').join('');
+    bn.innerHTML = items.map(i => '<button data-bnav="' + i.id + '" title="' + esc(i.label) + '" class="' + (currentPage === i.id ? 'on' : '') + '"><span class="bnav-ic">' + icon(i.icon) + '</span></button>').join('');
     bn.querySelectorAll('button').forEach(b => { b.onclick = () => { if(b.dataset.bnav === 'settings') openSettings(); else goPage(b.dataset.bnav); }; });
   }
   updateBellBadge();
