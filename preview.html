@@ -2403,7 +2403,16 @@ function mountEqGen(){
   if(!eqGenFrame){
     eqGenFrame = document.createElement('iframe');
     eqGenFrame.title = '地震情報ジェネレーター';
-    eqGenFrame.style.cssText = 'width:100%;height:1500px;border:0;border-radius:14px;background:#f4f6fb';
+    eqGenFrame.style.cssText = 'width:100%;height:1100px;border:0;border-radius:14px;background:#f4f6fb';
+    eqGenFrame.setAttribute('allow', 'web-share');
+    eqGenFrame.onload = () => { try {
+      const d = eqGenFrame.contentDocument; if(!d || !d.body) return;
+      const st = d.createElement('style'); st.textContent = 'body{min-height:0}header{position:static}'; d.head.appendChild(st);
+      const fit = () => { const h = Math.ceil(d.body.getBoundingClientRect().height); if(h > 200) eqGenFrame.style.height = h + 'px'; };
+      fit();
+      if(window.ResizeObserver) new ResizeObserver(fit).observe(d.body);
+      setTimeout(fit, 600); setTimeout(fit, 2000);
+    } catch(e){} };
     eqGenFrame.srcdoc = document.getElementById('eqgen-src').textContent.replace(/<\\\/script/g, '</' + 'script');
   }
   if(eqGenFrame.parentNode !== host) host.appendChild(eqGenFrame);
@@ -2414,9 +2423,19 @@ function drawDeptBody(dept){
   const body = $('#dept-body'); if(!body) return;
   const tabs = orderedDeptTabs(dept);
   const secs = tabs.map(t => ({ id: t.id, label: t.label }));
-  body.innerHTML = (deptSecReorder ? '<div class="sec-reorder-bar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><b>セクションの並び替え中</b><p class="blk-note">各セクションの ↑ ↓ で順番を変えられます。この端末だけの設定です（他の人には影響しません）。</p><span class="grow"></span><button class="btn small" id="dsec-done">完了</button><button class="btn small ghost" id="dsec-reset">既定に戻す</button></div>' : '') +
+  const secsHtml = (deptSecReorder ? '<div class="sec-reorder-bar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><b>セクションの並び替え中</b><p class="blk-note">各セクションの ↑ ↓ で順番を変えられます。この端末だけの設定です（他の人には影響しません）。</p><span class="grow"></span><button class="btn small" id="dsec-done">完了</button><button class="btn small ghost" id="dsec-reset">既定に戻す</button></div>' : '') +
     secs.map(t => '<div class="dept-sec" id="dsec-' + t.id + '"><div class="dept-sec-head"><h3 class="dept-sec-title">' + icon(t.id === 'schedule' ? 'calendar' : t.id === 'tasks' ? 'list-checks' : 'book-open') + esc(t.label) + '</h3>' + (deptSecReorder ? '<span class="sec-move"><button class="btn small ghost" data-sec-up="' + t.id + '" aria-label="上へ">↑</button><button class="btn small ghost" data-sec-down="' + t.id + '" aria-label="下へ">↓</button></span>' : '') + '<span class="dept-sec-act" id="dact-' + t.id + '"></span></div><div id="dbody-' + t.id + '"></div></div>').join('');
-  if(dept === '地震課'){
+  const keepEq = dept === '地震課' ? body.querySelector('#dsec-eqgen') : null;
+  if(keepEq){
+    /* iframeは動かすと中身が読み直されて手直しが消えるため、ジェネレーターの枠だけ残して他を差し替える */
+    [...body.children].forEach(c => { if(c !== keepEq) c.remove(); });
+    const tmp = document.createElement('div'); tmp.innerHTML = secsHtml;
+    let afterEq = false;
+    [...tmp.children].forEach(node => { if(afterEq) body.appendChild(node); else body.insertBefore(node, keepEq); if(node.id === 'dsec-tasks') afterEq = true; });
+  } else {
+    body.innerHTML = secsHtml;
+  }
+  if(dept === '地震課' && !keepEq){
     const taskSec = document.getElementById('dsec-tasks');
     const eqSec = document.createElement('div');
     eqSec.className = 'dept-sec'; eqSec.id = 'dsec-eqgen';
