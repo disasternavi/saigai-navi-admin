@@ -1589,6 +1589,7 @@ async function enterApp(){
   goPage(painted ? currentPage : 'home');
   $('#footer-ver').textContent = 'Ver.'+APP_VERSION;
   svToastCheck();
+  startQuakeWatch();
   maybeStartTour();
 }
 function renderHeader(){
@@ -2403,7 +2404,7 @@ function mountEqGen(){
   if(!eqGenFrame){
     eqGenFrame = document.createElement('iframe');
     eqGenFrame.title = '地震情報ジェネレーター';
-    eqGenFrame.style.cssText = 'width:100%;height:1100px;border:0;border-radius:14px;background:#f4f6fb';
+    eqGenFrame.style.cssText = 'width:100%;height:1100px;border:0;background:transparent;overflow:hidden'; eqGenFrame.setAttribute('scrolling','no');
     eqGenFrame.setAttribute('allow', 'web-share');
     eqGenFrame.onload = () => { try {
       const d = eqGenFrame.contentDocument; if(!d || !d.body) return;
@@ -4133,6 +4134,42 @@ function showTopBanner(opts){
   });
   el.addEventListener('click', () => { if(!moved) act(); });
   topBannerTimer = setTimeout(() => dismissTopBanner(), 7000);
+}
+let quakeWatchTimer = null;
+async function checkQuakeNotify(){
+  if(!me) return;
+  const inQuakeDept = (me.affiliations || []).some(a => a.dept === '地震課');
+  if(!inQuakeDept) return;
+  try{
+    const res = await fetch('https://api.p2pquake.net/v2/history?codes=551&limit=20');
+    const list = await res.json();
+    const seen = new Set(); let target = null;
+    for(const x of list){
+      const e = x.earthquake;
+      if(!e || !e.time || seen.has(e.time)) continue;
+      seen.add(e.time);
+      if(e.maxScale < 40) continue;
+      const at = Date.parse(e.time.replace(/\//g,'-').replace(' ','T') + '+09:00');
+      if(isFinite(at) && Date.now() - at <= 10 * 60000){ target = x; break; }
+    }
+    if(!target) return;
+    const st = localSettings(); const notified = st.quakeNotified || {};
+    if(notified[target.earthquake.time]) return;
+    notified[target.earthquake.time] = Date.now();
+    Object.keys(notified).forEach(k => { if(Date.now() - notified[k] > 86400000) delete notified[k]; });
+    st.quakeNotified = notified; saveJSON('sn_local', st);
+    const e = target.earthquake, h = e.hypocenter || {};
+    const scale = {40:'4',45:'5弱',50:'5強',55:'6弱',60:'6強',70:'7'}[e.maxScale] || '';
+    showTopBanner({ icon:'house-crack-ground', title:'震度' + scale + 'の地震が発生しました',
+      body:(h.name || '震源地確認中') + '／タップして地震情報画像を作る',
+      onTap:() => { currentDept = { dept:'地震課', team:'' }; goPage('dept');
+        setTimeout(() => { const el = document.getElementById('dsec-eqgen'); if(el) el.scrollIntoView({ behavior:'smooth' }); }, 600); } });
+  }catch(e){ /* 通信できないときは何もしない */ }
+}
+function startQuakeWatch(){
+  checkQuakeNotify();
+  if(quakeWatchTimer) clearInterval(quakeWatchTimer);
+  quakeWatchTimer = setInterval(checkQuakeNotify, 60000);
 }
 function svToastCheck(){
   if(!me || siteConfig.emergencyOn) return;
@@ -5905,15 +5942,15 @@ boot().catch(e=>{ console.error(e); showScreen('screen-login'); });
 <meta name="theme-color" content="#001272">
 <title>地震情報ジェネレーター（試作）</title>
 <style>
-:root{--ease-out:cubic-bezier(.23,1,.32,1);--ink:#17202b;--muted:#687386;--line:#dde3ec;--blue:#001a8f;--red:#e60012}
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ink:#17202b;--muted:#687386;--line:#e3e7ee;--blue:#BC1A33;--red:#e60012}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{overscroll-behavior:none}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:#f3f5f9;min-height:100dvh}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:transparent;overflow:hidden}
 header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
 header h1{font-size:19px;margin:0}
 header p{margin:3px 0 0;color:var(--muted);font-size:13px}
-main{max-width:980px;margin:0 auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom));display:grid;gap:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 6px 24px rgba(20,35,70,.06)}
+main{max-width:980px;margin:0 auto;padding:2px;display:grid;gap:14px}
+.card{background:#fff;border:1px solid rgba(16,24,40,.05);border-radius:20px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -16px rgba(16,24,40,.18)}
 .card h2{font-size:15px;margin:0 0 10px}
 .hint{font-size:13px;color:var(--muted);line-height:1.55;margin:8px 0 0}
 textarea,input,select{width:100%;font-size:16px;border:1px solid #cbd4e2;border-radius:12px;padding:11px 12px;background:#fff;color:var(--ink)}
@@ -5935,7 +5972,7 @@ button.action{border:0;border-radius:14px;padding:14px 10px;font-size:16px;font-
 button.action:active{transform:scale(.97)}
 .primary{background:#06c755;color:#fff}
 .secondary{background:var(--blue);color:#fff}
-.ghost{background:#eef2f8;color:var(--ink)}
+.ghost{background:#f2f4f7;color:var(--ink)}
 #status{font-size:13px;color:var(--muted);min-height:1.4em;margin:10px 2px 0}
 #postText{white-space:pre-wrap;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;line-height:1.6}
 input[type=range]{padding:0;accent-color:var(--blue)}
@@ -5943,25 +5980,18 @@ input[type=range]{padding:0;accent-color:var(--blue)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;500;700;900&display=swap" rel="stylesheet">
 </head>
 <body>
-<header>
-<h1>地震情報ジェネレーター <span style="color:var(--red)">試作</span></h1>
-<p>開く → 確認する → LINEへ送る。それだけです。投稿文面はテンプレート側で用意します。</p>
-</header>
 <main>
 <section class="card">
-<h2>自動で用意（試作）</h2>
-<p class="hint">開いたときに、気象庁の発表（P2P地震情報経由）を自動で取ってきます。指定した震度以上の直近の地震があれば、画像が出来上がった状態になります。</p>
-<label>対象にする震度
-<select id="threshold">
-<option value="10">震度1以上</option>
-<option value="20">震度2以上</option>
-<option value="30" selected>震度3以上</option>
-<option value="40">震度4以上</option>
-<option value="45">震度5弱以上</option>
-</select></label>
-<button class="action secondary" id="fetchBtn" type="button" style="margin-top:10px">最新の発表を取り直す</button>
+<p class="hint" style="margin-top:0">最新の地震を自動で用意します。発表が進むと自動で更新されます。</p>
+<button class="action secondary" id="fetchBtn" type="button">最新の発表を取り直す</button>
 <details id="historyBox" style="margin-top:10px">
 <summary style="cursor:pointer;font-weight:700;padding:8px 0">表示する地震（基本は最新）</summary>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0" id="historyFilter">
+<button type="button" class="chip" data-hfilter="10" aria-pressed="true">すべて</button>
+<button type="button" class="chip" data-hfilter="30" aria-pressed="false">震度3以上</button>
+<button type="button" class="chip" data-hfilter="40" aria-pressed="false">震度4以上</button>
+<button type="button" class="chip" data-hfilter="45" aria-pressed="false">震度5弱以上</button>
+</div>
 <div id="quakeHistory" style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div>
 </details>
 <p id="autoStatus" class="hint" style="margin-top:8px">読み込み中…</p>
@@ -6406,7 +6436,7 @@ setStatus("発表文を貼ってください。");
 const SCALE_LABEL={10:"1",20:"2",30:"3",40:"4",45:"5弱",50:"5強",55:"6弱",60:"6強",70:"7"};
 let quakeList=[];let viewingLatest=true;let viewingKey="";let appliedSig="";
 async function fetchLatestQuake(force){
-const th=parseInt($("threshold").value,10);
+const th=10;
 try{
 const res=await fetch("https://api.p2pquake.net/v2/history?codes=551&limit=100");
 const list=await res.json();
@@ -6439,12 +6469,12 @@ for(const [time,items] of groups){
 const box=$("quakeHistory");
 if(!viewingLatest&&!quakeList.some(x=>x._key===viewingKey))viewingLatest=true;
 const curKey=viewingLatest?(quakeList[0]?quakeList[0]._key:""):viewingKey;
-box.innerHTML=quakeList.map((x,i)=>{
+box.innerHTML=quakeList.filter(x=>x.earthquake.maxScale>=historyFilter).map((x,i)=>{
   const e=x.earthquake,key=x._key;
   const st={"ScalePrompt":"震度速報","Destination":"震源速報","DetailScale":"震源・震度情報"}[(x.issue&&x.issue.type)||""]||"";
   const on=key===curKey;
   return '<button type="button" data-qkey="'+key+'" style="text-align:left;padding:10px 12px;border-radius:10px;border:1.5px solid '+(on?"#0b3d91":"#d5dbe5")+';background:'+(on?"#eaf1fd":"#fff")+';font-size:15px;cursor:pointer">'
-    +(i===0?'<span style="display:inline-block;background:#d7000f;color:#fff;font-weight:900;font-size:12px;padding:2px 7px;border-radius:4px;margin-right:8px;vertical-align:2px">NEW</span>':"")
+    +(x===quakeList[0]?'<span style="display:inline-block;background:#d7000f;color:#fff;font-weight:900;font-size:12px;padding:2px 7px;border-radius:4px;margin-right:8px;vertical-align:2px">NEW</span>':"")
     +(e.time||"").slice(5,16)+" "+(e.hypocenter.name||"震源地確認中")+" 最大震度"+(SCALE_LABEL[e.maxScale]||"")+(x._stage?"（"+x._stage+"）":"")+"</button>";
 }).join("")||'<p class="hint">なし</p>';
 box.querySelectorAll("[data-qkey]").forEach(b=>b.addEventListener("click",()=>{
@@ -6535,7 +6565,12 @@ async function geocodeAreas(){
 $("fetchBtn").addEventListener("click",()=>fetchLatestQuake(true));
 // 開いている間、60秒ごとに新しい発表を確認して自動で更新する
 setInterval(()=>{if(!document.hidden)fetchLatestQuake();},60000);
-$("threshold").addEventListener("change",()=>{viewingLatest=true;fetchLatestQuake(true);});
+let historyFilter=10;
+document.querySelectorAll("[data-hfilter]").forEach(b=>b.addEventListener("click",()=>{
+  historyFilter=parseInt(b.dataset.hfilter,10);
+  document.querySelectorAll("[data-hfilter]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+  fetchLatestQuake(true);
+}));
 
 fetchLatestQuake();
 <\/script>
