@@ -88,6 +88,8 @@ body.menu-open #screen-app{transform:translateX(var(--menu-w));box-shadow:-18px 
 #side-menu{display:none;position:fixed;top:0;left:0;bottom:0;width:var(--menu-w);z-index:1;transform:translateX(-30%);transition:transform .34s cubic-bezier(.32,.72,0,1);overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);padding:calc(14px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));flex-direction:column;gap:2px}
 body.menu-open #side-menu{transform:translateX(0)}
 body.app-on #side-menu{display:flex}
+body.app-on .qa-fab{display:flex}
+body.menu-open .qa-fab{opacity:0;pointer-events:none;transform:scale(.8)}
 body.dark #side-menu{background:rgba(22,22,28,.6)}
 body.dark.menu-open #screen-app,body.emg.menu-open #screen-app{box-shadow:-22px 0 48px rgba(0,0,0,.9),-1px 0 0 rgba(255,255,255,.1)}
 .menu-theme{display:flex;gap:4px;background:rgba(16,24,40,.07);border-radius:999px;padding:4px;margin:14px 2px 6px}
@@ -484,7 +486,7 @@ input[type=range]{touch-action:none}
 .pass-show{background:var(--bg-soft);border:1px dashed var(--accent);border-radius:10px;padding:14px;text-align:center;font-size:1.12rem;font-weight:800;letter-spacing:.04em;word-break:break-all}
 footer.app-footer{padding:18px;text-align:center;color:var(--muted);font-size:.78rem}
 /* クイックアクション（FAB）・通知センター */
-.qa-fab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:46;width:58px;height:58px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:1.8rem;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px -8px rgba(16,24,40,.5);cursor:pointer;padding:0}
+.qa-fab{display:none;position:fixed;z-index:46;transition:opacity .25s ease,transform .25s ease;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:1.8rem;font-weight:700;line-height:1;align-items:center;justify-content:center;box-shadow:0 12px 26px -8px rgba(16,24,40,.5);cursor:pointer;padding:0}
 body.emg .qa-fab{background:#ff3040;box-shadow:0 0 18px rgba(255,48,64,.8)}
 .qa-ic{font-size:1.25rem;width:36px;text-align:center;flex:none}
 #hdr-bell{position:relative}
@@ -541,6 +543,7 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 
 <!-- アプリ本体 -->
 <aside id="side-menu" aria-label="メニュー"></aside>
+<button id="qa-fab" class="qa-fab pressable" title="クイックアクション">＋</button>
 <div id="screen-app" class="screen hidden">
   <header class="app-header">
     <button class="icon-btn bordered pressable" id="hdr-menu" title="メニュー" aria-label="メニューを開く">☰</button>
@@ -551,7 +554,6 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
   </header>
   <div id="warn-banner" role="alert"><span id="warn-ic"></span><span class="wb-text">このサイト内を撮影･スクリーンショット･文字コピー･写真 また、URLを第三者に提供することを一切禁止にします。</span><button id="warn-close" aria-label="警告を閉じる">✕</button></div>
   <main class="page" id="page-root"></main>
-  <button id="qa-fab" class="qa-fab pressable" title="クイックアクション">＋</button>
   <footer class="app-footer">災害ナビ 管理運営サイト <span id="footer-ver"></span></footer>
 </div>
 
@@ -1551,7 +1553,7 @@ function menuGroup(id, ic, label, badge, subsHtml){
   return '<button class="menu-item' + (currentPage === id ? ' on' : '') + (open ? ' open' : '') + '" data-mgroup="' + id + '">' + icon(ic) +
     '<span class="m-label">' + esc(label) + '</span>' + (badge || '') +
     '<span class="m-chev">' + icon('chevron-right') + '</span></button>' +
-    '<div class="menu-subs" data-msubs="' + id + '"' + (open ? ' style="max-height:520px"' : '') + '>' + subsHtml + '</div>';
+    '<div class="menu-subs" data-msubs="' + id + '"' + (open ? ' style="max-height:680px"' : '') + '>' + subsHtml + '</div>';
 }
 function renderNav(){
   const menu = $('#side-menu');
@@ -1604,7 +1606,7 @@ function renderNav(){
     menuGroupsOpen[id] = !menuGroupsOpen[id];
     b.classList.toggle('open', menuGroupsOpen[id]);
     const box = menu.querySelector('[data-msubs="' + id + '"]');
-    if(box) box.style.maxHeight = menuGroupsOpen[id] ? '520px' : '0px';
+    if(box) box.style.maxHeight = menuGroupsOpen[id] ? '680px' : '0px';
   }; });
   menu.querySelectorAll('[data-msub]').forEach(b => { b.onclick = () => {
     const v = b.dataset.msub, i = v.indexOf(':'), kind = v.slice(0, i), arg = v.slice(i + 1);
