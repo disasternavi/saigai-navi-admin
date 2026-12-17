@@ -2409,6 +2409,11 @@ function mountEqGen(){
     eqGenFrame.onload = () => { try {
       const d = eqGenFrame.contentDocument; if(!d || !d.body) return;
       const st = d.createElement('style'); st.textContent = 'body{min-height:0}header{position:static}'; d.head.appendChild(st);
+      const th = d.createElement('style'); d.head.appendChild(th);
+      const applyTh = () => { const dark = document.body.classList.contains('dark') || document.body.classList.contains('emg');
+        th.textContent = dark ? ':root{--ink:#f2f2f5;--muted:#b9b9c6;--line:#3a3a46;--card:#1a1a21;--field:#101014;--ghost:#26262f;--sel:rgba(188,26,51,.22)} .chip.unplaced{background:rgba(230,0,18,.14);color:#ffb3c0}' : ''; };
+      applyTh();
+      if(window.MutationObserver) new MutationObserver(applyTh).observe(document.body, { attributes:true, attributeFilter:['class'] });
       const fit = () => { const h = Math.ceil(d.body.getBoundingClientRect().height); if(h > 200) eqGenFrame.style.height = h + 'px'; };
       fit();
       if(window.ResizeObserver) new ResizeObserver(fit).observe(d.body);
@@ -4143,14 +4148,23 @@ async function checkQuakeNotify(){
   try{
     const res = await fetch('https://api.p2pquake.net/v2/history?codes=551&limit=20');
     const list = await res.json();
-    const seen = new Set(); let target = null;
+    const groups = new Map();
     for(const x of list){
       const e = x.earthquake;
-      if(!e || !e.time || seen.has(e.time)) continue;
-      seen.add(e.time);
-      if(e.maxScale < 40) continue;
-      const at = Date.parse(e.time.replace(/\//g,'-').replace(' ','T') + '+09:00');
-      if(isFinite(at) && Date.now() - at <= 10 * 60000){ target = x; break; }
+      if(!e || !e.time) continue;
+      if(!groups.has(e.time)) groups.set(e.time, []);
+      groups.get(e.time).push(x);
+    }
+    let target = null;
+    for(const [time, items] of groups){
+      const maxScale = Math.max(...items.map(x => x.earthquake.maxScale || -1));
+      if(maxScale < 40) continue;
+      const at = Date.parse(time.replace(/\//g,'-').replace(' ','T') + '+09:00');
+      if(!isFinite(at) || Date.now() - at > 10 * 60000 || at - Date.now() > 60000) continue;
+      const named = items.find(x => x.earthquake.hypocenter && x.earthquake.hypocenter.name);
+      target = { earthquake:{ time:time, maxScale:maxScale,
+        hypocenter:(named ? named.earthquake.hypocenter : (items[0].earthquake.hypocenter || {})) } };
+      break;
     }
     if(!target) return;
     const st = localSettings(); const notified = st.quakeNotified || {};
@@ -5942,7 +5956,7 @@ boot().catch(e=>{ console.error(e); showScreen('screen-login'); });
 <meta name="theme-color" content="#001272">
 <title>地震情報ジェネレーター（試作）</title>
 <style>
-:root{--ease-out:cubic-bezier(.23,1,.32,1);--ink:#17202b;--muted:#687386;--line:#e3e7ee;--blue:#BC1A33;--red:#e60012}
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ink:#17202b;--muted:#687386;--line:#e3e7ee;--blue:#BC1A33;--red:#e60012;--card:#fff;--field:#fff;--ghost:#f2f4f7;--sel:#fdeef0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{overscroll-behavior:none}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:transparent;overflow:hidden}
@@ -5950,17 +5964,17 @@ header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop
 header h1{font-size:19px;margin:0}
 header p{margin:3px 0 0;color:var(--muted);font-size:13px}
 main{max-width:980px;margin:0 auto;padding:2px;display:grid;gap:14px}
-.card{background:#fff;border:1px solid rgba(16,24,40,.05);border-radius:20px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -16px rgba(16,24,40,.18)}
+.card{background:var(--card);border:1px solid rgba(16,24,40,.05);border-radius:20px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -16px rgba(16,24,40,.18)}
 .card h2{font-size:15px;margin:0 0 10px}
 .hint{font-size:13px;color:var(--muted);line-height:1.55;margin:8px 0 0}
-textarea,input,select{width:100%;font-size:16px;border:1px solid #cbd4e2;border-radius:12px;padding:11px 12px;background:#fff;color:var(--ink)}
+textarea,input,select{width:100%;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--field);color:var(--ink)}
 textarea{min-height:104px;resize:vertical;line-height:1.5}
 label{font-size:12px;font-weight:700;color:var(--muted);display:grid;gap:5px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .grid.wide{grid-column:1/-1}
 @media(min-width:720px){.grid{grid-template-columns:repeat(4,1fr)}.grid.wide{grid-column:span 2}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid #cbd4e2;background:#fff;border-radius:999px;padding:9px 14px;font-size:16px;font-weight:800;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform.12s var(--ease-out),background.12s}
+.chip{border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:999px;padding:9px 14px;font-size:16px;font-weight:800;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform.12s var(--ease-out),background.12s}
 .chip:active{transform:scale(.97)}
 .chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
 .chip.unplaced{border-color:#e60012;color:#b3001b;background:#fff5f5}
@@ -5972,7 +5986,7 @@ button.action{border:0;border-radius:14px;padding:14px 10px;font-size:16px;font-
 button.action:active{transform:scale(.97)}
 .primary{background:#06c755;color:#fff}
 .secondary{background:var(--blue);color:#fff}
-.ghost{background:#f2f4f7;color:var(--ink)}
+.ghost{background:var(--ghost);color:var(--ink)}
 #status{font-size:13px;color:var(--muted);min-height:1.4em;margin:10px 2px 0}
 #postText{white-space:pre-wrap;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;line-height:1.6}
 input[type=range]{padding:0;accent-color:var(--blue)}
@@ -6023,7 +6037,7 @@ input[type=range]{padding:0;accent-color:var(--blue)}
 <h2>画像を確認して送る</h2>
 <canvas id="cv" width="1280" height="720" aria-label="地震情報画像のプレビュー"></canvas>
 <label style="display:block;margin-top:10px">地図の広さ（左ほど拡大）<input id="zoom" type="range" min="1" max="16" step="0.25" value="8" style="width:100%"></label>
-<p id="status">発表文を貼ってください。</p>
+<p id="status">最新の発表を読み込んでいます…</p>
 <div class="actions" style="margin-top:12px">
 <button class="action primary" id="shareBtn" type="button">LINEへ送る</button>
 <button class="action secondary" id="saveBtn" type="button">PNGを保存</button>
@@ -6409,7 +6423,7 @@ return !confirm("これは"+autoIssueTime+"の発表です（"+label+"）。新�
 $("saveBtn").addEventListener("click",async()=>{
 if(unplacedGuard())return;
 if(staleGuard()){setStatus("古い発表のため、送信・保存をやめました。");return;}
-if(isExample()){setStatus("まだ例のままです。発表文を貼り付けてから保存してください。");return;}
+if(isExample()){setStatus("まだ地震データが用意できていません。少し待つか「最新の発表を取り直す」を押してください。");return;}
 const blob=await pngBlob();const a=document.createElement("a");
 a.href=URL.createObjectURL(blob);a.download=fileName();a.click();
 setTimeout(()=>URL.revokeObjectURL(a.href),4000);setStatus("PNGを保存しました。");
@@ -6417,7 +6431,7 @@ setTimeout(()=>URL.revokeObjectURL(a.href),4000);setStatus("PNGを保存しま�
 $("shareBtn").addEventListener("click",async()=>{
 if(unplacedGuard())return;
 if(staleGuard()){setStatus("古い発表のため、送信・保存をやめました。");return;}
-if(isExample()){setStatus("まだ例のままです。発表文を貼り付けてから送ってください。");return;}
+if(isExample()){setStatus("まだ地震データが用意できていません。少し待つか「最新の発表を取り直す」を押してください。");return;}
 const blob=await pngBlob();
 const file=new File([blob],fileName(),{type:"image/png"});
 const data={files:[file],title:"地震情報"};
@@ -6430,7 +6444,7 @@ setStatus("この端末では画像の共有が使えないため、PNGを保存
 });
 
 draw();
-setStatus("発表文を貼ってください。");
+setStatus("最新の発表を読み込んでいます…");
 
 // ===== 自動取得（P2P地震情報） =====
 const SCALE_LABEL={10:"1",20:"2",30:"3",40:"4",45:"5弱",50:"5強",55:"6弱",60:"6強",70:"7"};
@@ -6473,7 +6487,7 @@ box.innerHTML=quakeList.filter(x=>x.earthquake.maxScale>=historyFilter).map((x,i
   const e=x.earthquake,key=x._key;
   const st={"ScalePrompt":"震度速報","Destination":"震源速報","DetailScale":"震源・震度情報"}[(x.issue&&x.issue.type)||""]||"";
   const on=key===curKey;
-  return '<button type="button" data-qkey="'+key+'" style="text-align:left;padding:10px 12px;border-radius:10px;border:1.5px solid '+(on?"#0b3d91":"#d5dbe5")+';background:'+(on?"#eaf1fd":"#fff")+';font-size:15px;cursor:pointer">'
+  return '<button type="button" data-qkey="'+key+'" style="text-align:left;padding:10px 12px;border-radius:10px;border:1.5px solid '+(on?"var(--blue)":"var(--line)")+';background:'+(on?"var(--sel)":"var(--card)")+';color:var(--ink);font-size:15px;cursor:pointer">'
     +(x===quakeList[0]?'<span style="display:inline-block;background:#d7000f;color:#fff;font-weight:900;font-size:12px;padding:2px 7px;border-radius:4px;margin-right:8px;vertical-align:2px">NEW</span>':"")
     +(e.time||"").slice(5,16)+" "+(e.hypocenter.name||"震源地確認中")+" 最大震度"+(SCALE_LABEL[e.maxScale]||"")+(x._stage?"（"+x._stage+"）":"")+"</button>";
 }).join("")||'<p class="hint">なし</p>';
@@ -6484,7 +6498,7 @@ box.querySelectorAll("[data-qkey]").forEach(b=>b.addEventListener("click",()=>{
 }));
 const q=quakeList.find(x=>x._key===curKey)||quakeList[0];
 if(q&&!force&&autoLoaded&&q._sig===appliedSig)return; // 同じ発表なら手直し・ドラッグ位置を保つ
-if(!q){autoLoaded=false;autoAgeMin=null;autoIssueTime="";$("autoStatus").textContent="指定した震度以上の直近の発表はありませんでした。発表文を貼る方法も使えます。";return;}
+if(!q){autoLoaded=false;autoAgeMin=null;autoIssueTime="";$("autoStatus").textContent="直近の発表はありませんでした。";return;}
 const eq=q.earthquake,h=eq.hypocenter;
 const t=(eq.time||"").match(/(\d{1,2}):(\d{2})/);
 if(t)$("time").value=(+t[1])+":"+t[2];
@@ -6524,10 +6538,10 @@ const ageLabel=autoAgeMin==null?"":autoAgeMin<60?("（"+autoAgeMin+"分前の発
 const stale=autoAgeMin!=null&&autoAgeMin>60;
 const stage=q._stage||"";
 $("autoStatus").textContent=(stale?"⚠ 新しい地震ではありません。":"自動で用意しました：")+(eq.time||"")+" "+(h.name||"震源地確認中")+" 最大震度"+(SCALE_LABEL[eq.maxScale]||"")+(stage?"／"+stage:"")+ageLabel+(stale?"。見本として表示しています。送るときは確認が出ます。":"。内容を確認してLINEへ送ってください。新しい発表が来たら自動で更新します。");
-$("autoStatus").style.color=stale?"#b3001b":"";$("autoStatus").style.fontWeight=stale?"700":"";
+$("autoStatus").style.color=stale?"#e60012":"";$("autoStatus").style.fontWeight=stale?"700":"";
 setStatus("自動取得した内容です。直したいところは手で直せます。");
 }catch(e){
-$("autoStatus").textContent="自動取得できませんでした（通信エラー）。発表文を貼る方法を使ってください。";
+$("autoStatus").textContent="自動取得できませんでした（通信エラー）。「最新の発表を取り直す」を押してみてください。";
 }
 }
 const geoCache={};let geocodeGen=0;
@@ -6569,7 +6583,7 @@ let historyFilter=10;
 document.querySelectorAll("[data-hfilter]").forEach(b=>b.addEventListener("click",()=>{
   historyFilter=parseInt(b.dataset.hfilter,10);
   document.querySelectorAll("[data-hfilter]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
-  fetchLatestQuake(true);
+  fetchLatestQuake(); // 絞り込みは一覧だけ。forceにすると手直し・ドラッグ位置が消える
 }));
 
 fetchLatestQuake();
