@@ -77,6 +77,14 @@ body.menu-open #screen-app{transform:translateX(var(--menu-w));box-shadow:-18px 
 #side-menu{position:fixed;top:0;left:0;bottom:0;width:var(--menu-w);z-index:1;transform:translateX(-30%);transition:transform .34s cubic-bezier(.32,.72,0,1);overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);padding:calc(14px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:2px}
 body.menu-open #side-menu{transform:translateX(0)}
 body.dark #side-menu{background:rgba(22,22,28,.6)}
+body.dark.menu-open #screen-app,body.emg.menu-open #screen-app{box-shadow:-22px 0 48px rgba(0,0,0,.9),-1px 0 0 rgba(255,255,255,.1)}
+.menu-theme{display:flex;gap:4px;background:rgba(16,24,40,.07);border-radius:999px;padding:4px;margin:14px 2px 6px}
+body.dark .menu-theme,body.emg .menu-theme{background:rgba(255,255,255,.1)}
+.menu-theme button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 4px;border-radius:999px;font-weight:700;color:var(--muted)}
+.menu-theme button .ic{width:1.15em;height:1.15em;color:var(--muted)}
+.menu-theme button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(16,24,40,.18)}
+.menu-theme button.on .ic{color:var(--accent)}
+body.dark .menu-theme button.on,body.emg .menu-theme button.on{background:rgba(255,255,255,.92)}
 body.emg #side-menu{background:rgba(21,21,27,.65)}
 .menu-profile{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px;border-radius:16px}
 .menu-profile .mp-ava{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;background-size:cover;background-position:center;background-color:var(--accent-soft)}
@@ -407,7 +415,7 @@ body.dark .chat-day{background:rgba(255,255,255,.28)}
 .cs-pick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 8px;border:none;border-bottom:1px solid var(--line);background:none;color:var(--text);cursor:pointer}
 .cs-pick .grow{flex:1;min-width:0}
 .pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
-body.dark{--ink:#f2f2f5;--muted:#b9b9c6;--line:#3a3a46;background:#101014}
+body.dark{--ink:#f2f2f5;--muted:#b9b9c6;--line:#3a3a46;--bg:#101014;--bg-soft:#1a1a21;background:#101014}
 body.dark header.app-header{background:#16161c;color:#f2f2f5}
 body.dark nav.subnav{background:rgba(22,22,28,.55);border-color:rgba(255,255,255,.09)}
 body.dark nav.subnav button.on{background:rgba(255,255,255,.14);color:#fff}
@@ -429,7 +437,7 @@ body.dark .seg button.on,body.dark .subtabs button.on{background:#3f3f4d;color:#
 body.dark .dept-chips button{background:#26262f;color:#f2f2f5}
 body.dark .bento-tile{background:#22222b;color:#f2f2f5}
 body.dark .chip{background:#26262f;color:#f2f2f5}
-body.emg{--accent:#ff3040;--ink:#f2f2f5;--muted:#b9b9c6;--line:#3d3d4c;--card:#1b1b23;background:#0d0d11}
+body.emg{--accent:#ff3040;--ink:#f2f2f5;--muted:#b9b9c6;--line:#3d3d4c;--card:#1b1b23;--bg:#0d0d11;--bg-soft:#17171e;background:#0d0d11}
 body.emg header.app-header{background:#15151b;color:#f2f2f5;border-bottom-color:#ff3040}
 body.emg nav.subnav{background:rgba(21,21,27,.55);border-color:rgba(255,48,64,.35)}
 body.emg nav.subnav button.on{background:rgba(255,48,64,.3);color:#fff}
@@ -558,6 +566,9 @@ const ICONS = {
   'circle-user-round': '<path d="M17.925 20.056a6 6 0 0 0-11.851.001" /> <circle cx="12" cy="11" r="4" /> <circle cx="12" cy="12" r="10" />',
   'info': '<circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" />',
   'user-round-key': '<path d="M19 11v6" /> <path d="M19 13h2" /> <path d="M2 21a8 8 0 0 1 12.868-6.349" /> <circle cx="10" cy="8" r="5" /> <circle cx="19" cy="19" r="2" />',
+  'sun': '<circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" />',
+  'moon': '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />',
+  'log-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /> <polyline points="16 17 21 12 16 7" /> <line x1="21" x2="9" y1="12" y2="12" />',
   'menu': '<path d="M4 6h16" /> <path d="M4 12h16" /> <path d="M4 18h16" />',
   'chevron-right': '<path d="m9 18 6-6-6-6" />',
   'plus': '<path d="M5 12h14" /> <path d="M12 5v14" />',
@@ -585,7 +596,7 @@ function statusIcon(st){
 }
 function icon(name){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
 const APP_CHANGELOG = [
-  { v:'1.31.0', date:'2026-12-17', text:'画面の移動方法を変えました。上のタブと下のタブを無くし、左上の☰ボタンを押すと画面が右にずれて左からメニューが出る形になりました。メンション・担当課・名簿・組織図はメニューの中で開いて中身を選べます（担当課は課・部の一覧から選べます）。自分のアイコンと一般設定もメニューに移りました' },
+  { v:'1.31.0', date:'2026-12-17', text:'画面の移動方法を変えました。上のタブと下のタブを無くし、左上の☰ボタンを押すと画面が右にずれて左からメニューが出る形になりました。メンション・担当課・名簿・組織図はメニューの中で開いて中身を選べます（担当課は課・部の一覧から選べます）。自分のアイコンと一般設定もメニューに移り、メニューの一番下にライト／ダークの切り替えとログアウトも置きました' },
   { v:'1.30.0', date:'2026-12-13', text:'ヘッダー・メインタブ・下タブ・クイックアクションのアイコンを、絵文字からSVGアイコン（Lucide）に変えました。色はアクセントカラー設定に合わせて変わり、選択中のタブは色塗りになります。通知ボタンは未読があると点付きのベル、緊急モード中は鳴っているベルに変わります。アイコン画像が無い人のヘッダーの丸は、頭文字の代わりに人のアイコンを表示します。メインタブは選択中だけ文字を表示し（スマホで見切れないように）、下タブは文字を無くしてアイコンを大きくしました。ホームの各欄の題名横の縦線もアイコンに変え（活動状況・重要なお知らせ・担当スケジュール・担当タスク・メンション・緊急時の運営）、活動状態の丸印と「？」の説明ボタン、意見・提案の返信・いいね・インプレッション、相談の削除ボタンもアイコンにしました' },
   { v:'1.29.0', date:'2026-12-12', text:'編集できる範囲を見直しました：今まで追加と削除しかできなかったスケジュール・タスク・課題も、登録した本人（と代表）があとから編集できるようになりました。マニュアル・テンプレートも登録した本人が編集できます（今までは担当責任者・総責任者・代表だけでした）。逆に、他人のマニュアル・テンプレートは担当責任者・総責任者でも編集できなくなり、編集と削除は登録した本人と代表だけになりました（不正な書き換え防止のためです）。ホームの担当スケジュールと担当タスクでは、課・部の色丸の代わりに絵文字（クイズ部は🔥など）を表示します。クイックアクションの「テンプレートをコピー」にも「LINEへ移動」を付けました（切符記録の「@」付きテンプレートは名前入力も出ます）。意見・提案は、自分の投稿と自分のコメントをいつでも削除できるようにしました（誤字脱字の訂正用）。さらに、機能紹介の「使い方ガイド」を追加しました。初回ログイン時に自動で始まり、画面の各場所を明るく抜いて説明します。一般設定のボタンから何度でも見直せます。ガイドは31ステップに細かく分け、説明は画面の下（対象が下にあるときは上）に固定して明るい範囲と重ならない仕組みにし、説明文は最大4行でスクロール、対象を指す尻尾も付けました。文字の大きさの設定は10〜20pxにしました。「ちょっと見る」で一時的に外れて確認し、「使い方ガイドに戻る」で続きから再開できます。アンケートの通知は、画面の上から出る通知バナーに変えました（約7秒表示、上にスワイプで消え、タップか下スワイプでアンケートへ移動）' },
   { v:'1.28.0', date:'2026-12-12', text:'テンプレートまわりを改善：切符記録ページの「関連マニュアル・テンプレート」から、その場で追加・編集・削除できるようにしました（切符記録に関係するものだけが表示されます）／テンプレートに題名を付けられるようにし、一覧では題名が表示されます（題名が無いものは今まで通り本文の最初の行）／切符記録のテンプレートで本文に「@」があるものは、LINEへ移動する前に相手の名前を入れる欄が出て、「@」のあとに名前が自動で入ります／テンプレート編集画面の本文の下に、LINEの文字サイズ（小・中・大・特大）ごとの見え方プレビューを追加しました（横の文字数：小18文字・中14文字・大14文字・特大12文字）' },
@@ -1562,7 +1573,10 @@ function renderNav(){
     '<div class="menu-sec">その他</div>' +
     menuItem('mypage', 'circle-user-round', 'マイ情報') +
     '<button class="menu-item" data-menu="settings">' + icon('settings') + '<span class="m-label">一般設定</span></button>' +
-    (me.role === 'representative' ? menuItem('admin', 'user-round-key', '代表専用設定') : '');
+    (me.role === 'representative' ? menuItem('admin', 'user-round-key', '代表専用設定') : '') +
+    '<div class="menu-theme"><button data-mtheme="light" class="' + (localSettings().theme === 'dark' ? '' : 'on') + '">' + icon('sun') + 'ライト</button>' +
+    '<button data-mtheme="dark" class="' + (localSettings().theme === 'dark' ? 'on' : '') + '">' + icon('moon') + 'ダーク</button></div>' +
+    '<button class="menu-item" id="menu-logout">' + icon('log-out') + '<span class="m-label">ログアウト</span></button>';
   menu.querySelectorAll('[data-menu]').forEach(b => { b.onclick = () => {
     closeMenu();
     if(b.dataset.menu === 'settings') openSettings(); else goPage(b.dataset.menu);
@@ -1581,6 +1595,12 @@ function renderNav(){
     else if(kind === 'dept'){ currentDept = { dept: arg, team: '' }; deptTab = 'schedule'; goPage('dept'); }
     else if(kind === 'roster'){ rosterTab = arg; goPage('roster'); }
   }; });
+  menu.querySelectorAll('[data-mtheme]').forEach(b => { b.onclick = () => {
+    const st = localSettings(); st.theme = b.dataset.mtheme; saveJSON('sn_local', st);
+    applyLocalSettings(); renderNav();
+  }; });
+  const lo = menu.querySelector('#menu-logout');
+  if(lo) lo.onclick = () => { closeMenu(); doLogout(); };
   updateBellBadge();
 }
 /* メニュー開閉の操作：ずれた画面タップで閉じる／端スワイプ */
