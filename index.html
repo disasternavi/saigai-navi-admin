@@ -124,7 +124,9 @@ body.dark .menu-sub.on,body.emg .menu-sub.on{background:rgba(255,255,255,.14)}
 .use-dot{display:inline-block;width:.85em;height:.85em;border-radius:50%;vertical-align:-.08em}
 .dept-ic{display:inline-flex;flex:none;vertical-align:-.28em}
 .dept-ic .ic{color:inherit;width:1.3em;height:1.3em}
-body.dark .dept-ic,body.emg .dept-ic{filter:brightness(1.75) saturate(1.15)}
+body.dark .ic,body.emg .ic{filter:brightness(2.1) saturate(1.1)}
+body.dark h2,body.dark h3,body.emg h2,body.emg h3{color:#fff}
+body.dark .menu-item,body.dark .menu-sub,body.dark .btn.ghost,body.dark .btn.sub,body.dark .chip,body.dark nav.subnav button,body.dark .seg button,body.emg .menu-item,body.emg .menu-sub,body.emg .btn.ghost,body.emg .btn.sub,body.emg .chip,body.emg nav.subnav button,body.emg .seg button{color:#fff}
 h2 .ic,h3 .ic{vertical-align:-.22em}
 .menu-badge{background:var(--danger);color:#fff;font-size:.72rem;font-weight:800;border-radius:999px;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
 .menu-spacer{flex:1}
@@ -570,7 +572,7 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.31.1';
+const APP_VERSION = '1.31.2';
 /* SVGアイコン（Lucide v1.91.0 / ISCライセンス）。色はアクセントカラー、選択中タブはCSSで色塗り */
 const ICONS = {
   'bell': '<path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />',
@@ -664,6 +666,7 @@ setInterval(() => {
 }, 30000);
 function icon(name){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
 const APP_CHANGELOG = [
+  { v:'1.31.2', date:'2026-12-17', text:'ダークモードでアイコン全般が暗くて見えにくかったのを明るく表示するよう直し、題名とボタンの文字も白くはっきりさせました' },
   { v:'1.31.1', date:'2026-12-17', text:'管理人の活動状況の帯の色を、人ごとの色からアクセントカラーに統一しました。活動中・未記載の表示を見やすくし、現時刻の赤い線は画面を開いたまま30秒ごとに動くようになりました。ダークモードで課・部のアイコンが暗くて見えにくかったのも直しました' },
   { v:'1.31.0', date:'2026-12-17', text:'画面の移動方法を変えました。上のタブと下のタブを無くし、左上の☰ボタンを押すと画面が右にずれて左からメニューが出る形になりました。メンション・担当課・名簿・組織図はメニューの中で開いて中身を選べます（担当課は課・部の一覧から選べます）。自分のアイコンと一般設定もメニューに移り、メニューの一番下にライト／ダークの切り替えとログアウトも置きました。左端から指で引っ張ると指について開きます。起動時のロゴとヘッダーのロゴを新しくし、流出防止の警告文を常に出すようにしました（×で閉じられます）。残っていた絵文字もすべてSVGアイコン（Lucide）に変え、課・部ごとにアイコンを付けました。噴火課は火山課に改名しました。カードの題名の縦棒はすべてアイコンに変え、担当課ページではその課の色が画面の色になります' },
   { v:'1.30.0', date:'2026-12-13', text:'ヘッダー・メインタブ・下タブ・クイックアクションのアイコンを、絵文字からSVGアイコン（Lucide）に変えました。色はアクセントカラー設定に合わせて変わり、選択中のタブは色塗りになります。通知ボタンは未読があると点付きのベル、緊急モード中は鳴っているベルに変わります。アイコン画像が無い人のヘッダーの丸は、頭文字の代わりに人のアイコンを表示します。メインタブは選択中だけ文字を表示し（スマホで見切れないように）、下タブは文字を無くしてアイコンを大きくしました。ホームの各欄の題名横の縦線もアイコンに変え（活動状況・重要なお知らせ・担当スケジュール・担当タスク・メンション・緊急時の運営）、活動状態の丸印と「？」の説明ボタン、意見・提案の返信・いいね・インプレッション、相談の削除ボタンもアイコンにしました' },
