@@ -124,6 +124,7 @@ body.dark .menu-sub.on,body.emg .menu-sub.on{background:rgba(255,255,255,.14)}
 .use-dot{display:inline-block;width:.85em;height:.85em;border-radius:50%;vertical-align:-.08em}
 .dept-ic{display:inline-flex;flex:none;vertical-align:-.28em}
 .dept-ic .ic{color:inherit;width:1.3em;height:1.3em}
+body.dark .dept-ic,body.emg .dept-ic{filter:brightness(1.75) saturate(1.15)}
 h2 .ic,h3 .ic{vertical-align:-.22em}
 .menu-badge{background:var(--danger);color:#fff;font-size:.72rem;font-weight:800;border-radius:999px;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
 .menu-spacer{flex:1}
@@ -169,7 +170,7 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
 .tl2-bar{position:relative;display:block;height:20px;border-radius:999px;overflow:hidden}
 .tl2-seg{position:absolute;top:0;bottom:0}
 .tl2-rest{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.5) 0 5px,rgba(0,0,0,.14) 5px 10px)}
-.tl2-status{position:absolute;left:calc(var(--tlsl,0px) + 6px);top:50%;transform:translateY(-50%);font-size:.68rem;font-weight:700;color:#1c2733;display:flex;align-items:center;gap:4px;text-shadow:0 0 3px rgba(255,255,255,.85),0 0 3px rgba(255,255,255,.85);white-space:nowrap}
+.tl2-status{position:absolute;left:calc(var(--tlsl,0px) + 6px);top:50%;transform:translateY(-50%);font-size:.68rem;font-weight:700;color:#1c2733;display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.85);padding:1px 7px 1px 4px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .tl2-nowline{position:absolute;top:0;bottom:0;width:2px;background:#ff2d55;box-shadow:0 0 6px 2px rgba(255,45,85,.75),0 0 16px 5px rgba(255,45,85,.4);z-index:4;pointer-events:none}
 .tl2-nowlab{position:absolute;top:0;left:50%;transform:translateX(-50%);background:#ff2d55;color:#fff;font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap;box-shadow:0 0 8px rgba(255,45,85,.8)}
 .sched-tpl{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-bottom:6px;background:var(--accent-soft)}
@@ -446,6 +447,7 @@ body.dark .org-card{background:#1c1c22;color:#f2f2f5}
 body.dark .dept-box{background:#1c1c22;color:#f2f2f5;box-shadow:none}
 body.dark .org-group{background:transparent}
 body.dark .tl2-ava{background:#1c1c22}
+body.dark .tl2-status,body.emg .tl2-status{background:rgba(0,0,0,.55);color:#f2f2f5}
 body.dark .list-row{color:#f2f2f5}
 body.dark input,body.dark select,body.dark textarea{background:#26262f;color:#f2f2f5}
 body.dark .btn.ghost{background:#26262f;color:#f2f2f5}
@@ -568,7 +570,7 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.31.0';
+const APP_VERSION = '1.31.1';
 /* SVGアイコン（Lucide v1.91.0 / ISCライセンス）。色はアクセントカラー、選択中タブはCSSで色塗り */
 const ICONS = {
   'bell': '<path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />',
@@ -646,13 +648,23 @@ const ICONS = {
   'zap': '<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" />',
   'clock': '<circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" />'
 };
-const STATUS_ICONS = { active:['circle-dot','var(--ok)'], resting:['circle-pause','var(--warn)'], resumed:['circle-play','#007FC4'], checking:['eye','#F3823C'], out:['moon','#9aa3ad'], unset:['circle-dashed','#c4ccd4'] };
+const STATUS_ICONS = { active:['circle-dot','#0a8a4a'], resting:['circle-pause','#c77400'], resumed:['circle-play','#007FC4'], checking:['eye','#e06a1b'], out:['moon','#7d8794'], unset:['circle-dashed','#7d8794'] };
 function statusIcon(st){
   const d = STATUS_ICONS[st] || STATUS_ICONS.unset;
-  return '<svg class="ic st-ic" style="color:' + d[1] + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[d[0]] || '') + '</svg>';
+  return '<svg class="ic st-ic" style="color:' + d[1] + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[d[0]] || '') + '</svg>';
 }
+setInterval(() => {
+  document.querySelectorAll('.tl2-nowline').forEach(el => {
+    const w0 = +el.dataset.w0, w1 = +el.dataset.w1; if(!w0 || !w1) return;
+    const now = Date.now(); const p = Math.min(100, Math.max(0, (now - w0) / (w1 - w0) * 100));
+    el.style.left = 'calc(40px + (100% - 40px) * ' + (p / 100).toFixed(4) + ')';
+    const lab = el.querySelector('.tl2-nowlab');
+    if(lab){ const nd = new Date(now); lab.textContent = nd.getHours() + ':' + String(nd.getMinutes()).padStart(2, '0'); }
+  });
+}, 30000);
 function icon(name){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
 const APP_CHANGELOG = [
+  { v:'1.31.1', date:'2026-12-17', text:'管理人の活動状況の帯の色を、人ごとの色からアクセントカラーに統一しました。活動中・未記載の表示を見やすくし、現時刻の赤い線は画面を開いたまま30秒ごとに動くようになりました。ダークモードで課・部のアイコンが暗くて見えにくかったのも直しました' },
   { v:'1.31.0', date:'2026-12-17', text:'画面の移動方法を変えました。上のタブと下のタブを無くし、左上の☰ボタンを押すと画面が右にずれて左からメニューが出る形になりました。メンション・担当課・名簿・組織図はメニューの中で開いて中身を選べます（担当課は課・部の一覧から選べます）。自分のアイコンと一般設定もメニューに移り、メニューの一番下にライト／ダークの切り替えとログアウトも置きました。左端から指で引っ張ると指について開きます。起動時のロゴとヘッダーのロゴを新しくし、流出防止の警告文を常に出すようにしました（×で閉じられます）。残っていた絵文字もすべてSVGアイコン（Lucide）に変え、課・部ごとにアイコンを付けました。噴火課は火山課に改名しました。カードの題名の縦棒はすべてアイコンに変え、担当課ページではその課の色が画面の色になります' },
   { v:'1.30.0', date:'2026-12-13', text:'ヘッダー・メインタブ・下タブ・クイックアクションのアイコンを、絵文字からSVGアイコン（Lucide）に変えました。色はアクセントカラー設定に合わせて変わり、選択中のタブは色塗りになります。通知ボタンは未読があると点付きのベル、緊急モード中は鳴っているベルに変わります。アイコン画像が無い人のヘッダーの丸は、頭文字の代わりに人のアイコンを表示します。メインタブは選択中だけ文字を表示し（スマホで見切れないように）、下タブは文字を無くしてアイコンを大きくしました。ホームの各欄の題名横の縦線もアイコンに変え（活動状況・重要なお知らせ・担当スケジュール・担当タスク・メンション・緊急時の運営）、活動状態の丸印と「？」の説明ボタン、意見・提案の返信・いいね・インプレッション、相談の削除ボタンもアイコンにしました' },
   { v:'1.29.0', date:'2026-12-12', text:'編集できる範囲を見直しました：今まで追加と削除しかできなかったスケジュール・タスク・課題も、登録した本人（と代表）があとから編集できるようになりました。マニュアル・テンプレートも登録した本人が編集できます（今までは担当責任者・総責任者・代表だけでした）。逆に、他人のマニュアル・テンプレートは担当責任者・総責任者でも編集できなくなり、編集と削除は登録した本人と代表だけになりました（不正な書き換え防止のためです）。ホームの担当スケジュールと担当タスクでは、課・部の色丸の代わりに絵文字（クイズ部は🔥など）を表示します。クイックアクションの「テンプレートをコピー」にも「LINEへ移動」を付けました（切符記録の「@」付きテンプレートは名前入力も出ます）。意見・提案は、自分の投稿と自分のコメントをいつでも削除できるようにしました（誤字脱字の訂正用）。さらに、機能紹介の「使い方ガイド」を追加しました。初回ログイン時に自動で始まり、画面の各場所を明るく抜いて説明します。一般設定のボタンから何度でも見直せます。ガイドは31ステップに細かく分け、説明は画面の下（対象が下にあるときは上）に固定して明るい範囲と重ならない仕組みにし、説明文は最大4行でスクロール、対象を指す尻尾も付けました。文字の大きさの設定は10〜20pxにしました。「ちょっと見る」で一時的に外れて確認し、「使い方ガイドに戻る」で続きから再開できます。アンケートの通知は、画面の上から出る通知バナーに変えました（約7秒表示、上にスワイプで消え、タップか下スワイプでアンケートへ移動）' },
@@ -1932,7 +1944,7 @@ function renderHome(root){
   const scale0 = tlScale();
   const ticks = scale0.ticks;
   const rows = visSorted.map(m => {
-    const col = m.iconColor || '#797979';
+    const col = localSettings().accent || '#007FC4';
     const rivs = restIntervals(m, w0, w1);
     // 休止区間を活動帯から切り抜く（斜線が濃い帯の上に重なると線種の意味が崩れるため）。薄い地（時間外）の上に斜線だけが残り、effStatus の判定と帯の見た目が一致する
     let asegs = actSegs(m);
@@ -1953,7 +1965,7 @@ function renderHome(root){
     '<div class="tl2-grid">' + scale0.grid + '</div>' +
     '<div class="tl2-head"><span class="tl2-ava"></span><span class="tl2-track tl2-ticks">' + ticks + '</span></div>' +
     rows +
-    '<div class="tl2-nowline" style="left:calc(40px + (100% - 40px) * ' + (pct(now) / 100).toFixed(4) + ')"><span class="tl2-nowlab">' + nowLab + '</span></div>' +
+    '<div class="tl2-nowline" data-w0="' + w0 + '" data-w1="' + w1 + '" style="left:calc(40px + (100% - 40px) * ' + (pct(now) / 100).toFixed(4) + ')"><span class="tl2-nowlab">' + nowLab + '</span></div>' +
     '</div></div>' +
     (sorted.length > TL_CAP ? '<button class="btn small ghost" id="tl-more" style="margin-top:8px">' + (tlExpanded ? '閉じる' : 'もっと見る（あと' + (sorted.length - TL_CAP) + '人）') + '</button>' : '');
   root.innerHTML =
