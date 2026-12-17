@@ -1222,7 +1222,7 @@ function expandVisible(targetIds){
   (targetIds || []).forEach(id => set.add(id));
   return [...set];
 }
-function membersOfDepts(depts){ return members.filter(m => (m.affiliations || []).some(a => depts.includes(a.dept))).map(m => m.loginId); }
+function membersOfDepts(depts){ const ds = (depts || []).map(normDept); return members.filter(m => (m.affiliations || []).some(a => ds.includes(normDept(a.dept)))).map(m => m.loginId); }
 function unreadNoticeCount(){
   return notices.filter(n => visibleToMe(n) && n.authorId !== me.loginId && !((n.reads || {})[me.loginId])).length;
 }
@@ -4297,7 +4297,7 @@ function openSurveyEditor(existing){
         '<option value="' + v + '"' + (sv.targetType === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>' +
       '<p class="small muted">代表は「人別」で選んだ場合だけ対象になります。</p></div>' +
     '<div id="sve-depts" class="' + (sv.targetType === 'depts' ? '' : 'hidden') + '">' +
-      DEPTS.map(d => '<label class="check-row"><input type="checkbox" data-sve-dept="' + esc(d.name) + '"' + ((sv.targetDepts || []).includes(d.name) ? ' checked' : '') + '><span>' + d.emoji + ' ' + esc(d.name) + '</span></label>').join('') + '</div>' +
+      DEPTS.map(d => '<label class="check-row"><input type="checkbox" data-sve-dept="' + esc(d.name) + '"' + ((sv.targetDepts || []).map(normDept).includes(d.name) ? ' checked' : '') + '><span>' + deptIconHtml(d.name) + ' ' + esc(d.name) + '</span></label>').join('') + '</div>' +
     '<div id="sve-members" class="' + (sv.targetType === 'members' ? '' : 'hidden') + '" style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:2px 12px">' +
       members.map(m => '<label class="check-row"><input type="checkbox" data-sve-member="' + esc(m.loginId) + '"' + ((sv.targetIds || []).includes(m.loginId) ? ' checked' : '') + '><span>' + esc(m.name) + '（' + esc(ROLES[m.role] || m.role) + '）</span></label>').join('') + '</div>' +
     '<div class="field"><label>開始日時（任意）</label><input type="datetime-local" id="sve-start" value="' + localVal(sv.startAt) + '">' +
@@ -5136,7 +5136,7 @@ async function openNotice(id){
 function opAuthor(o){ return members.find(m => m.loginId === o.authorId) || { name: o.authorName || '', iconColor: '#797979' }; }
 function opRangeBadge(o){
   if(o.visType === 'rep') return '<span class="badge-vis">代表のみ</span>';
-  if(o.visType === 'depts') return '<span class="badge-vis">' + esc((o.visDepts && o.visDepts.length) ? o.visDepts.join('・') + '内のみ' : '課内のみ') + '</span>';
+  if(o.visType === 'depts') return '<span class="badge-vis">' + esc((o.visDepts && o.visDepts.length) ? o.visDepts.map(normDept).join('・') + '内のみ' : '課内のみ') + '</span>';
   if(o.visType === 'all') return '<span class="badge-vis">全体公開</span>';
   return '<span class="badge-vis">' + ((o.visibleTo || []).length >= members.length ? '全体公開' : '課内のみ') + '</span>';
 }
