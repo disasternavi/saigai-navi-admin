@@ -120,6 +120,10 @@ body.dark .menu-item.on,body.emg .menu-item.on{background:rgba(255,255,255,.14)}
 .menu-sub.on{background:rgba(16,24,40,.09);font-weight:800}
 body.dark .menu-sub.on,body.emg .menu-sub.on{background:rgba(255,255,255,.14)}
 .menu-sub .m-label{flex:1}
+.use-dot{display:inline-block;width:.85em;height:.85em;border-radius:50%;vertical-align:-.08em}
+.dept-ic{display:inline-flex;flex:none;vertical-align:-.28em}
+.dept-ic .ic{color:inherit;width:1.3em;height:1.3em}
+h2 .ic,h3 .ic{vertical-align:-.22em}
 .menu-badge{background:var(--danger);color:#fff;font-size:.72rem;font-weight:800;border-radius:999px;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
 .menu-spacer{flex:1}
 @media (prefers-reduced-motion:reduce){#screen-app,#side-menu,.menu-subs,.menu-item .m-chev{transition:none}}
@@ -603,7 +607,29 @@ const ICONS = {
   'heart': '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />',
   'chart-no-axes-column-increasing': '<path d="M5 21v-6" /> <path d="M12 21V9" /> <path d="M19 21V3" />',
   'trash': '<path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />',
-  'circle-dashed': '<path d="M10.1 2.182a10 10 0 0 1 3.8 0" /> <path d="M13.9 21.818a10 10 0 0 1-3.8 0" /> <path d="M17.609 3.721a10 10 0 0 1 2.69 2.7" /> <path d="M2.182 13.9a10 10 0 0 1 0-3.8" /> <path d="M20.279 17.609a10 10 0 0 1-2.7 2.69" /> <path d="M21.818 10.1a10 10 0 0 1 0 3.8" /> <path d="M3.721 6.391a10 10 0 0 1 2.7-2.69" /> <path d="M6.391 20.279a10 10 0 0 1-2.69-2.7" />'
+  'circle-dashed': '<path d="M10.1 2.182a10 10 0 0 1 3.8 0" /> <path d="M13.9 21.818a10 10 0 0 1-3.8 0" /> <path d="M17.609 3.721a10 10 0 0 1 2.69 2.7" /> <path d="M2.182 13.9a10 10 0 0 1 0-3.8" /> <path d="M20.279 17.609a10 10 0 0 1-2.7 2.69" /> <path d="M21.818 10.1a10 10 0 0 1 0 3.8" /> <path d="M3.721 6.391a10 10 0 0 1 2.7-2.69" /> <path d="M6.391 20.279a10 10 0 0 1-2.69-2.7" />',
+  'house-crack-ground': '<svg class="lucide lucide-house-crack-ground" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m12 16-2.766 1.76a.5.5 0 0 0-.067.793l1.625 1.464a.5.5 0 0 1-.051.784L9 22" /> <path d="m12.961 16.32 1.215-4.534a1 1 0 0 0-.709-1.228l-1.936-.52a1 1 0 0 0-1.227.71l-1.15 4.303" /> <path d="M17.084 17.34a2 2 0 0 1-1.158-.032" /> <path d="m18.213 17.033 1.851-6.914a1.6 1.6 0 0 0-.232-1.331L15.657 2.68a1.6 1.6 0 0 0-2.002-.538l-6.667 3.2a1.6 1.6 0 0 0-.865 1.036L3.816 15" /> <path d="M2 15h6.838a1 1 0 0 1 .316.051l6.772 2.257a2 2 0 0 0 1.158.033L22 16" />',
+  'big-wave': '<svg class="lucide lucide-big-wave" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 14c.6.5 1.2 1 2.5 1 .633 0 1.106-.128 1.5-.32" /> <path d="M2 20c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /> <path d="M2 7.383C4.583 5.313 6.397 3 10 3c1.984 0 3.63 1.083 3.946 2.504.06.27-.17.496-.446.496a1 1 0 1 0 0 9c3 0 3-2 6-2 1.3 0 1.9.5 2.5 1" />',
+  'tornado': '<svg class="lucide lucide-tornado" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M21 4H3" /> <path d="M18 8H6" /> <path d="M19 12H9" /> <path d="M16 16h-6" /> <path d="M11 20H9" />',
+  'cloud-rain-wind': '<svg class="lucide lucide-cloud-rain-wind" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /> <path d="m9.2 22 3-7" /> <path d="m9 13-3 7" /> <path d="m17 13-3 7" />',
+  'volcano': '<svg class="lucide lucide-volcano" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5V2" /> <path d="M19 3a3 3 0 0 0-2.83 2" /> <path d="M2 22c1.817-2.18 3.378-4.49 4.551-7a24.6 24.6 0 0 0 1.794-5.316.856.856 0 0 1 1.26-.566l.88.472a3 3 0 0 0 3.03 0l.878-.47a.856.856 0 0 1 1.261.565A25 25 0 0 0 17.942 16c1.104 2.127 2.485 4.112 4.058 6" /> <path d="M5 3a3 3 0 0 1 2.83 2" /> <path d="M6.551 15H9a2 2 0 0 1 2 2v1a2 2 0 0 0 4 0v-1a1 1 0 0 1 1-1h1.942" />',
+  'triangle-exclamation-point': '<svg class="lucide lucide-triangle-exclamation-point" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" />',
+  'train-front': '<svg class="lucide lucide-train-front" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M8 3.1V7a4 4 0 0 0 8 0V3.1" /> <path d="m9 15-1-1" /> <path d="m15 15 1-1" /> <path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z" /> <path d="m8 19-2 3" /> <path d="m16 19 2 3" />',
+  'cross': '<svg class="lucide lucide-cross" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 9a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h4a1 1 0 0 1 1 1v4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-4a1 1 0 0 1 1-1h4a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-4a1 1 0 0 1-1-1V4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4a1 1 0 0 1-1 1z" />',
+  'flame': '<svg class="lucide lucide-flame" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" />',
+  'speech': '<svg class="lucide lucide-speech" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M8.8 20v-4.1l1.9.2a2.3 2.3 0 0 0 2.164-2.1V8.3A5.37 5.37 0 0 0 2 8.25c0 2.8.656 3.054 1 4.55a5.8 5.8 0 0 1 .029 2.758L2 20" /> <path d="M19.8 17.8a7.5 7.5 0 0 0 .003-10.603" /> <path d="M17 15a3.5 3.5 0 0 0-.025-4.975" />',
+  'scale': '<svg class="lucide lucide-scale" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 3v18" /> <path d="m19 8 3 8a5 5 0 0 1-6 0zV7" /> <path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1" /> <path d="m5 8 3 8a5 5 0 0 1-6 0zV7" /> <path d="M7 21h10" />',
+  'megaphone': '<svg class="lucide lucide-megaphone" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" /> <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /> <path d="M8 6v8" />',
+  'square-check-big': '<svg class="lucide lucide-square-check-big" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344" /> <path d="m9 11 3 3L22 4" />',
+  'clipboard-list': '<svg class="lucide lucide-clipboard-list" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" />',
+  'circle-help': '<svg class="lucide lucide-circle-help" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /> <path d="M12 17h.01" />',
+  'scroll-text': '<svg class="lucide lucide-scroll-text" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 12h-5" /> <path d="M15 8h-5" /> <path d="M19 17V5a2 2 0 0 0-2-2H4" /> <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" />',
+  'search': '<svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" />',
+  'book-open': '<svg class="lucide lucide-book-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />',
+  'file-text': '<svg class="lucide lucide-file-text" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" />',
+  'eye': '<svg class="lucide lucide-eye" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" />',
+  'grip-vertical': '<svg class="lucide lucide-grip-vertical" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="9" cy="12" r="1" /> <circle cx="9" cy="5" r="1" /> <circle cx="9" cy="19" r="1" /> <circle cx="15" cy="12" r="1" /> <circle cx="15" cy="5" r="1" /> <circle cx="15" cy="19" r="1" />',
+  'check': '<svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 6 9 17l-5-5" />'
 };
 const STATUS_ICONS = { active:['circle-dot','var(--ok)'], resting:['circle-pause','var(--warn)'], resumed:['circle-play','#007FC4'], checking:['eye','#F3823C'], out:['moon','#9aa3ad'], unset:['circle-dashed','#c4ccd4'] };
 function statusIcon(st){
@@ -612,7 +638,7 @@ function statusIcon(st){
 }
 function icon(name){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
 const APP_CHANGELOG = [
-  { v:'1.31.0', date:'2026-12-17', text:'画面の移動方法を変えました。上のタブと下のタブを無くし、左上の☰ボタンを押すと画面が右にずれて左からメニューが出る形になりました。メンション・担当課・名簿・組織図はメニューの中で開いて中身を選べます（担当課は課・部の一覧から選べます）。自分のアイコンと一般設定もメニューに移り、メニューの一番下にライト／ダークの切り替えとログアウトも置きました。左端から指で引っ張ると指について開きます。起動時のロゴとヘッダーのロゴを新しくし、流出防止の警告文を常に出すようにしました（×で閉じられます）' },
+  { v:'1.31.0', date:'2026-12-17', text:'画面の移動方法を変えました。上のタブと下のタブを無くし、左上の☰ボタンを押すと画面が右にずれて左からメニューが出る形になりました。メンション・担当課・名簿・組織図はメニューの中で開いて中身を選べます（担当課は課・部の一覧から選べます）。自分のアイコンと一般設定もメニューに移り、メニューの一番下にライト／ダークの切り替えとログアウトも置きました。左端から指で引っ張ると指について開きます。起動時のロゴとヘッダーのロゴを新しくし、流出防止の警告文を常に出すようにしました（×で閉じられます）。残っていた絵文字もすべてSVGアイコン（Lucide）に変え、課・部ごとにアイコンを付けました。噴火課は火山課に改名しました' },
   { v:'1.30.0', date:'2026-12-13', text:'ヘッダー・メインタブ・下タブ・クイックアクションのアイコンを、絵文字からSVGアイコン（Lucide）に変えました。色はアクセントカラー設定に合わせて変わり、選択中のタブは色塗りになります。通知ボタンは未読があると点付きのベル、緊急モード中は鳴っているベルに変わります。アイコン画像が無い人のヘッダーの丸は、頭文字の代わりに人のアイコンを表示します。メインタブは選択中だけ文字を表示し（スマホで見切れないように）、下タブは文字を無くしてアイコンを大きくしました。ホームの各欄の題名横の縦線もアイコンに変え（活動状況・重要なお知らせ・担当スケジュール・担当タスク・メンション・緊急時の運営）、活動状態の丸印と「？」の説明ボタン、意見・提案の返信・いいね・インプレッション、相談の削除ボタンもアイコンにしました' },
   { v:'1.29.0', date:'2026-12-12', text:'編集できる範囲を見直しました：今まで追加と削除しかできなかったスケジュール・タスク・課題も、登録した本人（と代表）があとから編集できるようになりました。マニュアル・テンプレートも登録した本人が編集できます（今までは担当責任者・総責任者・代表だけでした）。逆に、他人のマニュアル・テンプレートは担当責任者・総責任者でも編集できなくなり、編集と削除は登録した本人と代表だけになりました（不正な書き換え防止のためです）。ホームの担当スケジュールと担当タスクでは、課・部の色丸の代わりに絵文字（クイズ部は🔥など）を表示します。クイックアクションの「テンプレートをコピー」にも「LINEへ移動」を付けました（切符記録の「@」付きテンプレートは名前入力も出ます）。意見・提案は、自分の投稿と自分のコメントをいつでも削除できるようにしました（誤字脱字の訂正用）。さらに、機能紹介の「使い方ガイド」を追加しました。初回ログイン時に自動で始まり、画面の各場所を明るく抜いて説明します。一般設定のボタンから何度でも見直せます。ガイドは31ステップに細かく分け、説明は画面の下（対象が下にあるときは上）に固定して明るい範囲と重ならない仕組みにし、説明文は最大4行でスクロール、対象を指す尻尾も付けました。文字の大きさの設定は10〜20pxにしました。「ちょっと見る」で一時的に外れて確認し、「使い方ガイドに戻る」で続きから再開できます。アンケートの通知は、画面の上から出る通知バナーに変えました（約7秒表示、上にスワイプで消え、タップか下スワイプでアンケートへ移動）' },
   { v:'1.28.0', date:'2026-12-12', text:'テンプレートまわりを改善：切符記録ページの「関連マニュアル・テンプレート」から、その場で追加・編集・削除できるようにしました（切符記録に関係するものだけが表示されます）／テンプレートに題名を付けられるようにし、一覧では題名が表示されます（題名が無いものは今まで通り本文の最初の行）／切符記録のテンプレートで本文に「@」があるものは、LINEへ移動する前に相手の名前を入れる欄が出て、「@」のあとに名前が自動で入ります／テンプレート編集画面の本文の下に、LINEの文字サイズ（小・中・大・特大）ごとの見え方プレビューを追加しました（横の文字数：小18文字・中14文字・大14文字・特大12文字）' },
@@ -660,20 +686,20 @@ const FB_CONFIG = { apiKey: 'AIzaSyARffQJjzvLvSgIYSXpkqRzsypdd2fubk8', projectId
 const AUTH_DOMAIN_EMAIL = 'saigai-navi.internal';
 
 const DEPTS = [
-  {name:'地震課', color:'#BC1A33', emoji:'🛘'},
-  {name:'津波課', color:'#7B46AC', emoji:'🌊'},
-  {name:'台風課', color:'#F6A3B8', emoji:'🌪️'},
-  {name:'大雨課', color:'#1C529D', emoji:'☔️'},
-  {name:'噴火課', color:'#714B34', emoji:'🌋'},
-  {name:'Jアラート課', color:'#ECB200', emoji:'🚨'},
-  {name:'運行課', color:'#1E7C51', emoji:'🚃'},
-  {name:'防災課', color:'#00A1BF', emoji:'📢'},
-  {name:'クイズ部', color:'#007FC4', emoji:'🔥', group:'管理課'},
-  {name:'リクルーター部', color:'#797979', emoji:'👤', group:'管理課'},
-  {name:'コンプラ部', color:'#9A7B2D', emoji:'⚖️', group:'管理課'}
+  {name:'地震課', color:'#BC1A33', icon:'house-crack-ground'},
+  {name:'津波課', color:'#7B46AC', icon:'big-wave'},
+  {name:'台風課', color:'#F6A3B8', icon:'tornado'},
+  {name:'大雨課', color:'#1C529D', icon:'cloud-rain-wind'},
+  {name:'火山課', color:'#714B34', icon:'volcano'},
+  {name:'Jアラート課', color:'#ECB200', icon:'triangle-exclamation-point'},
+  {name:'運行課', color:'#1E7C51', icon:'train-front'},
+  {name:'防災課', color:'#00A1BF', icon:'cross'},
+  {name:'クイズ部', color:'#007FC4', icon:'flame', group:'管理課'},
+  {name:'リクルーター部', color:'#797979', icon:'speech', group:'管理課'},
+  {name:'コンプラ部', color:'#9A7B2D', icon:'scale', group:'管理課'}
 ];
 const DEPT_GROUP_COLORS = { '管理課':'#9A7B2D' };
-const DEPT_RENAME = { 'クイズ課':'クイズ部', 'リクルーター課':'リクルーター部' };
+const DEPT_RENAME = { 'クイズ課':'クイズ部', 'リクルーター課':'リクルーター部', '噴火課':'火山課' };
 function normDept(n){ return DEPT_RENAME[n] || n; }
 let deptMigrationChanges = [];
 function normalizeDeptData(){
@@ -696,15 +722,23 @@ async function persistDeptMigration(){
   if(deptMigrationChanges.length){
     try{
       for(const ch of deptMigrationChanges) await fsUpdate(ch.path, ch.patch);
-      await audit('dept-rename', '組織変更：クイズ課→クイズ部、リクルーター課→リクルーター部（管理課の部へ移行）');
+      await audit('dept-rename', '組織変更：課・部の改名を反映（噴火課→火山課など）');
     }catch(e){}
     deptMigrationChanges = [];
+  }
+  if(siteConfig.adminRules && JSON.stringify(siteConfig.adminRules).includes('噴火課')){
+    try{
+      const fixed = JSON.parse(JSON.stringify(siteConfig.adminRules).split('噴火課').join('火山課'));
+      await fsUpdate('meta/config', { adminRules: fixed });
+      siteConfig.adminRules = fixed;
+    }catch(e){}
   }
   if(!siteConfig.deptRenameDone){
     try{ await fsUpdate('meta/config', { deptRenameDone:true }); siteConfig.deptRenameDone = true; }catch(e){}
   }
 }
-function deptLabel(name){ name = normDept(name); const d = DEPTS.find(x => x.name === name); return (d && d.emoji ? d.emoji : '') + name; }
+function deptLabel(name){ return normDept(name); }
+function deptIconHtml(name, style){ const d = DEPTS.find(x => x.name === normDept(name)); if(!d) return ''; return '<span class="dept-ic" style="color:' + d.color + (style ? ';' + style : '') + '">' + icon(d.icon) + '</span>'; }
 const WEEKDAY_NAMES = ['日','月','火','水','木','金','土'];
 const WEEKDAY_ORDER = [1,2,3,4,5,6,0];
 function timeOpts(sel, allow24){
@@ -764,7 +798,7 @@ function toast(msg){ const t=document.createElement('div'); t.className='toast';
 function fmtDTDot(ts){ if(!ts) return ''; const d=new Date(ts); return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
 function fmtDT(ts){ if(!ts) return ''; const d=new Date(ts); return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
 function deptColor(name){ const d=DEPTS.find(x=>x.name===normDept(name)); return d?d.color:'#797979'; }
-function deptEmoji(name){ const d=DEPTS.find(x=>x.name===normDept(name)); return (d && d.emoji) ? d.emoji : '📌'; }
+function deptEmoji(name){ return deptIconHtml(name); }
 function genPassword(){ const chars='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'; let p=''; for(let i=0;i<20;i++){ p+=chars[Math.floor(Math.random()*chars.length)]; if(i%6===5 && i<19) p+='-'; } return p; }
 
 /* モーダル（Ver.1.21.0：重ね表示対応＋背面スクロールロック）
@@ -803,7 +837,7 @@ function openModal(html, opts){
   const bg = document.createElement('div');
   bg.className = 'modal-bg' + (opts && opts.kb ? ' kb' : '') + (opts && opts.full ? ' full' : '');
   bg.style.zIndex = String(80 + root.children.length * 10);
-  bg.innerHTML = '<div class="modal modal-wrap"><button class="x pressable" id="modal-x">✕</button>' + html + '</div>';
+  bg.innerHTML = '<div class="modal modal-wrap"><button class="x pressable" id="modal-x">' + icon('x') + '</button>' + html + '</div>';
   bg.querySelector('.x').onclick = closeModal;
   bg.addEventListener('click', e => { if(e.target === bg) closeModal(); });
   root.appendChild(bg);
@@ -1243,13 +1277,13 @@ function myDeptNames(){ return [...new Set(((me && me.affiliations) || []).map(a
 /* --- クイックアクション（右下FAB） --- */
 function openQuickActions(){
   const items = [];
-  if(canPostNotice()) items.push({ id:'notice', icon:'📣', label:'運営連絡を作成' });
-  if(myDeptNames().some(dn => canEditDept(dn))) items.push({ id:'task', icon:'✅', label:'タスクを作成' });
-  items.push({ id:'tpl', icon:'📋', label:'テンプレートをコピー' });
-  if(ticketAccess() === 'edit') items.push({ id:'ticket', icon:'🎫', label:'切符記録を作成' });
-  items.push({ id:'rest', icon:'🌙', label:'活動の休止・予約設定' });
+  if(canPostNotice()) items.push({ id:'notice', icon:'megaphone', label:'運営連絡を作成' });
+  if(myDeptNames().some(dn => canEditDept(dn))) items.push({ id:'task', icon:'square-check-big', label:'タスクを作成' });
+  items.push({ id:'tpl', icon:'clipboard-list', label:'テンプレートをコピー' });
+  if(ticketAccess() === 'edit') items.push({ id:'ticket', icon:'ticket', label:'切符記録を作成' });
+  items.push({ id:'rest', icon:'moon', label:'活動の休止・予約設定' });
   openModal('<h3>クイックアクション</h3><p class="blk-note">ページを移動せず、その場で作成・設定できます。</p>' +
-    items.map(i => '<button class="list-row pressable" data-qa="' + i.id + '"><span class="qa-ic">' + i.icon + '</span><span class="grow"><b>' + i.label + '</b></span></button>').join(''));
+    items.map(i => '<button class="list-row pressable" data-qa="' + i.id + '"><span class="qa-ic">' + icon(i.icon) + '</span><span class="grow"><b>' + i.label + '</b></span></button>').join(''));
   document.querySelectorAll('[data-qa]').forEach(b => { b.onclick = () => {
     const k = b.dataset.qa;
     if(k === 'notice') openNoticeForm();
@@ -1433,7 +1467,7 @@ async function openNotifCenter(){
   }
   if(d.svClosed.length){
     html += '<h4 class="nt-h">締め切られたアンケート（' + d.svClosed.length + '件）</h4>' + d.svClosed.map(sv =>
-      '<button class="list-row pressable" data-sv-results-nt="' + esc(sv._id) + '"><span class="unread-dot"></span><span class="grow"><b>📋 ' + esc(sv.title) + '</b><br><span class="small muted">締め切られました。タップで結果を確認できます</span></span><span class="arrow">›</span></button>').join('');
+      '<button class="list-row pressable" data-sv-results-nt="' + esc(sv._id) + '"><span class="unread-dot"></span><span class="grow"><b>' + icon('clipboard-list') + ' ' + esc(sv.title) + '</b><br><span class="small muted">締め切られました。タップで結果を確認できます</span></span><span class="arrow">›</span></button>').join('');
   }
   if(d.mentions.length){
     html += '<h4 class="nt-h">メンション（未読 ' + d.mentions.length + '件）</h4>' + d.mentions.map(x => rowHtml(x.cat, x.item)).join('');
@@ -1568,7 +1602,7 @@ function renderNav(){
   const openDepts = DEPTS.filter(dd => canOpenDept(dd.name));
   const deptSubs = openDepts.map(dd =>
     '<button class="menu-sub' + (currentPage === 'dept' && currentDept && currentDept.dept === dd.name ? ' on' : '') + '" data-msub="dept:' + esc(dd.name) + '">' +
-    '<span aria-hidden="true">' + esc(dd.emoji) + '</span><span class="m-label">' + esc(dd.name) + '</span>' +
+    deptIconHtml(dd.name) + '<span class="m-label">' + esc(dd.name) + '</span>' +
     (deptHasNewTask(dd.name) ? '<span class="nt-dot"></span>' : '') + '</button>').join('');
   const deptBadge = deptHasNewTask(null) ? '<span class="nt-dot"></span>' : '';
   const rosterSubs =
@@ -1891,7 +1925,7 @@ function renderHome(root){
     '</div></div>' +
     (sorted.length > TL_CAP ? '<button class="btn small ghost" id="tl-more" style="margin-top:8px">' + (tlExpanded ? '閉じる' : 'もっと見る（あと' + (sorted.length - TL_CAP) + '人）') + '</button>' : '');
   root.innerHTML =
-    (siteConfig.emergencyOn ? '<div class="emg-banner">🚨 緊急モード中：' + esc(emgTypeLabel(siteConfig.emergencyType)) + '（' + esc(fmtDT(siteConfig.emergencyStartedAt)) + ' 開始／' + esc(siteConfig.emergencyBy || '') + '）</div>' : '') +
+    (siteConfig.emergencyOn ? '<div class="emg-banner">' + icon('siren') + ' 緊急モード中：' + esc(emgTypeLabel(siteConfig.emergencyType)) + '（' + esc(fmtDT(siteConfig.emergencyStartedAt)) + ' 開始／' + esc(siteConfig.emergencyBy || '') + '）</div>' : '') +
     (myRestEnded() ? restEndedBoxHTML() : '') +
     '<section class="blk" data-tour="home-activity"><h2 class="has-ic">' + icon('chart-gantt') + '管理人の活動状況</h2><p class="blk-note">色が濃い部分が活動時間、薄い部分が時間外、斜線が休止の時間帯です。活動時間帯が未設定の人は「未記載」と表示され、濃い帯は出ません。目盛りの間隔は表示幅に合わせて変わります（12時間表示は1時間ごと、18時間表示は3時間ごと、24時間表示は6時間ごと）。「全体」では今活動中の人だけを表示し、課を選ぶとその課の全員を表示します。−／＋ボタンで表示幅を4〜24時間のあいだで変えられます。見られる範囲は24時間前から7日先までです。並び順は管理人を追加した順です。11人以上いる場合は「もっと見る」で全員表示できます。光っている赤い線が今の時刻です。バーをタップするとその人の詳細が見られます。</p>' +
     (members.length ? tlHtml : '<p class="muted">メンバーがまだいません。</p>') +
@@ -1969,7 +2003,7 @@ function renderRosterPage(root){
     if(d.group && !groupOpen){ org += '<div class="org-group" style="border-color:' + (DEPT_GROUP_COLORS[d.group] || '#797979') + '"><p class="org-group-head" style="color:' + (DEPT_GROUP_COLORS[d.group] || '#797979') + '">' + esc(d.group) + '</p>'; groupOpen = true; }
     else if(!d.group && groupOpen){ org += '</div>'; groupOpen = false; }
     const inDept = members.filter(m=>(m.affiliations||[]).some(a=>a.dept===d.name));
-    org += '<div class="dept-box" data-dept-open="'+esc(d.name)+'"><div class="dept-head" style="background:'+d.color+'">'+esc(deptLabel(d.name))+'（'+inDept.length+'人）</div><div class="dept-body">';
+    org += '<div class="dept-box" data-dept-open="'+esc(d.name)+'"><div class="dept-head" style="background:'+d.color+'">'+deptIconHtml(d.name,'color:#fff')+' '+esc(deptLabel(d.name))+'（'+inDept.length+'人）</div><div class="dept-body">';
     if(!inDept.length) org += '<p class="small muted" style="margin:6px 0">所属者はまだいません</p>';
     else org += '<div class="org-avatars" style="justify-content:flex-start">' + inDept.map(avaSpan).join('') + '</div>';
     org += '</div></div>';
@@ -2012,7 +2046,7 @@ function renderRosterPage(root){
 }
 function openDeptDetail(deptName){
   const inDept = members.filter(m => (m.affiliations || []).some(a => a.dept === deptName));
-  openModal('<h3><span class="dot" style="background:' + deptColor(deptName) + '"></span>' + esc(deptLabel(deptName)) + '（' + inDept.length + '人）</h3>' +
+  openModal('<h3>' + deptIconHtml(deptName) + ' ' + esc(deptLabel(deptName)) + '（' + inDept.length + '人）</h3>' +
     (inDept.length ? inDept.map(m => '<button class="list-row pressable" data-od-login="' + esc(m.loginId) + '">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '</span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">所属者はまだいません。</p>') +
     (canOpenDept(deptName) ? '<button class="btn" id="od-gopage" style="margin-top:12px">この課のページを開く</button>' : '<p class="muted" style="margin-top:10px">この課のページは所属メンバーだけが見られます。</p>'));
   document.querySelectorAll('[data-od-login]').forEach(b => { b.onclick = () => showMemberDetail(b.dataset.odLogin); });
@@ -2072,14 +2106,14 @@ let mnUi = { q:'', catF:'', openCats:new Set(), openId:'', init:false, dept:'' }
 let tpUi = { q:'', catF:'', openCats:new Set(), openId:'', init:false, dept:'', sortMode:false };
 /* テンプレートの用途区分（色丸のみで表示。紫=緊急／赤=やや速報／黄=普段） */
 const TPL_USES = [
-  { id:'urgent', dot:'🟣', label:'緊急' },
-  { id:'fast', dot:'🔴', label:'やや速報' },
-  { id:'normal', dot:'🟡', label:'普段' }
+  { id:'urgent', color:'#8B3DFF', label:'緊急' },
+  { id:'fast', color:'#E03131', label:'やや速報' },
+  { id:'normal', color:'#E8B400', label:'普段' }
 ];
 /* 旧データの用途区分（category）から新しい用途区分への寄せ表 */
 const TPL_USE_LEGACY = { '緊急用':'urgent', '早めに出す情報':'fast', '決められた時間に使う用':'normal', 'その他':'normal' };
 function tplUse(t){ if(t && TPL_USES.some(u => u.id === t.use)) return t.use; return TPL_USE_LEGACY[(t && t.category) || ''] || 'normal'; }
-function tplUseDot(use){ const u = TPL_USES.find(x => x.id === use); return u ? u.dot : '🟡'; }
+function tplUseDot(use){ const u = TPL_USES.find(x => x.id === use); const c = u ? u.color : '#E8B400'; return '<span class="use-dot" style="background:' + c + '"></span>'; }
 function tplCat(t){ return (t && t.cat) || 'その他'; }
 function tplSortKey(t){ return (t && t.sortOrder != null) ? t.sortOrder : 1000000 + (parseInt(t && t.order, 10) || 0); }
 function mnCat(m){ return (m && m.category) || 'その他'; }
@@ -2201,7 +2235,7 @@ function drawDeptJumpPills(dept){
 /* ヘッダーカードのアバター列タップで開く名簿モーダル。個人タップでメンバー詳細が上に重なる。 */
 function openDeptRoster(dept){
   const inDept = members.filter(m => (m.affiliations || []).some(a => a.dept === dept));
-  openModal('<h3>' + esc(deptLabel(dept)) + 'の名簿（' + inDept.length + '人）</h3>' +
+  openModal('<h3>' + deptIconHtml(dept) + ' ' + esc(deptLabel(dept)) + 'の名簿（' + inDept.length + '人）</h3>' +
     (inDept.length ? inDept.map(m => '<button class="list-row pressable" data-dr-login="' + esc(m.loginId) + '">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '</span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">メンバーがいません。</p>'));
   document.querySelectorAll('[data-dr-login]').forEach(b => { b.onclick = () => showMemberDetail(b.dataset.drLogin, { stack:true }); });
 }
@@ -2234,7 +2268,7 @@ async function renderDeptPage(root){
   root.innerHTML =
     '<section class="blk dept-card">' +
     '<div class="dept-card-head"><span class="dept-accent"></span><div class="grow">' +
-    '<h2 class="dept-title">' + esc(deptLabel(dept)) + '</h2>' +
+    '<h2 class="dept-title">' + deptIconHtml(dept) + ' ' + esc(deptLabel(dept)) + '</h2>' +
     '<div class="dept-members-row"><span class="dept-members-label">メンバー ' + inDept.length + '人</span>' +
     '<button class="dept-avatars pressable" id="dept-avatars" aria-label="名簿を開く">' + avaRow + '</button></div>' +
     '</div></div>' +
@@ -2456,9 +2490,9 @@ function drawTemplateSection(body, dept){
   const cats = [...new Set(items.map(tplCat))].sort((a, b) => a.localeCompare(b));
   const canEdit = canEditManual(dept);
   body.innerHTML =
-    '<p class="blk-note">テンプレートは、コピーしても改行や配置が一切変わりません。色丸は用途の目安です（🟣緊急／🔴やや速報／🟡普段）。並びはFAQと同じくカテゴリごとです。</p>' +
+    '<p class="blk-note">テンプレートは、コピーしても改行や配置が一切変わりません。色丸は用途の目安です（紫＝緊急／赤＝やや速報／黄＝普段）。並びはFAQと同じくカテゴリごとです。</p>' +
     (tpUi.sortMode ?
-      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><b>掲載順の並び替え中</b><p class="blk-note">☰ をドラッグすると順番を変えられます（同じカテゴリの中だけ移動できます）。離した時点で保存されます。</p><span class="grow"></span><button class="btn small" id="tp-sort-done">完了</button></div>' :
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><b>掲載順の並び替え中</b><p class="blk-note">取っ手をドラッグすると順番を変えられます（同じカテゴリの中だけ移動できます）。離した時点で保存されます。</p><span class="grow"></span><button class="btn small" id="tp-sort-done">完了</button></div>' :
       '<div class="search-row"><input type="text" id="tp-q" placeholder="本文・カテゴリで検索" value="' + esc(tpUi.q) + '"></div>' +
       (cats.length > 1 ? '<div class="dept-chips" style="margin-bottom:10px"><button data-tpcatf="" class="' + (!tpUi.catF ? 'on' : '') + '"' + (!tpUi.catF ? ' style="background:var(--accent);border-color:var(--accent)"' : '') + '>すべて</button>' + cats.map(c => '<button data-tpcatf="' + esc(c) + '" class="' + (tpUi.catF === c ? 'on' : '') + '"' + (tpUi.catF === c ? ' style="background:var(--accent);border-color:var(--accent)"' : '') + '>' + esc(c) + '</button>').join('') + '</div>' : '') +
       (canEdit && items.length > 1 ? '<div style="margin-bottom:10px"><button class="btn small ghost" id="tp-sort-start">⇅ 掲載順を並び替え</button></div>' : '')) +
@@ -2479,7 +2513,7 @@ function drawTemplateList(){
     if(!items.length){ box.innerHTML = '<p class="muted">テンプレートはまだありません。</p>'; return; }
     const cats = [...new Set(items.map(tplCat))];
     box.innerHTML = cats.map(c => '<p class="small muted" style="margin:10px 0 6px"><b>' + esc(c) + '</b></p><div data-tpl-group="' + esc(c) + '">' +
-      items.filter(x => tplCat(x) === c).map(t => '<div class="tpl-sort-item" data-tpl-sort="' + esc(t._id) + '"><span class="drag-handle" data-tpl-handle="' + esc(t._id) + '" title="ドラッグで並び替え">☰</span><span>' + tplUseDot(tplUse(t)) + '</span><span class="grow">' + esc(tplTitle(t)) + '</span><span class="chip">' + esc(t.dept) + '</span></div>').join('') + '</div>').join('');
+      items.filter(x => tplCat(x) === c).map(t => '<div class="tpl-sort-item" data-tpl-sort="' + esc(t._id) + '"><span class="drag-handle" data-tpl-handle="' + esc(t._id) + '" title="ドラッグで並び替え">' + icon('grip-vertical') + '</span><span>' + tplUseDot(tplUse(t)) + '</span><span class="grow">' + esc(tplTitle(t)) + '</span><span class="chip">' + esc(t.dept) + '</span></div>').join('') + '</div>').join('');
     bindTplDrag(box);
     return;
   }
@@ -2814,7 +2848,7 @@ async function setTaskDone(t, dept, done){
 }
 function taskRowHtml(t){
   const canChk = canCheckTask(t);
-  return '<div class="list-row"><button class="dt-check' + (t.status === '完了' ? ' done' : '') + '" data-dt-check="' + esc(t._id) + '"' + (canChk ? '' : ' disabled') + ' aria-label="完了チェック">' + (t.status === '完了' ? '✓' : '') + '</button>' +
+  return '<div class="list-row"><button class="dt-check' + (t.status === '完了' ? ' done' : '') + '" data-dt-check="' + esc(t._id) + '"' + (canChk ? '' : ' disabled') + ' aria-label="完了チェック">' + (t.status === '完了' ? icon('check') : '') + '</button>' +
     '<button class="dt-main pressable" data-dt="' + esc(t._id) + '"><b>' + esc(t.title) + '</b><br><span class="small muted">' + (taskTargetType(t) === 'dept' ? esc(t.dept) + '全体' : '担当： ' + esc((t.assigneeIds || []).map(memberName).filter(Boolean).join('、') || 'なし')) + dueSegHtml(t) + (t.repeat ? '／' + esc(repeatLabel(t.repeat)) : '') + '</span></button>' +
     '<span class="chip">' + esc(taskDispStatus(t)) + '</span></div>';
 }
@@ -2937,7 +2971,7 @@ function openTaskDetail(id, dept){
   html += '<hr class="hr">' +
     (t.status === '完了'
       ? '<button class="btn ghost" id="dt-done"' + (canChk ? '' : ' disabled') + '>完了を取り消す</button>'
-      : '<button class="btn" id="dt-done"' + (canChk ? '' : ' disabled') + '>✓ 完了にする</button>');
+      : '<button class="btn" id="dt-done"' + (canChk ? '' : ' disabled') + '>' + icon('check') + ' 完了にする</button>');
   if(!canChk) html += '<p class="blk-note">' + (taskTargetType(t) === 'dept' ? '課全体のタスクは、その課の担当責任者だけがチェックできます。' : '個人宛てのタスクは、宛先の本人だけがチェックできます。') + '</p>';
   if(canEditItem(t)) html += '<hr class="hr"><button class="btn ghost" id="dt-edit">このタスクを編集する</button><button class="btn danger" id="dt-del" style="margin-top:8px">このタスクを削除する</button>';
   openModal(html);
@@ -3196,7 +3230,7 @@ async function setEmergency(on, type){
   await audit(on ? '緊急モードを開始' : '緊急モードを終了', on ? emgTypeLabel(type) : '');
 }
 function openEmgStart(){
-  openModal('<h3>🚨 緊急モード</h3>' +
+  openModal('<h3>' + icon('siren') + ' 緊急モード</h3>' +
     '<p class="small">大きな災害が起きたときの運営モードです。開始すると、サイト全体が黒×赤の緊急デザインに切り替わり、ホームに災害の種類ごとの「やるべきこと」タイムラインが出ます。対応が終わったら、必ずこのボタンから終了してください。</p>' +
     '<div class="field"><label>災害の種類</label>' + EMG_TYPES.map((t, i) => '<label class="check-row"><input type="radio" name="emg-type" value="' + t.id + '" ' + (i === 0 ? 'checked' : '') + '><span>' + esc(t.label) + '</span></label>').join('') + '</div>' +
     '<button class="btn danger" id="emg-start-btn">開始する</button>');
@@ -3209,7 +3243,7 @@ function openEmgStart(){
   };
 }
 function openEmgStatus(){
-  openModal('<h3>🚨 緊急モード中</h3>' +
+  openModal('<h3>' + icon('siren') + ' 緊急モード中</h3>' +
     '<p class="small">種類：<b>' + esc(emgTypeLabel(siteConfig.emergencyType)) + '</b><br>開始：' + esc(fmtDT(siteConfig.emergencyStartedAt)) + '（' + esc(siteConfig.emergencyBy || '') + '）<br>発災から <b>' + esc(fmtElapsed(emgElapsedMin())) + '</b> 経過しています。</p>' +
     '<button class="btn danger" id="emg-end-btn">緊急モードを終了する</button>');
   $('#emg-end-btn').onclick = async () => {
@@ -3222,7 +3256,7 @@ function openEmgStatus(){
 function emgHomeHtml(){
   if(!siteConfig.emergencyOn){
     return '<section class="blk"><h2 class="has-ic">' + icon('siren') + '緊急時の運営</h2><p class="blk-note">大きな災害が起きたときに、代表または総責任者が緊急モードを開始します。開始するとサイト全体が緊急用デザインに切り替わり、ホームに災害種別のタイムライン（時間ごとの「やるべきこと」）が出ます。</p>' +
-      '<p class="muted small">現在、緊急モードはオフです。開始は画面上の 🚨 ボタンから行います（代表・総責任者のみ）。</p>' +
+      '<p class="muted small">現在、緊急モードはオフです。開始は画面上の緊急ボタンから行います（代表・総責任者のみ）。</p>' +
       (me.role === 'representative' ? '<div style="margin-top:12px"><div class="field"><label>時間予測を編集する災害の種類</label><select id="emg-prep-type">' + EMG_TYPES.map(t => '<option value="' + t.id + '">' + esc(t.label) + '</option>').join('') + '</select></div><button class="btn sub" id="emg-prep-edit">時間予測を編集する</button></div>' : '') +
       '</section>';
   }
@@ -3356,7 +3390,7 @@ let faqCatsInit = false;
 function renderFaqPage(root){
   const isRep = me.role === 'representative';
   const cats = [...new Set(faqs.map(f => f.category || 'その他'))];
-  root.innerHTML = '<section class="blk"><div class="sec-head-row"><h2 style="margin:0">❓ よくある質問（FAQ）</h2>' +
+  root.innerHTML = '<section class="blk"><div class="sec-head-row"><h2 style="margin:0">' + icon('circle-help') + ' よくある質問（FAQ）</h2>' +
     (isRep ? '<button class="btn small sub" id="faq-new">＋ 追加</button>' : '') + '</div>' +
     '<p class="blk-note">困ったときに見る場所です。項目（カテゴリ）を開いて、質問をタップすると説明が開きます。上の検索窓や項目チップでも絞り込めます。追加・編集・削除は代表のみ可能です。</p>' +
     '<div class="search-row"><input type="text" id="faq-q" placeholder="質問・答えの言葉で検索" value="' + esc(faqQuery) + '"></div>' +
@@ -3423,7 +3457,7 @@ const DEFAULT_RULES = {
   sections: [
     { id:'r1', title:'第1章 目的', body:'・このルールは、災害ナビの管理人が、正確で役に立つ災害情報を届けるために、安心して活動できるようにするための決まりです。\n・災害情報は人の安全に直結します。情報を扱う立場としての責任と、メンバー同士の信頼を守ることが、このルールの目的です。\n・判断に迷ったときは、「その行動は、情報を受け取る人の安全につながるか」を基準に考えてください。' },
     { id:'r2', title:'第2章 適用範囲', body:'・このルールは、代表・総責任者・担当責任者・管理人など、災害ナビの管理運営に関わる全員に適用されます。\n・対象となるのは、災害情報の発信、各課・部での活動、この管理運営サイトの利用、メンバー同士の連絡など、管理人としての活動すべてです。\n・管理人として活動を始めた時点で、このルールに同意したものとみなします。' },
-    { id:'r3', title:'第3章 定義', body:'・「管理人」とは、災害ナビの管理運営に参加するメンバー全員のことです。\n・「役職」は4段階あります。代表（全体の責任者）、総責任者（代表の補佐と全体の調整）、担当責任者（各課・部の責任者）、管理人（各課・部で活動するメンバー）です。\n・「課・部」とは、地震課、津波課、台風課、大雨課、噴火課、Jアラート課、運行課、防災課と、管理課の管轄するクイズ部、リクルーター部、コンプラ部のことです。\n・「切符記録」とは、ルール違反への対応を段階ごとに記録する仕組みです（第8章）。\n・「内部通報」とは、不正や問題を代表へ直接伝える仕組みで、内容は代表だけが読めます。\n・「緊急モード」とは、大きな災害が起きたときに、代表・総責任者がこのサイトで開始する特別な体制のことです。' },
+    { id:'r3', title:'第3章 定義', body:'・「管理人」とは、災害ナビの管理運営に参加するメンバー全員のことです。\n・「役職」は4段階あります。代表（全体の責任者）、総責任者（代表の補佐と全体の調整）、担当責任者（各課・部の責任者）、管理人（各課・部で活動するメンバー）です。\n・「課・部」とは、地震課、津波課、台風課、大雨課、火山課、Jアラート課、運行課、防災課と、管理課の管轄するクイズ部、リクルーター部、コンプラ部のことです。\n・「切符記録」とは、ルール違反への対応を段階ごとに記録する仕組みです（第8章）。\n・「内部通報」とは、不正や問題を代表へ直接伝える仕組みで、内容は代表だけが読めます。\n・「緊急モード」とは、大きな災害が起きたときに、代表・総責任者がこのサイトで開始する特別な体制のことです。' },
     { id:'r4', title:'第4章 基本ルール', body:'## 情報の取り扱い\n・災害情報は、公的機関など信頼できる情報源を確認してから扱ってください。確認できていない情報を、確かなことのように広めないでください。\n・間違いに気づいたら、すぐに訂正し、担当責任者へ報告してください。隠さないことが信頼につながります。\n・個人が特定できる情報（住所、電話番号、写真など）は、本人の許可なく扱わないでください。\n## 活動の基本\n・自分の所属する課・部の担当範囲を基本とし、担当外のことは担当責任者に相談してから対応してください。\n・活動は無理のない範囲で大丈夫です。休止や休止予約は、このサイトの機能で正直に登録してください。\n・分からないことは一人で判断せず、相談・問い合わせや、担当責任者への相談を使ってください。\n## アカウントとパスワード\n・このサイトのパスワードは、「誰が操作したか」という責任の所在を明確にするためのものです。自分のパスワードは自分だけが使い、他人に教えないでください。\n・パスワードを他人に教えた場合、そのパスワードで行われた操作は、教えた本人の責任となります。\n・ログインしたままの端末を、他人に渡したり使わせたりしないでください。' },
     { id:'r5', title:'第5章 禁止事項', body:'次の行為を禁止します。\n・確認できていない災害情報を、事実として発信すること\n・他の管理人や利用者への誹謗中傷、嫌がらせ、差別的な言動\n・内部の情報（このサイトの内容、メンバーの個人情報など）を、許可なく外部に持ち出すこと\n・他人のアカウントやパスワードを使うこと、自分のパスワードを他人に教えること\n・切符記録や編集履歴など、運営の記録を不正に書き換えること\n・内部通報の内容を、通報した人の許可なく他のメンバーに漏らすこと\n・その他、災害ナビの信頼を損なう行為' },
     { id:'r6', title:'第6章 例外規定', body:'・人命に関わる緊急事態では、このルールの一部よりも、人命の安全を優先して行動してよい場合があります。その場合は、事後に必ず担当責任者または代表へ報告してください。\n・緊急モードの間は、代表・総責任者の指示が、通常の運用より優先されます。\n・やむを得ない事情でルール通りにできなかった場合でも、正直に報告すれば、その事情を考慮して対応します。' },
@@ -3456,7 +3490,7 @@ function renderRulesPage(root){
   const isRep = me.role === 'representative';
   const rules = adminRules();
   const secs = rules.sections;
-  root.innerHTML = '<section class="blk"><div class="sec-head-row"><h2 style="margin:0">📜 管理運営ルール</h2>' +
+  root.innerHTML = '<section class="blk"><div class="sec-head-row"><h2 style="margin:0">' + icon('scroll-text') + ' 管理運営ルール</h2>' +
     (isRep && secs.length ? '<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small sub" id="rules-reorder">' + (rulesReorder ? '並び替えを終わる' : '⇅ 並び替え') + '</button><button class="btn small sub" id="rules-eff">施行日を変更</button><button class="btn small sub" id="rules-new">＋ 章を追加</button></span>' : '') +
     '</div>' +
     '<p class="small" style="margin:8px 0">このルールは、災害ナビの管理人として活動する上での決まり（規約）です。全員が安心して活動できるよう、活動の前に一度目を通してください。</p>' +
@@ -3555,12 +3589,12 @@ function openRulesEffectiveForm(){
 async function renderTicketsPage(root){
   const acc = ticketAccess();
   if(acc === 'none'){
-    root.innerHTML = '<section class="blk"><h2>🎫切符記録</h2><p>担当のみ閲覧可能です。</p><p class="small muted">切符記録は、権限を持つ担当だけが見られる場所です。必要な場合は代表に相談してください。</p></section>';
+    root.innerHTML = '<section class="blk"><h2>' + icon('ticket') + ' 切符記録</h2><p>担当のみ閲覧可能です。</p><p class="small muted">切符記録は、権限を持つ担当だけが見られる場所です。必要な場合は代表に相談してください。</p></section>';
     helpify(root); return;
   }
-  root.innerHTML = '<section class="blk"><div class="sec-head-row"><h2>🎫切符記録</h2>' + (acc === 'edit' ? '<button class="btn small sub" id="tk-new">＋ 記録</button>' : '') + '</div>' +
+  root.innerHTML = '<section class="blk"><div class="sec-head-row"><h2>' + icon('ticket') + ' 切符記録</h2>' + (acc === 'edit' ? '<button class="btn small sub" id="tk-new">＋ 記録</button>' : '') + '</div>' +
     '<p class="blk-note">オープンチャットでの違反対応の記録です。編集した順に並びます。記録は1人につき1つで、同じ記録を開いて段階を進めていきます。新しい切符を記録するときに名前を入れると、すでに記録がある人はその記録を開けます。段階は注意（黄）→警告（赤）→強制退会（紫）で、基本は3回目で強制退会です。記録は不正を防ぐため簡単には削除できません。削除するには代表の承諾が必要です（削除ボタンから代表へ連絡できます）。</p>' +
-    '<button class="btn sub" id="tk-filter" style="width:100%">🔍 条件検索：' + esc(tkFilterSummary()) + '</button>' +
+    '<button class="btn sub" id="tk-filter" style="width:100%">' + icon('search') + ' 条件検索：' + esc(tkFilterSummary()) + '</button>' +
     '<div id="tk-list" style="margin-top:12px"><p class="muted small">読み込み中…</p></div></section>' +
     '<section class="blk"><h2>関連マニュアル・テンプレート</h2><p class="blk-note">切符記録に関係するマニュアル・テンプレートだけがここに出ます。この画面からそのまま追加・編集できます。</p><div id="tk-related"><p class="muted small">読み込み中…</p></div></section>';
   helpify(root);
@@ -3579,8 +3613,8 @@ async function renderTicketsPage(root){
     relBox.innerHTML =
       (canAdd ? '<div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn small sub" id="tk-mn-new" style="flex:1">＋ マニュアルを追加</button><button class="btn small sub" id="tk-tp-new" style="flex:1">＋ テンプレートを追加</button></div>' : '') +
       ((rm.length || rt.length) ?
-        rm.map(x => '<div class="list-row"><button class="grow pressable" data-rm="' + esc(x._id) + '" style="text-align:left;background:none;border:none;padding:0;color:inherit"><b>📖 ' + esc(bodyHeadline(x.body)) + '</b><br><span class="small muted">マニュアル／' + esc(mnCat(x)) + '</span></button>' + rowBtns('mn', x) + '</div>').join('') +
-        rt.map(x => '<div class="list-row"><button class="grow pressable" data-rt="' + esc(x._id) + '" style="text-align:left;background:none;border:none;padding:0;color:inherit"><b>📄 ' + esc(tplTitle(x)) + '</b><br><span class="small muted">テンプレート／' + esc(tplCat(x)) + '</span></button>' + rowBtns('tp', x) + '</div>').join('')
+        rm.map(x => '<div class="list-row"><button class="grow pressable" data-rm="' + esc(x._id) + '" style="text-align:left;background:none;border:none;padding:0;color:inherit"><b>' + icon('book-open') + ' ' + esc(bodyHeadline(x.body)) + '</b><br><span class="small muted">マニュアル／' + esc(mnCat(x)) + '</span></button>' + rowBtns('mn', x) + '</div>').join('') +
+        rt.map(x => '<div class="list-row"><button class="grow pressable" data-rt="' + esc(x._id) + '" style="text-align:left;background:none;border:none;padding:0;color:inherit"><b>' + icon('file-text') + ' ' + esc(tplTitle(x)) + '</b><br><span class="small muted">テンプレート／' + esc(tplCat(x)) + '</span></button>' + rowBtns('tp', x) + '</div>').join('')
         : '<p class="muted small">まだありません。上のボタンから追加できます（ここで追加したものは切符記録専用として表示されます）。</p>');
     const done = () => renderTicketsPage($('#page-root'));
     const mnNew = $('#tk-mn-new'); if(mnNew) mnNew.onclick = () => openManualForm('共通', null, { onDone: done, forTickets: true });
@@ -3621,7 +3655,7 @@ function openTicketFilter(){
     '<button class="btn ghost" id="tkq-reset" style="margin-top:8px">条件をリセット（全て・全期間）</button>');
   document.querySelectorAll('#tkq-stage button').forEach(b => { b.onclick = () => { st = b.dataset.s; document.querySelectorAll('#tkq-stage button').forEach(x => x.classList.toggle('on', x === b)); }; });
   document.querySelectorAll('#tkq-period button').forEach(b => { b.onclick = () => { pd = parseInt(b.dataset.p, 10) || 0; document.querySelectorAll('#tkq-period button').forEach(x => x.classList.toggle('on', x === b)); }; });
-  const apply = () => { const fb2 = $('#tk-filter'); if(fb2) fb2.textContent = '🔍 条件検索：' + tkFilterSummary(); drawTicketList(); };
+  const apply = () => { const fb2 = $('#tk-filter'); if(fb2) fb2.innerHTML = icon('search') + ' 条件検索：' + esc(tkFilterSummary()); drawTicketList(); };
   $('#tkq-apply').onclick = () => { tkQuery = $('#tkq-q').value; tkStageF = st; tkPeriod = pd; pagerState.tk = 1; closeModal(); apply(); };
   $('#tkq-reset').onclick = () => { tkQuery = ''; tkStageF = ''; tkPeriod = 0; pagerState.tk = 1; closeModal(); apply(); };
 }
@@ -3980,7 +4014,7 @@ function showTopBanner(opts){
   dismissTopBanner(true);
   const el = document.createElement('div');
   el.className = 'top-banner'; el.id = 'top-banner';
-  el.innerHTML = '<span class="tb-ic">' + esc(opts.icon || '📋') + '</span><span class="grow"><b>' + esc(opts.title) + '</b>' +
+  el.innerHTML = '<span class="tb-ic">' + icon(opts.icon || 'clipboard-list') + '</span><span class="grow"><b>' + esc(opts.title) + '</b>' +
     (opts.body ? '<br><span class="small muted">' + esc(opts.body) + '</span>' : '') + '</span>';
   document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add('show'));
@@ -4015,10 +4049,10 @@ function svToastCheck(){
     s.surveyToastSeen = seen; saveJSON('sn_local', s);
   }
   if(show.length){
-    showTopBanner({ icon:'📋', title:'未回答のアンケートが' + show.length + '件あります', body:'タップして回答する',
+    showTopBanner({ icon:'clipboard-list', title:'未回答のアンケートが' + show.length + '件あります', body:'タップして回答する',
       onTap:() => { if(show.length === 1) openSurveyAnswer(show[0]._id); else { commsTab = 'notices'; goPage('comms'); } } });
   }else if(closed.length){
-    showTopBanner({ icon:'📋', title:'アンケートが締め切られました', body:'「' + closed[0].title + '」の結果を確認できます',
+    showTopBanner({ icon:'clipboard-list', title:'アンケートが締め切られました', body:'「' + closed[0].title + '」の結果を確認できます',
       onTap:() => openSurveyResults(closed[0]._id) });
   }
 }
@@ -4026,7 +4060,7 @@ function svCardHtml(sv){
   const answered = svAnswered(sv);
   return '<button class="list-row pressable" data-sv-open="' + esc(sv._id) + '">' +
     (answered ? '' : '<span class="unread-dot"></span>') +
-    '<span class="grow"><b>📋 ' + esc(sv.title) + '</b>' +
+    '<span class="grow"><b>' + icon('clipboard-list') + ' ' + esc(sv.title) + '</b>' +
     (sv.required ? ' <span class="badge-imp">必須</span>' : ' <span class="chip">任意</span>') +
     (sv.anonymous ? ' <span class="chip">匿名</span>' : '') +
     '<br><span class="small muted">' + esc(svDeadlineLabel(sv)) + '／' + (answered ? '回答済み' : '未回答') + '</span></span>' +
@@ -4117,7 +4151,7 @@ async function openSurveyAnswer(svId){
   const prev = editing ? (editing.answers || {}) : {};
   const canSubmit = open && svIsTarget(sv);
   const qs = sv.questions || [];
-  const html = '<h3>📋 ' + esc(sv.title) + '</h3>' +
+  const html = '<h3>' + icon('clipboard-list') + ' ' + esc(sv.title) + '</h3>' +
     (sv.desc ? '<p style="white-space:pre-wrap">' + esc(sv.desc) + '</p>' : '') +
     '<p class="small muted">' + (sv.required ? '必須アンケート' : '任意アンケート') + '／' + (sv.anonymous ? '匿名（結果に名前は出ません）' : '記名') +
     '／' + esc(svDeadlineLabel(sv)) + (sv.onePerPerson === false ? '／何回でも回答できます' : '／1人1回答') + '</p>' +
@@ -4395,7 +4429,7 @@ function svListEditorHtml(q, field, label, placeholder){
     items.map((v, i) =>
       '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">' + svOptMark(q.type, i) +
       '<input type="text" data-q-list="' + field + '" data-q-li="' + i + '" value="' + esc(v) + '" placeholder="' + placeholder + (i + 1) + '" style="flex:1;min-width:0">' +
-      '<button type="button" class="btn small ghost" data-q-list-del="' + field + ':' + i + '" aria-label="削除">✕</button></div>').join('') +
+      '<button type="button" class="btn small ghost" data-q-list-del="' + field + ':' + i + '" aria-label="削除">' + icon('x') + '</button></div>').join('') +
     '<button type="button" class="btn small sub" data-q-list-add="' + field + '">＋ ' + label + 'を追加</button></div>';
 }
 function svQOptsHtml(q){
@@ -4461,7 +4495,7 @@ function svResultQuestionHtml(q, answers, anonymous){
 async function openSurveyResults(svId){
   const sv = surveys.find(x => x._id === svId);
   if(!sv) return;
-  const bg = openModal('<h3>📋 ' + esc(sv.title) + ' の結果</h3><p class="muted">読み込み中…</p>', { full: true });
+  const bg = openModal('<h3>' + icon('clipboard-list') + ' ' + esc(sv.title) + ' の結果</h3><p class="muted">読み込み中…</p>', { full: true });
   let answers = [];
   try{ answers = await fsQueryEq('surveyAnswers', 'surveyId', svId); }catch(e){}
   answers.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
@@ -4474,8 +4508,8 @@ async function openSurveyResults(svId){
     fsUpdate('surveys/' + sv._id, { closedNotified: true }).catch(() => {});
     refreshNotifUI();
   }
-  bg.querySelector('.modal').innerHTML = '<button class="x pressable" id="modal-x">✕</button>' +
-    '<h3>📋 ' + esc(sv.title) + ' の結果</h3>' +
+  bg.querySelector('.modal').innerHTML = '<button class="x pressable" id="modal-x">' + icon('x') + '</button>' +
+    '<h3>' + icon('clipboard-list') + ' ' + esc(sv.title) + ' の結果</h3>' +
     '<p class="small muted">' + (svIsOpen(sv) ? '実施中' : '締切済み') + '／' + esc(svDeadlineLabel(sv)) + '／' +
     (sv.anonymous ? '匿名' : '記名') + '／回答 ' + answers.length + '件（回答した人 ' + answeredIds.length + '人／対象 ' + targets.length + '人）</p>' +
     (sv.anonymous ? '<p class="small muted">匿名アンケートのため、回答に名前は表示されません。</p>' : '') +
@@ -5438,7 +5472,7 @@ function maybeStartTour(){
 function tourSteps(){
   const hasDept = me.role === 'representative' || (me.affiliations || []).length > 0;
   const steps = [
-    { page:'home', sel:'', title:'📖 使い方ガイドへようこそ',
+    { page:'home', sel:'', title:'使い方ガイドへようこそ',
       body:'ここは災害ナビの管理人だけが入れる場所です。\nこのガイドでは「何ができる場所か」を順番に紹介します。途中で「とばす」を押しても大丈夫です。一般設定から何度でも見直せます。' },
     { page:'home', sel:'[data-tour="home-activity"]', title:'ホーム：活動状況の見方',
       body:'ホームは、自分の状況と全体の状況が一目で分かる場所です。\nこの表は全管理人の活動時間帯です。色が濃い部分が活動時間、薄い部分が時間外、斜線が休止中。光る赤い線が今の時刻です。活動時間が未設定の人は「未記載」と出ます。' },
@@ -5447,27 +5481,27 @@ function tourSteps(){
     { page:'home', sel:'[data-tour="home-important"]', title:'ホーム：重要なお知らせ',
       body:'自分に関係のある重要な運営連絡だけが、最大3件までここに出ます。未読のものには印が付きます。\n大事な連絡が他の投稿に埋もれないよう、ホームの上のほうに置いてあります。' },
     { page:'home', sel:'[data-tour="home-schedule"]', title:'ホーム：担当スケジュール',
-      body:'自分の所属する課・部の近い予定だけが表示されます。左の絵文字は課・部の印です（クイズ部は🔥、地震課は🛘など）。\n他の課の予定は出てこないので、自分の担当分だけに集中できます。' },
+      body:'自分の所属する課・部の近い予定だけが表示されます。左のアイコンは課・部の印です。\n他の課の予定は出てこないので、自分の担当分だけに集中できます。' },
     { page:'home', sel:'[data-tour="home-tasks"]', title:'ホーム：担当タスク',
       body:'自分が担当している未完了のタスクが、期限の近い順に出ます。期限を過ぎたものは赤く「期限切れ」と表示されます。\nタップすると担当課ページのタスク欄へ移動します。' },
-    { page:'home', sel:'[data-tour="home-mention"]', title:'ホーム：💬メンション',
+    { page:'home', sel:'[data-tour="home-mention"]', title:'ホーム：メンション',
       body:'自分宛ての未読が何件あるかを、種類ごとに分けて表示します。\n左上の☰メニューの印やベルの数字の印にも同じ数が入るので、どこを見ていても新着に気づけます。' },
-    { page:'comms', sel:'#page-root .subtabs', title:'💬メンション：運営連絡',
+    { page:'comms', sel:'#page-root .subtabs', title:'メンション：運営連絡',
       body:'連絡まわりは4つに分かれています。まず「運営連絡」です。\n対象者（全員／課別／人別）を絞って掲載でき、重要なものや「確認した」ボタンを付けるものも作れます。誰が読んだかも分かります。' },
-    { page:'comms', sel:'#page-root .subtabs', title:'💬メンション：意見・提案',
-      body:'「意見・提案」は、♥いいねやコメントで議論できる場所です。代表が状態（確認待ち／検討中／対応済みなど）を付けます。\n自分の投稿とコメントはいつでも削除できます。' },
-    { page:'comms', sel:'#page-root .subtabs', title:'💬メンション：相談・問い合わせ',
+    { page:'comms', sel:'#page-root .subtabs', title:'メンション：意見・提案',
+      body:'「意見・提案」は、いいねやコメントで議論できる場所です。代表が状態（確認待ち／検討中／対応済みなど）を付けます。\n自分の投稿とコメントはいつでも削除できます。' },
+    { page:'comms', sel:'#page-root .subtabs', title:'メンション：相談・問い合わせ',
       body:'「相談・問い合わせ」は、相手を選んで1対1でやり取りする場所です。\n終わったら完了にできます。困ったときはここで聞いてください。' },
-    { page:'comms', sel:'#page-root .subtabs', title:'💬メンション：内部通報とアンケート',
+    { page:'comms', sel:'#page-root .subtabs', title:'メンション：内部通報とアンケート',
       body:'「内部通報」は代表だけが読める場所で、仕組みの上でも他の人は開けません。\nアンケートが実施中のときは、運営連絡と通知センターに回答の枠が出ます。' },
-    { page:'comms', sel:'#hdr-bell', title:'通知センター（🔔）',
+    { page:'comms', sel:'#hdr-bell', title:'通知センター（ベルのボタン）',
       body:'右上のベルは通知センターです。自分宛ての連絡、未回答のアンケート、期限が近いタスクなどが新しい順にまとまります。\n未読の数だけ数字の印が付くので、まずここを開けば「自分が対応すべきもの」が分かります。' }
   ];
   if(hasDept){
     steps.push(
       { page:'home', sel:'#hdr-menu', title:'☰メニュー：画面の移動',
         body:'画面の移動は左上の☰ボタンからです。押すと画面が右にずれて、左からメニューが出ます。\n「メンション」「担当課」「名簿・組織図」は、メニューの中で開いて中身を選べます。' },
-      { page:'dept', sel:'.dept-card', title:'👨‍💼担当課：課ごとの作業場',
+      { page:'dept', sel:'.dept-card', title:'担当課：課ごとの作業場',
         body:'担当課ページは、課・部ごとの作業場です。課の切り替えは☰メニューの「担当課」からできます。\n見られるのは所属している課だけです（代表と総責任者は全課）。' },
       { page:'dept', sel:'.dept-card', title:'担当課：紹介文と課題',
         body:'課の枠には紹介文と「課題」が入っています。課題は、課の中で議論したいことを投稿してコメントで話し合う場所です。\nメンバーのアイコンをタップすると、その課の名簿が開きます。欄の並び順は自分の好みで変えられます。' },
@@ -5500,9 +5534,9 @@ function tourSteps(){
       body:'組織図では、代表・総責任者・各課の構成が一目で分かります。\n課の枠をタップすると、その課の詳細と所属者の詳細が見られます。' },
     { page:'roster', sel:'#page-root .subtabs', title:'名簿・組織図：名簿',
       body:'名簿では、全管理人の状態や活動時間が確認できます。\nメンバーの詳細から、そのまま相談を始めることもできます。' },
-    { page:'rules', sel:'#page-root .sec-head-row', title:'📜管理運営ルール',
+    { page:'rules', sel:'#page-root .sec-head-row', title:'管理運営ルール',
       body:'管理人として活動する上での決まり（規約）が、章ごとにまとまっています。章をタップすると開閉します。施行日と最終改定日も表示されます。\n活動の前に一度目を通してください。編集できるのは代表だけです。' },
-    { page:'faq', sel:'#page-root .sec-head-row', title:'❓よくある質問（FAQ）',
+    { page:'faq', sel:'#page-root .sec-head-row', title:'よくある質問（FAQ）',
       body:'困ったときにまず見る場所です。検索窓に言葉を入れるか、分類のボタンで絞り込めます。質問をタップすると答えが開きます。\n操作方法で分からないことがあれば、まずここを探してみてください。' },
     { page:'home', sel:'#hdr-menu', title:'一般設定：見た目の調整',
       body:'☰メニューの一番下にある「一般設定」では、ダークモード（暗い画面）や、文字の大きさと太さ、ボタンなどの色を自分の好みに変えられます。\n設定はこの端末にだけ保存されます。' },
@@ -5551,7 +5585,7 @@ function peekTour(){
   let rb = document.getElementById('tour-resume');
   if(!rb){
     rb = document.createElement('button');
-    rb.id = 'tour-resume'; rb.className = 'tour-resume'; rb.textContent = '📖 使い方ガイドに戻る';
+    rb.id = 'tour-resume'; rb.className = 'tour-resume'; rb.textContent = '使い方ガイドに戻る';
     rb.onclick = () => resumeTour();
     document.body.appendChild(rb);
   }
@@ -5593,7 +5627,7 @@ async function showTourStep(i){
     '<div class="tour-dots">' + steps.map((x, k) => '<span class="tour-dot' + (k === i ? ' on' : '') + '"></span>').join('') + '</div>' +
     '<h3>' + esc(st.title) + '</h3><div class="tour-body" id="tour-body">' + esc(st.body) + '</div>' +
     '<div class="tour-btns">' +
-    (i < steps.length - 1 ? '<button class="btn small ghost" id="tour-skip">とばす</button><button class="btn small ghost" id="tour-peek">👀 ちょっと見る</button>' : '') +
+    (i < steps.length - 1 ? '<button class="btn small ghost" id="tour-skip">とばす</button><button class="btn small ghost" id="tour-peek">' + icon('eye') + ' ちょっと見る</button>' : '') +
     '<span class="grow"></span>' +
     (i > 0 ? '<button class="btn small ghost" id="tour-prev">戻る</button>' : '') +
     '<button class="btn small" id="tour-next">' + (i === steps.length - 1 ? '終わる' : '次へ') + '</button></div>';
@@ -5734,7 +5768,7 @@ function openSettings(){
   const latest = APP_CHANGELOG[0];
   const rest = APP_CHANGELOG.slice(1);
   openModal('<h3>一般設定</h3>' +
-    '<button class="btn sub" id="set-tour" style="margin-bottom:16px">📖 使い方ガイド（機能紹介）を見る</button>' +
+    '<button class="btn sub" id="set-tour" style="margin-bottom:16px">' + icon('book-open') + ' 使い方ガイド（機能紹介）を見る</button>' +
     '<div class="field"><label>画面の明るさ</label><div class="seg" id="set-theme"><button data-th="light" class="' + (s.theme === 'dark' ? '' : 'on') + '">ライトモード</button><button data-th="dark" class="' + (s.theme === 'dark' ? 'on' : '') + '">ダークモード</button></div><p class="blk-note">ダークモードでは背景が暗くなり、文字は白で表示されます。この端末にだけ保存されます。</p></div>' +
     '<div class="field"><label>文字の大きさ： <b id="set-fs-val">' + s.fontSize + 'px</b></label><input type="range" id="set-fs-range" min="10" max="20" step="1" value="' + s.fontSize + '"><div style="display:flex;justify-content:space-between" class="small muted"><span>小さい</span><span>大きい</span></div></div>' +
     '<div class="field"><label>文字の太さ</label><div class="seg" id="set-fw">' +
