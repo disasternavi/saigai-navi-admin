@@ -69,6 +69,39 @@ header.app-header .ttl{font-weight:800;font-size:1.02rem;flex:1;white-space:nowr
 #bottom-nav button .bnav-ic{font-size:1.25rem;line-height:1.15}
 #bottom-nav button.on{color:var(--ink);font-weight:800;background:rgba(16,24,40,.09)}
 #screen-app{padding-bottom:104px}
+/* ---------- サイドメニュー（Ver.1.31.0：画面ごと右にずれる） ---------- */
+:root{--menu-w:min(272px,82vw)}
+#screen-app{position:relative;z-index:2;background:var(--bg);transition:transform .34s cubic-bezier(.32,.72,0,1)}
+body.menu-open{overflow:hidden}
+body.menu-open #screen-app{transform:translateX(var(--menu-w));box-shadow:-18px 0 40px rgba(16,24,40,.25)}
+#side-menu{position:fixed;top:0;left:0;bottom:0;width:var(--menu-w);z-index:1;transform:translateX(-30%);transition:transform .34s cubic-bezier(.32,.72,0,1);overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);padding:calc(14px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:2px}
+body.menu-open #side-menu{transform:translateX(0)}
+body.dark #side-menu{background:rgba(22,22,28,.6)}
+body.emg #side-menu{background:rgba(21,21,27,.65)}
+.menu-profile{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px;border-radius:16px}
+.menu-profile .mp-ava{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;background-size:cover;background-position:center;background-color:var(--accent-soft)}
+.menu-profile .mp-ava .ic{width:26px;height:26px}
+.menu-profile .mp-name{font-weight:800;line-height:1.3}
+.menu-profile .mp-role{font-size:.78rem;color:var(--muted);line-height:1.3}
+.menu-sec{font-size:.75rem;font-weight:700;color:var(--muted);margin:14px 10px 4px}
+.menu-item{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:11px 10px;border-radius:14px;font-weight:600;color:var(--ink)}
+.menu-item .ic{width:1.45em;height:1.45em}
+.menu-item.on{background:rgba(16,24,40,.09);font-weight:800}
+body.dark .menu-item.on,body.emg .menu-item.on{background:rgba(255,255,255,.14)}
+.menu-item .m-label{flex:1}
+.menu-item .m-chev{transition:transform .25s cubic-bezier(.32,.72,0,1);color:var(--muted)}
+.menu-item .m-chev .ic{width:1.1em;height:1.1em;color:var(--muted)}
+.menu-item.open .m-chev{transform:rotate(90deg)}
+#side-menu>*{flex:none}
+.menu-subs{overflow:hidden;max-height:0;transition:max-height .3s cubic-bezier(.32,.72,0,1)}
+.menu-sub{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 10px 9px 46px;border-radius:12px;color:var(--ink)}
+.menu-sub.on{background:rgba(16,24,40,.09);font-weight:800}
+body.dark .menu-sub.on,body.emg .menu-sub.on{background:rgba(255,255,255,.14)}
+.menu-sub .m-label{flex:1}
+.menu-badge{background:var(--danger);color:#fff;font-size:.72rem;font-weight:800;border-radius:999px;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.menu-spacer{flex:1}
+@media (prefers-reduced-motion:reduce){#screen-app,#side-menu,.menu-subs,.menu-item .m-chev{transition:none}}
+
 body.dark #bottom-nav{background:rgba(22,22,28,.55);border-color:rgba(255,255,255,.09)}
 body.dark #bottom-nav button.on{background:rgba(255,255,255,.14);color:#fff}
 body.emg #bottom-nav{background:rgba(21,21,27,.55);border-color:rgba(255,48,64,.35)}
@@ -431,7 +464,7 @@ input[type=range]{touch-action:none}
 .pass-show{background:var(--bg-soft);border:1px dashed var(--accent);border-radius:10px;padding:14px;text-align:center;font-size:1.12rem;font-weight:800;letter-spacing:.04em;word-break:break-all}
 footer.app-footer{padding:18px;text-align:center;color:var(--muted);font-size:.78rem}
 /* クイックアクション（FAB）・通知センター */
-.qa-fab{position:fixed;right:16px;bottom:calc(94px + env(safe-area-inset-bottom));z-index:46;width:58px;height:58px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:1.8rem;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px -8px rgba(16,24,40,.5);cursor:pointer;padding:0}
+.qa-fab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:46;width:58px;height:58px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:1.8rem;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px -8px rgba(16,24,40,.5);cursor:pointer;padding:0}
 body.emg .qa-fab{background:#ff3040;box-shadow:0 0 18px rgba(255,48,64,.8)}
 .qa-ic{font-size:1.25rem;width:36px;text-align:center;flex:none}
 #hdr-bell{position:relative}
@@ -487,18 +520,16 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 </div>
 
 <!-- アプリ本体 -->
+<aside id="side-menu" aria-label="メニュー"></aside>
 <div id="screen-app" class="screen hidden">
   <header class="app-header">
+    <button class="icon-btn bordered pressable" id="hdr-menu" title="メニュー" aria-label="メニューを開く">☰</button>
     <span class="ttl">災害ナビ 管理運営</span>
     <span id="hdr-emg" class="chip hidden" style="background:#fdeef1;color:var(--danger);border-color:#f3c3cd">緊急モード中</span>
     <button class="icon-btn bordered pressable" id="hdr-bell" title="通知センター">🔔<span class="bell-badge hidden" id="bell-badge"></span></button>
     <button class="icon-btn bordered pressable hidden" id="hdr-emg-btn" title="緊急モード">🚨</button>
-    <button class="my-avatar pressable" id="hdr-avatar" title="マイページ">？</button>
-    <button class="icon-btn bordered pressable" id="hdr-settings" title="一般設定">⚙</button>
   </header>
-  <nav class="subnav" id="main-nav"></nav>
   <main class="page" id="page-root"></main>
-  <nav id="bottom-nav" class="hidden"></nav>
   <button id="qa-fab" class="qa-fab pressable" title="クイックアクション">＋</button>
   <footer class="app-footer">災害ナビ 管理運営サイト <span id="footer-ver"></span></footer>
 </div>
@@ -509,7 +540,7 @@ body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
 <script>
 'use strict';
 /* ================= 基本設定 ================= */
-const APP_VERSION = '1.30.0';
+const APP_VERSION = '1.31.0';
 /* SVGアイコン（Lucide v1.91.0 / ISCライセンス）。色はアクセントカラー、選択中タブはCSSで色塗り */
 const ICONS = {
   'bell': '<path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />',
@@ -527,6 +558,8 @@ const ICONS = {
   'circle-user-round': '<path d="M17.925 20.056a6 6 0 0 0-11.851.001" /> <circle cx="12" cy="11" r="4" /> <circle cx="12" cy="12" r="10" />',
   'info': '<circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" />',
   'user-round-key': '<path d="M19 11v6" /> <path d="M19 13h2" /> <path d="M2 21a8 8 0 0 1 12.868-6.349" /> <circle cx="10" cy="8" r="5" /> <circle cx="19" cy="19" r="2" />',
+  'menu': '<path d="M4 6h16" /> <path d="M4 12h16" /> <path d="M4 18h16" />',
+  'chevron-right': '<path d="m9 18 6-6-6-6" />',
   'plus': '<path d="M5 12h14" /> <path d="M12 5v14" />',
   'chart-gantt': '<path d="M10 6h8" /> <path d="M12 16h6" /> <path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M8 11h7" />',
   'flag': '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" />',
@@ -552,6 +585,7 @@ function statusIcon(st){
 }
 function icon(name){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
 const APP_CHANGELOG = [
+  { v:'1.31.0', date:'2026-12-17', text:'画面の移動方法を変えました。上のタブと下のタブを無くし、左上の☰ボタンを押すと画面が右にずれて左からメニューが出る形になりました。メンション・担当課・名簿・組織図はメニューの中で開いて中身を選べます（担当課は課・部の一覧から選べます）。自分のアイコンと一般設定もメニューに移りました' },
   { v:'1.30.0', date:'2026-12-13', text:'ヘッダー・メインタブ・下タブ・クイックアクションのアイコンを、絵文字からSVGアイコン（Lucide）に変えました。色はアクセントカラー設定に合わせて変わり、選択中のタブは色塗りになります。通知ボタンは未読があると点付きのベル、緊急モード中は鳴っているベルに変わります。アイコン画像が無い人のヘッダーの丸は、頭文字の代わりに人のアイコンを表示します。メインタブは選択中だけ文字を表示し（スマホで見切れないように）、下タブは文字を無くしてアイコンを大きくしました。ホームの各欄の題名横の縦線もアイコンに変え（活動状況・重要なお知らせ・担当スケジュール・担当タスク・メンション・緊急時の運営）、活動状態の丸印と「？」の説明ボタン、意見・提案の返信・いいね・インプレッション、相談の削除ボタンもアイコンにしました' },
   { v:'1.29.0', date:'2026-12-12', text:'編集できる範囲を見直しました：今まで追加と削除しかできなかったスケジュール・タスク・課題も、登録した本人（と代表）があとから編集できるようになりました。マニュアル・テンプレートも登録した本人が編集できます（今までは担当責任者・総責任者・代表だけでした）。逆に、他人のマニュアル・テンプレートは担当責任者・総責任者でも編集できなくなり、編集と削除は登録した本人と代表だけになりました（不正な書き換え防止のためです）。ホームの担当スケジュールと担当タスクでは、課・部の色丸の代わりに絵文字（クイズ部は🔥など）を表示します。クイックアクションの「テンプレートをコピー」にも「LINEへ移動」を付けました（切符記録の「@」付きテンプレートは名前入力も出ます）。意見・提案は、自分の投稿と自分のコメントをいつでも削除できるようにしました（誤字脱字の訂正用）。さらに、機能紹介の「使い方ガイド」を追加しました。初回ログイン時に自動で始まり、画面の各場所を明るく抜いて説明します。一般設定のボタンから何度でも見直せます。ガイドは31ステップに細かく分け、説明は画面の下（対象が下にあるときは上）に固定して明るい範囲と重ならない仕組みにし、説明文は最大4行でスクロール、対象を指す尻尾も付けました。文字の大きさの設定は10〜20pxにしました。「ちょっと見る」で一時的に外れて確認し、「使い方ガイドに戻る」で続きから再開できます。アンケートの通知は、画面の上から出る通知バナーに変えました（約7秒表示、上にスワイプで消え、タップか下スワイプでアンケートへ移動）' },
   { v:'1.28.0', date:'2026-12-12', text:'テンプレートまわりを改善：切符記録ページの「関連マニュアル・テンプレート」から、その場で追加・編集・削除できるようにしました（切符記録に関係するものだけが表示されます）／テンプレートに題名を付けられるようにし、一覧では題名が表示されます（題名が無いものは今まで通り本文の最初の行）／切符記録のテンプレートで本文に「@」があるものは、LINEへ移動する前に相手の名前を入れる欄が出て、「@」のあとに名前が自動で入ります／テンプレート編集画面の本文の下に、LINEの文字サイズ（小・中・大・特大）ごとの見え方プレビューを追加しました（横の文字数：小18文字・中14文字・大14文字・特大12文字）' },
@@ -1431,7 +1465,6 @@ async function enterApp(){
     me = members.find(m=>m.loginId === session.loginId) || me;
     if(me){
       renderHeader(); renderNav();
-      bindSwipeNav($('#main-nav')); bindSwipeNav($('#bottom-nav'));
       goPage('home');
       painted = true;
     }
@@ -1451,59 +1484,128 @@ async function enterApp(){
   }catch(e){}
   saveBootCache();
   renderHeader(); renderNav();
-  bindSwipeNav($('#main-nav')); bindSwipeNav($('#bottom-nav'));
   goPage(painted ? currentPage : 'home');
   $('#footer-ver').textContent = 'Ver.'+APP_VERSION;
   svToastCheck();
   maybeStartTour();
 }
 function renderHeader(){
-  const av = $('#hdr-avatar');
-  if(me.iconImage){ av.innerHTML = ''; av.style.backgroundColor = 'transparent'; av.style.backgroundImage = 'url(' + me.iconImage + ')'; }
-  else { av.style.backgroundImage = 'none'; av.innerHTML = icon('user'); av.style.backgroundColor = 'var(--accent-soft)'; }
-  av.onclick = ()=> goPage('mypage');
-  const hs = $('#hdr-settings'); hs.innerHTML = icon('settings'); hs.onclick = openSettings;
+  const hm = $('#hdr-menu'); if(hm){ hm.innerHTML = icon('menu'); hm.onclick = () => toggleMenu(); }
   const bell = $('#hdr-bell'); if(bell) bell.onclick = () => openNotifCenter();
   const fab = $('#qa-fab'); if(fab){ fab.innerHTML = icon('plus'); fab.onclick = () => openQuickActions(); }
   updateBellBadge();
   $('#hdr-emg').classList.toggle('hidden', !siteConfig.emergencyOn);
   document.body.classList.toggle('emg', !!siteConfig.emergencyOn);
-  const bn2 = $('#bottom-nav'); if(bn2) bn2.classList.remove('hidden');
   const eb2 = $('#hdr-emg-btn');
   if(eb2){ eb2.innerHTML = icon('siren'); eb2.classList.toggle('hidden', !canToggleEmg()); eb2.style.boxShadow = siteConfig.emergencyOn ? '0 0 10px rgba(255,48,64,.85)' : ''; eb2.style.borderColor = siteConfig.emergencyOn ? '#ff3040' : ''; eb2.onclick = () => { if(siteConfig.emergencyOn) openEmgStatus(); else openEmgStart(); }; }
 }
-function navItems(){
-  const items = [
-    {id:'home', icon:'house', label:'ホーム'},
-    {id:'comms', icon:'mail', label:'メンション'}
-  ];
-  const firstAffil = (me.affiliations || [])[0];
-  if(me.role === 'representative' || firstAffil){
-    items.push({id:'dept', dept: firstAffil ? firstAffil.dept : 'クイズ部', icon:'briefcase-business', label:'担当課', keep:true});
+/* Ver.1.31.0：ハンバーガーメニュー（画面ごと右にずれる） */
+let menuGroupsOpen = { comms:false, dept:false, roster:false };
+function toggleMenu(force){
+  const open = (typeof force === 'boolean') ? force : !document.body.classList.contains('menu-open');
+  if(open){
+    if(currentPage === 'comms') menuGroupsOpen.comms = true;
+    if(currentPage === 'dept') menuGroupsOpen.dept = true;
+    if(currentPage === 'roster') menuGroupsOpen.roster = true;
+    renderNav();
   }
-  items.push({id:'tickets', icon:'ticket', label:'切符記録'});
-  items.push({id:'rules', icon:'book-open-text', label:'管理運営ルール'});
-  return items;
+  document.body.classList.toggle('menu-open', open);
+  const hm = $('#hdr-menu'); if(hm) hm.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く');
+}
+function closeMenu(){ toggleMenu(false); }
+function menuItem(id, ic, label, badge){
+  return '<button class="menu-item' + (currentPage === id ? ' on' : '') + '" data-menu="' + id + '">' + icon(ic) +
+    '<span class="m-label">' + esc(label) + '</span>' + (badge || '') + '</button>';
+}
+function menuGroup(id, ic, label, badge, subsHtml){
+  const open = !!menuGroupsOpen[id];
+  return '<button class="menu-item' + (currentPage === id ? ' on' : '') + (open ? ' open' : '') + '" data-mgroup="' + id + '">' + icon(ic) +
+    '<span class="m-label">' + esc(label) + '</span>' + (badge || '') +
+    '<span class="m-chev">' + icon('chevron-right') + '</span></button>' +
+    '<div class="menu-subs" data-msubs="' + id + '"' + (open ? ' style="max-height:520px"' : '') + '>' + subsHtml + '</div>';
 }
 function renderNav(){
-  $('#main-nav').innerHTML = navItems().map(i =>
-    '<button data-page="' + i.id + '"' + (i.dept ? ' data-dept="' + esc(i.dept) + '"' : '') + (i.keep ? ' data-deptkeep="1"' : '') + ' class="' + ((currentPage === i.id && (!i.dept || i.keep || (currentDept && currentDept.dept === i.dept))) ? 'on' : '') + '" title="' + esc(i.label) + '">' + icon(i.icon) + '<span class="nav-label">' + esc(i.label) + '</span>' + (i.id === 'comms' && (mentionUnreadTotal() + svUnansweredForMe().length) ? '<span class="nav-badge">' + (mentionUnreadTotal() + svUnansweredForMe().length) + '</span>' : '') + (i.id === 'dept' && deptHasNewTask(null) ? '<span class="nt-dot"></span>' : '') + '</button>').join('');
-  document.querySelectorAll('#main-nav button').forEach(b => { b.onclick = () => { if(b.dataset.dept){ if(!(b.dataset.deptkeep && currentPage === 'dept' && currentDept && canOpenDept(currentDept.dept))){ currentDept = { dept: b.dataset.dept, team: '' }; deptTab = 'schedule'; } goPage('dept'); } else goPage(b.dataset.page); }; });
-  const bn = $('#bottom-nav');
-  if(bn){
-    const items = [
-      {id:'home', icon:'house', label:'ホーム'},
-      {id:'roster', icon:'contact-round', label:'名簿・組織図'},
-      {id:'mypage', icon:'circle-user-round', label:'マイ情報'},
-      {id:'settings', icon:'settings', label:'一般設定'},
-      {id:'faq', icon:'info', label:'FAQ'}
-    ];
-    if(me && me.role === 'representative') items.push({id:'admin', icon:'user-round-key', label:'代表専用設定'});
-    bn.innerHTML = items.map(i => '<button data-bnav="' + i.id + '" title="' + esc(i.label) + '" class="' + (currentPage === i.id ? 'on' : '') + '"><span class="bnav-ic">' + icon(i.icon) + '</span></button>').join('');
-    bn.querySelectorAll('button').forEach(b => { b.onclick = () => { if(b.dataset.bnav === 'settings') openSettings(); else goPage(b.dataset.bnav); }; });
-  }
+  const menu = $('#side-menu');
+  if(!menu || !me) return;
+  const commsBadgeN = mentionUnreadTotal() + svUnansweredForMe().length;
+  const commsBadge = commsBadgeN ? '<span class="menu-badge">' + commsBadgeN + '</span>' : '';
+  const commsSubs = ['notices','opinions','consults'].concat(me.role === 'representative' ? ['reports'] : []).map(cat =>
+    '<button class="menu-sub' + (currentPage === 'comms' && commsTab === cat ? ' on' : '') + '" data-msub="comms:' + cat + '">' +
+    '<span class="m-label">' + esc(CT_LABELS[cat]) + '</span>' +
+    (cat === 'notices' && unreadNoticeCount() ? '<span class="menu-badge">' + unreadNoticeCount() + '</span>' : (catHasDot(cat) ? '<span class="nt-dot"></span>' : '')) +
+    '</button>').join('');
+  const openDepts = DEPTS.filter(dd => canOpenDept(dd.name));
+  const deptSubs = openDepts.map(dd =>
+    '<button class="menu-sub' + (currentPage === 'dept' && currentDept && currentDept.dept === dd.name ? ' on' : '') + '" data-msub="dept:' + esc(dd.name) + '">' +
+    '<span aria-hidden="true">' + esc(dd.emoji) + '</span><span class="m-label">' + esc(dd.name) + '</span>' +
+    (deptHasNewTask(dd.name) ? '<span class="nt-dot"></span>' : '') + '</button>').join('');
+  const deptBadge = deptHasNewTask(null) ? '<span class="nt-dot"></span>' : '';
+  const rosterSubs =
+    '<button class="menu-sub' + (currentPage === 'roster' && rosterTab === 'org' ? ' on' : '') + '" data-msub="roster:org"><span class="m-label">組織図</span></button>' +
+    '<button class="menu-sub' + (currentPage === 'roster' && rosterTab === 'list' ? ' on' : '') + '" data-msub="roster:list"><span class="m-label">名簿</span></button>';
+  const ava = me.iconImage
+    ? '<span class="mp-ava" style="background-image:url(' + me.iconImage + ')"></span>'
+    : '<span class="mp-ava">' + icon('user') + '</span>';
+  menu.innerHTML =
+    '<button class="menu-profile" data-menu="mypage">' + ava +
+      '<span><span class="mp-name">' + esc(me.name || '') + '</span><br><span class="mp-role">' + esc(ROLES[me.role] || '') + '</span></span></button>' +
+    '<div class="menu-sec">メニュー</div>' +
+    menuItem('home', 'house', 'ホーム') +
+    menuItem('tickets', 'ticket', '切符記録') +
+    menuItem('rules', 'book-open-text', '管理運営ルール') +
+    menuItem('faq', 'info', 'FAQ') +
+    '<div class="menu-sec">グループ</div>' +
+    menuGroup('comms', 'mail', 'メンション', commsBadge, commsSubs) +
+    (openDepts.length ? menuGroup('dept', 'briefcase-business', '担当課', deptBadge, deptSubs) : '') +
+    menuGroup('roster', 'contact-round', '名簿・組織図', '', rosterSubs) +
+    '<div class="menu-spacer"></div>' +
+    '<div class="menu-sec">その他</div>' +
+    menuItem('mypage', 'circle-user-round', 'マイ情報') +
+    '<button class="menu-item" data-menu="settings">' + icon('settings') + '<span class="m-label">一般設定</span></button>' +
+    (me.role === 'representative' ? menuItem('admin', 'user-round-key', '代表専用設定') : '');
+  menu.querySelectorAll('[data-menu]').forEach(b => { b.onclick = () => {
+    closeMenu();
+    if(b.dataset.menu === 'settings') openSettings(); else goPage(b.dataset.menu);
+  }; });
+  menu.querySelectorAll('[data-mgroup]').forEach(b => { b.onclick = () => {
+    const id = b.dataset.mgroup;
+    menuGroupsOpen[id] = !menuGroupsOpen[id];
+    b.classList.toggle('open', menuGroupsOpen[id]);
+    const box = menu.querySelector('[data-msubs="' + id + '"]');
+    if(box) box.style.maxHeight = menuGroupsOpen[id] ? '520px' : '0px';
+  }; });
+  menu.querySelectorAll('[data-msub]').forEach(b => { b.onclick = () => {
+    const v = b.dataset.msub, i = v.indexOf(':'), kind = v.slice(0, i), arg = v.slice(i + 1);
+    closeMenu();
+    if(kind === 'comms'){ commsTab = arg; clearCatDot(arg); goPage('comms'); }
+    else if(kind === 'dept'){ currentDept = { dept: arg, team: '' }; deptTab = 'schedule'; goPage('dept'); }
+    else if(kind === 'roster'){ rosterTab = arg; goPage('roster'); }
+  }; });
   updateBellBadge();
 }
+/* メニュー開閉の操作：ずれた画面タップで閉じる／端スワイプ */
+document.addEventListener('click', e => {
+  if(!document.body.classList.contains('menu-open')) return;
+  if(e.target.closest && e.target.closest('#side-menu')) return;
+  if(e.target.closest && e.target.closest('#hdr-menu')) return;
+  e.preventDefault(); e.stopPropagation();
+  closeMenu();
+}, true);
+let menuTouch = null;
+document.addEventListener('touchstart', e => {
+  if(e.touches && e.touches[0]) menuTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+}, { passive:true });
+document.addEventListener('touchend', e => {
+  if(!menuTouch || !e.changedTouches || !e.changedTouches[0]) return;
+  const dx = e.changedTouches[0].clientX - menuTouch.x;
+  const dy = e.changedTouches[0].clientY - menuTouch.y;
+  const startX = menuTouch.x;
+  menuTouch = null;
+  if(Math.abs(dx) < 56 || Math.abs(dy) > 60) return;
+  if(document.body.classList.contains('menu-open') && dx < 0) closeMenu();
+  else if(!document.body.classList.contains('menu-open') && startX < 24 && dx > 0 && me) toggleMenu(true);
+}, { passive:true });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeMenu(); });
 
 let swipeSuppressUntil = 0;
 function bindSwipeNav(nav){
@@ -2047,7 +2149,6 @@ async function renderDeptPage(root){
   const AVA_CAP = 10;
   const avaRow = inDept.slice(0, AVA_CAP).map(m => avaHtml(m)).join('') + (inDept.length > AVA_CAP ? '<span class="dept-avatars-ellipsis">…</span>' : '');
   root.innerHTML =
-    '<div class="dept-chips">' + DEPTS.filter(dd => canOpenDept(dd.name)).map(dd => '<button data-dchip="' + esc(dd.name) + '" class="' + (dd.name === dept ? 'on' : '') + '" style="' + (dd.name === dept ? 'background:' + dd.color + ';border-color:' + dd.color : '') + '">' + esc(deptLabel(dd.name)) + '</button>').join('') + '</div>' +
     '<section class="blk dept-card">' +
     '<div class="dept-card-head"><span class="dept-accent"></span><div class="grow">' +
     '<h2 class="dept-title">' + esc(deptLabel(dept)) + '</h2>' +
@@ -2067,8 +2168,6 @@ async function renderDeptPage(root){
     '</section>' +
     '<div id="dept-body"><p class="muted">読み込み中…</p></div>' +
     '<button class="btn ghost" id="dept-back">マイページに戻る</button>';
-  document.querySelectorAll('[data-dchip]').forEach(b => { b.onclick = () => { currentDept = { dept: b.dataset.dchip, team: '' }; deptTab = 'schedule'; renderDeptPage(root); }; });
-  { const crow = document.querySelector('.dept-chips'); const con = crow ? crow.querySelector('button.on') : null; if(crow && con) crow.scrollLeft = Math.max(0, con.offsetLeft - 8); }
   drawDeptJumpPills(dept);
   $('#dept-back').onclick = () => goPage('mypage');
   const av = $('#dept-avatars'); if(av) av.onclick = () => openDeptRoster(dept);
@@ -5269,7 +5368,7 @@ function tourSteps(){
     { page:'home', sel:'[data-tour="home-tasks"]', title:'ホーム：担当タスク',
       body:'自分が担当している未完了のタスクが、期限の近い順に出ます。期限を過ぎたものは赤く「期限切れ」と表示されます。\nタップすると担当課ページのタスク欄へ移動します。' },
     { page:'home', sel:'[data-tour="home-mention"]', title:'ホーム：💬メンション',
-      body:'自分宛ての未読が何件あるかを、種類ごとに分けて表示します。\n上の切り替えボタンやベルの数字の印にも同じ数が入るので、どこを見ていても新着に気づけます。' },
+      body:'自分宛ての未読が何件あるかを、種類ごとに分けて表示します。\n左上の☰メニューの印やベルの数字の印にも同じ数が入るので、どこを見ていても新着に気づけます。' },
     { page:'comms', sel:'#page-root .subtabs', title:'💬メンション：運営連絡',
       body:'連絡まわりは4つに分かれています。まず「運営連絡」です。\n対象者（全員／課別／人別）を絞って掲載でき、重要なものや「確認した」ボタンを付けるものも作れます。誰が読んだかも分かります。' },
     { page:'comms', sel:'#page-root .subtabs', title:'💬メンション：意見・提案',
@@ -5283,8 +5382,10 @@ function tourSteps(){
   ];
   if(hasDept){
     steps.push(
-      { page:'dept', sel:'.dept-chips', title:'👨‍💼担当課：課ごとの作業場',
-        body:'担当課ページは、課・部ごとの作業場です。上の課の名前ボタンで課を切り替えられます。\n見られるのは所属している課だけです（代表と総責任者は全課）。' },
+      { page:'home', sel:'#hdr-menu', title:'☰メニュー：画面の移動',
+        body:'画面の移動は左上の☰ボタンからです。押すと画面が右にずれて、左からメニューが出ます。\n「メンション」「担当課」「名簿・組織図」は、メニューの中で開いて中身を選べます。' },
+      { page:'dept', sel:'.dept-card', title:'👨‍💼担当課：課ごとの作業場',
+        body:'担当課ページは、課・部ごとの作業場です。課の切り替えは☰メニューの「担当課」からできます。\n見られるのは所属している課だけです（代表と総責任者は全課）。' },
       { page:'dept', sel:'.dept-card', title:'担当課：紹介文と課題',
         body:'課の枠には紹介文と「課題」が入っています。課題は、課の中で議論したいことを投稿してコメントで話し合う場所です。\nメンバーのアイコンをタップすると、その課の名簿が開きます。欄の並び順は自分の好みで変えられます。' },
       { page:'dept', sel:'#dsec-schedule', title:'担当課：スケジュール',
@@ -5320,9 +5421,9 @@ function tourSteps(){
       body:'管理人として活動する上での決まり（規約）が、章ごとにまとまっています。章をタップすると開閉します。施行日と最終改定日も表示されます。\n活動の前に一度目を通してください。編集できるのは代表だけです。' },
     { page:'faq', sel:'#page-root .sec-head-row', title:'❓よくある質問（FAQ）',
       body:'困ったときにまず見る場所です。検索窓に言葉を入れるか、分類のボタンで絞り込めます。質問をタップすると答えが開きます。\n操作方法で分からないことがあれば、まずここを探してみてください。' },
-    { page:'home', sel:'[data-bnav="settings"]', title:'一般設定：見た目の調整',
-      body:'下の「一般設定」ボタン（右上の歯車の印からも開けます）では、ダークモード（暗い画面）や、文字の大きさと太さ、ボタンなどの色を自分の好みに変えられます。\n設定はこの端末にだけ保存されます。' },
-    { page:'home', sel:'[data-bnav="settings"]', title:'一般設定：更新の記録とガイド',
+    { page:'home', sel:'#hdr-menu', title:'一般設定：見た目の調整',
+      body:'☰メニューの一番下にある「一般設定」では、ダークモード（暗い画面）や、文字の大きさと太さ、ボタンなどの色を自分の好みに変えられます。\n設定はこの端末にだけ保存されます。' },
+    { page:'home', sel:'#hdr-menu', title:'一般設定：更新の記録とガイド',
       body:'これまでの更新内容（バージョン履歴）も一般設定で見られます。\nそして、この使い方ガイドの再生ボタンも一般設定の中にあります。' },
     { page:'home', sel:'', title:'ガイドはここまでです',
       body:'このサイトは「誰が何をしたか」が追えることを大事にしています。編集できる人を絞ったり、編集履歴を残したりするのは、不正や誤操作を防いで、みんなが安心して使えるようにするためです。\n分からないことはFAQを見るか、相談・問い合わせで聞いてください。' }
