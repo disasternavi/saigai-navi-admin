@@ -519,7 +519,8 @@ body{overscroll-behavior:none}
 button,a,[role="button"]{touch-action:manipulation}
 button:active,a:active{transform:scale(.97)}
 button,a{transition:transform .12s cubic-bezier(.23,1,.32,1)}
-@media (hover:none){*:hover{transition:none}}
+summary,.tl2-row,.tl-row,.dept-avatars,.mn-sec-head{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+summary:active,.tl2-row:active,.tl-row:active,.dept-avatars:active,.mn-sec-head:active{opacity:.65}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -5919,6 +5920,7 @@ function applyLocalSettings(){
   document.documentElement.style.setProperty('--fw', s.fontWeight);
   document.documentElement.style.setProperty('--accent', s.accent);
   document.body.classList.toggle('dark', s.theme === 'dark');
+  var tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute('content', s.theme === 'dark' ? '#101014' : (s.accent || '#1C529D'));
 }
 function openSettings(){
   const s = localSettings();
@@ -5999,7 +6001,7 @@ button.action:active{transform:scale(.97)}
 #postText{white-space:pre-wrap;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;line-height:1.6}
 input[type=range]{padding:0;accent-color:var(--blue)}
 .faq-box{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card,#fff);margin-top:10px}
-.faq-box summary{display:flex;align-items:center;gap:10px;padding:13px 12px;font-weight:700;cursor:pointer;list-style:none}
+.faq-box summary:active{opacity:.65}.faq-box summary{display:flex;align-items:center;gap:10px;padding:13px 12px;font-weight:700;cursor:pointer;list-style:none}
 .faq-box summary::-webkit-details-marker{display:none}
 .faq-box summary::after{content:"›";margin-left:auto;font-size:20px;color:var(--muted);transition:transform .2s}
 .faq-box[open] summary::after{transform:rotate(90deg)}
