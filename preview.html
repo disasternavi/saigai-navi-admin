@@ -5979,7 +5979,7 @@ label{font-size:12px;font-weight:700;color:var(--muted);display:grid;gap:5px}
 .chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
 .chip.unplaced{border-color:#e60012;color:#b3001b;background:#fff5f5}
 .chip.del{padding:9px 11px;color:#b3001b}
-canvas{width:100%;height:auto;display:block;border-radius:14px;background:#001272;touch-action:pan-y}
+canvas{width:100%;height:auto;display:block;border-radius:14px;background:#001272;touch-action:none}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(min-width:720px){.actions{grid-template-columns:repeat(3,1fr)}}
 button.action{border:0;border-radius:14px;padding:14px 10px;font-size:16px;font-weight:800;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform.12s var(--ease-out)}
@@ -6166,9 +6166,18 @@ chips.appendChild(b);
 }
 function syncChips(){for(const b of chips.children)b.setAttribute("aria-pressed",b.dataset.key===intensity?"true":"false");}
 function val(id){return $(id).value.trim();}
+let viewLat=null,viewLon=null,viewSpan=8;
+function clampView(){
+  viewSpan=Math.max(0.8,Math.min(18,viewSpan));
+  if(viewLat!=null)viewLat=Math.max(23,Math.min(47,viewLat));
+  if(viewLon!=null)viewLon=Math.max(121,Math.min(155,viewLon));
+  $("zoom").value=String(viewSpan);
+}
 function current(){
+const epiLat=parseFloat(val("lat")),epiLon=parseFloat(val("lon"));
+if(viewLat==null&&isFinite(epiLat)){viewLat=epiLat;viewLon=epiLon;}
 return{time:val("time"),place:val("place"),mag:val("mag"),depth:val("depth"),
-lat:parseFloat(val("lat")),lon:parseFloat(val("lon")),span:parseFloat($("zoom").value),
+lat:viewLat,lon:viewLon,epiLat:epiLat,epiLon:epiLon,span:viewSpan,
 intensity:INTENSITIES.find(i=>i.key===intensity)||null};
 }
 function project(lat,lon,c){
@@ -6236,8 +6245,8 @@ for(const ring of GEO_RINGS)drawRing(ring,c);
 drawMuniTiles(c);
 }
 // epicenter X + badge
-if(isFinite(c.lat)&&isFinite(c.lon)){
-const[x,y]=project(c.lat,c.lon,c);
+if(isFinite(c.epiLat)&&isFinite(c.epiLon)){
+const[x,y]=project(c.epiLat,c.epiLon,c);
 for(const a of [...quakeAreas].sort((x,y)=>INTENSITIES.findIndex(i=>i.key===x.intensity)-INTENSITIES.findIndex(i=>i.key===y.intensity))){ // 小さい震度から描き、大きい震度を一番上に
 if(a.lat==null)continue;
 const it=INTENSITIES.find(i=>i.key===a.intensity); if(!it)continue;
@@ -6350,7 +6359,8 @@ const got=Object.keys(p).length;
 setStatus(!got?"読み取れる項目がまだありません。":missing.length?"発表文から"+got+"項目を読み取りました。読み取れなかった項目："+missing.join("・")+"（手で入れてください）":"発表文から全7項目を読み取りました。内容を確認してください。");
 draw();
 });
-for(const id of["time","place","mag","depth","lat","lon","zoom"])
+$("zoom").addEventListener("input",()=>{viewSpan=parseFloat($("zoom").value);clampView();draw();});
+for(const id of["time","place","mag","depth","lat","lon"])
 $(id).addEventListener("input",draw);
 function syncAreaChips(){
 const box=$("areaChips");box.innerHTML="";
@@ -6371,9 +6381,11 @@ box.appendChild(b);
 syncAreaChips();
 
 // drag to adjust epicenter / badge, tap to place an unplaced badge
-let dragging=false,draggingBadge=null;
+let dragging=false,draggingBadge=null,panning=null;const pointers=new Map();let pinch=null;
 function canvasPos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*720/r.height];}
 cv.addEventListener("pointerdown",e=>{
+pointers.set(e.pointerId,canvasPos(e));
+if(pointers.size===2){const pts=[...pointers.values()];pinch={d:Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]),span:viewSpan};dragging=false;draggingBadge=null;panning=null;return;}
 const c=current(); if(!isFinite(c.lat)||!isFinite(c.lon))return;
 const[x,y]=canvasPos(e);
 if(placingArea!=null&&quakeAreas[placingArea]){
@@ -6382,16 +6394,25 @@ placingArea=null;syncAreaChips();draw();setStatus("バッジを置きました�
 let best=null,bestD=48;
 quakeAreas.forEach((a,i)=>{if(a.lat==null)return;const[bx,by]=project(a.lat,a.lon,c);
 const d=Math.hypot(x-bx,y-by);if(d<bestD){bestD=d;best=i;}});
-const[ex,ey]=project(c.lat,c.lon,c);
+const[ex,ey]=project(c.epiLat,c.epiLon,c);
 if(best!=null&&bestD<=Math.hypot(x-ex,y-ey)){draggingBadge=best;cv.setPointerCapture(e.pointerId);return;}
-if(Math.hypot(x-ex,y-ey)>95)return; // ×印・バッジの近く以外は画面スクロールに任せる
-dragging=true;cv.setPointerCapture(e.pointerId);});
+if(Math.hypot(x-ex,y-ey)<=95){dragging=true;cv.setPointerCapture(e.pointerId);return;}
+panning={x:x,y:y,lat:viewLat,lon:viewLon};cv.setPointerCapture(e.pointerId);});
 cv.addEventListener("pointermove",e=>{
+if(pointers.has(e.pointerId))pointers.set(e.pointerId,canvasPos(e));
+if(pinch&&pointers.size>=2){const pts=[...pointers.values()];const d=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]);
+  if(d>10){viewSpan=pinch.span*pinch.d/d;clampView();draw();}return;}
+if(panning){const[x,y]=canvasPos(e);const scale=720/viewSpan;
+  viewLat=panning.lat+(y-panning.y)/scale;
+  viewLon=panning.lon-(x-panning.x)/(Math.cos(viewLat*Math.PI/180)*scale);
+  clampView();draw();return;}
 if(draggingBadge!=null){const[x,y]=canvasPos(e);const[lat,lon]=unproject(x,y,current());
 quakeAreas[draggingBadge].lat=lat;quakeAreas[draggingBadge].lon=lon;draw();return;}
 if(dragging)move(e);});
-cv.addEventListener("pointerup",()=>{dragging=false;draggingBadge=null;});
-cv.addEventListener("pointercancel",()=>{dragging=false;draggingBadge=null;});
+function endPointer(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;dragging=false;draggingBadge=null;panning=null;}
+cv.addEventListener("pointerup",endPointer);
+cv.addEventListener("pointercancel",endPointer);
+cv.addEventListener("wheel",e=>{e.preventDefault();viewSpan*=e.deltaY>0?1.12:0.89;clampView();draw();},{passive:false});
 function move(e){
 const[x,y]=canvasPos(e);const c=current();const[lat,lon]=unproject(x,y,c);
 $("lat").value=lat.toFixed(2);$("lon").value=lon.toFixed(2);draw();
@@ -6452,7 +6473,7 @@ let quakeList=[];let viewingLatest=true;let viewingKey="";let appliedSig="";
 async function fetchLatestQuake(force){
 const th=10;
 try{
-const res=await fetch("https://api.p2pquake.net/v2/history?codes=551&limit=100");
+const res=await fetch("https://api.p2pquake.net/v2/history?codes=551,552&limit=100");
 const list=await res.json();
 // 同じ地震の発表段階を合体させる。震度速報は震源名・緯度経度が空、
 // 震源速報は最大震度が-1なので、どれか1つだけ見ると発生直後なにも表示できない。
@@ -6461,7 +6482,7 @@ for(const x of list){
   const e=x.earthquake;
   if(!e||!e.time)continue;
   const type=(x.issue&&x.issue.type)||"";
-  if(type==="Foreign")continue;
+  // 遠地地震（Foreign）も一覧に入れる
   if(!groups.has(e.time))groups.set(e.time,[]);
   groups.get(e.time).push(x);
 }
@@ -6506,7 +6527,8 @@ epicenterKnown=!!(h.name&&h.latitude>-200);
 $("place").value=h.name||"確認中";
 $("mag").value=h.magnitude>0?h.magnitude.toFixed(1):"";
 $("depth").value=h.depth===0?"ごく浅い":(h.depth>0?String(h.depth):"");
-if(epicenterKnown){$("lat").value=String(h.latitude);$("lon").value=String(h.longitude);}
+if(epicenterKnown){$("lat").value=String(h.latitude);$("lon").value=String(h.longitude);
+  viewLat=h.latitude;viewLon=h.longitude;clampView();}
 intensity=SCALE_LABEL[eq.maxScale]||null;syncChips();
 // 地域ごとの震度：市町村別（addr）にバッジ。位置は国土地理院の住所検索で引く
 const byAddr={};
@@ -6544,7 +6566,8 @@ setStatus("自動取得した内容です。直したいところは手で直せ
 $("autoStatus").textContent="自動取得できませんでした（通信エラー）。「最新の発表を取り直す」を押してみてください。";
 }
 }
-const geoCache={};let geocodeGen=0;
+let geoCache={};try{geoCache=JSON.parse(localStorage.getItem("eqgen_geo")||"{}");}catch(e){}
+let geocodeGen=0;
 async function geocodeAreas(){
   // 市町村名の位置を国土地理院APIで引き、県の代表位置から正確な位置へ移す
   const gen=++geocodeGen;
@@ -6558,9 +6581,15 @@ async function geocodeAreas(){
       const q=(a.pref||"")+(a.addr||a.name);
       try{
         if(!(q in geoCache)){
-          const r=await fetch("https://msearch.gsi.go.jp/address-search/AddressSearch?q="+encodeURIComponent(q));
-          const j=await r.json();
-          geoCache[q]=(j&&j[0]&&j[0].geometry)?j[0].geometry.coordinates:null;
+          let coords=null;
+          for(let attempt=0;attempt<2&&!coords;attempt++){
+            try{
+              const r=await fetch("https://msearch.gsi.go.jp/address-search/AddressSearch?q="+encodeURIComponent(q));
+              const j=await r.json();
+              coords=(j&&j[0]&&j[0].geometry)?j[0].geometry.coordinates:null;
+            }catch(e){await new Promise(r=>setTimeout(r,600));}
+          }
+          if(coords)geoCache[q]=coords;
         }
         const c=geoCache[q];
         if(c){a.lon=c[0];a.lat=c[1];a.approx=false;}
@@ -6568,7 +6597,8 @@ async function geocodeAreas(){
       if(gen===geocodeGen)geocodePending=Math.max(0,geocodePending-1);
     }
   }
-  await Promise.all(Array.from({length:Math.min(6,targets.length)},worker));
+  await Promise.all(Array.from({length:Math.min(3,targets.length)},worker));
+  try{localStorage.setItem("eqgen_geo",JSON.stringify(geoCache));}catch(e){}
   if(gen!==geocodeGen)return;
   geocodePending=0;
   if(typeof spreadOverlaps==="function")spreadOverlaps();
