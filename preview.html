@@ -6335,7 +6335,9 @@ try{
 ctx.fillStyle="rgba(0,0,0,.62)";ctx.fillRect(41,137,284,554);ctx.restore();
 ctx.save();ctx.shadowColor=c.intensity?c.intensity.color:"rgba(255,255,255,.5)";ctx.shadowBlur=26*exportScale;
 ctx.fillStyle="rgba(0,0,0,.18)";roundRect(41,137,284,554,20);ctx.fill();ctx.restore();
-ctx.strokeStyle=c.intensity?c.intensity.color:"rgba(255,255,255,.3)";ctx.lineWidth=2;roundRect(41,137,284,554,20);ctx.stroke();
+ctx.save();ctx.shadowColor=c.intensity?c.intensity.color:"rgba(255,255,255,.6)";ctx.shadowBlur=16*exportScale;
+ctx.strokeStyle=c.intensity?c.intensity.color:"rgba(255,255,255,.5)";ctx.lineWidth=2.5;roundRect(41,137,284,554,20);ctx.stroke();ctx.restore();
+ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1;roundRect(41,137,284,554,20);ctx.stroke();
 ctx.textAlign="left";ctx.textBaseline="alphabetic";
 ctx.fillStyle=foreignMode?"#9aa3ad":c.intensity?c.intensity.color:"#8a93a6";ctx.font="700 26px 'Noto Sans JP',-apple-system,'Hiragino Sans',sans-serif";
 ctx.save();if(foreignMode){ctx.shadowColor="rgba(255,255,255,.9)";ctx.shadowBlur=8*exportScale;}ctx.fillText(foreignMode?"遠地地震":"最大震度",60,190);ctx.restore();
@@ -6362,10 +6364,12 @@ if(label==="震源地"){
 // 地震情報カード：元の形のまま。丸い部分を先に、アイコン部分を上に重ねる
 ctx.save();ctx.shadowColor="rgba(255,255,255,.85)";ctx.shadowBlur=18*exportScale;
 ctx.fillStyle="#0e0e0e";roundRect(87,39,239,60,30);ctx.fill();ctx.restore();
-ctx.strokeStyle="#fff";ctx.lineWidth=2;roundRect(87,39,239,60,30);ctx.stroke();
+ctx.save();ctx.shadowColor="rgba(255,255,255,.95)";ctx.shadowBlur=14*exportScale;
+ctx.strokeStyle="#fff";ctx.lineWidth=2.5;roundRect(87,39,239,60,30);ctx.stroke();ctx.restore();
 ctx.save();ctx.shadowColor="rgba(255,255,255,.85)";ctx.shadowBlur=18*exportScale;
 ctx.fillStyle="#0e0e0e";roundRect(41,24,91,91,24);ctx.fill();ctx.restore();
-ctx.strokeStyle="#fff";ctx.lineWidth=2;roundRect(41,24,91,91,24);ctx.stroke();
+ctx.save();ctx.shadowColor="rgba(255,255,255,.95)";ctx.shadowBlur=14*exportScale;
+ctx.strokeStyle="#fff";ctx.lineWidth=2.5;roundRect(41,24,91,91,24);ctx.stroke();ctx.restore();
 // 地震課マーク（house-crack-ground）
 ctx.save();ctx.translate(52,35);ctx.scale(2.9,2.9);
 ctx.strokeStyle="#fff";ctx.lineWidth=1.7;ctx.lineCap="round";ctx.lineJoin="round";
