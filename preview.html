@@ -5990,6 +5990,12 @@ button.action:active{transform:scale(.97)}
 #status{font-size:13px;color:var(--muted);min-height:1.4em;margin:10px 2px 0}
 #postText{white-space:pre-wrap;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;line-height:1.6}
 input[type=range]{padding:0;accent-color:var(--blue)}
+.faq-box{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card,#fff);margin-top:10px}
+.faq-box summary{display:flex;align-items:center;gap:10px;padding:13px 12px;font-weight:700;cursor:pointer;list-style:none}
+.faq-box summary::-webkit-details-marker{display:none}
+.faq-box summary::after{content:"›";margin-left:auto;font-size:20px;color:var(--muted);transition:transform .2s}
+.faq-box[open] summary::after{transform:rotate(90deg)}
+.faq-box .faq-inner{border-top:1px solid var(--line);padding:10px 12px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;500;700;900&display=swap" rel="stylesheet">
 </head>
@@ -5997,16 +6003,15 @@ input[type=range]{padding:0;accent-color:var(--blue)}
 <main>
 <section class="card">
 <p class="hint" style="margin-top:0">最新の地震を自動で用意します。発表が進むと自動で更新されます。</p>
-<button class="action secondary" id="fetchBtn" type="button">最新の発表を取り直す</button>
-<details id="historyBox" style="margin-top:10px">
-<summary style="cursor:pointer;font-weight:700;padding:8px 0">表示する地震（基本は最新）</summary>
+<details id="historyBox" class="faq-box">
+<summary>表示する地震（基本は最新）</summary><div class="faq-inner">
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0" id="historyFilter">
 <button type="button" class="chip" data-hfilter="10" aria-pressed="true">すべて</button>
 <button type="button" class="chip" data-hfilter="30" aria-pressed="false">震度3以上</button>
 <button type="button" class="chip" data-hfilter="40" aria-pressed="false">震度4以上</button>
 <button type="button" class="chip" data-hfilter="45" aria-pressed="false">震度5弱以上</button>
 </div>
-<div id="quakeHistory" style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div>
+<div id="quakeHistory" style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div></div>
 </details>
 <p id="autoStatus" class="hint" style="margin-top:8px">読み込み中…</p>
 </section>
@@ -6025,8 +6030,8 @@ input[type=range]{padding:0;accent-color:var(--blue)}
 <label>北緯<input id="lat" inputmode="decimal" value="39.3"></label>
 <label>東経<input id="lon" inputmode="decimal" value="142.1"></label>
 </div>
-<p class="hint">×印をドラッグすると震源位置を微調整できます。</p>
-<p class="hint" style="margin-bottom:8px">震度バッジ（地域ごとの震度データから。地図上のバッジはドラッグで動かせます）</p>
+<p class="hint">地図はドラッグで移動、ピンチで拡大縮小できます。配置されたバッジと×印は動きません。</p>
+<p class="hint" style="margin-bottom:8px">震度バッジ（地域ごとの震度データから自動配置）</p>
 <div class="chips" id="areaChips"></div>
 <p class="hint" id="areaNote"></p>
 </div>
@@ -6034,7 +6039,10 @@ input[type=range]{padding:0;accent-color:var(--blue)}
 </section>
 
 <section class="card">
-<h2>画像を確認して送る</h2>
+<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0">画像を確認して送る</h2>
+<button id="fetchBtn" type="button" aria-label="最新の発表を取り直す" title="最新の発表を取り直す" style="margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card,#fff);color:var(--blue);cursor:pointer;display:grid;place-items:center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+</button></div>
 <canvas id="cv" width="1280" height="720" aria-label="地震情報画像のプレビュー"></canvas>
 <label style="display:block;margin-top:10px">地図の広さ（左ほど拡大）<input id="zoom" type="range" min="1" max="16" step="0.25" value="8" style="width:100%"></label>
 <p id="status">最新の発表を読み込んでいます…</p>
@@ -6243,7 +6251,7 @@ const[x]=project(c.lat,lo,c);ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,720);c
 }
 }
 if(geo&&isFinite(c.lat)&&isFinite(c.lon)){
-ctx.fillStyle="#b9dc9d";ctx.strokeStyle="#557a43";ctx.lineWidth=1.6;
+ctx.fillStyle="#7fae6d";ctx.strokeStyle="#3f6034";ctx.lineWidth=1.6;
 for(const ring of (foreignMode?WORLD_RINGS:GEO_RINGS))drawRing(ring,c);
 if(!foreignMode)drawMuniTiles(c);
 }
@@ -6254,12 +6262,21 @@ for(const a of [...quakeAreas].sort((x,y)=>INTENSITIES.findIndex(i=>i.key===x.in
 if(a.lat==null)continue;
 const it=INTENSITIES.find(i=>i.key===a.intensity); if(!it)continue;
 const[bx,by]=project(a.lat,a.lon,c);
-if(bx<350||bx>1260||by<20||by>700)continue;
-ctx.save();ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=8;ctx.shadowOffsetY=2;
-ctx.fillStyle=it.color;ctx.beginPath();ctx.arc(bx,by,27,0,Math.PI*2);ctx.fill();ctx.restore();
-ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(bx,by,27,0,Math.PI*2);ctx.stroke();
-ctx.fillStyle=it.text;ctx.font="900 38px 'Noto Sans JP',-apple-system,'Hiragino Sans',sans-serif";
-ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(it.badge,bx,by+1);
+if(bx<-30||bx>1310||by<-30||by>750)continue;
+ctx.save();
+ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=10;ctx.shadowOffsetY=3;
+const grad=ctx.createRadialGradient(bx-9,by-11,4,bx,by,29);
+grad.addColorStop(0,"rgba(255,255,255,.55)");grad.addColorStop(0.45,it.color);grad.addColorStop(1,it.color);
+ctx.fillStyle=grad;ctx.beginPath();ctx.arc(bx,by,27,0,Math.PI*2);ctx.fill();
+ctx.shadowColor="transparent";
+ctx.strokeStyle="#fff";ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(bx,by,27,0,Math.PI*2);ctx.stroke();
+ctx.strokeStyle="rgba(0,0,0,.28)";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(bx,by,29.5,0,Math.PI*2);ctx.stroke();
+ctx.restore();
+ctx.fillStyle=["3","4","5弱"].includes(it.key)?"#10240f":"#fff";
+ctx.font="900 38px 'Noto Sans JP',-apple-system,'Hiragino Sans',sans-serif";
+ctx.textAlign="center";ctx.textBaseline="middle";
+ctx.save();ctx.shadowColor="rgba(255,255,255,.65)";ctx.shadowBlur=4;
+ctx.fillText(it.badge,bx,by+1);ctx.restore();
 }
 // 震源の×は一番上。震源未発表の段階では描かない。バッジと被っているときは若干薄く（拡大縮小で自動判定）
 if(epicenterKnown){
@@ -6330,7 +6347,7 @@ ctx.fillStyle="#fff";ctx.fillText("©地震速報・災害ナビ #Disaster Navi 
 ctx.textAlign="left";
 updatePostText(c);updateAreaNote(c);
 }
-function updateAreaNote(c){const el=$("areaNote");if(!el)return;const un=quakeAreas.filter(a=>a.lat==null);let off=0;if(isFinite(c.lat)&&isFinite(c.lon))for(const a of quakeAreas){if(a.lat==null)continue;const[bx,by]=project(a.lat,a.lon,c);if(bx<350||bx>1260||by<20||by>700)off++;}const parts=[];if(un.length)parts.push("未配置のバッジが"+un.length+"件あります（"+un.map(a=>a.name).join("、")+"）。赤いチップをタップしてから地図をタップすると置けます。置くか消すまで、LINE送信とPNG保存は止まります。");if(off)parts.push("地図の外に出ているバッジが"+off+"件あります。地図を広げると見えます。");el.textContent=parts.join(" ");el.style.color=un.length?"#b3001b":"";}
+function updateAreaNote(c){const el=$("areaNote");if(!el)return;const un=quakeAreas.filter(a=>a.lat==null);let off=0;if(isFinite(c.lat)&&isFinite(c.lon))for(const a of quakeAreas){if(a.lat==null)continue;const[bx,by]=project(a.lat,a.lon,c);if(bx<0||bx>1280||by<0||by>720)off++;}const parts=[];if(un.length)parts.push("未配置のバッジが"+un.length+"件あります（"+un.map(a=>a.name).join("、")+"）。赤いチップをタップしてから地図をタップすると置けます。置くか消すまで、LINE送信とPNG保存は止まります。");if(off)parts.push("地図の外に出ているバッジが"+off+"件あります。地図を広げると見えます。");el.textContent=parts.join(" ");el.style.color=un.length?"#b3001b":"";}
 function postText(c){
 const lines=[(c.time?c.time+"ごろ、":"")+"地震がありました。"];
 if(c.place&&c.intensity)lines.push("震源地は"+c.place+"で、最大震度"+c.intensity.label+"を観測しました。");
@@ -6395,13 +6412,8 @@ const c=current(); if(!isFinite(c.lat)||!isFinite(c.lon))return;
 const[x,y]=canvasPos(e);
 if(placingArea!=null&&quakeAreas[placingArea]){
 const[lat,lon]=unproject(x,y,c);quakeAreas[placingArea].lat=lat;quakeAreas[placingArea].lon=lon;
-placingArea=null;syncAreaChips();draw();setStatus("バッジを置きました。ドラッグで微調整できます。");return;}
-let best=null,bestD=48;
-quakeAreas.forEach((a,i)=>{if(a.lat==null)return;const[bx,by]=project(a.lat,a.lon,c);
-const d=Math.hypot(x-bx,y-by);if(d<bestD){bestD=d;best=i;}});
-const[ex,ey]=project(c.epiLat,c.epiLon,c);
-if(best!=null&&bestD<=Math.hypot(x-ex,y-ey)){draggingBadge=best;cv.setPointerCapture(e.pointerId);return;}
-if(Math.hypot(x-ex,y-ey)<=95){dragging=true;cv.setPointerCapture(e.pointerId);return;}
+placingArea=null;syncAreaChips();draw();setStatus("バッジを置きました。");return;}
+// 配置されたバッジ・×印は動かさない。ドラッグは地図移動だけ
 panning={x:x,y:y,lat:viewLat,lon:viewLon};cv.setPointerCapture(e.pointerId);});
 cv.addEventListener("pointermove",e=>{
 if(pointers.has(e.pointerId))pointers.set(e.pointerId,canvasPos(e));
@@ -6450,7 +6462,13 @@ $("saveBtn").addEventListener("click",async()=>{
 if(unplacedGuard())return;
 if(staleGuard()){setStatus("古い発表のため、送信・保存をやめました。");return;}
 if(isExample()){setStatus("まだ地震データが用意できていません。少し待つか「最新の発表を取り直す」を押してください。");return;}
-const blob=await pngBlob();const a=document.createElement("a");
+const blob=await pngBlob();
+const file=new File([blob],fileName(),{type:"image/png"});
+if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file]});setStatus("保存画面を開きました。「画像を保存」を選んでください。");return;}
+  catch(e){if(e&&e.name==="AbortError")return;}
+}
+const a=document.createElement("a");
 a.href=URL.createObjectURL(blob);a.download=fileName();a.click();
 setTimeout(()=>URL.revokeObjectURL(a.href),4000);setStatus("PNGを保存しました。");
 });
