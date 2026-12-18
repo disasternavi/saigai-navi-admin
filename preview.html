@@ -6556,8 +6556,10 @@ let quakeList=[];let viewingLatest=true;let viewingKey="";let appliedSig="";
 async function fetchLatestQuake(force){
 const th=10;
 try{
-const r1=await fetch("https://api.p2pquake.net/v2/history?codes=551&limit=100&_="+Date.now(),{cache:"no-store"});
-const list=await r1.json();
+const [r1,r2]=await Promise.all([
+  fetch("https://api.p2pquake.net/v2/history?codes=551&limit=100",{cache:"no-store"}),
+  fetch("https://api.p2pquake.net/v2/history?codes=552&limit=20",{cache:"no-store"}).catch(()=>null)]);
+const list=(await r1.json()).concat(r2&&r2.ok?await r2.json():[]);
 list.sort((a,b)=>String((b.issue&&b.issue.time)||"").localeCompare(String((a.issue&&a.issue.time)||"")));
 // 同じ地震の発表段階を合体させる。震度速報は震源名・緯度経度が空、
 // 震源速報は最大震度が-1なので、どれか1つだけ見ると発生直後なにも表示できない。
