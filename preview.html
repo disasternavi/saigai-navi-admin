@@ -513,6 +513,14 @@ body.emg .bell-badge{border-color:#15151b}
 .nt-due-over{color:var(--danger);font-weight:700}
 .nt-due-soon{color:#b97e00;font-weight:700}
 body.dark .nt-due-soon,body.emg .nt-due-soon{color:var(--warn)}
+/* ui-polish baseline */
+html{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{overscroll-behavior:none}
+button,a,[role="button"]{touch-action:manipulation}
+button:active,a:active{transform:scale(.97)}
+button,a{transition:transform .12s cubic-bezier(.23,1,.32,1)}
+@media (hover:none){*:hover{transition:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
