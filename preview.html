@@ -6301,7 +6301,7 @@ const it=INTENSITIES.find(i=>i.key===a.intensity); if(!it)continue;
 const[bx,by]=project(a.lat,a.lon,c);
 if(bx<-30||bx>1310||by<-30||by>750)continue;
 ctx.save();
-ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=5;ctx.shadowOffsetY=2;
+ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=5*exportScale;ctx.shadowOffsetY=2*exportScale;
 ctx.fillStyle=it.color;ctx.beginPath();if(regionMode)roundRect(bx-27,by-27,54,54,14);else ctx.arc(bx,by,27,0,Math.PI*2);ctx.fill();
 ctx.shadowColor="transparent";
 ctx.strokeStyle="#fff";ctx.lineWidth=3.5;ctx.beginPath();if(regionMode)roundRect(bx-27,by-27,54,54,14);else ctx.arc(bx,by,27,0,Math.PI*2);ctx.stroke();
@@ -6330,17 +6330,17 @@ ctx.save();roundRect(41,137,284,554,20);ctx.clip();
 try{
   const snap=document.createElement("canvas");snap.width=cv.width;snap.height=cv.height;
   snap.getContext("2d").drawImage(cv,0,0);
-  ctx.filter="blur(14px)";ctx.drawImage(snap,0,0,cv.width,cv.height,0,0,1280,720);ctx.filter="none";
+  ctx.filter="blur("+(14*exportScale)+"px)";ctx.drawImage(snap,0,0,cv.width,cv.height,0,0,1280,720);ctx.filter="none";
 }catch(e){}
 ctx.fillStyle="rgba(0,0,0,.62)";ctx.fillRect(41,137,284,554);ctx.restore();
-ctx.save();ctx.shadowColor=c.intensity?c.intensity.color:"rgba(255,255,255,.5)";ctx.shadowBlur=26;
+ctx.save();ctx.shadowColor=c.intensity?c.intensity.color:"rgba(255,255,255,.5)";ctx.shadowBlur=26*exportScale;
 ctx.fillStyle="rgba(0,0,0,.18)";roundRect(41,137,284,554,20);ctx.fill();ctx.restore();
 ctx.strokeStyle=c.intensity?c.intensity.color:"rgba(255,255,255,.3)";ctx.lineWidth=2;roundRect(41,137,284,554,20);ctx.stroke();
 ctx.textAlign="left";ctx.textBaseline="alphabetic";
 ctx.fillStyle=foreignMode?"#9aa3ad":c.intensity?c.intensity.color:"#8a93a6";ctx.font="700 26px 'Noto Sans JP',-apple-system,'Hiragino Sans',sans-serif";
-ctx.save();if(foreignMode){ctx.shadowColor="rgba(255,255,255,.9)";ctx.shadowBlur=8;}ctx.fillText(foreignMode?"遠地地震":"最大震度",60,190);ctx.restore();
+ctx.save();if(foreignMode){ctx.shadowColor="rgba(255,255,255,.9)";ctx.shadowBlur=8*exportScale;}ctx.fillText(foreignMode?"遠地地震":"最大震度",60,190);ctx.restore();
 ctx.font="900 88px 'MgenNum','Noto Sans JP',-apple-system,'Hiragino Sans',sans-serif";
-ctx.save();if(foreignMode){ctx.shadowColor="rgba(255,255,255,.9)";ctx.shadowBlur=10;ctx.fillStyle="#9aa3ad";}
+ctx.save();if(foreignMode){ctx.shadowColor="rgba(255,255,255,.9)";ctx.shadowBlur=10*exportScale;ctx.fillStyle="#9aa3ad";}
 ctx.fillText(foreignMode?"―":c.intensity?c.intensity.label:"―",52,278);ctx.restore();
 const rows=[["発生時刻",c.time||"--:--",338],["震源地",c.place||"―",440],
 ["マグニチュード",c.mag&&isFinite(parseFloat(c.mag))?"M "+parseFloat(c.mag).toFixed(1):"―",537],["深さ",c.depth?(c.depth==="ごく浅い"?"ごく浅い":c.depth+" km"):"―",634]];
@@ -6360,10 +6360,10 @@ if(label==="震源地"){
 }
 // title
 // 地震情報カード：元の形のまま。丸い部分を先に、アイコン部分を上に重ねる
-ctx.save();ctx.shadowColor="rgba(255,255,255,.85)";ctx.shadowBlur=18;
+ctx.save();ctx.shadowColor="rgba(255,255,255,.85)";ctx.shadowBlur=18*exportScale;
 ctx.fillStyle="#0e0e0e";roundRect(87,39,239,60,30);ctx.fill();ctx.restore();
 ctx.strokeStyle="#fff";ctx.lineWidth=2;roundRect(87,39,239,60,30);ctx.stroke();
-ctx.save();ctx.shadowColor="rgba(255,255,255,.85)";ctx.shadowBlur=18;
+ctx.save();ctx.shadowColor="rgba(255,255,255,.85)";ctx.shadowBlur=18*exportScale;
 ctx.fillStyle="#0e0e0e";roundRect(41,24,91,91,24);ctx.fill();ctx.restore();
 ctx.strokeStyle="#fff";ctx.lineWidth=2;roundRect(41,24,91,91,24);ctx.stroke();
 // 地震課マーク（house-crack-ground）
@@ -6375,7 +6375,7 @@ ctx.fillStyle="#fff";ctx.font="800 34px 'Noto Sans JP',-apple-system,'Hiragino S
 ctx.fillText("地震情報",157,80);
 // top-right badge
 if(LOGO_IMG.complete&&LOGO_IMG.naturalWidth){
-ctx.save();ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=6;ctx.shadowOffsetY=2;
+ctx.save();ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=6*exportScale;ctx.shadowOffsetY=2*exportScale;
 const lw=250,lh=lw*LOGO_IMG.naturalHeight/LOGO_IMG.naturalWidth;
 ctx.drawImage(LOGO_IMG,1280-24-lw,69.5-lh/2,lw,lh);ctx.restore();
 }
@@ -6385,7 +6385,7 @@ ctx.fillStyle="#fff";ctx.fillText("©地震速報・災害ナビ #Disaster Navi 
 ctx.textAlign="left";
 updatePostText(c);updateAreaNote(c);
 }
-function updateAreaNote(c){const el=$("areaNote");if(!el)return;const un=quakeAreas.filter(a=>a.lat==null);let off=0,hidden=0;if(isFinite(c.lat)&&isFinite(c.lon))for(const a of quakeAreas){if(a.lat==null)continue;const[bx,by]=project(a.lat,a.lon,c);if(bx<0||bx>1280||by<0||by>720)off++;else if(bx<352&&by>110)hidden++;}const parts=[];if(un.length)parts.push("未配置のバッジが"+un.length+"件あります（"+un.map(a=>a.name).join("、")+"）。赤いチップをタップしてから地図をタップすると置けます。置くか消すまで、LINE送信とPNG保存は止まります。");if(hidden)parts.push("詳細カードの後ろに隠れているバッジが"+hidden+"件あります。地図を動かすか広げると見えます。");if(off)parts.push("地図の外に出ているバッジが"+off+"件あります。地図を広げると見えます。");el.textContent=parts.join(" ");el.style.color=un.length?"#b3001b":"";}
+function updateAreaNote(c){const el=$("areaNote");if(!el)return;const un=quakeAreas.filter(a=>a.lat==null);let off=0,hidden=0;if(isFinite(c.lat)&&isFinite(c.lon))for(const a of quakeAreas){if(a.lat==null)continue;const[bx,by]=project(a.lat,a.lon,c);if(bx<0||bx>1280||by<0||by>720)off++;else if(bx<352&&by>110)hidden++;}const parts=[];if(un.length)parts.push("未配置のバッジが"+un.length+"件あります（"+un.map(a=>a.name).join("、")+"）。赤いチップをタップしてから地図をタップすると置けます。置くか消すまで、端末への保存は止まります。");if(hidden)parts.push("詳細カードの後ろに隠れているバッジが"+hidden+"件あります。地図を動かすか広げると見えます。");if(off)parts.push("地図の外に出ているバッジが"+off+"件あります。地図を広げると見えます。");el.textContent=parts.join(" ");el.style.color=un.length?"#b3001b":"";}
 function postText(c){
 const lines=[(c.time?c.time+"ごろ、":"")+"地震がありました。"];
 if(c.place&&c.intensity)lines.push("震源地は"+c.place+"で、最大震度"+c.intensity.label+"を観測しました。");
@@ -6462,7 +6462,7 @@ if(placingArea!=null&&quakeAreas[placingArea]){
 const[lat,lon]=unproject(x,y,c);quakeAreas[placingArea].lat=lat;quakeAreas[placingArea].lon=lon;
 placingArea=null;syncAreaChips();draw();setStatus("バッジを置きました。");return;}
 // 配置されたバッジ・×印は動かさない。ドラッグは地図移動だけ
-panning={x:x,y:y,lat:viewLat,lon:viewLon};cv.setPointerCapture(e.pointerId);});
+panning={x:x,y:y,lat:viewLat,lon:viewLon};try{cv.setPointerCapture(e.pointerId);}catch(err){}});
 cv.addEventListener("pointermove",e=>{
 if(pointers.has(e.pointerId))pointers.set(e.pointerId,canvasPos(e));
 if(pinch&&pointers.size>=2){const pts=[...pointers.values()];const d=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]);
@@ -6482,7 +6482,7 @@ function move(e){
 const[x,y]=canvasPos(e);const c=current();const[lat,lon]=unproject(x,y,c);
 $("lat").value=lat.toFixed(2);$("lon").value=lon.toFixed(2);draw();
 }
-let exportDpi=72;
+let exportDpi=72,exportScale=1;
 document.querySelectorAll("[data-dpi]").forEach(b=>b.addEventListener("click",()=>{
   exportDpi=parseInt(b.dataset.dpi,10);
   document.querySelectorAll("[data-dpi]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
@@ -6491,8 +6491,10 @@ async function pngBlob(){
   const scale=exportDpi/72;
   if(scale===1)return new Promise(res=>cv.toBlob(res,"image/png"));
   cv.width=Math.round(1280*scale);cv.height=Math.round(720*scale);
+  exportScale=scale;
   ctx.setTransform(scale,0,0,scale,0,0);draw();
   const blob=await new Promise(res=>cv.toBlob(res,"image/png"));
+  exportScale=1;
   cv.width=1280;cv.height=720;ctx.setTransform(1,0,0,1,0,0);draw();
   return blob;
 }
@@ -6501,10 +6503,10 @@ let geocodePending=0;
 function unplacedGuard(){
 const un=quakeAreas.filter(a=>a.lat==null);
 if(un.length){
-setStatus("未配置のバッジ（"+un.map(a=>a.name).join("、")+"）があります。画像に出ていないので、置くか消してから送ってください。");
+setStatus("未配置のバッジ（"+un.map(a=>a.name).join("、")+"）があります。画像に出ていないので、置くか消してから保存してください。");
 return true;}
 if(geocodePending>0){
-setStatus("震度バッジの位置を確認中です（残り"+geocodePending+"件）。県の代表位置のまま送らないよう、終わるまで待ってください。");
+setStatus("震度バッジの位置を確認中です（残り"+geocodePending+"件）。県の代表位置のまま保存しないよう、終わるまで待ってください。");
 return true;}
 
 return false;}
@@ -6514,11 +6516,11 @@ return !autoLoaded&&!$("paste").value.trim()&&c.time==="1:53"&&c.place==="岩手
 function staleGuard(){
 if(autoAgeMin==null||autoAgeMin<=60)return false;
 const label=autoAgeMin>=1440?("約"+Math.round(autoAgeMin/144)/10+"日前"):("約"+Math.round(autoAgeMin/60*10)/10+"時間前");
-return !confirm("これは"+autoIssueTime+"の発表です（"+label+"）。新しい地震ではありません。本当にこの画像を送りますか？");
+return !confirm("これは"+autoIssueTime+"の発表です（"+label+"）。新しい地震ではありません。本当にこの画像を保存しますか？");
 }
 $("saveBtn").addEventListener("click",async()=>{
 if(unplacedGuard())return;
-if(staleGuard()){setStatus("古い発表のため、送信・保存をやめました。");return;}
+if(staleGuard()){setStatus("古い発表のため、保存をやめました。");return;}
 if(isExample()){setStatus("まだ地震データが用意できていません。少し待つか「最新の発表を取り直す」を押してください。");return;}
 const blob=await pngBlob();
 const file=new File([blob],fileName(),{type:"image/png"});
@@ -6528,7 +6530,7 @@ if(navigator.canShare&&navigator.canShare({files:[file]})){
 }
 const a=document.createElement("a");
 a.href=URL.createObjectURL(blob);a.download=fileName();a.click();
-setTimeout(()=>URL.revokeObjectURL(a.href),4000);setStatus("PNGを保存しました。");
+setTimeout(()=>URL.revokeObjectURL(a.href),4000);setStatus("画像を保存しました。");
 });
 
 draw();
@@ -6652,7 +6654,7 @@ autoAgeMin=isFinite(issuedAt)?Math.max(0,Math.round((Date.now()-issuedAt)/60000)
 const ageLabel=autoAgeMin==null?"":autoAgeMin<60?("（"+autoAgeMin+"分前の発表）"):autoAgeMin<1440?("（約"+Math.round(autoAgeMin/60*10)/10+"時間前の発表）"):("（約"+Math.round(autoAgeMin/144)/10+"日前の発表）");
 const stale=autoAgeMin!=null&&autoAgeMin>60;
 const stage=q._stage||"";
-$("autoStatus").textContent=(stale?"⚠ 新しい地震ではありません。":"自動で用意しました：")+(eq.time||"")+" "+(h.name||"震源地確認中")+(q._foreign?"":" 最大震度"+(SCALE_LABEL[eq.maxScale]||""))+(stage?"／"+stage:"")+ageLabel+(stale?"。見本として表示しています。送るときは確認が出ます。":"。内容を確認してLINEへ送ってください。新しい発表が来たら自動で更新します。");
+$("autoStatus").textContent=(stale?"⚠ 新しい地震ではありません。":"自動で用意しました：")+(eq.time||"")+" "+(h.name||"震源地確認中")+(q._foreign?"":" 最大震度"+(SCALE_LABEL[eq.maxScale]||""))+(stage?"／"+stage:"")+ageLabel+(stale?"。見本として表示しています。保存するときは確認が出ます。":"。内容を確認して端末に保存してください。新しい発表が来たら自動で更新します。");
 $("autoStatus").style.color=stale?"#e60012":"";$("autoStatus").style.fontWeight=stale?"700":"";
 setStatus("自動取得した内容です。直したいところは手で直せます。");
 }catch(e){
@@ -6666,7 +6668,7 @@ async function geocodeAreas(){
   const gen=++geocodeGen;
   const targets=quakeAreas.filter(a=>a.approx&&a.name);
   geocodePending=targets.length;
-  if(targets.length)setStatus("震度バッジの位置を確認中です（"+targets.length+"件）。終わるまでLINE送信とPNG保存は止まります。");
+  if(targets.length)setStatus("震度バッジの位置を確認中です（"+targets.length+"件）。終わるまで端末への保存は止まります。");
   let idx=0;
   async function worker(){
     while(idx<targets.length){
@@ -6675,14 +6677,18 @@ async function geocodeAreas(){
       try{
         if(!(q in geoCache)){
           let coords=null;
-          const queries=[q,a.addr,a.name,(a.pref||"")+(a.name||"")].filter((v,i,arr)=>v&&arr.indexOf(v)===i);
+          const queries=[q,(a.pref||"")+(a.name||""),a.addr,a.name].filter((v,i,arr)=>v&&arr.indexOf(v)===i);
           for(const qq of queries){
             if(coords)break;
             for(let attempt=0;attempt<2&&!coords;attempt++){
               try{
                 const r=await fetch("https://msearch.gsi.go.jp/address-search/AddressSearch?q="+encodeURIComponent(qq));
                 const j=await r.json();
-                coords=(j&&j[0]&&j[0].geometry)?j[0].geometry.coordinates:null;
+                if(Array.isArray(j))for(const f of j){
+                  const title=(f&&f.properties&&f.properties.title)||"";
+                  if(a.pref&&title&&title.indexOf(a.pref)!==0)continue; // 別の都道府県の同名市を拾わない
+                  if(f&&f.geometry&&f.geometry.coordinates){coords=f.geometry.coordinates;break;}
+                }
               }catch(e){await new Promise(r=>setTimeout(r,600));}
             }
           }
