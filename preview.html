@@ -5995,8 +5995,7 @@ function openSettings(){
 /* ================= 開始 ================= */
 boot().catch(e=>{ console.error(e); showScreen('screen-login'); });
 </script>
-<script type="text/plain" id="eqgen-src">
-<!doctype html>
+<script type="text/plain" id="eqgen-src"><!doctype html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -6039,7 +6038,7 @@ button.action:active{transform:scale(.97)}
 #postText{white-space:pre-wrap;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;line-height:1.6}
 input[type=range]{padding:0;accent-color:var(--blue)}
 .faq-box{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card,#fff);margin-top:10px}
-.faq-box summary:active{opacity:.65}.faq-box summary{display:flex;align-items:center;gap:10px;padding:13px 12px;font-weight:700;cursor:pointer;list-style:none}
+.faq-box summary{display:flex;align-items:center;gap:10px;padding:13px 12px;font-weight:700;cursor:pointer;list-style:none}
 .faq-box summary::-webkit-details-marker{display:none}
 .faq-box summary::after{content:"›";margin-left:auto;font-size:20px;color:var(--muted);transition:transform .2s}
 .faq-box[open] summary::after{transform:rotate(90deg)}
@@ -6432,8 +6431,13 @@ const lw=250,lh=lw*LOGO_IMG.naturalHeight/LOGO_IMG.naturalWidth;
 ctx.drawImage(LOGO_IMG,1280-24-lw,69.5-lh/2,lw,lh);ctx.restore();
 }
 ctx.textAlign="right";ctx.font="500 19px 'Noto Sans JP',-apple-system,'Hiragino Sans',sans-serif";
-ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(760,688,520,32);
-ctx.fillStyle="#fff";ctx.fillText("©地震速報・災害ナビ #Disaster Navi ／ 地図：国土地理院",1270,711);
+const credit="出典：気象庁ホームページを加工して作成（P2P地震情報経由）・地図：国土地理院／地震速報・災害ナビ #Disaster Navi";
+const cw=Math.min(ctx.measureText(credit).width,1050);
+ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(1278-cw-16,688,cw+16,32);
+ctx.fillStyle="#fff";
+{const w=ctx.measureText(credit).width;
+ if(w>1050){ctx.save();ctx.translate(1270,711);ctx.scale(Math.max(.45,1050/w),1);ctx.fillText(credit,0,0);ctx.restore();}
+ else ctx.fillText(credit,1270,711);}
 ctx.textAlign="left";
 updatePostText(c);updateAreaNote(c);
 }
@@ -6808,9 +6812,10 @@ document.querySelectorAll("[data-hfilter]").forEach(b=>b.addEventListener("click
 
 fetchLatestQuake();
 <\/script>
+</body>
+</html>
 </script>
-<script type="text/plain" id="volgen-src">
-<!DOCTYPE html>
+<script type="text/plain" id="volgen-src"><!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>火山情報ジェネレーター</title>
@@ -6859,7 +6864,8 @@ input,select{width:100%;font-size:16px;border:1px solid var(--line);border-radiu
 <label>噴火警戒レベル<select id="level"><option value="3">3 入山規制</option><option value="4">4 高齢者等避難</option><option value="5">5 避難</option><option value="2">2 火口周辺規制</option><option value="1">1 活火山であることに留意</option></select></label>
 <label>火山名<input id="name" value="桜島"></label>
 <label>県／国<input id="place" value="鹿児島県"></label>
-<label>発表／発生時刻<input id="time" value=""></label>
+<label>時刻の種類<select id="timeKind"><option value="発表時刻">発表時刻</option><option value="噴火時刻">噴火時刻</option><option value="発生時刻">発生時刻</option></select></label>
+<label>時刻<input id="time" value=""></label>
 <label>緯度<input id="lat" inputmode="decimal" value="31.58"></label>
 <label>経度<input id="lon" inputmode="decimal" value="130.66"></label>
 <label>降灰予報の時間帯<select id="ashPeriod"><option value="auto">自動（現在〜直近）</option></select></label>
@@ -6896,7 +6902,7 @@ const LEVELS={"1":{color:"#3fa9f5",label:"活火山であることに留意"},"2
 "3":{color:"#ff8a3d",label:"入山規制"},"4":{color:"#f44336",label:"高齢者等避難"},"5":{color:"#c04dff",label:"避難"}};
 let viewLat=31.58,viewLon=130.66,viewSpan=4,exportScale=1,exportDpi=72;
 let creditText="出典：気象庁ホームページを加工して作成・地図：国土地理院／地震速報・災害ナビ #Disaster Navi";
-let ashByCode={},currentCode="",foreignList=[];
+let ashByCode={},currentCode="",foreignList=[],manualHold=false,domesticCredit=creditText,foreignCredit="出典：気象庁ホームページ（東京VAAC）を加工して作成／地震速報・災害ナビ #Disaster Navi";
 const foreign=()=>$("mode").value==="foreign";
 function clampView(){
   if(foreign())return;
@@ -6973,23 +6979,25 @@ function draw(){
   }else{
     ctx.fillStyle=lv.color;ctx.font="700 26px 'Noto Sans JP',sans-serif";ctx.fillText("噴火警戒レベル",60,190);
     ctx.font="900 88px 'MgenNum','Noto Sans JP',sans-serif";ctx.fillText($("level").value,52,278);
-    ctx.fillStyle="#fff";ctx.font="700 34px 'Noto Sans JP',sans-serif";ctx.fillText(lv.label,130,262);
+    ctx.fillStyle="#fff";ctx.font="700 34px 'Noto Sans JP',sans-serif";fitText(lv.label,130,262,175,"left");
   }
-  const rows=[["発表時刻",$("time").value||"―",380],["火山名",($("name").value||"―")+"（"+($("place").value||"")+"）",482]];
+  const rows=[[$("timeKind").value,$("time").value||"―",380],["火山名",($("name").value||"―")+"（"+($("place").value||"")+"）",482]];
   for(const[label,value,yy]of rows){
     ctx.fillStyle="rgba(255,255,255,.92)";ctx.font="300 23px 'Noto Sans JP',sans-serif";ctx.fillText(label,60,yy-8);
     ctx.fillStyle="#fff";ctx.font="500 37px 'Noto Sans JP',sans-serif";
     fitText(value,60,yy+36,248,"left");
   }
   if(!foreign()&&currentAsh()){
-    ctx.strokeStyle="rgba(255,255,255,.5)";ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(60,560);ctx.lineTo(305,560);ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle="rgba(255,255,255,.5)";ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(60,552);ctx.lineTo(305,552);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle="rgba(255,255,255,.92)";ctx.font="500 21px 'Noto Sans JP',sans-serif";
+    fitText("降灰予報 "+currentAsh().label,60,586,248,"left");
     ctx.fillStyle="#fff";ctx.font="500 24px 'Noto Sans JP',sans-serif";
-    ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(78,582);ctx.lineTo(92,606);ctx.lineTo(64,606);ctx.closePath();ctx.stroke();
-    ctx.fillText("火山",110,606);
-    ctx.fillStyle="rgba(150,150,150,.8)";ctx.fillRect(64,622,26,22);
-    ctx.fillStyle="#fff";ctx.fillText("降灰範囲",110,644);
-    ctx.fillStyle="rgba(230,0,18,.8)";ctx.fillRect(64,656,26,22);
-    ctx.fillStyle="#fff";ctx.fillText("噴石落下範囲",110,680);
+    ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(78,596);ctx.lineTo(92,618);ctx.lineTo(64,618);ctx.closePath();ctx.stroke();
+    ctx.fillText("火山",110,618);
+    ctx.fillStyle="rgba(150,150,150,.8)";ctx.fillRect(64,626,26,20);
+    ctx.fillStyle="#fff";ctx.fillText("降灰範囲",110,646);
+    ctx.fillStyle="rgba(230,0,18,.8)";ctx.fillRect(64,654,26,20);
+    ctx.fillStyle="#fff";ctx.fillText("噴石落下範囲",110,674);
   }
   // タイトルカード
   ctx.save();ctx.shadowColor="rgba(255,255,255,.85)";ctx.shadowBlur=18*exportScale;
@@ -7040,8 +7048,10 @@ function endP(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;pann
 cv.addEventListener("pointerup",endP);cv.addEventListener("pointercancel",endP);
 cv.addEventListener("wheel",e=>{e.preventDefault();if(foreign())return;viewSpan*=e.deltaY>0?1.12:0.89;clampView();draw();},{passive:false});
 $("zoom").addEventListener("input",()=>{viewSpan=parseFloat($("zoom").value);clampView();draw();});
-for(const id of["mode","level","name","place","time","lat","lon","ashPeriod"])
+for(const id of["mode","level","name","place","time","timeKind","lat","lon","ashPeriod"])
   $(id).addEventListener("input",()=>{
+    manualHold=true; // 手で選んだ・直した内容は60秒更新で上書きしない
+    if(id==="mode")creditText=foreign()?foreignCredit:domesticCredit;
     if(id==="mode"||id==="lat"||id==="lon"){
       const la=parseFloat($("lat").value),lo=parseFloat($("lon").value);
       if(foreign()&&isFinite(la)&&isFinite(lo))fitForeign(la,lo);
@@ -7095,10 +7105,12 @@ function fmtTime(iso){
 }
 async function fetchData(force){
   try{
-    const[wr,vr]=await Promise.all([
+    const[wr,vr,er]=await Promise.all([
       fetch("https://www.jma.go.jp/bosai/volcano/data/warning.json",{cache:"no-store"}),
-      fetch("https://www.jma.go.jp/bosai/volcano/const/volcano_list.json",{cache:"no-store"})]);
+      fetch("https://www.jma.go.jp/bosai/volcano/const/volcano_list.json",{cache:"no-store"}),
+      fetch("https://www.jma.go.jp/bosai/volcano/data/eruption.json",{cache:"no-store"}).catch(()=>null)]);
     const warning=await wr.json(),vlist=await vr.json();
+    const eruption=er&&er.ok?await er.json().catch(()=>[]):[];
     const master={};for(const v of vlist)master[v.code]=v;
     const list=[];
     for(const x of warning){
@@ -7120,20 +7132,33 @@ async function fetchData(force){
         lat:parseFloat(mst.latlon[0]),lon:parseFloat(mst.latlon[1]),time:x.reportDatetime});
     }
     list.sort((a,b)=>b.level-a.level||String(b.time).localeCompare(String(a.time)));
+    // 噴火速報: 警戒レベルが変わらない噴火も出す。噴火時刻が取れれば噴火時刻、無ければ発表時刻と明記
+    for(const x of (Array.isArray(eruption)?eruption:[])){
+      const mst=master[x.eventId];if(!mst)continue;
+      const flat=JSON.stringify(x);
+      const occ=(flat.match(/"(?:eruptionDatetime|eruptionTime|occurrenceDatetime|eventDatetime)"\s*:\s*"([^"]+)"/)||[])[1];
+      const base=list.find(v=>v.code===String(x.eventId));
+      const item={code:String(x.eventId),name:(base&&base.name)||mst.name_jp,level:(base&&base.level)||"1",
+        pref:(base&&base.pref)||"",lat:parseFloat(mst.latlon[0]),lon:parseFloat(mst.latlon[1]),
+        time:occ||x.reportDatetime,timeKind:occ?"噴火時刻":"発表時刻",eruption:true,reportTime:x.reportDatetime};
+      const idx=list.findIndex(v=>v.code===item.code);
+      if(idx>=0)list.splice(idx,1);
+      list.unshift(item);
+    }
     volcanoes=list;
     const box=$("history");
     box.innerHTML=list.map((v,i)=>{
       const c=(LEVELS[v.level]||{}).color||"#888";
       return '<button type="button" data-i="'+i+'" style="text-align:left;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;cursor:pointer">'
-      +'<span style="display:inline-block;background:#e8ebef;color:#333;border-radius:6px;padding:2px 8px;margin-right:8px;font-weight:700">'+fmtTime(v.time)+'</span>'
+      +'<span style="display:inline-block;background:#e8ebef;color:#333;border-radius:6px;padding:2px 8px;margin-right:8px;font-weight:700">'+(v.eruption?"噴火速報 ":"")+fmtTime(v.time).replace(/発表$/,"")+(v.timeKind||"発表")+'</span>'
       +v.name+'（'+v.pref+'） '
       +'<span style="display:inline-block;background:'+c+';color:#111;border-radius:6px;padding:2px 8px;font-weight:800">レベル'+v.level+'</span></button>';
     }).join("")||'<p class="hint">警戒レベルが発表されている火山はありません。</p>';
     box.querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",()=>{
       applyVolcano(volcanoes[parseInt(b.dataset.i,10)],true);$("historyBox").open=false;
     }));
-    const top=list.find(v=>v.level>="3")||list[0];
-    if(top&&(force||appliedKey!==top.code+top.level+top.time))applyVolcano(top,false);
+    const top=list.find(v=>v.eruption)||list.find(v=>v.level>="3")||list[0];
+    if(top&&!manualHold&&(force||appliedKey!==top.code+top.level+top.time+(top.eruption?"E":"")))applyVolcano(top,false);
     $("status").textContent="最新の発表を表示しています（"+list.length+"火山）。";
   }catch(e){
     $("status").textContent="通信エラーです。再取得ボタンを押してください。";
@@ -7141,9 +7166,9 @@ async function fetchData(force){
 }
 function applyVolcano(v,manual){
   if(!v)return;
-  appliedKey=v.code+v.level+v.time;currentCode=v.code;creditText="出典：気象庁ホームページを加工して作成・地図：国土地理院／地震速報・災害ナビ #Disaster Navi";refreshAshPeriods();
+  appliedKey=v.code+v.level+v.time+(v.eruption?"E":"");currentCode=v.code;if(manual)manualHold=true;creditText=domesticCredit;refreshAshPeriods();
   $("mode").value="domestic";$("level").value=v.level;$("name").value=v.name;
-  $("place").value=v.pref;$("time").value=fmtTime(v.time);
+  $("place").value=v.pref;$("timeKind").value=v.timeKind||"発表時刻";$("time").value=fmtTime(v.time).replace(/発表$/,"");
   $("lat").value=v.lat;$("lon").value=v.lon;
   viewLat=v.lat;viewLon=v.lon;viewSpan=4;$("zoom").disabled=false;clampView();draw();
 }
@@ -7159,11 +7184,11 @@ function currentAsh(){
   const rec=ashByCode[currentCode]||Object.values(ashByCode).find(r=>
     r.name.replace(/（.*?）/g,"")===$("name").value.replace(/（.*?）/g,""));
   if(!rec||!rec.periods.length)return null;
-  const sel=$("ashPeriod").value;
-  if(sel!=="auto"&&rec.periods[+sel])return rec.periods[+sel];
-  const now=Date.now();
+  const sel=$("ashPeriod").value;const now=Date.now();
+  const alive=pr=>pr&&new Date(pr.end)>now; // 期限切れの降灰予報は描かない
+  if(sel!=="auto"&&rec.periods[+sel])return alive(rec.periods[+sel])?rec.periods[+sel]:null;
   return rec.periods.find(pr=>new Date(pr.start)<=now&&now<new Date(pr.end))
-    ||rec.periods.find(pr=>new Date(pr.end)>now)||rec.periods[rec.periods.length-1];
+    ||rec.periods.find(pr=>new Date(pr.end)>now)||null;
 }
 function refreshAshPeriods(){
   const rec=ashByCode[currentCode];
@@ -7300,8 +7325,9 @@ function countryJP(place){
 
 // 遠地噴火（東京VAAC＋NASA EONET/Smithsonian GVP、無料・キー不要・CORS可）
 function applyForeign(v){
+  manualHold=true;foreignCredit=v.credit;$("timeKind").value="発生時刻";
   $("mode").value="foreign";$("name").value=v.name;$("place").value=v.place;
-  $("time").value=v.time;$("lat").value=v.lat;$("lon").value=v.lon;
+  $("time").value=String(v.time).replace(/発表$/,"");$("lat").value=v.lat;$("lon").value=v.lon;
   creditText=v.credit;fitForeign(v.lat,v.lon);$("zoom").disabled=true;
   $("foreignBox").open=false;draw();
   $("status").textContent=v.source+"の発表を表示しています。";
@@ -7358,12 +7384,11 @@ async function fetchForeign(){
   box.querySelectorAll("[data-fi]").forEach(b=>b.addEventListener("click",()=>applyForeign(foreignList[+b.dataset.fi])));
 }
 
-$("fetchBtn").addEventListener("click",()=>{fetchData(true);fetchAsh();fetchForeign();});
+$("fetchBtn").addEventListener("click",()=>{manualHold=false;fetchData(true);fetchAsh();fetchForeign();});
 fetchData(true);fetchAsh();fetchForeign();
 setInterval(()=>{if(!document.hidden){fetchData(false);fetchAsh();fetchForeign();}},60000);
 draw();
 <\/script></body></html>
-
 </script>
 </body>
 </html>
