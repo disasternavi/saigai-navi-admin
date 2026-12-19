@@ -2486,7 +2486,7 @@ function drawDeptBody(dept){
     volSec.innerHTML = '<div class="dept-sec-head"><h3 class="dept-sec-title">' + icon('volcano') + '火山情報ジェネレーター</h3></div><div id="volgen-host"></div>';
     if(taskSec && taskSec.parentNode) taskSec.parentNode.insertBefore(volSec, taskSec.nextSibling);
     else body.appendChild(volSec);
-    mountVolGen();
+    try{ mountVolGen(); }catch(e){}
   }
   if(dept === '地震課' && !keepEq){
     const taskSec = document.getElementById('dsec-tasks');
@@ -2495,7 +2495,7 @@ function drawDeptBody(dept){
     eqSec.innerHTML = '<div class="dept-sec-head"><h3 class="dept-sec-title">' + icon('house-crack-ground') + '地震情報ジェネレーター</h3></div><div id="eqgen-host"></div>';
     if(taskSec && taskSec.parentNode) taskSec.parentNode.insertBefore(eqSec, taskSec.nextSibling);
     else body.appendChild(eqSec);
-    mountEqGen();
+    try{ mountEqGen(); }catch(e){}
   }
   secs.forEach(t => drawDeptSection(t.id, dept));
   drawDeptCardBoard(dept);
@@ -6808,6 +6808,7 @@ document.querySelectorAll("[data-hfilter]").forEach(b=>b.addEventListener("click
 
 fetchLatestQuake();
 <\/script>
+</script>
 <script type="text/plain" id="volgen-src">
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
@@ -7362,10 +7363,6 @@ fetchData(true);fetchAsh();fetchForeign();
 setInterval(()=>{if(!document.hidden){fetchData(false);fetchAsh();fetchForeign();}},60000);
 draw();
 <\/script></body></html>
-
-</script>
-</body>
-</html>
 
 </script>
 </body>
