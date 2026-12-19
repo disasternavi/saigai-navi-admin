@@ -6094,7 +6094,7 @@ input[type=range]{padding:0;accent-color:var(--blue)}
 <button id="fetchBtn" type="button" aria-label="最新の発表を取り直す" title="最新の発表を取り直す" style="width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card,#fff);color:var(--blue);cursor:pointer;display:grid;place-items:center">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
 </button></div>
-<div id="reportTimeline" style="display:none;align-items:center;gap:4px;flex-wrap:wrap;margin:8px 0 2px;font-size:13px"></div>
+<div id="reportTimeline" style="display:none;align-items:center;gap:4px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:8px 0 2px;font-size:13px;white-space:nowrap"></div>
 <div id="cvHome"><canvas id="cv" width="1280" height="720" aria-label="地震情報画像のプレビュー"></canvas></div>
 <div id="zoomModal" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);touch-action:none">
 <button id="zoomModalClose" type="button" style="position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:2;border:0;border-radius:999px;padding:10px 18px;font-size:16px;font-weight:800;cursor:pointer">閉じる</button>
@@ -6616,7 +6616,7 @@ const [r1,r2,r3]=await Promise.all([
   fetch("https://www.jma.go.jp/bosai/quake/data/list.json",{cache:"no-store"}).catch(()=>null)]);
 let jmaList=[];try{if(r3&&r3.ok)jmaList=await r3.json();}catch(e){}
 const parseCod=cod=>{const m=String(cod||"").match(/([+-][\d.]+)([+-][\d.]+)([+-][\d.]+)\//);if(!m)return null;const conv=v=>{const a=Math.abs(v);if(a>=1000){const d=Math.floor(a/100);return Math.sign(v)*(d+(a-d*100)/60);}return v;};return{lat:conv(parseFloat(m[1])),lon:conv(parseFloat(m[2])),depth:Math.abs(parseFloat(m[3]))/1000};};
-const jmaFor=(timeStr,name)=>{const key=String(timeStr).slice(0,16).replace(/\//g,"-").replace(" ","T");let hit=jmaList.filter(x=>x.at&&x.at.slice(0,16)===key);if(!hit.length&&name)hit=jmaList.filter(x=>x.anm===name&&x.at&&x.at.slice(0,10)===key.slice(0,10));return hit.sort((a,b)=>String(a.ctt).localeCompare(String(b.ctt)));};
+const jmaFor=(timeStr,name)=>{const key=String(timeStr).slice(0,16).replace(/\//g,"-").replace(" ","T");let hit=jmaList.filter(x=>x.at&&x.at.slice(0,16)===key);if(!hit.length&&name)hit=jmaList.filter(x=>x.anm===name&&x.at&&x.at.slice(0,10)===key.slice(0,10));return hit.sort((a,b)=>String(a.rdt||a.ctt).localeCompare(String(b.rdt||b.ctt))||String(a.ctt).localeCompare(String(b.ctt)));};
 const list=(await r1.json()).concat(r2&&r2.ok?await r2.json():[]);
 list.sort((a,b)=>String((b.issue&&b.issue.time)||"").localeCompare(String((a.issue&&a.issue.time)||"")));
 // 同じ地震の発表段階を合体させる。震度速報は震源名・緯度経度が空、
@@ -6646,7 +6646,8 @@ for(const [time,items] of groups){
   // 「顕著な地震の震源要素更新のお知らせ」（M7.2→7.4等）はP2Pに入らないため、ここで上書きする。
   const jma=jmaFor(time,hypoSrc.earthquake.hypocenter&&hypoSrc.earthquake.hypocenter.name);
   const reps=[];
-  for(const x of jma){const ser=parseInt(x.ser,10);let label=x.ttl||"";if(label.indexOf("震源要素更新")>=0)label="震源要素更新";else if(ser>=1)label+=" 第"+ser+"報";const tm=(x.rdt||"").slice(11,16);const dup=reps.find(r=>r.label===label);if(dup)dup.time=tm;else reps.push({label:label,time:tm});}
+  for(const x of jma){const ser=parseInt(x.ser,10);let label=x.ttl||"";if(label.indexOf("震源要素更新")>=0)label="震源要素更新";else if(ser>=1)label+=" 第"+ser+"報";const tm=(x.rdt||"").slice(11,16);if(!reps.find(r=>r.label===label))reps.push({label:label,time:tm,_k:x.rdt||x.ctt||""});}
+  reps.sort((a,b)=>String(a._k).localeCompare(String(b._k)));
   const hypo=Object.assign({},hypoSrc.earthquake.hypocenter);
   let corrected=false;const p2pMag=hypo.magnitude;
   const magItems=jma.filter(x=>x.mag&&parseFloat(x.mag)>0);
@@ -6687,7 +6688,7 @@ box.querySelectorAll("[data-qkey]").forEach(b=>b.addEventListener("click",()=>{
 const q=quakeList.find(x=>x._key===curKey)||quakeList[0];
 if(q){reportLabel=q._reportLabel||"";
   const tl=$("reportTimeline");
-  if(q._reports&&q._reports.length){tl.style.display="flex";tl.innerHTML=q._reports.map((r,i)=>'<span style="padding:4px 9px;border-radius:999px;font-weight:'+(i===q._reports.length-1?"900":"600")+';background:'+(i===q._reports.length-1?"var(--blue)":"var(--ghost)")+';color:'+(i===q._reports.length-1?"#fff":"var(--muted)")+'">'+r.label+(r.time?" "+r.time:"")+'</span>'+(i<q._reports.length-1?'<span style="color:var(--muted)">→</span>':"")).join("")+'<span style="color:var(--muted);font-weight:700">現在</span>';}
+  if(q._reports&&q._reports.length){tl.style.display="flex";tl.innerHTML=q._reports.map((r,i)=>'<span style="flex:none;padding:4px 9px;border-radius:999px;font-weight:'+(i===q._reports.length-1?"900":"600")+';background:'+(i===q._reports.length-1?"var(--blue)":"var(--ghost)")+';color:'+(i===q._reports.length-1?"#fff":"var(--muted)")+'">'+r.label+(r.time?" "+r.time:"")+'</span>'+(i<q._reports.length-1?'<span style="flex:none;color:var(--muted)">→</span>':"")).join("")+'<span style="flex:none;color:var(--muted);font-weight:700">現在</span>';requestAnimationFrame(()=>{tl.scrollLeft=tl.scrollWidth;});}
   else{tl.style.display="none";tl.innerHTML="";}}
 if(q&&!force&&autoLoaded&&q._sig===appliedSig)return; // 同じ発表なら手直し・ドラッグ位置を保つ
 if(!q){autoLoaded=false;autoAgeMin=null;autoIssueTime="";$("autoStatus").textContent="直近の発表はありませんでした。";return;}
@@ -6955,18 +6956,18 @@ function drawRing(coords){
   if(Math.max(...xs)<-50||Math.min(...xs)>1330||Math.max(...ys)<-50||Math.min(...ys)>770)return;
   ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill();ctx.stroke();}
 function fitForeign(lat,lon){
-  // 日本＋アジア全体（東経45〜150・南緯10〜北緯55）と噴火地点が全部見える枠に固定する。
-  // 南米・大西洋・ヨーロッパでもアジアが欠けないよう、経度はアジアに一番近い向きへほどく。
+  // 世界全体にはしない。日本（129〜146E・31〜45N）と噴火地点が入る最小の枠＝最大拡大。
+  // 遠い場合も日本の一部が見えればよいので、日本の端と噴火地点で枠を決める。
   let best=null;
-  for(const k of[-360,0,360]){const v=lon+k;const lo=Math.min(45,v),hi=Math.max(150,v);
-    if(!best||hi-lo<best.hi-best.lo)best={lo:lo,hi:hi};}
-  const latMin=Math.min(-10,lat),latMax=Math.max(55,lat);
+  for(const k of[-360,0,360]){const v=lon+k;const lo=Math.min(129,v),hi=Math.max(146,v);
+    if(!best||hi-lo<best.hi-best.lo)best={lo:lo,hi:hi,v:v};}
+  const latMin=Math.min(31,lat),latMax=Math.max(45,lat);
   const cLat=(latMin+latMax)/2,cLon=(best.lo+best.hi)/2;
   const cosLat=Math.max(0.35,Math.cos(cLat*Math.PI/180));
-  // カード右側の見える範囲 x360〜1260 / y110〜660 に収める
-  const scale=Math.min(870/Math.max(1,(best.hi-best.lo)*cosLat),550/Math.max(1,latMax-latMin));
+  // カード右側 x360〜1260 / y100〜670 に余白最小で収める
+  const scale=Math.min(880/Math.max(1,(best.hi-best.lo)*cosLat),550/Math.max(1,latMax-latMin));
   viewSpan=720/scale;
-  viewLon=cLon+65/(cosLat*scale);if(viewLon>180)viewLon-=360;if(viewLon<-180)viewLon+=360;
+  viewLon=cLon+60/(cosLat*scale);if(viewLon>180)viewLon-=360;if(viewLon<-180)viewLon+=360;
   viewLat=cLat+33/scale;
 }
 
@@ -7037,7 +7038,7 @@ function draw(){
     ctx.fillStyle="#fff";ctx.font="500 37px 'Noto Sans JP',sans-serif";
     fitText(value,60,yy+36,248,"left");
   }
-  if($("place").value){ctx.fillStyle="rgba(255,255,255,.92)";ctx.font="300 26px 'Noto Sans JP',sans-serif";
+  if($("place").value){ctx.fillStyle="#fff";ctx.font="500 26px 'Noto Sans JP',sans-serif";
     fitText("（"+$("place").value+"）",60,topY+102+74,248,"left");}
   if(!foreign()&&currentAsh()){
     ctx.strokeStyle="rgba(255,255,255,.5)";ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(60,552);ctx.lineTo(305,552);ctx.stroke();ctx.setLineDash([]);
