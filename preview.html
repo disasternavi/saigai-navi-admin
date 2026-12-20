@@ -682,7 +682,7 @@ setInterval(() => {
 }, 30000);
 function icon(name){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
 const APP_CHANGELOG = [
-  { v:'1.33.0', date:'2026-12-19', text:'火山課ページのタスクの下に「火山情報ジェネレーター」を追加しました。開くと最新の噴火警戒レベルと降灰予報を自動で取り、火山情報画像が出来上がった状態になります。遠地噴火も自動取得して位置に×が入ります' },
+  { v:'1.33.0', date:'2026-12-19', text:'火山課ページのタスクの下に「火山情報ジェネレーター」を追加しました。開くと最新の噴火警戒レベルと降灰予報を自動で取り、火山情報画像が出来上がった状態になります。遠地噴火も自動取得して位置に×が入ります。火山課の人には、噴火警戒レベルの変動・噴火速報・遠地噴火の新しい発表を画面上部のバナーで知らせます（サイトを開いている間だけ）' },
   { v:'1.32.0', date:'2026-12-18', text:'地震課ページのタスクの下に「地震情報ジェネレーター」を追加しました。開くと最新の地震発表を自動で取り、地震情報画像が出来上がった状態になります。発表が進むと自動で更新され、LINEへ送る・PNG保存ができます' },
   { v:'1.31.3', date:'2026-12-17', text:'ダークモードで、テンプレート本文や活動時間のまとめて設定、切符記録の案内欄など、白っぽい背景に白い文字が重なって読めなくなっていた場所を直しました。期限切れやエラーの赤い文字も明るくしました。代表専用設定の小さな削除ボタンも✕の文字からSVGアイコンに変えました' },
   { v:'1.31.2', date:'2026-12-17', text:'ダークモードでアイコン全般が暗くて見えにくかったのを明るく表示するよう直し、題名とボタンの文字も白くはっきりさせました' },
@@ -1600,6 +1600,7 @@ async function enterApp(){
   $('#footer-ver').textContent = 'Ver.'+APP_VERSION;
   svToastCheck();
   startQuakeWatch();
+  startVolcanoWatch();
   maybeStartTour();
 }
 function renderHeader(){
@@ -4259,6 +4260,129 @@ function startQuakeWatch(){
   checkQuakeNotify();
   if(quakeWatchTimer) clearInterval(quakeWatchTimer);
   quakeWatchTimer = setInterval(checkQuakeNotify, 60000);
+}
+/* 火山通知（火山課のみ・サイトを開いている間だけ）:
+   噴火警戒レベルの変動（上がる・下がる両方、3→2含む）／噴火速報／遠地噴火の新しい発表（東京VAAC）。
+   端末内に前回レベルと通知済みを記録し、同じ発表では二度知らせない。 */
+let volcanoWatchTimer = null, volcanoCheckBusy = false, volNameJP = null;
+function volcanoJPName(raw){
+  if(!volNameJP){
+    volNameJP = {};
+    try{
+      const src = document.getElementById('volgen-src').textContent;
+      const block = src.slice(src.indexOf('const VOLCANO_JP={'), src.indexOf('const COUNTRY_JP'));
+      for(const m of block.matchAll(/"([^"]+)":"([^"]+)"/g)) volNameJP[m[1].toUpperCase()] = m[2];
+    }catch(e){}
+  }
+  return volNameJP[String(raw || '').trim().toUpperCase()] || raw;
+}
+async function checkVolcanoNotify(){
+  if(!me || volcanoCheckBusy) return;
+  const inVolDept = (me.affiliations || []).some(a => a.dept === '火山課');
+  if(!inVolDept) return;
+  volcanoCheckBusy = true;
+  try{
+    const get = async (url, asText) => { try{
+      const r = await fetch(url, { cache:'no-store' });
+      if(!r.ok) return null;
+      return asText ? await r.text() : await r.json();
+    }catch(e){ return null; } };
+    const [warning, vlist, eruption, vaacHtml] = await Promise.all([
+      get('https://www.jma.go.jp/bosai/volcano/data/warning.json'),
+      get('https://www.jma.go.jp/bosai/volcano/const/volcano_list.json'),
+      get('https://www.jma.go.jp/bosai/volcano/data/eruption.json'),
+      get('https://www.data.jma.go.jp/vaac/data/vaac_list.html', true)
+    ]);
+    const now = Date.now();
+    const st = localSettings();
+    const levels = st.volLevels || {};      /* code -> {l:レベル, t:発表時刻, n:火山名} */
+    const notified = st.volNotified || {};  /* 通知済みキー -> 時刻 */
+    Object.keys(notified).forEach(k => { if(now - notified[k] > 7 * 86400000) delete notified[k]; });
+    const master = {};
+    for(const v of (Array.isArray(vlist) ? vlist : [])) if(v && v.code != null) master[v.code] = v;
+    const cands = []; /* {pri, key, title} pri: 噴火速報1 < レベル変動2 < 遠地3 */
+    const add = (pri, key, title) => { if(!notified[key]) cands.push({ pri, key, title }); };
+    /* ① 噴火警戒レベルの変動（warning.jsonはレベル2以上等のみ収録。消えたら下がったとみなす） */
+    if(Array.isArray(warning) && warning.length){
+      const seenCodes = new Set();
+      for(const x of warning){
+        if(!x || typeof x !== 'object' || x.eventId == null) continue;
+        let level = null, name = '';
+        for(const vi of (x.volcanoInfos || [])){
+          if(!vi || !(vi.type || '').includes('対象火山')) continue;
+          for(const it of (vi.items || [])){
+            const m = ((it && it.name) || '').match(/レベル([1-5１-５])/);
+            if(m){ level = m[1].replace(/[１-５]/, c => String('１２３４５'.indexOf(c) + 1));
+              name = ((it.areas || [])[0] || {}).name || ''; }
+          }
+        }
+        if(!level) continue;
+        const code = String(x.eventId); seenCodes.add(code);
+        name = name || (master[code] && master[code].name_jp) || '火山';
+        const prev = levels[code];
+        const repT = Date.parse(x.reportDatetime || '');
+        if(prev && prev.l !== level){
+          if(+level >= 2 || +prev.l >= 3)
+            add(2, 'lv:' + code + ':' + x.reportDatetime + ':' + level,
+              name + 'の噴火警戒レベルが' + prev.l + '→' + level + 'に変わりました');
+        }else if(!prev && +level >= 2 && isFinite(repT) && now - repT <= 24 * 3600000 && repT - now <= 3600000){
+          /* 初回確認で直近24時間以内の発表なら、変わった直後として知らせる（古い継続は知らせない） */
+          add(2, 'lv:' + code + ':' + x.reportDatetime + ':' + level,
+            name + 'の噴火警戒レベル' + level + 'が発表されました');
+        }
+        levels[code] = { l:level, t:x.reportDatetime || '', n:name };
+      }
+      for(const code of Object.keys(levels)){
+        if(seenCodes.has(code) || +levels[code].l < 2) continue;
+        /* 一覧から消えた＝レベル2を下回った（3→2は一覧に残るので上の変動で拾う） */
+        if(+levels[code].l >= 3)
+          add(2, 'lvdown:' + code + ':' + levels[code].t, (levels[code].n || '火山') + 'の噴火警戒レベルが下がりました');
+        levels[code] = { l:'1', t:levels[code].t, n:levels[code].n };
+      }
+    }
+    /* ② 噴火速報（24時間以内） */
+    for(const x of (Array.isArray(eruption) ? eruption : [])){
+      if(!x || typeof x !== 'object' || x.eventId == null) continue;
+      const repT = Date.parse(x.reportDatetime || '');
+      if(!isFinite(repT) || now - repT > 24 * 3600000 || repT - now > 3600000) continue;
+      const code = String(x.eventId);
+      const name = (levels[code] && levels[code].n) || (master[code] && master[code].name_jp) || '火山';
+      add(1, 'er:' + code + ':' + x.reportDatetime, '噴火速報：' + name);
+    }
+    /* ③ 遠地噴火の新しい発表（東京VAAC、12時間以内。同じ発表では二度知らせない） */
+    if(typeof vaacHtml === 'string'){
+      const strip = t => t.replace(/<[^>]+>/g, '').trim();
+      const seenNames = new Set();
+      for(const rm of vaacHtml.matchAll(/<tr class="mtx"[^>]*>([\s\S]*?)<\/tr>/g)){
+        const td = [...rm[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(m => m[1]);
+        if(td.length < 6) continue;
+        const name = strip(td[2]), area = strip(td[3]), when = strip(td[0]);
+        if(!name || area === 'JAPAN' || seenNames.has(name)) continue;
+        seenNames.add(name);
+        const at = Date.parse(when.replace(/\//g, '-') .replace(' ', 'T') + 'Z');
+        if(!isFinite(at) || now - at > 12 * 3600000 || at - now > 3600000) continue;
+        add(3, 'vaac:' + name + ':' + when, '遠地噴火の新しい発表：' + volcanoJPName(name));
+      }
+    }
+    st.volLevels = levels; st.volNotified = notified;
+    if(cands.length){
+      cands.sort((a, b) => a.pri - b.pri);
+      cands.forEach(c => { notified[c.key] = now; });
+      st.volNotified = notified;
+    }
+    saveJSON('sn_local', st);
+    if(!cands.length) return;
+    showTopBanner({ icon:'volcano', title:cands[0].title,
+      body:(cands.length > 1 ? 'ほか' + (cands.length - 1) + '件／' : '') + 'タップして火山情報画像を作る',
+      onTap:() => { currentDept = { dept:'火山課', team:'' }; goPage('dept');
+        setTimeout(() => { const el = document.getElementById('dsec-volgen'); if(el) el.scrollIntoView({ behavior:'smooth' }); }, 600); } });
+  }catch(e){ /* 通信できないときは何もしない */ }
+  finally{ volcanoCheckBusy = false; }
+}
+function startVolcanoWatch(){
+  checkVolcanoNotify();
+  if(volcanoWatchTimer) clearInterval(volcanoWatchTimer);
+  volcanoWatchTimer = setInterval(checkVolcanoNotify, 60000);
 }
 function svToastCheck(){
   if(!me || siteConfig.emergencyOn) return;
