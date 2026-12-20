@@ -4181,22 +4181,50 @@ function svDeadlineLabel(sv){
   return parts.join('／');
 }
 let topBannerTimer = null;
+const topBannerQueue = [];   /* 地震・アンケート・火山が重なっても消えず、順番に出す */
+let topBannerActive = false;
 function dismissTopBanner(now){
   const el = document.getElementById('top-banner');
   if(topBannerTimer){ clearTimeout(topBannerTimer); topBannerTimer = null; }
-  if(!el) return;
-  if(now){ el.remove(); return; }
+  if(now){ /* 即時消去（テスト・リセット用）は待ち行列も捨てる */
+    topBannerQueue.length = 0; topBannerActive = false;
+    if(el) el.remove();
+    return;
+  }
+  if(!el){ topBannerActive = false; setTimeout(pumpTopBanner, 50); return; }
   el.classList.remove('show');
-  setTimeout(() => el.remove(), 400);
+  setTimeout(() => { el.remove(); topBannerActive = false; pumpTopBanner(); }, 400);
 }
-/* iPhoneの通知のような上部バナー：約7秒表示、上スワイプで消える、下スワイプ／タップで移動 */
+function pumpTopBanner(){
+  if(topBannerActive || document.hidden || !topBannerQueue.length) return;
+  renderTopBanner(topBannerQueue.shift());
+}
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden){
+    /* 見ていない間に消えて通知済みにならないよう、表示中でも時計を止める */
+    if(topBannerTimer){ clearTimeout(topBannerTimer); topBannerTimer = null; }
+  }else if(topBannerActive && document.getElementById('top-banner')){
+    if(!topBannerTimer) topBannerTimer = setTimeout(() => dismissTopBanner(), 7000);
+  }else pumpTopBanner();
+});
+/* iPhoneの通知のような上部バナー：約7秒表示、上スワイプで消える、下スワイプ／タップで移動。
+   重なった分は待ち行列に入れて順番に出す。opts.key が同じものは二重に入れない。
+   opts.onShow は実際に画面に出た時点で呼ばれる（通知済み記録はそこで付ける）。 */
 function showTopBanner(opts){
-  dismissTopBanner(true);
+  if(opts.key && (topBannerQueue.some(q => q.key === opts.key) ||
+      (document.getElementById('top-banner') || {}).dataset?.key === opts.key)) return;
+  topBannerQueue.push(opts);
+  pumpTopBanner();
+}
+function renderTopBanner(opts){
+  topBannerActive = true;
   const el = document.createElement('div');
   el.className = 'top-banner'; el.id = 'top-banner';
+  if(opts.key) el.dataset.key = opts.key;
   el.innerHTML = '<span class="tb-ic">' + icon(opts.icon || 'clipboard-list') + '</span><span class="grow"><b>' + esc(opts.title) + '</b>' +
     (opts.body ? '<br><span class="small muted">' + esc(opts.body) + '</span>' : '') + '</span>';
   document.body.appendChild(el);
+  if(opts.onShow){ try{ opts.onShow(); }catch(e){} }
   requestAnimationFrame(() => el.classList.add('show'));
   let startY = null, dy = 0, moved = false, done = false;
   const act = () => { if(done) return; done = true; dismissTopBanner(); if(opts.onTap) opts.onTap(); };
@@ -4245,12 +4273,14 @@ async function checkQuakeNotify(){
     if(!target) return;
     const st = localSettings(); const notified = st.quakeNotified || {};
     if(notified[target.earthquake.time]) return;
-    notified[target.earthquake.time] = Date.now();
-    Object.keys(notified).forEach(k => { if(Date.now() - notified[k] > 86400000) delete notified[k]; });
-    st.quakeNotified = notified; saveJSON('sn_local', st);
     const e = target.earthquake, h = e.hypocenter || {};
     const scale = {40:'4',45:'5弱',50:'5強',55:'6弱',60:'6強',70:'7'}[e.maxScale] || '';
-    showTopBanner({ icon:'house-crack-ground', title:'震度' + scale + 'の地震が発生しました',
+    showTopBanner({ key:'quake:' + target.earthquake.time,
+      onShow:() => { const s2 = localSettings(); const n2 = s2.quakeNotified || {};
+        n2[target.earthquake.time] = Date.now();
+        Object.keys(n2).forEach(k => { if(Date.now() - n2[k] > 86400000) delete n2[k]; });
+        s2.quakeNotified = n2; saveJSON('sn_local', s2); },
+      icon:'house-crack-ground', title:'震度' + scale + 'の地震が発生しました',
       body:(h.name || '震源地確認中') + '／タップして地震情報画像を作る',
       onTap:() => { currentDept = { dept:'地震課', team:'' }; goPage('dept');
         setTimeout(() => { const el = document.getElementById('dsec-eqgen'); if(el) el.scrollIntoView({ behavior:'smooth' }); }, 600); } });
@@ -4300,8 +4330,10 @@ async function checkVolcanoNotify(){
     Object.keys(notified).forEach(k => { if(now - notified[k] > 7 * 86400000) delete notified[k]; });
     const master = {};
     for(const v of (Array.isArray(vlist) ? vlist : [])) if(v && v.code != null) master[v.code] = v;
-    const cands = []; /* {pri, key, title} pri: 噴火速報1 < レベル変動2 < 遠地3 */
-    const add = (pri, key, title) => { if(!notified[key]) cands.push({ pri, key, title }); };
+    const cands = []; /* {pri, key, title, when, target} pri: 噴火速報1 < レベル変動2 < 遠地3 */
+    const add = (pri, key, title, when, target) => { if(!notified[key]) cands.push({ pri, key, title, when, target }); };
+    const fmtWhen = t => { const d = new Date(t); return isFinite(d.getTime())
+      ? (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + '発表' : ''; };
     /* ① 噴火警戒レベルの変動（warning.jsonはレベル2以上等のみ収録。消えたら下がったとみなす） */
     if(Array.isArray(warning) && warning.length){
       const seenCodes = new Set();
@@ -4321,22 +4353,38 @@ async function checkVolcanoNotify(){
         name = name || (master[code] && master[code].name_jp) || '火山';
         const prev = levels[code];
         const repT = Date.parse(x.reportDatetime || '');
+        const mst = master[code];
+        const target = { kind:'domestic', code, name, level, time:x.reportDatetime || '',
+          lat:mst && Array.isArray(mst.latlon) ? parseFloat(mst.latlon[0]) : null,
+          lon:mst && Array.isArray(mst.latlon) ? parseFloat(mst.latlon[1]) : null };
         if(prev && prev.l !== level){
           if(+level >= 2 || +prev.l >= 3)
             add(2, 'lv:' + code + ':' + x.reportDatetime + ':' + level,
-              name + 'の噴火警戒レベルが' + prev.l + '→' + level + 'に変わりました');
+              name + 'の噴火警戒レベルが' + prev.l + '→' + level + 'に変わりました',
+              fmtWhen(x.reportDatetime), target);
         }else if(!prev && +level >= 2 && isFinite(repT) && now - repT <= 24 * 3600000 && repT - now <= 3600000){
           /* 初回確認で直近24時間以内の発表なら、変わった直後として知らせる（古い継続は知らせない） */
           add(2, 'lv:' + code + ':' + x.reportDatetime + ':' + level,
-            name + 'の噴火警戒レベル' + level + 'が発表されました');
+            name + 'の噴火警戒レベル' + level + 'が発表されました',
+            fmtWhen(x.reportDatetime), target);
         }
         levels[code] = { l:level, t:x.reportDatetime || '', n:name };
       }
       for(const code of Object.keys(levels)){
         if(seenCodes.has(code) || +levels[code].l < 2) continue;
-        /* 一覧から消えた＝レベル2を下回った（3→2は一覧に残るので上の変動で拾う） */
-        if(+levels[code].l >= 3)
-          add(2, 'lvdown:' + code + ':' + levels[code].t, (levels[code].n || '火山') + 'の噴火警戒レベルが下がりました');
+        /* 一覧から消えた＝レベル2を下回った（3→2は一覧に残るので上の変動で拾う）。
+           ただし一瞬欠けただけの誤通知を防ぐため、2回連続で消えていたときだけ確定する */
+        const miss = (levels[code].miss || 0) + 1;
+        if(miss < 2){ levels[code] = { ...levels[code], miss }; continue; }
+        if(+levels[code].l >= 3){
+          const mst = master[code];
+          add(2, 'lvdown:' + code + ':' + levels[code].t,
+            (levels[code].n || '火山') + 'の噴火警戒レベルが下がりました',
+            fmtWhen(now).replace(/発表$/, '確認'),
+            { kind:'domestic', code, name:levels[code].n || '火山', level:'2', time:new Date(now).toISOString(),
+              lat:mst && Array.isArray(mst.latlon) ? parseFloat(mst.latlon[0]) : null,
+              lon:mst && Array.isArray(mst.latlon) ? parseFloat(mst.latlon[1]) : null });
+        }
         levels[code] = { l:'1', t:levels[code].t, n:levels[code].n };
       }
     }
@@ -4347,12 +4395,16 @@ async function checkVolcanoNotify(){
       if(!isFinite(repT) || now - repT > 24 * 3600000 || repT - now > 3600000) continue;
       const code = String(x.eventId);
       const name = (levels[code] && levels[code].n) || (master[code] && master[code].name_jp) || '火山';
-      add(1, 'er:' + code + ':' + x.reportDatetime, '噴火速報：' + name);
+      const mst = master[code];
+      add(1, 'er:' + code + ':' + x.reportDatetime, '噴火速報：' + name, fmtWhen(x.reportDatetime),
+        { kind:'domestic', code, name, level:(levels[code] && levels[code].l) || '2', time:x.reportDatetime,
+          lat:mst && Array.isArray(mst.latlon) ? parseFloat(mst.latlon[0]) : null,
+          lon:mst && Array.isArray(mst.latlon) ? parseFloat(mst.latlon[1]) : null });
     }
     /* ③ 遠地噴火の新しい発表（東京VAAC、12時間以内。同じ発表では二度知らせない） */
     if(typeof vaacHtml === 'string'){
       const strip = t => t.replace(/<[^>]+>/g, '').trim();
-      const seenNames = new Set();
+      const seenNames = new Set(); const vaacRows = [];
       for(const rm of vaacHtml.matchAll(/<tr class="mtx"[^>]*>([\s\S]*?)<\/tr>/g)){
         const td = [...rm[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(m => m[1]);
         if(td.length < 6) continue;
@@ -4361,23 +4413,62 @@ async function checkVolcanoNotify(){
         seenNames.add(name);
         const at = Date.parse(when.replace(/\//g, '-') .replace(' ', 'T') + 'Z');
         if(!isFinite(at) || now - at > 12 * 3600000 || at - now > 3600000) continue;
-        add(3, 'vaac:' + name + ':' + when, '遠地噴火の新しい発表：' + volcanoJPName(name));
+        if(notified['vaac:' + name + ':' + when]) continue;
+        const href = (td[5].match(/href="(TextData\/[^"]+)"/) || [])[1] || '';
+        vaacRows.push({ name, area, when, at, href });
       }
+      /* タップでその火山そのものを選べるよう、電文から位置と規模も持たせる */
+      await Promise.all(vaacRows.map(async r => {
+        let lat = null, lon = null, scale = '', source = '東京VAAC（気象庁）';
+        if(r.href){
+          const txt = await get('https://www.data.jma.go.jp/vaac/data/' + r.href, true);
+          if(typeof txt === 'string'){
+            const plain = txt.replace(/<[^>]+>/g, ' ');
+            const m = plain.match(/PSN:\s*([NS])(\d{2})(\d{2})\s+([EW])(\d{3})(\d{2})/);
+            if(m){ lat = (+m[2] + +m[3] / 60) * (m[1] === 'S' ? -1 : 1);
+                   lon = (+m[5] + +m[6] / 60) * (m[4] === 'W' ? -1 : 1); }
+            const flm = plain.match(/OBS VA CLD:\s*(?:SFC|VA)?\s*(?:TO\s*)?FL(\d{3})/) || plain.match(/FL(\d{3})\s*\//);
+            const fl = flm ? parseInt(flm[1], 10) : null;
+            scale = fl === null ? '' : fl >= 350 ? '大規模噴火' : fl >= 250 ? '中規模噴火' : '噴火';
+            source += fl ? '・噴煙FL' + fl : '・噴煙高度不明';
+          }
+        }
+        add(3, 'vaac:' + r.name + ':' + r.when, '遠地噴火の新しい発表：' + volcanoJPName(r.name), fmtWhen(r.at),
+          { kind:'foreign', rawName:r.name, name:volcanoJPName(r.name), placeRaw:r.area,
+            lat, lon, scale, source, time:new Date(r.at).toISOString(),
+            credit:'出典：気象庁ホームページ（東京VAAC）を加工して作成／地震速報・災害ナビ #Disaster Navi' });
+      }));
     }
     st.volLevels = levels; st.volNotified = notified;
-    if(cands.length){
-      cands.sort((a, b) => a.pri - b.pri);
-      cands.forEach(c => { notified[c.key] = now; });
-      st.volNotified = notified;
-    }
     saveJSON('sn_local', st);
     if(!cands.length) return;
-    showTopBanner({ icon:'volcano', title:cands[0].title,
-      body:(cands.length > 1 ? 'ほか' + (cands.length - 1) + '件／' : '') + 'タップして火山情報画像を作る',
-      onTap:() => { currentDept = { dept:'火山課', team:'' }; goPage('dept');
-        setTimeout(() => { const el = document.getElementById('dsec-volgen'); if(el) el.scrollIntoView({ behavior:'smooth' }); }, 600); } });
+    cands.sort((a, b) => a.pri - b.pri);
+    for(const c of cands){
+      showTopBanner({ key:'vol:' + c.key, icon:'volcano', title:c.title,
+        body:(c.when ? c.when + '／' : '') + 'タップして火山情報画像を作る',
+        /* 通知済みは実際に画面に出た時点で付ける（重なって消えた・見ていない間は付けない） */
+        onShow:() => { const s2 = localSettings(); const n2 = s2.volNotified || {};
+          n2[c.key] = Date.now(); s2.volNotified = n2; saveJSON('sn_local', s2); },
+        onTap:() => openVolcanoFromNotify(c.target) });
+    }
   }catch(e){ /* 通信できないときは何もしない */ }
   finally{ volcanoCheckBusy = false; }
+}
+function openVolcanoFromNotify(target){
+  currentDept = { dept:'火山課', team:'' }; goPage('dept');
+  setTimeout(() => { const el = document.getElementById('dsec-volgen'); if(el) el.scrollIntoView({ behavior:'smooth' }); }, 600);
+  if(!target) return;
+  /* ジェネレーターの読み込み・一覧取得を待って、通知の火山そのものを選ぶ */
+  let tries = 0;
+  const attempt = () => {
+    let done = false;
+    try{
+      const w = volGenFrame && volGenFrame.contentWindow;
+      if(w && typeof w.selectFromNotify === 'function') done = !!w.selectFromNotify(target);
+    }catch(e){}
+    if(!done && ++tries < 40) setTimeout(attempt, 500);
+  };
+  setTimeout(attempt, 300);
 }
 function startVolcanoWatch(){
   checkVolcanoNotify();
@@ -4393,11 +4484,13 @@ function svToastCheck(){
     const s = localSettings();
     const seen = s.surveyToastSeen || {};
     show = un.filter(sv => sv.required || !seen[sv._id]);
-    un.forEach(sv => { seen[sv._id] = Date.now(); });
-    s.surveyToastSeen = seen; saveJSON('sn_local', s);
   }
   if(show.length){
-    showTopBanner({ icon:'clipboard-list', title:'未回答のアンケートが' + show.length + '件あります', body:'タップして回答する',
+    showTopBanner({ key:'survey:' + show.map(sv => sv._id).join(','),
+      onShow:() => { const s2 = localSettings(); const seen2 = s2.surveyToastSeen || {};
+        un.forEach(sv => { seen2[sv._id] = Date.now(); });
+        s2.surveyToastSeen = seen2; saveJSON('sn_local', s2); },
+      icon:'clipboard-list', title:'未回答のアンケートが' + show.length + '件あります', body:'タップして回答する',
       onTap:() => { if(show.length === 1) openSurveyAnswer(show[0]._id); else { commsTab = 'notices'; goPage('comms'); } } });
   }else if(closed.length){
     showTopBanner({ icon:'clipboard-list', title:'アンケートが締め切られました', body:'「' + closed[0].title + '」の結果を確認できます',
@@ -7629,6 +7722,30 @@ async function fetchForeign(){
   box.querySelectorAll("[data-fi]").forEach(b=>b.addEventListener("click",()=>applyForeign(foreignList[+b.dataset.fi])));
 }
 
+// 通知バナーから開いたとき、通知の火山そのものを選ぶ（一覧がまだ無ければ false を返して再試行させる）
+let notifyFetchAt=0;
+function selectFromNotify(t){
+  if(!t)return false;
+  const refetch=fn=>{ const now=Date.now(); if(now-notifyFetchAt>5000){notifyFetchAt=now;fn();} };
+  if(t.kind==="foreign"){
+    const v=foreignList.find(x=>x.name===t.name)||foreignList.find(x=>x.name===volcanoJP(t.rawName||""));
+    if(v){applyForeign(v);return true;}
+    if(t.lat!=null&&t.lon!=null&&isFinite(t.lat)&&isFinite(t.lon)){
+      applyForeign({name:t.name,place:countryJP(t.placeRaw||t.place||""),lat:t.lat,lon:t.lon,
+        time:fmtTime(t.time),scale:t.scale||"",source:t.source||"東京VAAC（気象庁）",
+        credit:t.credit||"出典：気象庁ホームページ（東京VAAC）を加工して作成／地震速報・災害ナビ #Disaster Navi"});
+      return true;
+    }
+    refetch(fetchForeign);return false;
+  }
+  const v=volcanoes.find(x=>String(x.code)===String(t.code));
+  if(v){applyVolcano(v,true);return true;}
+  if(t.lat!=null&&t.lon!=null&&isFinite(t.lat)&&isFinite(t.lon)){
+    applyVolcano({code:String(t.code),name:t.name,level:t.level||"2",pref:t.pref||"",lat:t.lat,lon:t.lon,time:t.time},true);
+    return true;
+  }
+  refetch(()=>fetchData(false));return false;
+}
 $("fetchBtn").addEventListener("click",()=>{manualHold=false;fetchData(true);fetchAsh();fetchForeign();});
 fetchData(true);fetchAsh();fetchForeign();
 setInterval(()=>{if(!document.hidden){fetchData(false);fetchAsh();fetchForeign();}},60000);
