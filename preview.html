@@ -8296,6 +8296,42 @@ function fitText(text,x,y,maxW,align){
  ctx.save();ctx.translate(x,y);ctx.scale(s,1);ctx.textAlign=align||"left";ctx.fillText(text,0,0);ctx.restore();
  return maxW;
 }
+/* 数字・英語はGlow Sans太字、単位(m)は細く、「未満」等は数字より細く小さく。
+   日本語は500を基本にして、太さがバラバラにならないようにする */
+function mixedRuns(text){
+ const str=String(text||"");const runs=[];let i=0;
+ while(i<str.length){
+  const rest=str.slice(i);let m;
+  if(m=rest.match(/^[0-9]+(?:[.:/][0-9]+)*/)){runs.push({t:m[0],kind:"num"});i+=m[0].length;}
+  else if(/^m(?![A-Za-z])/.test(rest)&&runs.length&&runs[runs.length-1].kind==="num"){runs.push({t:"m",kind:"unit"});i+=1;}
+  else if(m=rest.match(/^[A-Za-z]+/)){runs.push({t:m[0],kind:"latin"});i+=m[0].length;}
+  else if(m=rest.match(/^(未満|以上|超)/)){runs.push({t:m[0],kind:"suffix"});i+=m[0].length;}
+  else{
+   let j=i+1;
+   while(j<str.length&&!/[0-9A-Za-z]/.test(str[j])&&!/^(未満|以上|超)/.test(str.slice(j)))j++;
+   runs.push({t:str.slice(i,j),kind:"jp"});i=j;
+  }
+ }
+ return runs;
+}
+function runFont(run,size,jpWeight){
+ if(run.kind==="num"||run.kind==="latin")return "700 "+size+"px 'GlowSansNum','Noto Sans JP',sans-serif";
+ if(run.kind==="unit")return "400 "+Math.max(10,Math.round(size*0.92))+"px 'GlowSansNum','Noto Sans JP',sans-serif";
+ if(run.kind==="suffix")return "500 "+Math.max(10,Math.round(size*0.85))+"px 'GlowSansNum','Noto Sans JP',sans-serif";
+ return (jpWeight||500)+" "+size+"px 'GlowSansNum','Noto Sans JP',sans-serif";
+}
+function mixedWidth(text,size,jpWeight){
+ let w=0;for(const r of mixedRuns(text)){ctx.font=runFont(r,size,jpWeight);w+=ctx.measureText(r.t).width;}return w;
+}
+function fitMixed(text,x,y,maxW,align,size,jpWeight){
+ let w=mixedWidth(text,size,jpWeight),scale=1;
+ if(w>maxW){scale=maxW/w;if(scale<0.45){size=size*(scale/0.45);scale=0.45;w=mixedWidth(text,size,jpWeight);}}
+ const total=w*scale;
+ const cx=align==="right"?x-total:align==="center"?x-total/2:x;
+ ctx.save();ctx.translate(cx,y);ctx.scale(scale,1);ctx.textAlign="left";
+ let dx=0;for(const r of mixedRuns(text)){ctx.font=runFont(r,size,jpWeight);ctx.fillText(r.t,dx,0);dx+=ctx.measureText(r.t).width;}
+ ctx.restore();ctx.textAlign="left";return total;
+}
 function drawMap(dim){
  const g=ctx.createLinearGradient(0,0,0,720);g.addColorStop(0,"#cfeaf8");g.addColorStop(1,"#a8d8f0");
  ctx.fillStyle=g;ctx.fillRect(0,0,1280,720);
@@ -8357,17 +8393,16 @@ function drawTitle(){
    "M2 7.383C4.583 5.313 6.397 3 10 3c1.984 0 3.63 1.083 3.946 2.504.06.27-.17.496-.446.496a1 1 0 1 0 0 9c3 0 3-2 6-2 1.3 0 1.9.5 2.5 1"])
    ctx.stroke(new Path2D(d));
  ctx.restore();
- ctx.fillStyle="#fff";ctx.font="800 34px 'GlowSansNum','Noto Sans JP',sans-serif";ctx.textAlign="left";ctx.textBaseline="alphabetic";
+ ctx.fillStyle="#fff";ctx.font="900 34px 'GlowSansNum','Noto Sans JP',sans-serif";ctx.textAlign="left";ctx.textBaseline="alphabetic";
  ctx.fillText("津波情報",157,80);
  if(LOGO_IMG.complete&&LOGO_IMG.naturalWidth){
    ctx.save();ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=6*exportScale;ctx.shadowOffsetY=2*exportScale;
    const lw=250,lh=lw*LOGO_IMG.naturalHeight/LOGO_IMG.naturalWidth;
    ctx.drawImage(LOGO_IMG,1280-24-lw,69.5-lh/2,lw,lh);ctx.restore();
  }
- ctx.font="500 19px 'GlowSansNum','Noto Sans JP',sans-serif";
- const cw=Math.min(ctx.measureText(creditText).width,1050);
+ const cw=Math.min(mixedWidth(creditText,19,500),1050);
  ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(1278-cw-16,688,cw+16,32);
- ctx.fillStyle="#fff";fitText(creditText,1270,711,1050,"right");
+ ctx.fillStyle="#fff";fitMixed(creditText,1270,711,1050,"right",19,500);
  ctx.textAlign="left";
 }
 function drawWaveIcon(x,y,size){
@@ -8385,10 +8420,9 @@ function drawLogoCredit(){
    const lw=250,lh=lw*LOGO_IMG.naturalHeight/LOGO_IMG.naturalWidth;
    ctx.drawImage(LOGO_IMG,1280-24-lw,69.5-lh/2,lw,lh);ctx.restore();
  }
- ctx.font="500 19px 'GlowSansNum','Noto Sans JP',sans-serif";
- const cw=Math.min(ctx.measureText(creditText).width,1050);
+ const cw=Math.min(mixedWidth(creditText,19,500),1050);
  ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(1278-cw-16,688,cw+16,32);
- ctx.fillStyle="#fff";fitText(creditText,1270,711,1050,"right");
+ ctx.fillStyle="#fff";fitMixed(creditText,1270,711,1050,"right",19,500);
  ctx.textAlign="left";
 }
 function drawBanner(){
@@ -8442,7 +8476,7 @@ function drawMain(){
  glassPanel(cardX,cardY,totalW,Math.min(cardH,maxBottom-cardY+8),lv.color);
  /* 黒見出しにレベル色太字（大津波は黄色の袋文字） */
  ctx.save();roundRect(cardX,cardY,totalW,82,20);ctx.clip();
- ctx.fillStyle="#0e0e0e";ctx.fillRect(cardX,cardY,totalW,82);ctx.restore();
+ ctx.fillStyle=state.level==="forecast"?lv.color:"#0e0e0e";ctx.fillRect(cardX,cardY,totalW,82);ctx.restore();
  ctx.font="900 46px 'GlowSansNum','Noto Sans JP',sans-serif";ctx.textAlign="left";ctx.textBaseline="alphabetic";
  if(state.level==="major"){
    ctx.save();ctx.lineJoin="round";ctx.strokeStyle="#ffd400";ctx.lineWidth=9;
@@ -8450,12 +8484,11 @@ function drawMain(){
    ctx.translate(cardX+18,cardY+58);ctx.scale(s,1);
    ctx.strokeText(lv.label,0,0);ctx.fillStyle=lv.color;ctx.fillText(lv.label,0,0);ctx.restore();
  }else{
-   ctx.fillStyle=lv.color;fitText(lv.label,cardX+18,cardY+58,totalW-36,"left");
+   ctx.fillStyle=state.level==="forecast"?"#111":lv.color;fitText(lv.label,cardX+18,cardY+58,totalW-36,"left");
  }
- ctx.fillStyle="rgba(255,255,255,.92)";ctx.font="300 22px 'GlowSansNum','Noto Sans JP',sans-serif";
+ ctx.fillStyle="rgba(255,255,255,.92)";ctx.font="500 22px 'GlowSansNum','Noto Sans JP',sans-serif";
  ctx.fillText("発表時刻",cardX+18,cardY+118);
- ctx.fillStyle="#fff";ctx.font="700 36px 'GlowSansNum','Noto Sans JP',sans-serif";
- fitText(state.timeText||"―",cardX+118,cardY+122,totalW-136,"left");
+ ctx.fillStyle="#fff";fitMixed(state.timeText||"―",cardX+118,cardY+122,totalW-136,"left",36,500);
  ctx.fillStyle="#fff";ctx.font="700 24px 'GlowSansNum','Noto Sans JP',sans-serif";
  ctx.fillText("到達予想地点",cardX+18,listY-12);
  ctx.strokeStyle="rgba(255,255,255,.45)";ctx.lineWidth=1;
@@ -8464,18 +8497,15 @@ function drawMain(){
  for(let i=0;i<shown;i++){
    const a=areas[i],col=Math.floor(i/perCol),row=i%perCol;
    const x=cardX+col*(cardW+14)+18,y=listY+row*rowH+rowH-12;
-   ctx.fillStyle="#fff";ctx.font="500 "+fs+"px 'GlowSansNum','Noto Sans JP',sans-serif";
+   ctx.fillStyle="#fff";
    const right=[a.height,a.arrival].filter(Boolean).join("　");
-   ctx.font="700 "+fs+"px 'GlowSansNum','Noto Sans JP',sans-serif";
-   const rw=right?ctx.measureText(right).width:0;
-   ctx.font="500 "+fs+"px 'GlowSansNum','Noto Sans JP',sans-serif";
-   fitText(a.name,x,y,cardW-48-(rw?rw+12:0),"left");
-   if(right){ctx.fillStyle="#fff";ctx.font="700 "+fs+"px 'GlowSansNum','Noto Sans JP',sans-serif";
-     fitText(right,x+cardW-36,y,rw+4,"right");}
+   const rw=right?mixedWidth(right,fs,500):0;
+   fitMixed(a.name,x,y,cardW-48-(rw?rw+12:0),"left",fs,500);
+   if(right)fitMixed(right,x+cardW-36,y,rw+4,"right",fs,500);
  }
  if(areas.length>shown){
-   ctx.fillStyle="rgba(255,255,255,.9)";ctx.font="500 20px 'GlowSansNum','Noto Sans JP',sans-serif";
-   ctx.fillText("他"+(areas.length-shown)+"予報区は詳細へ",cardX+18,Math.min(maxBottom+2,listY+rowsUsed*rowH+8));
+   ctx.fillStyle="rgba(255,255,255,.9)";
+   fitMixed("他"+(areas.length-shown)+"予報区は詳細へ",cardX+18,Math.min(maxBottom+2,listY+rowsUsed*rowH+8),totalW-36,"left",20,500);
  }
  if(!areas.length){
    ctx.fillStyle="#fff";ctx.font="500 24px 'GlowSansNum','Noto Sans JP',sans-serif";
@@ -8516,12 +8546,11 @@ function drawDetail(idx){
  const pageNo=Math.min(idx,pages.length-1);
  const rows=pages[pageNo]||[];
  /* 左上：黒角丸アイコン＋黒ピル「津波情報」 */
- ctx.save();ctx.shadowColor="rgba(255,255,255,.85)";ctx.shadowBlur=16*exportScale;
- ctx.fillStyle="#0e0e0e";roundRect(150,30,252,72,36);ctx.fill();ctx.restore();
- ctx.save();ctx.shadowColor="rgba(255,255,255,.85)";ctx.shadowBlur=16*exportScale;
+ ctx.save();ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=10*exportScale;ctx.shadowOffsetY=3*exportScale;
+ ctx.fillStyle="#0e0e0e";roundRect(118,30,284,72,36);ctx.fill();
  ctx.fillStyle="#0e0e0e";roundRect(40,14,104,104,26);ctx.fill();ctx.restore();
  drawWaveIcon(40+16,14+16,72);
- ctx.fillStyle="#fff";ctx.font="800 40px 'GlowSansNum','Noto Sans JP',sans-serif";ctx.textAlign="left";ctx.textBaseline="alphabetic";
+ ctx.fillStyle="#fff";ctx.font="900 40px 'GlowSansNum','Noto Sans JP',sans-serif";ctx.textAlign="left";ctx.textBaseline="alphabetic";
  ctx.fillText("津波情報",196,82);
  /* テーブル：画面幅いっぱい近く（列が余ればその分縮小）、縦は下まで */
  const cols=Math.max(1,Math.min(3,Math.ceil(rows.length/13)));
@@ -8547,18 +8576,16 @@ function drawDetail(idx){
  ctx.textAlign="left";
  /* バッジの右：発表時刻 */
  const timeX=badgeX+badgeW+24;
- ctx.fillStyle="rgba(255,255,255,.92)";ctx.font="300 21px 'GlowSansNum','Noto Sans JP',sans-serif";
+ ctx.fillStyle="rgba(255,255,255,.92)";ctx.font="500 21px 'GlowSansNum','Noto Sans JP',sans-serif";
  ctx.fillText("発表時刻",timeX,tableY+40);
- ctx.fillStyle="#fff";ctx.font="500 36px 'GlowSansNum','Noto Sans JP',sans-serif";
- fitText(state.timeText||"―",timeX,tableY+82,Math.max(120,tableX+tableW-150-timeX),"left");
+ ctx.fillStyle="#fff";fitMixed(state.timeText||"―",timeX,tableY+82,Math.max(120,tableX+tableW-150-timeX),"left",36,500);
  /* 右上：白い角丸「ページ 1/3」 */
  const pgW=108,pgH=70,pgX=tableX+tableW-pgW-14,pgY=tableY+14;
  ctx.fillStyle="#fff";roundRect(pgX,pgY,pgW,pgH,12);ctx.fill();
  ctx.fillStyle="#111";ctx.textAlign="center";
  ctx.font="700 19px 'GlowSansNum','Noto Sans JP',sans-serif";
  ctx.fillText("ページ",pgX+pgW/2,pgY+25);
- ctx.font="500 40px 'GlowSansNum','Noto Sans JP',sans-serif";
- ctx.fillText((pageNo+1)+"/"+pages.length,pgX+pgW/2,pgY+62);
+ fitMixed((pageNo+1)+"/"+pages.length,pgX+pgW/2,pgY+62,pgW-12,"center",40,500);
  ctx.textAlign="left";
  /* 列見出し行（薄い帯＋レベル色の文字） */
  const bandY=tableY+98,bandH=32;
@@ -8587,12 +8614,11 @@ function drawDetail(idx){
  rows.forEach((r,i)=>{
    const c=Math.floor(i/perCol),row=i%perCol;
    const x0=tableX+8+c*colW,y=rowsY+row*rowH+fs;
-   ctx.fillStyle="#fff";ctx.font="500 "+fs+"px 'GlowSansNum','Noto Sans JP',sans-serif";
-   fitText(r.name||"－",x0+10,y,widths[0]-14,"left");
-   ctx.font="500 "+fs+"px 'GlowSansNum','Noto Sans JP',sans-serif";
-   fitText(r.height||"－",x0+widths[0]+widths[1]/2,y,widths[1]-6,"center");
-   fitText(r.arrival||"－",x0+widths[0]+widths[1]+widths[2]/2,y,widths[2]-6,"center");
-   ctx.fillStyle=statusColor(r.status);ctx.font="700 "+Math.max(17,fs-3)+"px 'GlowSansNum','Noto Sans JP',sans-serif";
+   ctx.fillStyle="#fff";
+   fitMixed(r.name||"－",x0+10,y,widths[0]-14,"left",fs,500);
+   fitMixed(r.height||"－",x0+widths[0]+widths[1]/2,y,widths[1]-6,"center",fs,500);
+   fitMixed(r.arrival||"－",x0+widths[0]+widths[1]+widths[2]/2,y,widths[2]-6,"center",fs,500);
+   ctx.fillStyle=statusColor(r.status);ctx.font="500 "+Math.max(17,fs-3)+"px 'GlowSansNum','Noto Sans JP',sans-serif";
    fitText(r.status||"－",x0+widths[0]+widths[1]+widths[2]+widths[3]/2,y,widths[3]-6,"center");
  });
  if(!rows.length){
@@ -8601,10 +8627,9 @@ function drawDetail(idx){
  }
  drawBanner();
  /* クレジットのみ（右上ロゴはページ表示の場所なので詳細では出さない） */
- ctx.font="500 19px 'GlowSansNum','Noto Sans JP',sans-serif";
- const cw=Math.min(ctx.measureText(creditText).width,1050);
+ const cw=Math.min(mixedWidth(creditText,19,500),1050);
  ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(1278-cw-16,688,cw+16,32);
- ctx.fillStyle="#fff";fitText(creditText,1270,711,1050,"right");
+ ctx.fillStyle="#fff";fitMixed(creditText,1270,711,1050,"right",19,500);
  ctx.textAlign="left";
 }
 function draw(){
