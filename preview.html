@@ -8376,7 +8376,7 @@ function drawMap(dim){
  }
  if(dim){ctx.fillStyle="rgba(10,16,28,.45)";ctx.fillRect(0,0,1280,720);}
 }
-function drawTitle(){
+function drawTitleCard(){
  ctx.save();ctx.shadowColor="rgba(255,255,255,.85)";ctx.shadowBlur=18*exportScale;
  ctx.fillStyle="#0e0e0e";roundRect(87,39,239,60,30);ctx.fill();ctx.restore();
  ctx.save();ctx.shadowColor="rgba(255,255,255,.95)";ctx.shadowBlur=14*exportScale;
@@ -8395,15 +8395,10 @@ function drawTitle(){
  ctx.restore();
  ctx.fillStyle="#fff";ctx.font="900 34px 'GlowSansNum','Noto Sans JP',sans-serif";ctx.textAlign="left";ctx.textBaseline="alphabetic";
  ctx.fillText("津波情報",157,80);
- if(LOGO_IMG.complete&&LOGO_IMG.naturalWidth){
-   ctx.save();ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=6*exportScale;ctx.shadowOffsetY=2*exportScale;
-   const lw=250,lh=lw*LOGO_IMG.naturalHeight/LOGO_IMG.naturalWidth;
-   ctx.drawImage(LOGO_IMG,1280-24-lw,69.5-lh/2,lw,lh);ctx.restore();
- }
- const cw=Math.min(mixedWidth(creditText,19,500),1050);
- ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(1278-cw-16,688,cw+16,32);
- ctx.fillStyle="#fff";fitMixed(creditText,1270,711,1050,"right",19,500);
- ctx.textAlign="left";
+}
+function drawTitle(){
+ drawTitleCard();
+ drawLogoCredit();
 }
 function drawWaveIcon(x,y,size){
  ctx.save();ctx.translate(x,y);ctx.scale(size/24,size/24);
@@ -8460,57 +8455,30 @@ function glassPanel(x,y,w,h,edge){
 function drawMain(){
  drawMap(false);
  const lv=LEVELS[state.level]||LEVELS.advisory;
- const areas=state.areas.filter(a=>a.level!=="none");
- const listY=316,maxBottom=640;
- /* 縦に入らなければ右に伸ばして新たに列を作る（最大3列、多いときは行を詰める） */
- let rowH=42,cols=1,perCol=Math.max(1,Math.floor((maxBottom-listY)/rowH));
- if(areas.length>perCol){cols=2;perCol=Math.ceil(areas.length/cols);}
- if(perCol>Math.floor((maxBottom-listY)/rowH)){cols=3;perCol=Math.ceil(areas.length/cols);}
- if(perCol>Math.floor((maxBottom-listY)/rowH))rowH=Math.max(26,Math.floor((maxBottom-listY)/perCol));
- perCol=Math.max(1,Math.floor((maxBottom-listY)/rowH));
- const shown=Math.min(areas.length,perCol*cols);
- const cardW=340,cardX=36,cardY=132;
- const rowsUsed=Math.min(perCol,Math.max(1,shown));
- const cardH=(listY-cardY)+rowsUsed*rowH+16;
- const totalW=cardW*cols+14*(cols-1);
- glassPanel(cardX,cardY,totalW,Math.min(cardH,maxBottom-cardY+8),lv.color);
- /* 黒見出しにレベル色太字（大津波は黄色の袋文字） */
- ctx.save();roundRect(cardX,cardY,totalW,82,20);ctx.clip();
- ctx.fillStyle=state.level==="forecast"?lv.color:"#0e0e0e";ctx.fillRect(cardX,cardY,totalW,82);ctx.restore();
+ const cardX=36,cardY=132;
+ /* 到達予想地点・高さはメインに出さない。発表時刻だけ。
+    カード幅は見出しと発表時刻の文字に合わせ、見出し背景が無駄に長くならないようにする */
+ ctx.font="900 46px 'GlowSansNum','Noto Sans JP',sans-serif";
+ const labelW=ctx.measureText(lv.label).width;
+ const timeW=mixedWidth(state.timeText||"―",36,500);
+ const cardW=Math.ceil(Math.max(labelW,timeW))+36;
+ const cardH=186;
+ glassPanel(cardX,cardY,cardW,cardH,lv.color);
+ /* 黒見出しにレベル色太字（大津波は黄色の袋文字、津波予報は水色地に黒字） */
+ ctx.save();roundRect(cardX,cardY,cardW,82,20);ctx.clip();
+ ctx.fillStyle=state.level==="forecast"?lv.color:"#0e0e0e";ctx.fillRect(cardX,cardY,cardW,82);ctx.restore();
  ctx.font="900 46px 'GlowSansNum','Noto Sans JP',sans-serif";ctx.textAlign="left";ctx.textBaseline="alphabetic";
  if(state.level==="major"){
    ctx.save();ctx.lineJoin="round";ctx.strokeStyle="#ffd400";ctx.lineWidth=9;
-   const w=ctx.measureText(lv.label).width,s=Math.min(1,(totalW-36)/w);
-   ctx.translate(cardX+18,cardY+58);ctx.scale(s,1);
+   ctx.translate(cardX+18,cardY+58);
    ctx.strokeText(lv.label,0,0);ctx.fillStyle=lv.color;ctx.fillText(lv.label,0,0);ctx.restore();
  }else{
-   ctx.fillStyle=state.level==="forecast"?"#111":lv.color;fitText(lv.label,cardX+18,cardY+58,totalW-36,"left");
+   ctx.fillStyle=state.level==="forecast"?"#111":lv.color;
+   ctx.fillText(lv.label,cardX+18,cardY+58);
  }
  ctx.fillStyle="rgba(255,255,255,.92)";ctx.font="500 22px 'GlowSansNum','Noto Sans JP',sans-serif";
  ctx.fillText("発表時刻",cardX+18,cardY+118);
- ctx.fillStyle="#fff";fitMixed(state.timeText||"―",cardX+118,cardY+122,totalW-136,"left",36,500);
- ctx.fillStyle="#fff";ctx.font="700 24px 'GlowSansNum','Noto Sans JP',sans-serif";
- ctx.fillText("到達予想地点",cardX+18,listY-12);
- ctx.strokeStyle="rgba(255,255,255,.45)";ctx.lineWidth=1;
- ctx.beginPath();ctx.moveTo(cardX+18,listY-4);ctx.lineTo(cardX+totalW-18,listY-4);ctx.stroke();
- const fs=rowH>=40?25:rowH>=32?22:19;
- for(let i=0;i<shown;i++){
-   const a=areas[i],col=Math.floor(i/perCol),row=i%perCol;
-   const x=cardX+col*(cardW+14)+18,y=listY+row*rowH+rowH-12;
-   ctx.fillStyle="#fff";
-   const right=[a.height,a.arrival].filter(Boolean).join("　");
-   const rw=right?mixedWidth(right,fs,500):0;
-   fitMixed(a.name,x,y,cardW-48-(rw?rw+12:0),"left",fs,500);
-   if(right)fitMixed(right,x+cardW-36,y,rw+4,"right",fs,500);
- }
- if(areas.length>shown){
-   ctx.fillStyle="rgba(255,255,255,.9)";
-   fitMixed("他"+(areas.length-shown)+"予報区は詳細へ",cardX+18,Math.min(maxBottom+2,listY+rowsUsed*rowH+8),totalW-36,"left",20,500);
- }
- if(!areas.length){
-   ctx.fillStyle="#fff";ctx.font="500 24px 'GlowSansNum','Noto Sans JP',sans-serif";
-   ctx.fillText(state.level==="none"?"津波警報・注意報は解除されました":"対象の予報区はありません",cardX+18,listY+34);
- }
+ ctx.fillStyle="#fff";fitMixed(state.timeText||"―",cardX+18,cardY+162,cardW-36,"left",36,500);
  drawLegend();
  drawBanner();
  drawTitle();
@@ -8545,13 +8513,8 @@ function drawDetail(idx){
  const pages=detailPages();
  const pageNo=Math.min(idx,pages.length-1);
  const rows=pages[pageNo]||[];
- /* 左上：黒角丸アイコン＋黒ピル「津波情報」 */
- ctx.save();ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=10*exportScale;ctx.shadowOffsetY=3*exportScale;
- ctx.fillStyle="#0e0e0e";roundRect(118,30,284,72,36);ctx.fill();
- ctx.fillStyle="#0e0e0e";roundRect(40,14,104,104,26);ctx.fill();ctx.restore();
- drawWaveIcon(40+16,14+16,72);
- ctx.fillStyle="#fff";ctx.font="900 40px 'GlowSansNum','Noto Sans JP',sans-serif";ctx.textAlign="left";ctx.textBaseline="alphabetic";
- ctx.fillText("津波情報",196,82);
+ /* 左上「津波情報」カードはメイン画像と完全に同じ大きさ・見た目 */
+ drawTitleCard();
  /* テーブル：画面幅いっぱい近く（列が余ればその分縮小）、縦は下まで */
  const cols=Math.max(1,Math.min(3,Math.ceil(rows.length/13)));
  const perCol=Math.max(1,Math.ceil(rows.length/cols));
@@ -8562,21 +8525,22 @@ function drawDetail(idx){
  ctx.save();ctx.shadowColor=lv.color;ctx.shadowBlur=18*exportScale;
  ctx.strokeStyle=lv.color;ctx.lineWidth=2.5;roundRect(tableX,tableY,tableW,tableH,18);ctx.stroke();ctx.restore();
  /* 上段左：大きなレベルバッジ（注意報=黄地黒字／警報=赤地／大津波=紫地＋黄色袋文字） */
- const badgeW=lv.label.length>=5?262:218,badgeH=70,badgeX=tableX+14,badgeY=tableY+14;
+ ctx.font="900 46px 'GlowSansNum','Noto Sans JP',sans-serif";
+ const badgeW=Math.ceil(ctx.measureText(lv.label).width)+36,badgeH=70,badgeX=tableX+14,badgeY=tableY+14;
  ctx.fillStyle=lv.color;roundRect(badgeX,badgeY,badgeW,badgeH,14);ctx.fill();
- ctx.font="900 50px 'GlowSansNum','Noto Sans JP',sans-serif";ctx.textAlign="center";
+ ctx.font="900 46px 'GlowSansNum','Noto Sans JP',sans-serif";ctx.textAlign="center";
  if(state.level==="major"){
    ctx.save();ctx.lineJoin="round";ctx.strokeStyle="#ffd400";ctx.lineWidth=9;
-   ctx.strokeText(lv.label,badgeX+badgeW/2,badgeY+54);ctx.fillStyle="#fff";
-   ctx.fillText(lv.label,badgeX+badgeW/2,badgeY+54);ctx.restore();
+   ctx.strokeText(lv.label,badgeX+badgeW/2,badgeY+50);ctx.fillStyle="#fff";
+   ctx.fillText(lv.label,badgeX+badgeW/2,badgeY+50);ctx.restore();
  }else{
    ctx.fillStyle=state.level==="warning"?"#fff":"#111";
-   ctx.fillText(lv.label,badgeX+badgeW/2,badgeY+54);
+   ctx.fillText(lv.label,badgeX+badgeW/2,badgeY+50);
  }
  ctx.textAlign="left";
  /* バッジの右：発表時刻 */
  const timeX=badgeX+badgeW+24;
- ctx.fillStyle="rgba(255,255,255,.92)";ctx.font="500 21px 'GlowSansNum','Noto Sans JP',sans-serif";
+ ctx.fillStyle="rgba(255,255,255,.92)";ctx.font="500 22px 'GlowSansNum','Noto Sans JP',sans-serif";
  ctx.fillText("発表時刻",timeX,tableY+40);
  ctx.fillStyle="#fff";fitMixed(state.timeText||"―",timeX,tableY+82,Math.max(120,tableX+tableW-150-timeX),"left",36,500);
  /* 右上：白い角丸「ページ 1/3」 */
@@ -8585,13 +8549,13 @@ function drawDetail(idx){
  ctx.fillStyle="#111";ctx.textAlign="center";
  ctx.font="700 19px 'GlowSansNum','Noto Sans JP',sans-serif";
  ctx.fillText("ページ",pgX+pgW/2,pgY+25);
- fitMixed((pageNo+1)+"/"+pages.length,pgX+pgW/2,pgY+62,pgW-12,"center",40,500);
+ fitMixed((pageNo+1)+"/"+pages.length,pgX+pgW/2,pgY+60,pgW-12,"center",36,500);
  ctx.textAlign="left";
  /* 列見出し行（薄い帯＋レベル色の文字） */
  const bandY=tableY+98,bandH=32;
  ctx.fillStyle="rgba(255,255,255,.14)";ctx.fillRect(tableX+8,bandY,tableW-16,bandH);
- const widths=[0.34,0.14,0.29,0.23].map(f=>f*(colW-16));
- const heads=["地点","高さ","到達予想時刻","状態"];
+ const widths=[0.42,0.18,0.40].map(f=>f*(colW-16));
+ const heads=["地点","高さ","到達予想時刻"];
  for(let c=0;c<cols;c++){
    const x0=tableX+8+c*colW;
    ctx.fillStyle=lv.color;ctx.font="700 22px 'GlowSansNum','Noto Sans JP',sans-serif";
@@ -8610,19 +8574,25 @@ function drawDetail(idx){
  }
  const rowsY=bandY+bandH+8;
  const rowH=Math.min(36,(tableY+tableH-14-rowsY)/perCol);
- const fs=Math.min(26,Math.max(19,rowH*0.78));
+ const fs=Math.min(25,Math.max(19,rowH*0.78));
  rows.forEach((r,i)=>{
    const c=Math.floor(i/perCol),row=i%perCol;
    const x0=tableX+8+c*colW,y=rowsY+row*rowH+fs;
    ctx.fillStyle="#fff";
    fitMixed(r.name||"－",x0+10,y,widths[0]-14,"left",fs,500);
    fitMixed(r.height||"－",x0+widths[0]+widths[1]/2,y,widths[1]-6,"center",fs,500);
-   fitMixed(r.arrival||"－",x0+widths[0]+widths[1]+widths[2]/2,y,widths[2]-6,"center",fs,500);
-   ctx.fillStyle=statusColor(r.status);ctx.font="500 "+Math.max(17,fs-3)+"px 'GlowSansNum','Noto Sans JP',sans-serif";
-   fitText(r.status||"－",x0+widths[0]+widths[1]+widths[2]+widths[3]/2,y,widths[3]-6,"center");
+   /* 状態欄は作らない。到達中・観測中・欠測などがあるときだけ到達予想時刻の右に置く */
+   const st=(r.status&&r.status!=="－"&&r.status!=="予想")?r.status:"";
+   const arrX=x0+widths[0]+widths[1]+Math.max(10,(widths[2]-84)/2);
+   const arrW=fitMixed(r.arrival||"－",arrX,y,widths[2]-10,"left",fs,500);
+   if(st){
+     ctx.fillStyle=statusColor(st);
+     ctx.font="500 "+Math.min(22,Math.max(17,fs-3))+"px 'GlowSansNum','Noto Sans JP',sans-serif";
+     fitText(st,arrX+arrW+8,y,x0+widths[0]+widths[1]+widths[2]-arrX-arrW-12,"left");
+   }
  });
  if(!rows.length){
-   ctx.fillStyle="#fff";ctx.font="500 24px 'GlowSansNum','Noto Sans JP',sans-serif";
+   ctx.fillStyle="#fff";ctx.font="500 25px 'GlowSansNum','Noto Sans JP',sans-serif";
    ctx.fillText("観測点の情報はありません",tableX+24,rowsY+30);
  }
  drawBanner();
