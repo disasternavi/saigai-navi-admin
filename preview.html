@@ -6405,6 +6405,22 @@ input[type=range]{padding:0;accent-color:var(--blue)}
 </div>
 <label style="display:block;margin-top:10px">地図の広さ（左ほど拡大）<input id="zoom" type="range" min="0.75" max="18" step="0.25" value="8" style="width:100%"></label>
 <p id="status">最新の発表を読み込んでいます…</p>
+<details class="faq-box">
+<summary>内容を確認・直す</summary>
+<div class="faq-inner">
+<div class="grid">
+<label>発生時刻<input id="time" inputmode="numeric" value="1:53"></label>
+<label>震源地<input id="place" value="岩手県沖"></label>
+<label>マグニチュード<input id="mag" inputmode="decimal" value="4.4"></label>
+<label>深さ km<input id="depth" inputmode="numeric" value="50"></label>
+<label>北緯<input id="lat" inputmode="decimal" value="39.3"></label>
+<label>東経<input id="lon" inputmode="decimal" value="142.1"></label>
+</div>
+<p class="hint">地図はドラッグで移動、ピンチで拡大縮小できます。配置されたバッジと×印は動きません。</p>
+<details class="faq-box"><summary>都道府県 → 震度バッジ</summary><div class="faq-inner"><div id="areaChips"></div></div></details>
+<p class="hint" id="areaNote"></p>
+</div>
+</details>
 <details class="faq-box"><summary>画質</summary><div class="faq-inner">
 <div style="display:flex;gap:6px;flex-wrap:wrap" id="dpiChips">
 <button type="button" class="chip" data-dpi="72" aria-pressed="true">72dpi</button>
@@ -6436,24 +6452,6 @@ input[type=range]{padding:0;accent-color:var(--blue)}
 <p id="autoStatus" class="hint" style="margin-top:8px">読み込み中…</p>
 <textarea id="paste" style="display:none"></textarea>
 
-</section>
-<section class="card">
-<details class="faq-box" style="margin-top:0">
-<summary>内容を確認・直す</summary>
-<div class="faq-inner">
-<div class="grid">
-<label>発生時刻<input id="time" inputmode="numeric" value="1:53"></label>
-<label>震源地<input id="place" value="岩手県沖"></label>
-<label>マグニチュード<input id="mag" inputmode="decimal" value="4.4"></label>
-<label>深さ km<input id="depth" inputmode="numeric" value="50"></label>
-<label>北緯<input id="lat" inputmode="decimal" value="39.3"></label>
-<label>東経<input id="lon" inputmode="decimal" value="142.1"></label>
-</div>
-<p class="hint">地図はドラッグで移動、ピンチで拡大縮小できます。配置されたバッジと×印は動きません。</p>
-<details class="faq-box"><summary>都道府県 → 震度バッジ</summary><div class="faq-inner"><div id="areaChips"></div></div></details>
-<p class="hint" id="areaNote"></p>
-</div>
-</details>
 </section>
 </main>
 <script>
@@ -7255,6 +7253,21 @@ input,select{width:100%;font-size:16px;border:1px solid var(--line);border-radiu
 <p id="fetchNote" class="hint" aria-live="polite" style="display:none;margin-top:6px;font-weight:700"></p>
 <div id="cvHome" style="margin-top:10px"><canvas id="cv" width="1280" height="720" aria-label="火山情報画像のプレビュー"></canvas></div>
 <label style="margin-top:10px">地図の広さ（左ほど拡大）<input id="zoom" type="range" min="0.8" max="18" step="0.25" value="4" style="padding:0"></label>
+<details class="faq-box"><summary>内容を確認・直す</summary><div class="faq-inner">
+<div class="grid">
+<label>区分<select id="mode"><option value="domestic">国内（火山情報）</option><option value="foreign">遠地噴火</option></select></label>
+<label>噴火警戒レベル<select id="level"><option value="5">5 避難</option><option value="4">4 高齢者等避難</option><option value="3" selected>3 入山規制</option><option value="2">2 火口周辺規制</option><option value="1">1 活火山であることに留意</option><option value="">不明（確認中）</option></select></label>
+<label>遠地噴火の規模<select id="scale"><option value="">不明（表示しない）</option><option value="大規模噴火">大規模噴火</option><option value="中規模噴火">中規模噴火</option><option value="噴火">噴火</option></select></label>
+<label>火山名<input id="name" value="桜島"></label>
+<label>県／国<input id="place" value="鹿児島県"></label>
+<label>時刻の種類<select id="timeKind"><option value="発表時刻">発表時刻</option><option value="噴火時刻">噴火時刻</option><option value="発生時刻">発生時刻</option></select></label>
+<label>時刻<input id="time" value=""></label>
+<label>緯度<input id="lat" inputmode="decimal" value="31.58"></label>
+<label>経度<input id="lon" inputmode="decimal" value="130.66"></label>
+<label>降灰予報の時間帯<select id="ashPeriod"><option value="auto">自動（現在〜直近）</option></select></label>
+</div>
+<p class="hint">降灰範囲・小さな噴石の落下範囲は気象庁の降灰予報XMLから自動で描きます。予報が出ていない火山では表示されません。地図はドラッグで移動、ピンチで拡大縮小できます。</p>
+</div></details>
 <details class="faq-box"><summary>画質</summary><div class="faq-inner"><div style="display:flex;gap:6px;flex-wrap:wrap" id="dpiChips">
 <button type="button" class="chip" data-dpi="72" aria-pressed="true">72dpi</button>
 <button type="button" class="chip" data-dpi="100" aria-pressed="false">100dpi</button>
@@ -7274,23 +7287,6 @@ input,select{width:100%;font-size:16px;border:1px solid var(--line);border-radiu
 <div id="foreignHistory" style="display:flex;flex-direction:column;gap:6px"></div></div></details>
 <p id="status" class="hint" style="margin-top:8px">読み込み中…</p>
 
-</section>
-<section class="card">
-<details class="faq-box"><summary>内容を確認・直す</summary><div class="faq-inner">
-<div class="grid">
-<label>区分<select id="mode"><option value="domestic">国内（火山情報）</option><option value="foreign">遠地噴火</option></select></label>
-<label>噴火警戒レベル<select id="level"><option value="5">5 避難</option><option value="4">4 高齢者等避難</option><option value="3" selected>3 入山規制</option><option value="2">2 火口周辺規制</option><option value="1">1 活火山であることに留意</option><option value="">不明（確認中）</option></select></label>
-<label>遠地噴火の規模<select id="scale"><option value="">不明（表示しない）</option><option value="大規模噴火">大規模噴火</option><option value="中規模噴火">中規模噴火</option><option value="噴火">噴火</option></select></label>
-<label>火山名<input id="name" value="桜島"></label>
-<label>県／国<input id="place" value="鹿児島県"></label>
-<label>時刻の種類<select id="timeKind"><option value="発表時刻">発表時刻</option><option value="噴火時刻">噴火時刻</option><option value="発生時刻">発生時刻</option></select></label>
-<label>時刻<input id="time" value=""></label>
-<label>緯度<input id="lat" inputmode="decimal" value="31.58"></label>
-<label>経度<input id="lon" inputmode="decimal" value="130.66"></label>
-<label>降灰予報の時間帯<select id="ashPeriod"><option value="auto">自動（現在〜直近）</option></select></label>
-</div>
-<p class="hint">降灰範囲・小さな噴石の落下範囲は気象庁の降灰予報XMLから自動で描きます。予報が出ていない火山では表示されません。地図はドラッグで移動、ピンチで拡大縮小できます。</p>
-</div></details>
 </section>
 <div id="zoomModal" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);touch-action:none">
 <button id="zoomClose" type="button" style="position:absolute;z-index:2;border:0;border-radius:999px;padding:10px 18px;font-size:16px;font-weight:800;cursor:pointer">閉じる</button>
