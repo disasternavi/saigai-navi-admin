@@ -2501,7 +2501,7 @@ function saveTsuGenState(){
     if(!tsuGenFrame.contentWindow.eval('manualHold')) { tsuGenSaved = null; return; }
     const fields = {};
     ['level','time','epi','mag','areasText','stationsText'].forEach(id=>{ const el=d.getElementById(id); if(el) fields[id]=el.value; });
-    tsuGenSaved = { fields, pageIdx: tsuGenFrame.contentWindow.eval('pageIdx'),
+    tsuGenSaved = { fields, pageIdx: tsuGenFrame.contentWindow.eval('saving ? bulkOrigPage : pageIdx'),
       view: tsuGenFrame.contentWindow.eval('[viewLat,viewLon,viewSpan]'),
       epiLatLon: tsuGenFrame.contentWindow.eval('[state.epiLat,state.epiLon]') };
   }catch(e){}
@@ -8641,7 +8641,7 @@ function rebuildPageChips(){
    Array.from({length:pages},(_,i)=>'<button type="button" class="chip" data-page="'+i+'">詳細 '+(i+1)+'/'+pages+'</button>').join("");
  box.querySelectorAll("[data-page]").forEach(b=>{
    b.setAttribute("aria-pressed",parseInt(b.dataset.page,10)===pageIdx?"true":"false");
-   b.addEventListener("click",()=>{pageIdx=parseInt(b.dataset.page,10);rebuildPageChips();draw();});
+   b.addEventListener("click",()=>{if(saving)return;pageIdx=parseInt(b.dataset.page,10);rebuildPageChips();draw();});
  });
 }
 function fitViewToAreas(){
@@ -8667,12 +8667,12 @@ function fitViewToAreas(){
 /* pan/pinch */
 let panning=null;const pointers=new Map();let pinch=null;
 function canvasPos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*720/r.height];}
-cv.addEventListener("pointerdown",e=>{
+cv.addEventListener("pointerdown",e=>{if(saving)return;
  pointers.set(e.pointerId,canvasPos(e));cv.setPointerCapture(e.pointerId);
  if(pointers.size===2){const p=[...pointers.values()];pinch={d:Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),span:viewSpan};panning=null;return;}
  const[x,y]=canvasPos(e);panning={x,y,lat:viewLat,lon:viewLon};
 });
-cv.addEventListener("pointermove",e=>{
+cv.addEventListener("pointermove",e=>{if(saving)return;
  if(pointers.has(e.pointerId))pointers.set(e.pointerId,canvasPos(e));
  if(pinch&&pointers.size>=2){const p=[...pointers.values()];const d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);
    if(d>10){viewSpan=pinch.span*pinch.d/d;clampView();draw();}return;}
@@ -8683,8 +8683,8 @@ cv.addEventListener("pointermove",e=>{
 });
 function endP(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;panning=null;}
 cv.addEventListener("pointerup",endP);cv.addEventListener("pointercancel",endP);
-cv.addEventListener("wheel",e=>{e.preventDefault();viewSpan*=e.deltaY>0?1.12:0.89;clampView();draw();},{passive:false});
-$("zoom").addEventListener("input",()=>{viewSpan=parseFloat($("zoom").value);clampView();draw();});
+cv.addEventListener("wheel",e=>{e.preventDefault();if(saving)return;viewSpan*=e.deltaY>0?1.12:0.89;clampView();draw();},{passive:false});
+$("zoom").addEventListener("input",()=>{if(saving)return;viewSpan=parseFloat($("zoom").value);clampView();draw();});
 /* 手直し */
 function parseManual(){
  state.level=$("level").value;
@@ -8706,9 +8706,9 @@ function parseManual(){
  rebuildPageChips();draw();
 }
 for(const id of["level","time","epi","mag","areasText","stationsText"])
- $(id).addEventListener("input",()=>{manualHold=true;parseManual();});
+ $(id).addEventListener("input",()=>{manualHold=true;if(saving){pendingManual=true;return;}pendingShare=null;setSaveBusy(null,false);parseManual();});
 $("helpBtn").addEventListener("click",()=>{const h=$("help");h.style.display=h.style.display==="none"?"block":"none";});
-$("zoomBtn").addEventListener("click",()=>{
+$("zoomBtn").addEventListener("click",()=>{if(saving)return;
  const r=cv.getBoundingClientRect();$("zoomModal").style.display="block";$("cvModalHome").appendChild(cv);
  cv.style.position="absolute";cv.style.left=r.left+"px";cv.style.top=r.top+"px";cv.style.width=r.width+"px";
  const cb=$("zoomClose");cb.style.top=Math.max(8,r.top-52)+"px";cb.style.right=Math.max(8,innerWidth-r.right)+"px";draw();
@@ -8723,70 +8723,146 @@ for(const ev of["pointerdown","pointermove","pointerup","pointercancel"])
    try{cv.dispatchEvent(new PointerEvent(ev,{pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY,bubbles:true}));}catch(err){}
  });
 document.querySelectorAll("[data-dpi]").forEach(b=>b.addEventListener("click",()=>{
+ if(saving)return;
+ pendingShare=null;setSaveBusy(null,false);
  exportDpi=parseInt(b.dataset.dpi,10);
  document.querySelectorAll("[data-dpi]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
 }));
-let saving=false;
-$("saveBtn").addEventListener("click",async()=>{
- if(saving)return;
- if(!state.timeText){$("status").textContent="発表時刻を確認して入れてから保存してください。";return;}
- saving=true;
- try{
-   await document.fonts.ready;
-   exportScale=exportDpi/72;
-   if(exportScale!==1){cv.width=Math.round(1280*exportScale);cv.height=Math.round(720*exportScale);
-     ctx.setTransform(exportScale,0,0,exportScale,0,0);draw();}
-   const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
-   if(exportScale!==1){cv.width=1280;cv.height=720;ctx.setTransform(1,0,0,1,0,0);exportScale=1;draw();}
-   const pages=detailPages().length;
-   const suffix=pageIdx<0?"":"_詳細"+(pageIdx+1)+"-"+pages;
-   const file=new File([blob],"津波情報_"+LEVELS[state.level].label+suffix+".png",{type:"image/png"});
-   if(navigator.canShare&&navigator.canShare({files:[file]})){
-     try{await navigator.share({files:[file]});$("status").textContent="保存画面を開きました。「画像を保存」を選んでください。";return;}
-     catch(e){if(e&&e.name==="AbortError")return;}
-   }
-   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;a.click();
-   setTimeout(()=>URL.revokeObjectURL(a.href),4000);$("status").textContent="端末に保存しました。";
- }finally{saving=false;exportScale=1;}
-});
-
-async function saveBulk(includeMain){
- if(saving)return;
- if(!state.timeText){$("status").textContent="発表時刻を確認して入れてから保存してください。";return;}
- saving=true;
- const origPage=pageIdx;
- try{
-   await document.fonts.ready;
-   const pages=detailPages().length;
-   const targets=[];
-   if(includeMain)targets.push({idx:-1,name:"津波情報_"+LEVELS[state.level].label+"_メイン.png"});
-   for(let i=0;i<pages;i++)targets.push({idx:i,name:"津波情報_"+LEVELS[state.level].label+"_詳細"+(i+1)+"-"+pages+".png"});
-   exportScale=exportDpi/72;
-   if(exportScale!==1){cv.width=Math.round(1280*exportScale);cv.height=Math.round(720*exportScale);ctx.setTransform(exportScale,0,0,exportScale,0,0);}
-   const files=[];
-   for(const t of targets){
-     pageIdx=t.idx;draw();
-     const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
-     if(blob)files.push(new File([blob],t.name,{type:"image/png"}));
-   }
-   pageIdx=origPage;
-   if(exportScale!==1){cv.width=1280;cv.height=720;ctx.setTransform(1,0,0,1,0,0);exportScale=1;}
-   draw();
-   if(!files.length){$("status").textContent="保存できませんでした。もう一度お試しください。";return;}
-   if(navigator.canShare&&navigator.canShare({files})){
-     try{await navigator.share({files});$("status").textContent="保存画面を開きました。「画像を保存」を選んでください（"+files.length+"枚）。";return;}
-     catch(e){if(e&&e.name==="AbortError")return;}
-   }
-   for(const f of files){
-     const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();
-     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-     await new Promise(r=>setTimeout(r,350));
-   }
-   $("status").textContent=files.length+"枚を端末に保存しました。";
- }finally{saving=false;exportScale=1;pageIdx=origPage;}
+let saving=false,pendingApply=null,pendingManual=false,pendingShare=null,bulkOrigPage=-1;
+const SAVE_LABELS={saveBtn:"端末に保存",saveAllBtn:"メイン＋詳細全ページを一気保存",saveDetailAllBtn:"詳細全ページを一気保存"};
+function saveSignature(includeMain){
+ try{return JSON.stringify([includeMain,includeMain===null?pageIdx:null,exportDpi,viewLat,viewLon,viewSpan,creditText,state]);}catch(e){return "";}
 }
-$("saveAllBtn").addEventListener("click",()=>saveBulk(true));
-$("saveDetailAllBtn").addEventListener("click",()=>saveBulk(false));
+function setSaveBusy(btn,busy,progress){
+ for(const id of Object.keys(SAVE_LABELS)){
+  const b=$(id);if(!b)continue;
+  b.disabled=busy;
+  if(busy)b.setAttribute("aria-busy","true");else b.removeAttribute("aria-busy");
+  if(!busy)b.textContent=SAVE_LABELS[id];
+ }
+ if(busy&&btn&&progress)btn.textContent=progress;
+ if(!busy&&pendingShare){
+  const b=$(pendingShare.btnId);
+  if(b)b.textContent="もう一度押して保存（残り"+pendingShare.files.length+"枚）";
+ }
+}
+function restoreCanvas(origPage){
+ exportScale=1;
+ if(cv.width!==1280||cv.height!==720){cv.width=1280;cv.height=720;}
+ ctx.setTransform(1,0,0,1,0,0);
+ const pages=detailPages().length;
+ pageIdx=origPage>=pages?pages-1:origPage;
+ try{rebuildPageChips();draw();}catch(e){}
+}
+/* 作成済み画像の受け渡し。共有シートが開けなかったら勝手にダウンロードへ落とさず、
+   作成済みのまま「もう一度押して」もらう（押した直後なら共有シートを開ける）。
+   共有自体が無い環境だけ、1枚ずつダウンロードする。 */
+async function deliverFiles(files,btn,includeMain,sig,note){
+ note=note||"";
+ let can=false;
+ try{can=!!(navigator.canShare&&navigator.canShare({files}));}catch(e){can=false;}
+ if(can||navigator.share){
+  const batch=can?files:files.slice(0,1); /* まとめて共有できない環境は1枚ずつ */
+  try{
+   await navigator.share({files:batch});
+   const rest=files.slice(batch.length);
+   if(rest.length){
+    pendingShare={files:rest,includeMain,sig,btnId:btn.id};
+    $("status").textContent="保存画面を開きました。「画像を保存」を選んでください。残り"+rest.length+"枚は、もう一度同じボタンを押してください。"+note;
+   }else{
+    pendingShare=null;
+    $("status").textContent="保存画面を開きました。「画像を保存」を選んでください"+(files.length>1?"（"+files.length+"枚）":"")+"。"+note;
+   }
+   return;
+  }catch(e){
+   if(e&&e.name==="AbortError"){
+    pendingShare=null;
+    $("status").textContent="保存をキャンセルしました。";
+    return;
+   }
+   pendingShare={files,includeMain,sig,btnId:btn.id};
+   $("status").textContent="保存画面を開けませんでした。画像は作成済みです。もう一度同じボタンを押してください（"+files.length+"枚）。";
+   return;
+  }
+ }
+ for(const f of files){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(f);a.download=f.name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  await new Promise(r=>setTimeout(r,350));
+ }
+ pendingShare=null;
+ $("status").textContent=files.length+"枚のダウンロードを開始しました。ブラウザが複数ファイルの保存許可を求めたら許可してください。"+note;
+}
+async function saveImages(includeMain,btn){
+ if(saving)return;
+ const sig=saveSignature(includeMain);
+ if(pendingShare&&pendingShare.includeMain===includeMain&&pendingShare.sig===sig){
+  /* 作成済みをそのまま渡す（描画し直さないので押した直後に共有シートが開く） */
+  saving=true;bulkOrigPage=pageIdx;
+  setSaveBusy(btn,true,"保存画面を開いています…");
+  try{await deliverFiles(pendingShare.files,btn,includeMain,sig,"");}
+  catch(e){pendingShare=null;$("status").textContent="保存できませんでした。もう一度お試しください。";}
+  finally{finishSave(btn,pageIdx);}
+  return;
+ }
+ pendingShare=null; /* 内容が変わっていたら古い作成済みは使わない */
+ if(!state.timeText){$("status").textContent="発表時刻を確認して入れてから保存してください。";return;}
+ const pages=detailPages().length,hasDetail=detailRows().length>0;
+ const label=LEVELS[state.level]?LEVELS[state.level].label:"津波情報";
+ const targets=[];let note="";
+ if(includeMain===null){
+  const suffix=pageIdx<0?"":"_詳細"+(pageIdx+1)+"-"+pages;
+  targets.push({idx:pageIdx,name:"津波情報_"+label+suffix+".png"});
+ }else{
+  if(!includeMain&&!hasDetail){
+   $("status").textContent="詳細に表示する観測点・予報区がありません。メインだけ保存できます。";
+   return;
+  }
+  if(includeMain)targets.push({idx:-1,name:"津波情報_"+label+"_メイン.png"});
+  if(hasDetail)for(let i=0;i<pages;i++)targets.push({idx:i,name:"津波情報_"+label+"_詳細"+(i+1)+"-"+pages+".png"});
+  else note="（詳細の観測点・予報区がないため、メインだけです）";
+ }
+ const origPage=pageIdx;
+ saving=true;bulkOrigPage=origPage;
+ setSaveBusy(btn,true,"画像を作成しています…");
+ $("status").textContent="画像を作成しています…（"+targets.length+"枚）";
+ try{
+  await document.fonts.ready;
+  exportScale=exportDpi/72;
+  if(exportScale!==1){cv.width=Math.round(1280*exportScale);cv.height=Math.round(720*exportScale);
+    ctx.setTransform(exportScale,0,0,exportScale,0,0);}
+  const files=[];
+  for(let i=0;i<targets.length;i++){
+   setSaveBusy(btn,true,"画像を作成しています… "+(i+1)+"/"+targets.length+"枚");
+   pageIdx=targets[i].idx;draw();
+   const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+   if(!blob)throw new Error("toBlob");
+   files.push(new File([blob],targets[i].name,{type:"image/png"}));
+  }
+  restoreCanvas(origPage); /* 共有シートの下は元の表示に戻しておく */
+  await deliverFiles(files,btn,includeMain,sig,note);
+ }catch(e){
+  pendingShare=null;
+  $("status").textContent="保存できませんでした。もう一度お試しください。";
+ }finally{finishSave(btn,origPage);}
+}
+function finishSave(btn,origPage){
+ restoreCanvas(origPage);
+ saving=false;
+ setSaveBusy(btn,false);
+ if(pendingManual){pendingManual=false;pendingShare=null;setSaveBusy(null,false);try{parseManual();}catch(e){}}
+ if(pendingApply){
+  const p=pendingApply;pendingApply=null;
+  applyState(p.st,p.manual);
+  $("status").textContent=p.manual?"選んだ発表を表示しています（自動更新では切り替わりません）。"
+   :"最新の発表を表示しています（"+LEVELS[state.level].label+"・"+state.areas.filter(a=>a.level!=="none").length+"予報区）。";
+ }
+}
+$("saveBtn").addEventListener("click",()=>saveImages(null,$("saveBtn")));
+$("saveAllBtn").addEventListener("click",()=>saveImages(true,$("saveAllBtn")));
+$("saveDetailAllBtn").addEventListener("click",()=>saveImages(false,$("saveDetailAllBtn")));
 /* データ取得（気象庁bosai、無料・キー不要・CORS可） */
 function jstParts(iso){
  const d=new Date(iso);if(isNaN(d))return null;
@@ -8958,6 +9034,8 @@ function syncFields(){
 }
 function applyState(st,manual){
  if(!st)return;
+ if(saving){pendingApply={st,manual};return;} /* 保存中は画像の集合が混ざるので終わってから反映 */
+ pendingShare=null;setSaveBusy(null,false);
  state=st;appliedKey=st.key||appliedKey;
  if(manual)manualHold=true;
  pageIdx=-1;syncFields();rebuildPageChips();fitViewToAreas();draw();
@@ -9023,7 +9101,7 @@ async function fetchData(force){
        +(e.ttl||"津波情報")+(e.anm?'（'+e.anm+'）':"")+' '
        +'<span style="display:inline-block;background:'+c+';color:'+(lv==="advisory"?"#111":"#fff")+';border-radius:6px;padding:2px 8px;font-weight:800">'+LEVELS[lv].label+'</span></button>';
    }).join("")||'<p class="hint">発表はありません。</p>';
-   box.querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",async()=>{
+   box.querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",async()=>{if(saving)return;
      const st=await loadSnapshot(entries[parseInt(b.dataset.i,10)]);
      if(st){applyState(st,true);$("historyBox").open=false;
        $("status").textContent="選んだ発表を表示しています（自動更新では切り替わりません）。";}
@@ -9073,7 +9151,7 @@ function selectFromNotify(t,retry){
 }
 let fetchBtnBusy=false;
 $("fetchBtn").addEventListener("click",async()=>{
- if(fetchBtnBusy)return;fetchBtnBusy=true;const prevManualHold=manualHold;manualHold=false;
+ if(fetchBtnBusy||saving)return;fetchBtnBusy=true;const prevManualHold=manualHold;manualHold=false;
  const btn=$("fetchBtn"),note=$("fetchNote"),orig=btn.innerHTML;
  btn.classList.remove("done","failed");btn.classList.add("fetching");btn.setAttribute("aria-busy","true");
  note.style.display="block";note.textContent="最新の発表を取り直しています…";
