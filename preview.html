@@ -189,6 +189,24 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
 .dept-sec-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .dept-sec-head .dept-sec-title{flex:1}
 .dept-sec-act{flex:0 0 auto}
+/* 担当課ページのタブ切り替え（見本：選択中は白く高く、他は黒く低く、上だけ角丸。
+   選択中はアイコン＋名前、他はアイコンだけ。横にスライドして切り替わる） */
+.dept-tabs{display:flex;gap:6px;align-items:flex-end;padding:0 2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.dept-tabs::-webkit-scrollbar{display:none}
+.dept-tab{flex:1 1 0;min-width:48px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#000;color:#fff;border:2.5px solid #000;border-bottom:none;border-radius:14px 14px 0 0;padding:8px 6px 9px;font-size:1rem;font-weight:900;white-space:nowrap;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:padding .22s cubic-bezier(.32,.72,0,1),background .15s,color .15s,flex-grow .22s cubic-bezier(.32,.72,0,1)}
+.dept-tab .ic{width:1.35em;height:1.35em;color:inherit;flex:none}
+.dept-tab .dept-tab-label{display:none;font-size:.9em}
+.dept-tab[aria-selected="true"]{background:#fff;color:#000;padding-top:18px;flex-grow:3.4;margin-bottom:-2.5px;position:relative;z-index:2}
+.dept-tab[aria-selected="true"] .dept-tab-label{display:inline}
+body.dark .dept-tab,body.emg .dept-tab{border-color:#4a4a58}
+body.dark .dept-tab[aria-selected="true"],body.emg .dept-tab[aria-selected="true"]{background:#fff;color:#000}
+.dept-tab-viewport{overflow:hidden;overflow:clip;overflow-anchor:none;border-top:2.5px solid #000;transition:height .38s cubic-bezier(.32,.72,0,1)}
+body.dark .dept-tab-viewport,body.emg .dept-tab-viewport{border-top-color:#4a4a58}
+.dept-tab-track{display:flex;align-items:flex-start;transition:transform .38s cubic-bezier(.32,.72,0,1);will-change:transform}
+.dept-tab-track>.dept-sec{flex:0 0 100%;min-width:0;margin-bottom:0;border-radius:0 0 20px 20px}
+.dept-tab-track.reorder{flex-direction:column;transform:none!important}
+.dept-tab-track.reorder>.dept-sec{flex:none;width:100%;margin-bottom:20px;border-radius:20px}
+@media (prefers-reduced-motion:reduce){.dept-tab,.dept-tab-track,.dept-tab-viewport{transition:none}}
 .sec-head-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sec-head-row h2{font-size:1.05rem;margin:0;line-height:1.35;flex:1 1 auto;min-width:max-content;display:flex;align-items:center;gap:7px}
 .dept-subtabs{position:sticky;top:120px;z-index:30}
@@ -682,7 +700,7 @@ setInterval(() => {
 }, 30000);
 function icon(name){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
 const APP_CHANGELOG = [
-  { v:'1.35.0', date:'2026-12-22', text:'台風課ページのタスクの下に「台風情報ジェネレーター」を追加しました。開くと気象庁の最新の台風・熱帯低気圧を自動で取り、実況図と5日間予報（予報円・暴風警戒域・強風域入り）の画像が出来上がった状態になります。複数あるときは全部まとめた画像と1つずつの画像の両方が作れます。台風課の人には、発生・台風になったとき・日本への接近・消滅を画面上部のバナーで知らせます（サイトを開いている間だけ）。あわせて、地震・火山・津波・台風の各ジェネレーターでクレジット表記の背景をダークグレーに統一し、画像の文字をM PLUS 1pに統一しました（数字は太字、単位は太さはそのままで小さく表示。火山名や地名の漢字も欠けないよう収録を広げました）。台風画像は、アイコンを台風課のものに合わせ、詳細カードを見本通りの配置に作り直し、予報円の外側を結ぶ線を入れ、全部まとめた表示でも詳細カードを小さくして台風に被らない場所に置くようにし、中心点は白いバツ印にしました。見本を表示しているときは画像にも「見本」の札が入ります。各ジェネレーターの画面の文字の大きさは、一般設定の「文字の大きさ」に合わせるようにしました（画像の中の文字は変わりません）' },
+  { v:'1.35.0', date:'2026-12-22', text:'台風課ページのタスクの下に「台風情報ジェネレーター」を追加しました。開くと気象庁の最新の台風・熱帯低気圧を自動で取り、実況図と5日間予報（予報円・暴風警戒域・強風域入り）の画像が出来上がった状態になります。複数あるときは全部まとめた画像と1つずつの画像の両方が作れます。台風課の人には、発生・台風になったとき・日本への接近・消滅を画面上部のバナーで知らせます（サイトを開いている間だけ）。あわせて、地震・火山・津波・台風の各ジェネレーターでクレジット表記の背景をダークグレーに統一し、画像の文字をM PLUS 1pに統一しました（数字は太字、単位は太さはそのままで小さく表示。火山名や地名の漢字も欠けないよう収録を広げました）。台風画像は、アイコンを台風課のものに合わせ、詳細カードを見本通りの配置に作り直し、予報円の外側を結ぶ線を入れ、全部まとめた表示でも詳細カードを小さくして台風に被らない場所に置くようにし、中心点は白いバツ印にしました。見本を表示しているときは画像にも「見本」の札が入ります。各ジェネレーターの画面の文字の大きさは、一般設定の「文字の大きさ」に合わせるようにしました（画像の中の文字は変わりません）。担当課ページのカード（スケジュール・タスク・ジェネレーター・マニュアル・テンプレート）はタブ切り替えになり、横にスライドして切り替わります。台風の切り替えも画像の上のタブになりました' },
   { v:'1.34.0', date:'2026-12-21', text:'津波課ページのタスクの下に「津波情報ジェネレーター」を追加しました。開くと気象庁の最新の津波警報・注意報・予報を自動で取り、予報区の縁を色で示した津波情報画像と、観測点ごとの到達予想・状態の詳細画像（ページ分割）が出来上がった状態になります。警報・大津波警報のときは「つなみ にげろ！」のバナーも入ります。津波課の人には、発表・対象予報区の拡大縮小・解除を画面上部のバナーで知らせます（サイトを開いている間だけ）' },
   { v:'1.33.0', date:'2026-12-19', text:'火山課ページのタスクの下に「火山情報ジェネレーター」を追加しました。開くと最新の噴火警戒レベルと降灰予報を自動で取り、火山情報画像が出来上がった状態になります。遠地噴火も自動取得して位置に×が入ります。火山課の人には、噴火警戒レベルの変動・噴火速報・遠地噴火の新しい発表を画面上部のバナーで知らせます（サイトを開いている間だけ）' },
   { v:'1.32.0', date:'2026-12-18', text:'地震課ページのタスクの下に「地震情報ジェネレーター」を追加しました。開くと最新の地震発表を自動で取り、地震情報画像が出来上がった状態になります。発表が進むと自動で更新され、LINEへ送る・PNG保存ができます' },
@@ -2164,10 +2182,30 @@ function showMemberDetail(loginId, opts){
 /* ---------- 課・担当ページ ---------- */
 /* Ver.1.21.0：名簿はヘッダーカードのアバター列→モーダル表示になったため、セクションからは外した */
 const DEPT_TABS = [
-  {id:'schedule', label:'スケジュール'},
-  {id:'tasks', label:'タスク'},
-  {id:'manualtpl', label:'マニュアル・テンプレート'}
+  {id:'schedule', label:'スケジュール', icon:'calendar'},
+  {id:'tasks', label:'タスク', icon:'list-checks'},
+  {id:'manualtpl', label:'マニュアル・テンプレート', short:'マニュアル・テンプレ', icon:'book-open'}
 ];
+/* ジェネレーターのある課は、そのタブも並ぶ（アイコンは課のもの） */
+function deptGenTab(dept){
+  if(dept === '地震課') return {id:'eqgen', label:'地震ジェネレーター', icon:'house-crack-ground', title:'地震情報ジェネレーター', host:'eqgen-host'};
+  if(dept === '火山課') return {id:'volgen', label:'火山ジェネレーター', icon:'volcano', title:'火山情報ジェネレーター', host:'volgen-host'};
+  if(dept === '津波課') return {id:'tsugen', label:'津波ジェネレーター', icon:'big-wave', title:'津波情報ジェネレーター', host:'tsugen-host'};
+  if(dept === '台風課') return {id:'tygen', label:'台風ジェネレーター', icon:'tornado', title:'台風情報ジェネレーター', host:'tygen-host'};
+  return null;
+}
+function deptTabList(dept){
+  const list = orderedDeptTabs(dept).slice();
+  const gen = deptGenTab(dept);
+  if(gen){
+    const ti = list.findIndex(t => t.id === 'tasks');
+    const mi = list.findIndex(t => t.id === 'manualtpl');
+    if(ti >= 0) list.splice(ti + 1, 0, gen);
+    else if(mi >= 0) list.splice(mi, 0, gen);
+    else list.push(gen);
+  }
+  return list;
+}
 let deptTab = 'schedule';
 let mtTab = 'manual';
 let deptInfo = {};
@@ -2295,14 +2333,39 @@ function orderedDeptTabs(dept){
     return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
   });
 }
-/* Ver.1.21.0：従来の追従サブタブバーは廃止し、ヘッダーカード内のピル群が自動スクロールの役割を持つ。
-   ピルはセクション順（端末内保存）に連動して並ぶ。 */
-function drawDeptJumpPills(dept){
-  const box = $('#dept-jump-pills'); if(!box) return;
-  const tabs = orderedDeptTabs(dept);
+/* 担当課ページのカードはタブ切り替え。選択中はアイコン＋名前で白く高く、
+   他はアイコンだけで黒く低く。パネルは横にスライドして切り替わる。
+   パネル（ジェネレーターのiframe含む）はDOMに残したまま動かすだけなので、
+   タブを切り替えても手直しなどの状態は消えない。 */
+let deptTabRO = null;
+function syncDeptTabHeight(){
+  const vp = document.querySelector('.dept-tab-viewport'); if(!vp) return;
+  if(deptSecReorder){ vp.style.height = ''; return; }
+  const panel = document.querySelector('#dsec-' + deptTab);
+  if(panel) vp.style.height = panel.offsetHeight + 'px';
+}
+function selectDeptTab(id){
+  const track = document.querySelector('.dept-tab-track'); if(!track) { deptTab = id; return; }
+  const panels = [...track.querySelectorAll(':scope > .dept-sec')];
+  const idx = panels.findIndex(el => el.id === 'dsec-' + id);
+  if(idx < 0) return;
+  deptTab = id;
+  document.querySelectorAll('.dept-tab').forEach(b => {
+    const on = b.dataset.dtab === id;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  panels.forEach((el, i) => { el.setAttribute('aria-hidden', i === idx ? 'false' : 'true'); });
+  if(!deptSecReorder) track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+  const vp = document.querySelector('.dept-tab-viewport'); if(vp) vp.scrollLeft = 0;
+  syncDeptTabHeight();
+  setTimeout(syncDeptTabHeight, 420);
+}
+function drawDeptTabs(dept){
+  const box = $('#dept-tabs'); if(!box) return;
+  const tabs = deptTabList(dept);
   if(!tabs.some(t => t.id === deptTab)) deptTab = tabs.length ? tabs[0].id : 'schedule';
-  box.innerHTML = tabs.map(t => '<button class="pill-btn" data-dtab="' + t.id + '" data-djump="' + t.id + '">' + t.label + '</button>').join('');
-  box.querySelectorAll('[data-djump]').forEach(b => { b.onclick = () => { deptTab = b.dataset.djump; const el = document.querySelector('#dsec-' + deptTab); if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+  box.innerHTML = tabs.map(t => '<button type="button" class="dept-tab" role="tab" data-dtab="' + t.id + '" aria-selected="' + (t.id === deptTab) + '" aria-label="' + esc(t.label) + '" title="' + esc(t.label) + '">' + icon(t.icon) + '<span class="dept-tab-label">' + esc(t.label) + '</span></button>').join('');
+  box.querySelectorAll('[data-dtab]').forEach(b => { b.onclick = () => selectDeptTab(b.dataset.dtab); });
 }
 /* ヘッダーカードのアバター列タップで開く名簿モーダル。個人タップでメンバー詳細が上に重なる。 */
 function openDeptRoster(dept){
@@ -2334,7 +2397,7 @@ async function renderDeptPage(root){
     const gm = $('#dept-goto-mine'); if(gm) gm.onclick = () => { currentDept = { dept: mine.dept, team: '' }; deptTab = 'schedule'; renderDeptPage(root); };
     return;
   }
-  const tabs = orderedDeptTabs(dept);
+  const tabs = deptTabList(dept);
   if(!tabs.some(t => t.id === deptTab)) deptTab = tabs.length ? tabs[0].id : 'schedule';
   const inDept = members.filter(m => (m.affiliations || []).some(a => a.dept === dept));
   const AVA_CAP = 10;
@@ -2354,12 +2417,10 @@ async function renderDeptPage(root){
     (canEditDept(dept) ? '<button class="pill-btn" id="dc-intro-edit">紹介文を編集</button>' : '') +
     '<button class="pill-btn" id="dept-board-edit"' + (canWriteBoard(dept) ? '' : ' style="display:none"') + '>課題を編集</button>' +
     (me.role === 'representative' ? '<button class="pill-btn" id="dept-tabset">表示するタブの設定</button>' : '') +
-    '<span id="dept-jump-pills" style="display:contents"></span>' +
     '</div>' +
     '</section>' +
     '<div id="dept-body"><p class="muted">読み込み中…</p></div>' +
     '<button class="btn ghost" id="dept-back">マイページに戻る</button>';
-  drawDeptJumpPills(dept);
   $('#dept-back').onclick = () => goPage('mypage');
   const av = $('#dept-avatars'); if(av) av.onclick = () => openDeptRoster(dept);
   const ts = $('#dept-tabset'); if(ts) ts.onclick = () => openDeptTabSettings(dept);
@@ -2614,57 +2675,42 @@ function drawDeptBody(dept){
   drawDeptIntro(dept);
   const be2 = $('#dept-board-edit'); if(be2) be2.style.display = canWriteBoard(dept) ? '' : 'none';
   const body = $('#dept-body'); if(!body) return;
-  const tabs = orderedDeptTabs(dept);
-  const secs = tabs.map(t => ({ id: t.id, label: t.label }));
-  const secsHtml = (deptSecReorder ? '<div class="sec-reorder-bar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><b>セクションの並び替え中</b><p class="blk-note">各セクションの ↑ ↓ で順番を変えられます。この端末だけの設定です（他の人には影響しません）。</p><span class="grow"></span><button class="btn small" id="dsec-done">完了</button><button class="btn small ghost" id="dsec-reset">既定に戻す</button></div>' : '') +
-    secs.map(t => '<div class="dept-sec" id="dsec-' + t.id + '"><div class="dept-sec-head"><h3 class="dept-sec-title">' + icon(t.id === 'schedule' ? 'calendar' : t.id === 'tasks' ? 'list-checks' : 'book-open') + esc(t.label) + '</h3>' + (deptSecReorder ? '<span class="sec-move"><button class="btn small ghost" data-sec-up="' + t.id + '" aria-label="上へ">↑</button><button class="btn small ghost" data-sec-down="' + t.id + '" aria-label="下へ">↓</button></span>' : '') + '<span class="dept-sec-act" id="dact-' + t.id + '"></span></div><div id="dbody-' + t.id + '"></div></div>').join('');
-  const keepEq = dept === '地震課' ? body.querySelector('#dsec-eqgen') : dept === '火山課' ? body.querySelector('#dsec-volgen') : dept === '津波課' ? body.querySelector('#dsec-tsugen') : dept === '台風課' ? body.querySelector('#dsec-tygen') : null;
-  if(keepEq){
-    /* iframeは動かすと中身が読み直されて手直しが消えるため、ジェネレーターの枠だけ残して他を差し替える */
-    [...body.children].forEach(c => { if(c !== keepEq) c.remove(); });
-    const tmp = document.createElement('div'); tmp.innerHTML = secsHtml;
-    let afterEq = false;
-    [...tmp.children].forEach(node => { if(afterEq) body.appendChild(node); else body.insertBefore(node, keepEq); if(node.id === 'dsec-tasks') afterEq = true; });
+  const tabs = deptTabList(dept);
+  if(!tabs.some(t => t.id === deptTab)) deptTab = tabs.length ? tabs[0].id : 'schedule';
+  const gen = deptGenTab(dept);
+  const panelHtml = t => gen && t.id === gen.id
+    ? '<div class="dept-sec" id="dsec-' + gen.id + '" role="tabpanel"><div class="dept-sec-head"><h3 class="dept-sec-title">' + icon(gen.icon) + esc(gen.title) + '</h3></div><div id="' + gen.host + '"></div></div>'
+    : '<div class="dept-sec" id="dsec-' + t.id + '" role="tabpanel"><div class="dept-sec-head"><h3 class="dept-sec-title">' + icon(t.icon) + esc(t.label) + '</h3>' + (deptSecReorder ? '<span class="sec-move"><button class="btn small ghost" data-sec-up="' + t.id + '" aria-label="上へ">↑</button><button class="btn small ghost" data-sec-down="' + t.id + '" aria-label="下へ">↓</button></span>' : '') + '<span class="dept-sec-act" id="dact-' + t.id + '"></span></div><div id="dbody-' + t.id + '"></div></div>';
+  const reorderBar = deptSecReorder ? '<div class="sec-reorder-bar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><b>タブの並び替え中</b><p class="blk-note">各カードの ↑ ↓ でタブの順番を変えられます。この端末だけの設定です（他の人には影響しません）。</p><span class="grow"></span><button class="btn small" id="dsec-done">完了</button><button class="btn small ghost" id="dsec-reset">既定に戻す</button></div>' : '';
+  const keepGen = gen ? body.querySelector('#dsec-' + gen.id) : null;
+  let track = body.querySelector('.dept-tab-track');
+  if(keepGen && track){
+    /* iframeは動かすと中身が読み直されて手直しが消えるため、ジェネレーターのパネルだけ残して他を差し替える */
+    [...track.children].forEach(c => { if(c !== keepGen) c.remove(); });
+    const oldBar = body.querySelector('.sec-reorder-bar'); if(oldBar) oldBar.remove();
+    if(reorderBar){ const tmp = document.createElement('div'); tmp.innerHTML = reorderBar; body.insertBefore(tmp.firstChild, body.querySelector('#dept-tabs')); }
+    const genIdx = tabs.findIndex(t => t.id === gen.id);
+    tabs.forEach((t, i) => {
+      if(t.id === gen.id) return;
+      const tmp = document.createElement('div'); tmp.innerHTML = panelHtml(t);
+      if(i < genIdx) track.insertBefore(tmp.firstChild, keepGen); else track.appendChild(tmp.firstChild);
+    });
   } else {
-    body.innerHTML = secsHtml;
+    body.innerHTML = reorderBar +
+      '<div id="dept-tabs" class="dept-tabs" role="tablist" aria-label="担当課ページの切り替え"></div>' +
+      '<div class="dept-tab-viewport"><div class="dept-tab-track">' + tabs.map(panelHtml).join('') + '</div></div>';
+    track = body.querySelector('.dept-tab-track');
   }
-  if(dept === '火山課' && !keepEq){
-    const taskSec = document.getElementById('dsec-tasks');
-    const volSec = document.createElement('div');
-    volSec.className = 'dept-sec'; volSec.id = 'dsec-volgen';
-    volSec.innerHTML = '<div class="dept-sec-head"><h3 class="dept-sec-title">' + icon('volcano') + '火山情報ジェネレーター</h3></div><div id="volgen-host"></div>';
-    if(taskSec && taskSec.parentNode) taskSec.parentNode.insertBefore(volSec, taskSec.nextSibling);
-    else body.appendChild(volSec);
-    try{ mountVolGen(); }catch(e){}
+  if(track) track.classList.toggle('reorder', !!deptSecReorder);
+  if(gen){
+    try{
+      if(gen.id === 'eqgen') mountEqGen();
+      else if(gen.id === 'volgen') mountVolGen();
+      else if(gen.id === 'tsugen') mountTsuGen();
+      else if(gen.id === 'tygen') mountTyGen();
+    }catch(e){}
   }
-  if(dept === '津波課' && !keepEq){
-    const taskSec = document.getElementById('dsec-tasks');
-    const tsuSec = document.createElement('div');
-    tsuSec.className = 'dept-sec'; tsuSec.id = 'dsec-tsugen';
-    tsuSec.innerHTML = '<div class="dept-sec-head"><h3 class="dept-sec-title">' + icon('big-wave') + '津波情報ジェネレーター</h3></div><div id="tsugen-host"></div>';
-    if(taskSec && taskSec.parentNode) taskSec.parentNode.insertBefore(tsuSec, taskSec.nextSibling);
-    else body.appendChild(tsuSec);
-    try{ mountTsuGen(); }catch(e){}
-  }
-  if(dept === '台風課' && !keepEq){
-    const taskSec = document.getElementById('dsec-tasks');
-    const tySec = document.createElement('div');
-    tySec.className = 'dept-sec'; tySec.id = 'dsec-tygen';
-    tySec.innerHTML = '<div class="dept-sec-head"><h3 class="dept-sec-title">' + icon('tornado') + '台風情報ジェネレーター</h3></div><div id="tygen-host"></div>';
-    if(taskSec && taskSec.parentNode) taskSec.parentNode.insertBefore(tySec, taskSec.nextSibling);
-    else body.appendChild(tySec);
-    try{ mountTyGen(); }catch(e){}
-  }
-  if(dept === '地震課' && !keepEq){
-    const taskSec = document.getElementById('dsec-tasks');
-    const eqSec = document.createElement('div');
-    eqSec.className = 'dept-sec'; eqSec.id = 'dsec-eqgen';
-    eqSec.innerHTML = '<div class="dept-sec-head"><h3 class="dept-sec-title">' + icon('house-crack-ground') + '地震情報ジェネレーター</h3></div><div id="eqgen-host"></div>';
-    if(taskSec && taskSec.parentNode) taskSec.parentNode.insertBefore(eqSec, taskSec.nextSibling);
-    else body.appendChild(eqSec);
-    try{ mountEqGen(); }catch(e){}
-  }
-  secs.forEach(t => drawDeptSection(t.id, dept));
+  tabs.filter(t => !gen || t.id !== gen.id).forEach(t => drawDeptSection(t.id, dept));
   drawDeptCardBoard(dept);
   if(deptSecReorder){
     const done = $('#dsec-done'); if(done) done.onclick = () => { deptSecReorder = false; drawDeptBody(dept); };
@@ -2672,7 +2718,13 @@ function drawDeptBody(dept){
     body.querySelectorAll('[data-sec-up]').forEach(b => { b.onclick = () => moveDeptSec(dept, b.dataset.secUp, -1); });
     body.querySelectorAll('[data-sec-down]').forEach(b => { b.onclick = () => moveDeptSec(dept, b.dataset.secDown, 1); });
   }
-  drawDeptJumpPills(dept);
+  drawDeptTabs(dept);
+  selectDeptTab(deptTab);
+  if(window.ResizeObserver && track){
+    if(deptTabRO) deptTabRO.disconnect();
+    deptTabRO = new ResizeObserver(() => syncDeptTabHeight());
+    [...track.children].forEach(c => deptTabRO.observe(c));
+  }
   helpify(body);
 }
 function canWriteBoard(dept){
@@ -4440,8 +4492,8 @@ function restorePendingBanners(kind){
   for(const item of pendingBannerList().filter(x => x.kind === kind)) showPendingBanner(item);
 }
 function openQuakeFromNotify(){
-  currentDept = { dept:'地震課', team:'' }; goPage('dept');
-  setTimeout(() => { const el = document.getElementById('dsec-eqgen'); if(el) el.scrollIntoView({ behavior:'smooth' }); }, 600);
+  currentDept = { dept:'地震課', team:'' }; deptTab = 'eqgen'; goPage('dept');
+  setTimeout(() => { selectDeptTab('eqgen'); const el = document.querySelector('.dept-tabs'); if(el) el.scrollIntoView({ behavior:'smooth', block:'start' }); }, 600);
 }
 /* 取得が返らないと確認が固まるため、必ず時間で打ち切る */
 async function fetchWithTimeout(url, ms){
@@ -4682,8 +4734,8 @@ async function checkVolcanoNotify(){
   finally{ if(checkSeq === volcanoCheckSeq) volcanoCheckBusy = false; }
 }
 function openVolcanoFromNotify(target){
-  currentDept = { dept:'火山課', team:'' }; goPage('dept');
-  setTimeout(() => { const el = document.getElementById('dsec-volgen'); if(el) el.scrollIntoView({ behavior:'smooth' }); }, 600);
+  currentDept = { dept:'火山課', team:'' }; deptTab = 'volgen'; goPage('dept');
+  setTimeout(() => { selectDeptTab('volgen'); const el = document.querySelector('.dept-tabs'); if(el) el.scrollIntoView({ behavior:'smooth', block:'start' }); }, 600);
   if(!target) return;
   /* ジェネレーターの読み込み・一覧取得を待って、通知の火山そのものを選ぶ */
   let tries = 0;
@@ -4803,8 +4855,8 @@ async function checkTsunamiNotify(){
   finally{ if(seq === tsunamiCheckSeq) tsunamiCheckBusy = false; }
 }
 function openTsunamiFromNotify(target){
-  currentDept = { dept:'津波課', team:'' }; goPage('dept');
-  setTimeout(() => { const el = document.getElementById('dsec-tsugen'); if(el) el.scrollIntoView({ behavior:'smooth' }); }, 600);
+  currentDept = { dept:'津波課', team:'' }; deptTab = 'tsugen'; goPage('dept');
+  setTimeout(() => { selectDeptTab('tsugen'); const el = document.querySelector('.dept-tabs'); if(el) el.scrollIntoView({ behavior:'smooth', block:'start' }); }, 600);
   if(!target) return;
   let tries = 0;
   const attempt = () => {
@@ -4915,8 +4967,8 @@ async function checkTyphoonNotify(){
   finally{ if(seq === typhoonCheckSeq) typhoonCheckBusy = false; }
 }
 function openTyphoonFromNotify(target){
-  currentDept = { dept:'台風課', team:'' }; goPage('dept');
-  setTimeout(() => { const el = document.getElementById('dsec-tygen'); if(el) el.scrollIntoView({ behavior:'smooth' }); }, 600);
+  currentDept = { dept:'台風課', team:'' }; deptTab = 'tygen'; goPage('dept');
+  setTimeout(() => { selectDeptTab('tygen'); const el = document.querySelector('.dept-tabs'); if(el) el.scrollIntoView({ behavior:'smooth', block:'start' }); }, 600);
   if(!target) return;
   let tries = 0;
   const attempt = () => {
@@ -9537,6 +9589,15 @@ label{font-size:0.75rem;font-weight:700;color:var(--muted);display:grid;gap:5px}
 input,select,textarea{width:100%;font-size:max(16px,1rem);border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--field);color:var(--ink);font-family:inherit}
 .iconbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--blue);cursor:pointer;display:grid;place-items:center;flex:none}
 .seg{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+/* 台風切り替えタブ（画像の上。保存画像には入らない）。
+   見本通り、選択中は白く高く、他は黒く低く、上だけ角丸。
+   1つ最低78pxで、入りきらない分は横スクロール */
+.stormTabs{display:flex;gap:6px;align-items:flex-end;overflow-x:auto;overflow-y:hidden;padding:10px 2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.stormTabs::-webkit-scrollbar{display:none}
+.stormTab{flex:1 0 78px;background:#000;color:#fff;border:2.5px solid #000;border-bottom:none;border-radius:14px 14px 0 0;padding:7px 4px 8px;font-size:1rem;font-weight:900;white-space:nowrap;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:padding .18s var(--ease-out),background .12s,color .12s}
+.stormTab[aria-pressed="true"]{background:#fff;color:#000;padding-top:17px;margin-bottom:-2.5px;position:relative;z-index:1}
+#cvHome{border-top:2.5px solid #000}
+#cvHome canvas{border-radius:0 0 14px 14px}
 .seg .seglabel{font-size:0.8125rem;font-weight:800;color:var(--muted);min-width:64px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 #fetchBtn{transition:transform .12s var(--ease-out),background .12s,color .12s,opacity .12s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -9562,14 +9623,14 @@ window.addEventListener('storage',function(e){if(e.key==='sn_local')applyFs();})
 <button id="zoomBtn" class="iconbtn" type="button" aria-label="大きく表示して拡大縮小" style="margin-left:auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg></button>
 <button id="fetchBtn" class="iconbtn" type="button" aria-label="最新の発表を取り直す"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></div>
 <p id="fetchNote" class="hint" aria-live="polite" style="display:none;margin-top:6px;font-weight:700"></p>
-<div id="cvHome" style="margin-top:10px"><canvas id="cv" width="1280" height="720" aria-label="台風情報画像のプレビュー"></canvas></div>
+<div id="stormChips" class="stormTabs" role="tablist" aria-label="台風の切り替え"></div>
+<div id="cvHome"><canvas id="cv" width="1280" height="720" aria-label="台風情報画像のプレビュー"></canvas></div>
 <div class="seg"><span class="seglabel">種類</span>
 <button type="button" class="chip" data-view="analysis" aria-pressed="false">実況図</button>
 <button type="button" class="chip" data-view="forecast" aria-pressed="true">5日間予報</button></div>
 <div class="seg"><span class="seglabel">対象</span>
 <button type="button" class="chip" data-scope="all" aria-pressed="false">全部まとめて</button>
-<button type="button" class="chip" data-scope="single" aria-pressed="true">1つずつ</button>
-<span id="stormChips" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+<button type="button" class="chip" data-scope="single" aria-pressed="true">1つずつ</button></div>
 <label style="margin-top:10px">地図の広さ（左ほど拡大）<input id="zoom" type="range" min="8" max="55" step="1" value="42" style="padding:0"></label>
 <details class="faq-box"><summary>内容を確認・直す</summary><div class="faq-inner">
 <div class="grid">
@@ -9629,7 +9690,19 @@ function invMercY(y){return (2*Math.atan(Math.exp(y*Math.PI/180))-Math.PI/2)*180
 function project(lat,lon){const s=720/viewSpan;return [640+(lon-viewLon)*s,360-(mercY(lat)-mercY(viewLat))*s];}
 function unproject(x,y){const s=720/viewSpan;return [invMercY(mercY(viewLat)-(y-360)/s),viewLon+(x-640)/s];}
 function kmPx(km,lat){return km/111.19*(720/viewSpan)/Math.max(.35,Math.cos(lat*Math.PI/180));}
-function roundRect(x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function roundRectPath(x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function roundRect(x,y,w,h,r){ctx.beginPath();roundRectPath(x,y,w,h,r);}
+function panelBlack53(x,y,w,h,edge,shadowColor,blur){
+ /* 黒53%透明のカード。白い影（グロー）はカードの外側だけに出す。
+    影をそのまま付けると半透明の内側に透けて灰色に見えるため、外側だけに切り取る */
+ ctx.save();
+ ctx.beginPath();ctx.rect(x-80,y-80,w+160,h+160);roundRectPath(x,y,w,h,19);ctx.clip("evenodd");
+ ctx.shadowColor=shadowColor;ctx.shadowBlur=blur;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
+ roundRect(x,y,w,h,19);ctx.fillStyle="rgba(0,0,0,.53)";ctx.fill();ctx.fill();
+ ctx.restore();
+ roundRect(x,y,w,h,19);ctx.fillStyle="rgba(0,0,0,.53)";ctx.fill();
+ ctx.strokeStyle=edge||"#fff";ctx.lineWidth=2;ctx.stroke();
+}
 /* 文字の決まり（全画像で統一）:
    - 数字はM PLUS 1p太字で一番大きく
    - 単位（km/h・m/s・hPa・日・号・時・分・年・月・秒）は太さは数字と同じで、大きさだけ常に数字の0.68倍
@@ -9783,12 +9856,17 @@ function drawMap(){
   ring.forEach((p,i)=>{const[x,y]=project(p[1],p[0]);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
   ctx.closePath();};
  ctx.fillStyle="#4d5f5a";ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=1;
- for(const ring of WORLD_RINGS){ringPath(ring);ctx.fill();ctx.stroke();}
- /* 日本は薄紫（見本画像）。県境は拡大したときだけ薄く出す（縮小時のモヤ防止） */
- ctx.fillStyle="#8f97d6";
- for(const ring of GEO_RINGS){ringPath(ring);ctx.fill();}
- if(viewSpan<28){ctx.strokeStyle="rgba(24,24,64,.20)";ctx.lineWidth=.6;
-  for(const ring of GEO_RINGS){ringPath(ring);ctx.stroke();}}
+ for(const ring of WORLD_RINGS){
+  /* 日本の輪郭（世界地図側の粗い形）は描かない。県の形とずれて海岸の周りに
+     暗い縁（モヤ）として残るため。日本は下の県データだけで描く */
+  let mnx=999,mxx=-999,mny=999,mxy=-999;
+  for(const q of ring){if(q[0]<mnx)mnx=q[0];if(q[0]>mxx)mxx=q[0];if(q[1]<mny)mny=q[1];if(q[1]>mxy)mxy=q[1];}
+  if(mnx>128&&mxx<147&&mny>30&&mxy<46)continue;
+  ringPath(ring);ctx.fill();ctx.stroke();}
+ /* 日本は薄紫（見本画像）。県境の線は出さない（拡大・縮小どちらでも白っぽいモヤになる）。
+    県同士のすき間から海や下地が透けないよう、塗りと同じ色の線でふさぐ */
+ ctx.fillStyle="#8f97d6";ctx.strokeStyle="#8f97d6";ctx.lineWidth=1.4;ctx.lineJoin="round";
+ for(const ring of GEO_RINGS){ringPath(ring);ctx.fill();ctx.stroke();}
 }
 function intensityColor(t){
  if(!t||t==="-")return "";
@@ -9858,12 +9936,10 @@ function drawTrack(s,labels){
   ctx.restore();
  }
  for(const p of pts){const[x,y]=project(p.lat,p.lon);
-  if(p===a){ /* 中心点は丸ではなく白バツ */
+  if(p===a){ /* 中心点は小さめの白バツのみ（黒影などのエフェクトなし） */
    ctx.save();ctx.lineCap="round";
-   ctx.strokeStyle="rgba(0,0,0,.65)";ctx.lineWidth=7;
-   ctx.beginPath();ctx.moveTo(x-10,y-10);ctx.lineTo(x+10,y+10);ctx.moveTo(x+10,y-10);ctx.lineTo(x-10,y+10);ctx.stroke();
-   ctx.strokeStyle="#fff";ctx.lineWidth=4;
-   ctx.beginPath();ctx.moveTo(x-10,y-10);ctx.lineTo(x+10,y+10);ctx.moveTo(x+10,y-10);ctx.lineTo(x-10,y+10);ctx.stroke();
+   ctx.strokeStyle="#fff";ctx.lineWidth=3;
+   ctx.beginPath();ctx.moveTo(x-7,y-7);ctx.lineTo(x+7,y+7);ctx.moveTo(x+7,y-7);ctx.lineTo(x-7,y+7);ctx.stroke();
    ctx.restore();
   }else{
    ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fillStyle="#fff";ctx.fill();
@@ -9930,9 +10006,8 @@ function drawTrackLabels(s,labels){
  }
 }
 function canvaPanel(x,y,w,h,edge){
- ctx.save();ctx.shadowColor=edge||"#fff";ctx.shadowBlur=11*exportScale;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
- roundRect(x,y,w,h,19);ctx.fillStyle="rgba(0,0,0,.53)";ctx.fill(); /* Canva実測: 黒53% */
- ctx.shadowBlur=0;ctx.strokeStyle=edge||"#fff";ctx.lineWidth=2;ctx.stroke();ctx.restore();
+ /* Canva実測: 黒53%透明。白い影は外側だけ（内側に透けると灰色に見える） */
+ panelBlack53(x,y,w,h,edge,edge||"#fff",11*exportScale);
 }
 function drawTitleCard(){
  ctx.save();ctx.shadowColor="#fff";ctx.shadowBlur=10*exportScale;
@@ -9969,9 +10044,7 @@ function drawInfoCard(s,bx,by,cardScale){
  const x=0,y=0,w=284.5,h=413.2,cs=cardScale||1;
  ctx.save();ctx.translate(bx==null?957.3:bx,by==null?261.9:by);ctx.scale(cs,cs);
  /* 本体 */
- ctx.save();ctx.shadowColor="rgba(255,255,255,.55)";ctx.shadowBlur=8*exportScale*cs;
- roundRect(x,y,w,h,19);ctx.fillStyle="rgba(0,0,0,.53)";ctx.fill();
- ctx.shadowBlur=0;ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();ctx.restore();
+ panelBlack53(x,y,w,h,"#fff","rgba(255,255,255,.55)",8*exportScale*cs);
  /* 見出し帯：本体と同じ黒53%のカード（高さ78.2・Canva実測）が二重に重なる */
  ctx.save();roundRect(x,y,w,78.2,19);ctx.fillStyle="rgba(0,0,0,.53)";ctx.fill();
  ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();ctx.restore();
@@ -10128,10 +10201,8 @@ function draw(){
   const a=list[0].analysis;
   if(a){const[x,y]=project(a.lat,a.lon);
    ctx.save();ctx.lineCap="round";
-   ctx.strokeStyle="rgba(0,0,0,.75)";ctx.lineWidth=8;
-   ctx.beginPath();ctx.moveTo(x-14,y-14);ctx.lineTo(x+14,y+14);ctx.moveTo(x+14,y-14);ctx.lineTo(x-14,y+14);ctx.stroke();
-   ctx.strokeStyle="#fff";ctx.lineWidth=4.5;
-   ctx.beginPath();ctx.moveTo(x-14,y-14);ctx.lineTo(x+14,y+14);ctx.moveTo(x+14,y-14);ctx.lineTo(x-14,y+14);ctx.stroke();
+   ctx.strokeStyle="#fff";ctx.lineWidth=3;
+   ctx.beginPath();ctx.moveTo(x-7,y-7);ctx.lineTo(x+7,y+7);ctx.moveTo(x+7,y-7);ctx.lineTo(x-7,y+7);ctx.stroke();
    ctx.restore();}
  }else{
   for(const s of list)drawStormAreas(s);
@@ -10164,12 +10235,13 @@ function syncFields(s){
 function rebuildChips(){
  const box=$("stormChips");box.innerHTML="";
  for(const s of storms){
-  const b=document.createElement("button");b.type="button";b.className="chip";
-  b.textContent=headText(s)+(s.name?"（"+s.name+"）":"");
+  const b=document.createElement("button");b.type="button";b.className="stormTab";b.setAttribute("role","tab");
+  b.textContent=headText(s);b.title=headText(s)+(s.name?"（"+s.name+"）":"");
   b.setAttribute("aria-pressed",s.id===selectedId&&scopeMode==="single"?"true":"false");
   b.onclick=()=>{selectedId=s.id;scopeMode="single";manualHold=false;$("kind").value="auto";
    syncScopeButtons();syncFields(s);rebuildChips();draw();};
   box.appendChild(b);
+  if(scopeMode==="single"&&s.id===selectedId)requestAnimationFrame(()=>b.scrollIntoView({block:"nearest",inline:"nearest"}));
  }
  const hist=$("history");hist.innerHTML="";
  for(const s of storms){
@@ -10416,6 +10488,7 @@ if(document.fonts&&document.fonts.ready){document.fonts.load("800 30px 'M PLUS 1
 if(LOGO_IMG)LOGO_IMG.onload=()=>draw();
 <\/script>
 </body></html>
+
 </script>
 </body>
 </html>
