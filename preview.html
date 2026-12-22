@@ -228,7 +228,24 @@ body.emg .dept-tab[aria-selected="true"]{background:#1b1b23}
 .tab-sort-row .ts-handle .ic{width:1.3em;height:1.3em}
 .tab-sort-row.dragging{z-index:2;box-shadow:0 10px 28px rgba(16,24,40,.28);border-radius:14px;cursor:grabbing}
 body.dark .tab-sort-row.dragging,body.emg .tab-sort-row.dragging{box-shadow:0 10px 28px rgba(0,0,0,.7)}
-@media (prefers-reduced-motion:reduce){.dept-tab,.dept-tab-track,.dept-tab-viewport{transition:none}}
+@media (prefers-reduced-motion:reduce){.dept-tab,.dept-tab-track,.dept-tab-viewport,.slide-tab,.slide-track,.slide-viewport{transition:none}}
+/* 横スライドのタブ切り替え（マイ情報／名簿・組織図／メンション／切符記録。担当課タブと同じ形。
+   選択中はアイコン＋名前でカード色・高く、他はアイコンだけでアクセントカラー・低く。
+   大きさは文字サイズ設定（rem）に追随、ライト／ダーク両対応） */
+.slide-tabs{display:flex;gap:.375rem;align-items:flex-end;padding:0 2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.slide-tabs::-webkit-scrollbar{display:none}
+.slide-tab{flex:1 1 0;min-width:2.9em;min-height:2.85em;display:inline-flex;align-items:center;justify-content:center;gap:.4em;background:var(--accent);color:var(--accent-ink,#fff);border:2.5px solid var(--accent);border-bottom:none;border-radius:.875rem .875rem 0 0;padding:.5em .45em .45em;font-size:1rem;line-height:1;font-weight:800;white-space:nowrap;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:min-height .22s cubic-bezier(.32,.72,0,1),background .15s,color .15s,flex-grow .22s cubic-bezier(.32,.72,0,1)}
+.slide-tab .ic{width:1.3em;height:1.3em;color:inherit;flex:none;display:block;vertical-align:0;filter:none}
+.slide-tab .slide-tab-label{display:none;font-size:.95em;line-height:1.15;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.slide-tab[aria-selected="true"]{background:#fff;color:color-mix(in srgb,var(--accent) 55%,var(--ink));min-height:3.65em;flex:none;margin-bottom:-2.5px;position:relative;z-index:2}
+.slide-tab[aria-selected="true"] .slide-tab-label{display:inline}
+body.dark .slide-tab,body.emg .slide-tab{background:color-mix(in srgb,var(--accent) 80%,#fff)}
+body.dark .slide-tab[aria-selected="true"],body.emg .slide-tab[aria-selected="true"]{background:#1c1c22}
+body.emg .slide-tab[aria-selected="true"]{background:#1b1b23}
+.slide-viewport{overflow:hidden;overflow:clip;overflow-anchor:none;border-top:2.5px solid var(--accent);touch-action:pan-y;transition:height .38s cubic-bezier(.32,.72,0,1);margin-bottom:20px}
+.slide-viewport button,.slide-viewport a{touch-action:pan-y}
+.slide-track{display:flex;align-items:flex-start;transition:transform .38s cubic-bezier(.32,.72,0,1);will-change:transform}
+.slide-track>.slide-panel{flex:0 0 100%;min-width:0;margin-bottom:0;border-radius:0 0 20px 20px}
 .sec-head-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sec-head-row h2{font-size:1.05rem;margin:0;line-height:1.35;flex:1 1 auto;min-width:max-content;display:flex;align-items:center;gap:7px}
 .dept-subtabs{position:sticky;top:120px;z-index:30}
@@ -746,55 +763,55 @@ setInterval(() => {
 }, 30000);
 function icon(name){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
 const APP_CHANGELOG = [
-  { v:'1.35.0', date:'2026-12-22', text:'台風課ページのタスクの下に「台風情報ジェネレーター」を追加しました。開くと気象庁の最新の台風・熱帯低気圧を自動で取り、実況図と5日間予報（予報円・暴風警戒域・強風域入り）の画像が出来上がった状態になります。複数あるときは全部まとめた画像と1つずつの画像の両方が作れます。台風課の人には、発生・台風になったとき・日本への接近・消滅を画面上部のバナーで知らせます（サイトを開いている間だけ）。あわせて、地震・火山・津波・台風の各ジェネレーターでクレジット表記の背景をダークグレーに統一し、画像の文字をM PLUS 1pに統一しました（数字は太字、単位は太さはそのままで小さく表示。火山名や地名の漢字も欠けないよう収録を広げました）。台風画像は、アイコンを台風課のものに合わせ、詳細カードを見本通りの配置に作り直し、予報円の外側を結ぶ線を入れ、全部まとめた表示でも詳細カードを小さくして台風に被らない場所に置くようにし、中心点は白いバツ印にしました。見本を表示しているときは画像にも「見本」の札が入ります。各ジェネレーターの画面の文字の大きさは、一般設定の「文字の大きさ」に合わせるようにしました（画像の中の文字は変わりません）。担当課ページのカード（スケジュール・タスク・ジェネレーター・マニュアル・テンプレート）はタブ切り替えになり、横にスライドして切り替わります。台風の切り替えも画像の上のタブになりました。タブの色は担当課の色に合わせ、横にスワイプしても切り替えられるようにしました。画像の画質の初期値は全ジェネレーターで150dpiに統一しました。あわせて、使い方ガイドが担当課タブの中身を説明するときはそのタブを開くようにし、ジェネレーターの手直しが課やホームを往復しても消えないようにし、ボタンの上から横にスワイプしてもタブを切り替えられるようにしました。ハンバーガーメニューの担当課も3段になり、課を押すとスケジュール・タスク・ジェネレーター・マニュアル・テンプレートを選んで、そのタブを直接開けるようになりました。ジェネレーターの地図の広さバーは右へ動かすと拡大する向きに統一し、左端に−、右端に＋を付けました。担当課の「表示するタブの設定」は無くし（全てのタブが表示されます）、「セクションの並び替え」はリストをドラッグしてタブの左からの順番を変える形にしました。代表専用設定は、グループに分けた一覧から項目を選ぶと全画面のページが開く形に作り替えました。ダッシュボードにはオンライン中のメンバー、今日の操作の回数、無料枠（読み取り5万件・書き込み2万回／日）に対するこの端末での推定の目安バーを追加し、操作の回数から編集履歴へすぐ移動できるようにしました' },
-  { v:'1.34.0', date:'2026-12-21', text:'津波課ページのタスクの下に「津波情報ジェネレーター」を追加しました。開くと気象庁の最新の津波警報・注意報・予報を自動で取り、予報区の縁を色で示した津波情報画像と、観測点ごとの到達予想・状態の詳細画像（ページ分割）が出来上がった状態になります。警報・大津波警報のときは「つなみ にげろ！」のバナーも入ります。津波課の人には、発表・対象予報区の拡大縮小・解除を画面上部のバナーで知らせます（サイトを開いている間だけ）' },
-  { v:'1.33.0', date:'2026-12-19', text:'火山課ページのタスクの下に「火山情報ジェネレーター」を追加しました。開くと最新の噴火警戒レベルと降灰予報を自動で取り、火山情報画像が出来上がった状態になります。遠地噴火も自動取得して位置に×が入ります。火山課の人には、噴火警戒レベルの変動・噴火速報・遠地噴火の新しい発表を画面上部のバナーで知らせます（サイトを開いている間だけ）' },
-  { v:'1.32.0', date:'2026-12-18', text:'地震課ページのタスクの下に「地震情報ジェネレーター」を追加しました。開くと最新の地震発表を自動で取り、地震情報画像が出来上がった状態になります。発表が進むと自動で更新され、LINEへ送る・PNG保存ができます' },
-  { v:'1.31.3', date:'2026-12-17', text:'ダークモードで、テンプレート本文や活動時間のまとめて設定、切符記録の案内欄など、白っぽい背景に白い文字が重なって読めなくなっていた場所を直しました。期限切れやエラーの赤い文字も明るくしました。代表専用設定の小さな削除ボタンも✕の文字からSVGアイコンに変えました' },
-  { v:'1.31.2', date:'2026-12-17', text:'ダークモードでアイコン全般が暗くて見えにくかったのを明るく表示するよう直し、題名とボタンの文字も白くはっきりさせました' },
-  { v:'1.31.1', date:'2026-12-17', text:'管理人の活動状況の帯の色を、人ごとの色からアクセントカラーに統一しました。活動中・未記載の表示を見やすくし、現時刻の赤い線は画面を開いたまま30秒ごとに動くようになりました。ダークモードで課・部のアイコンが暗くて見えにくかったのも直しました' },
-  { v:'1.31.0', date:'2026-12-17', text:'画面の移動方法を変えました。上のタブと下のタブを無くし、左上の☰ボタンを押すと画面が右にずれて左からメニューが出る形になりました。メンション・担当課・名簿・組織図はメニューの中で開いて中身を選べます（担当課は課・部の一覧から選べます）。自分のアイコンと一般設定もメニューに移り、メニューの一番下にライト／ダークの切り替えとログアウトも置きました。左端から指で引っ張ると指について開きます。起動時のロゴとヘッダーのロゴを新しくし、流出防止の警告文を常に出すようにしました（×で閉じられます）。残っていた絵文字もすべてSVGアイコン（Lucide）に変え、課・部ごとにアイコンを付けました。噴火課は火山課に改名しました。カードの題名の縦棒はすべてアイコンに変え、担当課ページではその課の色が画面の色になります' },
-  { v:'1.30.0', date:'2026-12-13', text:'ヘッダー・メインタブ・下タブ・クイックアクションのアイコンを、絵文字からSVGアイコン（Lucide）に変えました。色はアクセントカラー設定に合わせて変わり、選択中のタブは色塗りになります。通知ボタンは未読があると点付きのベル、緊急モード中は鳴っているベルに変わります。アイコン画像が無い人のヘッダーの丸は、頭文字の代わりに人のアイコンを表示します。メインタブは選択中だけ文字を表示し（スマホで見切れないように）、下タブは文字を無くしてアイコンを大きくしました。ホームの各欄の題名横の縦線もアイコンに変え（活動状況・重要なお知らせ・担当スケジュール・担当タスク・メンション・緊急時の運営）、活動状態の丸印と「？」の説明ボタン、意見・提案の返信・いいね・インプレッション、相談の削除ボタンもアイコンにしました' },
-  { v:'1.29.0', date:'2026-12-12', text:'編集できる範囲を見直しました：今まで追加と削除しかできなかったスケジュール・タスク・課題も、登録した本人（と代表）があとから編集できるようになりました。マニュアル・テンプレートも登録した本人が編集できます（今までは担当責任者・総責任者・代表だけでした）。逆に、他人のマニュアル・テンプレートは担当責任者・総責任者でも編集できなくなり、編集と削除は登録した本人と代表だけになりました（不正な書き換え防止のためです）。ホームの担当スケジュールと担当タスクでは、課・部の色丸の代わりに絵文字（クイズ部は🔥など）を表示します。クイックアクションの「テンプレートをコピー」にも「LINEへ移動」を付けました（切符記録の「@」付きテンプレートは名前入力も出ます）。意見・提案は、自分の投稿と自分のコメントをいつでも削除できるようにしました（誤字脱字の訂正用）。さらに、機能紹介の「使い方ガイド」を追加しました。初回ログイン時に自動で始まり、画面の各場所を明るく抜いて説明します。一般設定のボタンから何度でも見直せます。ガイドは31ステップに細かく分け、説明は画面の下（対象が下にあるときは上）に固定して明るい範囲と重ならない仕組みにし、説明文は最大4行でスクロール、対象を指す尻尾も付けました。文字の大きさの設定は10〜20pxにしました。「ちょっと見る」で一時的に外れて確認し、「使い方ガイドに戻る」で続きから再開できます。アンケートの通知は、画面の上から出る通知バナーに変えました（約7秒表示、上にスワイプで消え、タップか下スワイプでアンケートへ移動）' },
-  { v:'1.28.0', date:'2026-12-12', text:'テンプレートまわりを改善：切符記録ページの「関連マニュアル・テンプレート」から、その場で追加・編集・削除できるようにしました（切符記録に関係するものだけが表示されます）／テンプレートに題名を付けられるようにし、一覧では題名が表示されます（題名が無いものは今まで通り本文の最初の行）／切符記録のテンプレートで本文に「@」があるものは、LINEへ移動する前に相手の名前を入れる欄が出て、「@」のあとに名前が自動で入ります／テンプレート編集画面の本文の下に、LINEの文字サイズ（小・中・大・特大）ごとの見え方プレビューを追加しました（横の文字数：小18文字・中14文字・大14文字・特大12文字）' },
-  { v:'1.27.0', date:'2026-12-12', text:'編集を直感的に改善：マイ情報の年代・出身地・自己紹介は、モーダルを開かずそのまま入力して保存できるようにしました／相談・問い合わせは、連絡できるメンバーが一覧で表示され、相手を押すと画面いっぱいのモーダルでその人とのやり取りが開きます（既にやり取りがある相手は続きが開き、完了した相談は下にまとめて表示されます）' },
-  { v:'1.26.0', date:'2026-12-12', text:'アンケート機能を追加：専用ページは作らず、実施中のアンケートだけが対象者の通知センターと運営連絡に表示され、回答は画面いっぱいのモーダルで行います。必須アンケートは未回答の間ログインのたび、任意は1回だけトーストで知らせ、タブとベルのバッジにも未回答数が入ります（緊急モード中は通知しません）。作成・編集・結果の閲覧は代表のみで、代表専用設定のメンバー管理の下に置きました（メンバー管理は開閉式に）。対象者は全員／課別／人別、記名／匿名、開始日時と期限（延長・自動締切・締切時に代表へ通知）、1人1回答か何回でもか、回答後の修正可否（全体／問別）を設定できます。質問の種類はラジオボタン・チェックボックス・プルダウン・一行テキスト・長文テキスト・マトリクス・ランキング・数字入力で、問ごとに説明・注記と必須設定が付けられます。結果は代表だけが見られ、未回答の人へ催促の通知も送れます。回答データは代表と本人だけが読めるようデータ側でも制限しています' },
-  { v:'1.25.3', date:'2026-12-11', text:'管理運営ルールのページで題名が縦に潰れて表示される不具合を修正しました（右側のボタンが多い画面では、ボタンが題名の下に回るようにしました）' },
-  { v:'1.25.2', date:'2026-12-11', text:'切符記録の一覧を見やすくしました：交付したトークルームの表示を外し、違反内容に背景色の札を付け、日時は「2026.12.11 17:46」の形にしました（詳細・履歴も同じ形）。説明の「？」はサイト全体で題名の右側に置くよう統一しました。「対応した人」の初期選択は開いている自分にし、選択肢は切符記録を編集できる人だけに絞りました' },
-  { v:'1.25.1', date:'2026-12-11', text:'切符記録の更新画面を整理：閲覧画面のボタンは「切符を更新」に変更し、画面の題名に「切符を記録する（○回目）」と表示します。これまでの記録は画面の下に分けて表示し、間違って編集しないよう各回目の「編集」ボタンから別画面で直す形にしました。違反内容のドロップダウンは開くと全16項目がスクロールなしで表示されます。「対応した人」の選択肢は管理人全員に戻し、変更できるのは総責任者・代表のみにしました（責任の所在を曖昧にしないため）' },
-  { v:'1.25.0', date:'2026-12-11', text:'切符記録を「1人＝1記録」に作り替えました：同じ人の記録を開いて段階を注意→警告→強制退会と進めていく形になり、違反内容は回目ごとにドロップダウン式の複数選択で選べます（警告から始まった人は2回目だけ、一発で強制退会の人は3回目だけ表示）。段階は下へ戻せません。交付したトークルームもドロップダウンにし、「対応した人」の選択肢は総責任者と代表だけに絞りました。閲覧画面の時系列には1回目・2回目・3回目が並びます。これまで別々の記録になっていた人も、名前・別名で同じ人としてまとめて表示し、保存時に1つの記録へ統合します（元の記録は消さずに残ります）' },
-  { v:'1.24.0', date:'2026-12-11', text:'切符記録を大幅に改修：違反内容は自由記述から項目の複数選択（情報発信・トピック外のトーク・過度な連投・宣伝行為・個人情報・不適切投稿・荒らし行為・管理妨害行為・真偽不明投稿・迷惑投稿・連続入退室行為・不適切アイコン・不適切ユーザー名・なりすまし行為・不適切なリアクション行為・その他（規約違反））に変更し、1回目・2回目・3回目ごとに必須で選びます（警告から始まった人は2回目のみ、一発で強制退会の人は3回目のみ）。「日時」は「交付日時」に改め、交付したトークルーム（メイン／サブ）を追加。「対応内容」は廃止して補足メモに一本化し、「対応した人」は編集者ではなく実際に対応した管理人を選べるようにしました。名前を入れると出る過去の記録はタップでその記録の編集画面へ移動できます。閲覧画面ではその人の記録を時系列（履歴）で確認でき、一覧は編集した順に並びます。編集画面は1画面に収まるよう段階と交付日時を左右に配置しました。記録の削除は不正防止のため代表の承諾が必要で、削除ボタンを押すと代表へ相談・問い合わせで連絡できます' },
-  { v:'1.23.0', date:'2026-12-11', text:'担当課ページのスケジュール欄で、終わった予定はリスト表示に出さないようにしました（カレンダー表示には今まで通り残ります。データも消えません）／期限を過ぎた未完了タスクは、担当課ページのタスク一覧・ホームの担当タスク・マイページの今日やることでも赤く「期限切れ」と表示するようにしました（通知センターと同じ表示に統一）／上のタブの課表示を「👨‍💼担当課」1つにまとめ、課の切り替えは担当課ページ内のサブタブ（所属している課だけ表示）で行うようにしました' },
-  { v:'1.22.0', date:'2026-12-07', text:'「📜管理運営ルール」のページを追加：上のタブから開けます。管理人として活動する上での規約（目的・適用範囲・定義・基本ルール・禁止事項・例外規定・ルールの見直し・罰則対応措置・問い合わせ・施行日）を、章ごとにタップで開閉する形で表示し、施行日と最終改定日も出ます。編集・章の追加や削除・並び替え・施行日の変更は代表のみ可能です。最初は、代表が「用意した文案を読み込む」ボタンで全10章の文案を取り込んでから運用を始められます' },
-  { v:'1.21.1', date:'2026-12-07', text:'モーダル（上に重なって開く画面）の背景を、タブよりも透明なすりガラス風に変更。後ろのページが透けて見えるので、別のページに移動したと勘違いしにくくなりました／活動状況グラフの「時間外」「未記載」などの状態表示を、現在時刻の赤線の位置からアイコンのすぐ右に移動しました（横にスクロールしてもアイコンの横に留まります）／タスクを作成できるのは、その課の担当責任者（と総責任者・代表）だけに変更しました。クイックアクションの「タスクを作成」も、作成できる課がある人だけに表示されます' },
-  { v:'1.21.0', date:'2026-12-06', text:'担当課ページのヘッダーカードを刷新：課名を大きくし、「メンバー ○人」の横に全員のアイコンを並べました（タップで名簿モーダル、個人タップで詳細が重なって開きます）。従来の名簿欄とサブタブは無くし、セクションはスケジュール／タスク／マニュアル・テンプレートの3つに。紹介文の「もっと見る」は文章が切れる位置の横に置き、課題も同じカード内に合体。編集ボタンや各セクションへのスクロールボタンもカード内にまとめました（セクションの並び替えは3つで継続）／説明文は「？」ボタンに統一し、タップで説明が開くようにしました／モーダルを開いている間は後ろのページがスクロールしないようにしました（重ねて開いても正しく動き、閉じると元の位置に戻ります）' },
-  { v:'1.20.0', date:'2026-12-06', text:'マニュアルとテンプレートをFAQと同じ仕組みに統一：検索窓とカテゴリの絞り込み、カテゴリ→項目の二段開閉で探しやすくしました。マニュアルの編集は「カテゴリー／本文」だけに簡素化し、題名・編集者・編集日時・分類の選択は無くしました（本文の最初の行が見出しになります）。テンプレートの編集は「カテゴリー／用途区分／本文」だけにし、用途区分は色丸（🟣緊急／🔴やや速報／🟡普段）だけで表示。掲載順は、編集できる人がドラッグで並び替えできるようになりました／担当課ページのセクション（名簿・スケジュール・タスク・マニュアル・テンプレート）の並び順を、この端末だけの設定として「セクションの並び替え」から変更できるようにしました（既定に戻すこともできます）' },
-  { v:'1.19.1', date:'2026-12-04', text:'権限の設定場所をメンバー管理の中に移動：メンバー編集の画面で、その人の「切符記録」「運営連絡の作成」「課題の書き込み」の権限をプルダウンでまとめて設定できるようにしました（代表専用設定に独立していた「権限管理」の欄は廃止）。権限の動き方（標準は役職ルール通り、代表は常に全て可能）は今まで通り' },
-  { v:'1.19.0', date:'2026-12-04', text:'よくある質問（FAQ）を探しやすく改善：検索窓と項目（カテゴリ）の絞り込みを追加し、項目ごとに開閉できるグループ表示に（その中の質問も1つずつ開閉。検索するとヒットした項目が自動で開きます）／マイ情報の活動時間も、名簿詳細と同じ「まとめ表示」（平日・土日・毎日など）に変更／代表専用設定に「権限管理」を新設：切符記録・お知らせ作成・担当課ページの「課題」書き込みの権限を、メンバーごとにプルダウンでまとめて設定できるようにしました（切符記録の権限設定はこの画面に一本化）。標準では今まで通りの役職ルールで動き、代表は常に全て可能' },
-  { v:'1.18.1', date:'2026-12-04', text:'意見・提案と相談・問い合わせから「タイトル・件名」を無くし、本文だけで投稿・開始できるようにしました。一覧や詳細ではタイトルの代わりに本文の冒頭を表示します（これまでの投稿も本文で表示されます）' },
-  { v:'1.18.0', date:'2026-12-04', text:'意見・提案をSNS風フィードに刷新（投稿者の所属課・日時・コメント数・いいね数・閲覧数を表示し、最新の返信もカードの下につなげて表示。完了した意見は「アーカイブ」で見返せるように）／自分の投稿・コメントは投稿から5分以内だけ削除できるように（誤字脱字の訂正用）／相談・問い合わせは、メンバー一覧から相手を選んで始めるDM風チャットに変更（既にやり取りがある相手は続きが開き、日付区切りと削除ボタンを追加）／起動を高速化（データ読み込みを並列化し、前回データのキャッシュで先に画面を出してから裏で最新化）／活動時間帯が未設定の管理人は「未記載」と表示し活動中として扱わないように／担当名を複数登録できるように／活動時間の入力を選択式からピッカー形式に変更／メンバー詳細の活動時間は同じ時間帯の曜日を自動でまとめて表示（平日・土日・毎日など）' },
-  { v:'1.17.1', date:'2026-12-04', text:'クイックアクションの「運営連絡を作成」は、従来通り責任者（代表・総責任者・担当責任者）だけに表示するよう修正' },
-  { v:'1.17.0', date:'2026-12-03', text:'クイックアクションと通知センターを追加：画面右下の＋ボタンから、運営連絡・タスクの作成、テンプレートのコピー、切符記録の作成（権限がある人だけ）、活動の休止・予約設定を、ページを移動せずその場で開いて完了できるように／ヘッダー左端のベルから通知センターを開き、自分宛ての未読メンション・期限が近い（期限切れ・24時間以内）タスク・未読の重要なお知らせを一覧表示。その場で詳細を開いて既読にしたり、権限があればタスクを完了チェックしたり、「すべて既読」も可能に。未読や期限が近いタスクがあるとベルに件数バッジを表示' },
-  { v:'1.16.1', date:'2026-12-03', text:'活動状況グラフの目盛り・グリッドが現在時刻の分だけずれていた問題を修正（正確な時刻に合わせ、帯の終了位置が活動時間帯と一致するように）。目盛りの間隔は表示幅で変更（12時間表示=1時間ごと、18時間表示=3時間ごと、24時間表示=6時間ごと）。休止の時間帯は活動中の帯と重ならないよう切り分け、薄い線=時間外・濃い線=活動中・斜線=休止の対応を一致させた／担当課ページを開いた直後に自動スクロールしないよう修正／担当課のタブが先頭の課に戻ってしまう問題を修正（上の「担当課」タブを押しても今見ている課は切り替わらず、タブを押したままバー外で指を離した場合は移動しないようにした。選択中の課チップは表示範囲に入るようになった）／課の紹介文は2行まで表示し、長い場合は「もっと見る」で開けるように変更' },
-  { v:'1.16.0', date:'2026-12-03', text:'意見・提案に「いいね」を追加し、SNS風の投稿カード表示に（公開範囲バッジつき）／相談・問い合わせをメッセージアプリ風に変更（一覧はチャット風カード、詳細は吹き出し形式のやり取り表示。あわせて、相談を送信しても一覧が更新されない不具合も修正）／FAQとマニュアルの章をアコーディオン化（開くと他は閉じる）／活動状況が活動時間帯と合わない問題を修正：タイムラインの帯の位置が現在時刻の分だけずれていたのを各日の0時基準に直し、日付をまたぐ時間帯の判定（当日の深夜帯を前日分と誤判定する問題）と、活動再開中の休止予約が状態表示に反映されない問題も修正' },
-  { v:'1.15.0', date:'2026-12-02', text:'ホームの「全体スケジュール」を「担当スケジュール」に変更し、自分の所属課の予定だけを表示／活動状況は管理人を追加した順に並べ替え、見られる範囲を24時間前〜7日先に変更し、11人以上は「もっと見る」で表示／組織図のカードがダークモードで白くなる問題を修正／マイ情報の休止まわりを変更（「活動中にする」を廃止し「活動休止／休止予約」に。活動中はどちらも未選択の表示に）／担当課ページを再構成：紹介は課のカード内のみにし紹介タブを廃止、引き継ぎを削除、課題・連絡は「課題」として紹介の下（同じカード内）に移し記入は担当責任者・総責任者・代表のみに、マニュアルとテンプレートは最後のカードで切替表示に／内部通報の送信画面の表示崩れを修正し、説明文を管理者権限の悪用・不正な編集などの例に変更／読み込み画面にロゴを追加' },
-  { v:'1.14.0', date:'2026-12-02', text:'上のタブと下のタブバーの透明度を上げ、後ろの内容が少し見えるように／タブは押したまま滑らせて離した位置のページへ移動できるように／担当課ページでタブを押したときにカード見出しが隠れないようスクロール位置を修正／活動状況は「全体（活動中のみ）」と課ごとの絞り込みに変更し、−／＋ボタンで4〜24時間の表示幅を変更可能に（見られる範囲は7日前〜24時間先まで）／ホームの各カードに説明を追加／タスクを改修：期限に時刻・開始日時（時刻が来ると自動で進行中）・開始前の表示（未着手／進行前）・繰り返し（毎日／毎週／毎月／毎年、完了すると次回分を自動作成）・スケジュール連携・カレンダー表示に対応し、チェックは課全体タスクは担当責任者、個人宛ては本人だけが可能に／スケジュールに担当者・タグ・カレンダー表示を追加／課ページ上部のカードに紹介文を表示' },
-  { v:'1.13.0', date:'2026-12-02', text:'デザイン調整：上のタブと下のタブバーを、ヘッダーや画面端から離れた半透明の丸いバーに変更。画面内の選択タブは小さく連結した形に統一。担当課ページで読み込み中に課を切り替えると前の課に戻ることがある不具合を修正' },
-  { v:'1.12.0', date:'2026-12-02', text:'デザイン刷新：グレーの背景に白いカードが浮く、余白の広い見やすいデザインに変更' },
-  { v:'1.11.0', date:'2026-12-01', text:'組織を変更：クイズ課とリクルーター課を「管理課」の管轄に移し、クイズ部・リクルーター部に改称。新たにコンプラ部（ルールについて考えたり、違反切符などを交付する部）を追加。組織図では管理課の枠の中に3つの部を表示。既存の所属・タスク・予定・マニュアルなどのデータは自動で新しい名称に置き換え（データを残したまま移行）。切符記録の権限は今まで通り代表が1人ずつ設定' },
-  { v:'1.10.1', date:'2026-12-01', text:'モーダルなどで入力欄を押すと画面が自動で拡大してしまい、下のボタンに届かなくなる問題への対策：入力中だけ自動拡大を止め（入力していないときのピンチ拡大は今まで通り）、モーダル内の入力欄は見える位置に自動でスクロールするよう改善' },
-  { v:'1.10.0', date:'2026-12-01', text:'通知バッジを追加：自分あて・担当あてのメンション（運営連絡／意見・提案／相談・問い合わせ、代表は内部通報も）の未読件数を上の「💬メンション」タブに数字で表示し、内容を見るたびに減って全て見ると消える。各サブタブには通知ドット（押すと消える）も表示／自分あての新しいタスクがあると担当課タブにドットを表示／マイ情報に「端末データの移行」を追加（この端末だけの設定をファイルで書き出し・読み込み可能に）' },
-  { v:'1.9.1', date:'2026-12-01', text:'リンクをLINEなどで送ったときのプレビューを変更：サイト名を「管理運営サイト｜災害ナビ」にし、メイン画像を街の風景の画像に差し替え（ホーム画面のアイコンは今まで通り）' },
-  { v:'1.9.0', date:'2026-12-01', text:'第8段階：よくある質問（FAQ）を追加（下のタブバーから開く。追加・編集・削除は代表のみ）／データのエクスポート・インポートを本格実装（代表専用設定のデータ管理から、全データのバックアップ書き出しと復元が可能。パスワードは含まれない）／マイページの「今日のやること」に担当タスクが表示されるよう修正（第4段階のまま残っていた案内文を実データに差し替え）' },
-  { v:'1.8.0', date:'2026-12-01', text:'ホームの「緊急時の運営」カードをメンションカードの下へ移動／活動状況グラフの状態文字を現在時刻の赤線の右側に表示／一般設定にライトモード・ダークモードを追加（ダークは背景が暗く文字は白）／プロフィール画像を代表がメンバー編集から端末の写真で設定できるように（自動圧縮・丸く表示。本人は変更不可）／運営連絡・意見・切符記録に20件ごとのページャーを追加／ホーム画面用のアプリアイコンを設定／ヘッダーのプロフィールアイコンの形を修正／ナビを刷新（上のサブタブ＝ホーム・メンション・担当課・切符記録、下のタブバー＝ホーム・名簿・組織図・マイ情報・一般設定）／メンバー詳細の名前の左にプロフィール画像を追加／モーダルが左右にスライドする問題を修正／活動時間の「まとめて設定」はボタンで開く形に変更／アプリアイコンを新しい画像に差し替え' },
-  { v:'1.7.0', date:'2026-11-30', text:'第7段階：緊急モードを追加。代表・総責任者が災害の種類を選んで開始すると、サイト全体が黒×赤の光る緊急デザインに切り替わり、ホームに「やるべきこと」のタイムライン（発災からの時間で自動で変わる／スライダーで前後の時間も確認可能）、活動可能な人、緊急用テンプレートが出る。時間予測の登録・編集は代表のみ可能／緊急ボタンは画面上のヘッダー（設定・アバターの左）へ移し、開始は説明＋種類選択＋「開始する」ボタンの画面からに変更／緊急モード時の白いボタン・入力欄の文字が見えない問題を修正／タイムラインのスライダーは指が範囲外に出ても長押し中は動き続けるようにし、時間の入力もスライダー式のシートに変更' },
-  { v:'1.6.0', date:'2026-11-30', text:'第6段階：切符記録を追加。段階は注意（黄）／警告（赤）／強制退会（紫）で、名前・別名・違反内容・対応内容・日時・対応した管理人・対象者タグ・申し送りメモを記録。名前で検索すると過去の記録と「次回は警告／強制退会」の目安がすぐ出る。段階・期間での絞り込み、タグ付きの関連マニュアル・テンプレート表示にも対応。権限は代表専用設定で1人ずつ「編集できる／見るだけ／見られない」を設定でき、管理人は最初は見られない。切符の記録・編集・削除と権限変更は編集履歴に残る／マニュアルとテンプレートを別々のカードに分け、追加・編集ボタンは各カードの右上の小さいボタンに集約／切符記録の検索は「条件検索」シートにまとめ（初期は全て・全期間）、並びは記録した順（新しい順）に変更' },
-  { v:'1.5.1', date:'2026-11-30', text:'課ページの各項目を線区切りから、ホームと同じ囲い（カード）形式に変更。ページ全体の大枠も外し、項目ごとに分かれて見えるようにした' },
-  { v:'1.5.0', date:'2026-11-30', text:'第5段階：課ページにマニュアル・テンプレートを追加。マニュアルは「# 見出し」で目次と折りたたみがつき、検索・課別表示・更新の運営連絡への掲載に対応。テンプレートは用途区分（緊急用／早めに出す情報／決められた時間に使う用）で並び替え・絞り込み、コピーしても改行・配置が変わらない形式にし、「LINEへ移動」ボタンを分けて設置／課ページをタブ切替から縦スクロール＋タブで自動スクロールに変更し、各項目に「もっと見る」を追加／入力欄の文字を16pxに固定してキーボード表示時の自動拡大を防止／活動状況グラフに1時間ごとの目盛りと薄い縦線を追加' },
-  { v:'1.4.0', date:'2026-11-30', text:'第4段階：課・担当ページ（紹介／名簿／スケジュール／タスク／引き継ぎ／課題・連絡）を実装／一般設定の色選択の不具合を修正・文字の大きさをスライダー化・バージョン履歴は最新のみ表示／タイムラインは線の中にアイコン／組織図はアイコン重ね表示＋課タップで詳細／注記を「？」ボタンに集約／活動状況と休止の予約を統合／ダッシュボードを弁当グリッド化／枠に薄い色をつけて区別しやすく改善／課ページは所属メンバーのタブとしてナビに追加し、所属していない課は開けない形に／プロフィールに年代・出身地を追加／活動状況ボタンの反応を改善し「活動休止」に改称、終了予定は「おおよそ」表記に／タブ名に絵文字を追加（メンション・名簿・組織図・代表専用設定・各課）／活動時間を曜日別ピッカー（30分単位）で設定可能に／活動状況タイムラインをバー形式に刷新し、絞り込み（全体・自分の課）と＋／−ズームを追加／メンション内のタブ名を運営連絡に戻した／活動状況が活動時間と連動し、時間外は「時間外」表示に／活動時間の設定をメンバー編集画面へ移設（本人は編集不可）／代表の課タブを「担当課」に変更／アカウント発行できない不具合を修正／活動時間は1日に複数区間を設定可能にし、平日・土日・全曜日への一括設定を追加／活動状況グラフを細いバー＋横スクロール（1週間分）＋光る現在線に刷新し、初期表示を自分の課に／名簿・組織図をタブで切り替え／メンバー詳細から相談を開始できる導線と、メンション各項目の詳しい説明を追加' },
-  { v:'1.3.0', date:'2026-11-30', text:'第3段階：運営連絡・意見交換（運営連絡／意見・提案／相談・問い合わせ／内部通報）を実装／ホームの重要なお知らせとマイページの新着連絡を連携／代表専用設定にダッシュボード（期間別の利用状況）を追加' },
-  { v:'1.2.0', date:'2026-11-30', text:'第2段階：ホームに活動状況タイムライン（今から明日24時まで）を実装／休止の予約・終了後の再開／延長確認・状況確認中への自動切替・活動再開の1日表示を追加／担当切り替えで担当ページへ移動／色の選択をカラーピッカーのみに統一／バージョン表記を3つの数字に変更' },
-  { v:'1.1.0', date:'2026-11-30', text:'モーダルを中央表示に変更（入力欄のあるものは少し上）／組織図はアイコンのみの表示にし、タップで詳細表示／代表のみ所属を空にできるように／自己紹介を本人が変更できるように' },
+  { v:'1.35.0', date:'2026-12-22', text:'台風情報ジェネレーターを追加／担当課・マイ情報・組織図名簿・メンション・切符記録をスライドタブに変更／切符を注意・警告・強制退会別タブに変更／警告中の自主退出を強制退会にする仕組みを追加／代表専用設定を一覧＋ページ形式に変更しダッシュボードを追加／一般設定をページ形式に変更／バージョン履歴を簡潔に変更／ダッシュボードの読み取り回数を削減' },
+  { v:'1.34.0', date:'2026-12-21', text:'津波情報ジェネレーターを追加／津波課へ通知バナーを追加' },
+  { v:'1.33.0', date:'2026-12-19', text:'火山情報ジェネレーターを追加／火山課へ通知バナーを追加' },
+  { v:'1.32.0', date:'2026-12-18', text:'地震情報ジェネレーターを追加' },
+  { v:'1.31.3', date:'2026-12-17', text:'ダークモードで読めない文字を修正' },
+  { v:'1.31.2', date:'2026-12-17', text:'ダークモードのアイコンと題名・ボタンの文字を明るく変更' },
+  { v:'1.31.1', date:'2026-12-17', text:'活動状況の帯の色をアクセントカラーに統一／現時刻の線を30秒ごとに移動' },
+  { v:'1.31.0', date:'2026-12-17', text:'タブを廃止し☰メニューに変更／ロゴを追加／流出防止の警告バナーを追加／絵文字をアイコンに変更／噴火課を火山課に改名' },
+  { v:'1.30.0', date:'2026-12-13', text:'絵文字をSVGアイコンに変更' },
+  { v:'1.29.0', date:'2026-12-12', text:'スケジュール・タスク・課題・マニュアル・テンプレートを本人と代表だけ編集・削除できるよう変更／使い方ガイドを追加／アンケート通知をバナーに変更' },
+  { v:'1.28.0', date:'2026-12-12', text:'切符記録の関連マニュアル・テンプレートをその場で編集できるよう変更／テンプレートに題名を追加' },
+  { v:'1.27.0', date:'2026-12-12', text:'マイ情報の一部をそのまま入力して保存できるよう変更／相談を相手一覧から開く形に変更' },
+  { v:'1.26.0', date:'2026-12-12', text:'アンケート機能を追加' },
+  { v:'1.25.3', date:'2026-12-11', text:'管理運営ルールの題名が潰れる不具合を修正' },
+  { v:'1.25.2', date:'2026-12-11', text:'切符記録の一覧を見やすく変更／「？」の位置を統一' },
+  { v:'1.25.1', date:'2026-12-11', text:'切符記録の更新画面を整理' },
+  { v:'1.25.0', date:'2026-12-11', text:'切符記録を1人＝1記録に変更' },
+  { v:'1.24.0', date:'2026-12-11', text:'切符記録の違反内容を選択式に変更' },
+  { v:'1.23.0', date:'2026-12-11', text:'終わった予定をリストから非表示に変更／期限切れタスクを目立たせるよう変更' },
+  { v:'1.22.0', date:'2026-12-07', text:'管理運営ルールのページを追加' },
+  { v:'1.21.1', date:'2026-12-07', text:'モーダルの背景を透明なすりガラス風に変更／活動状況の状態表示の位置を変更' },
+  { v:'1.21.0', date:'2026-12-06', text:'担当課ページのヘッダーを刷新' },
+  { v:'1.20.0', date:'2026-12-06', text:'マニュアル・テンプレートを検索・カテゴリ形式に変更' },
+  { v:'1.19.1', date:'2026-12-04', text:'権限の設定場所をメンバー管理へ移動／代表専用設定の権限管理を削除' },
+  { v:'1.19.0', date:'2026-12-04', text:'FAQに検索とカテゴリ絞り込みを追加' },
+  { v:'1.18.1', date:'2026-12-04', text:'意見・相談のタイトルを削除し本文だけに変更' },
+  { v:'1.18.0', date:'2026-12-04', text:'意見・提案をSNS風フィードに変更' },
+  { v:'1.17.1', date:'2026-12-04', text:'運営連絡を作成できる人を責任者だけに修正' },
+  { v:'1.17.0', date:'2026-12-03', text:'クイックアクションと通知センターを追加' },
+  { v:'1.16.1', date:'2026-12-03', text:'活動状況グラフのずれを修正' },
+  { v:'1.16.0', date:'2026-12-03', text:'意見・提案にいいねを追加／相談をメッセージ風に変更' },
+  { v:'1.15.0', date:'2026-12-02', text:'ホームの全体スケジュールを担当スケジュールに変更' },
+  { v:'1.14.0', date:'2026-12-02', text:'タブの透明度を変更／タブを滑らせて移動できるよう変更' },
+  { v:'1.13.0', date:'2026-12-02', text:'タブを半透明の丸いバーに変更' },
+  { v:'1.12.0', date:'2026-12-02', text:'デザインを刷新' },
+  { v:'1.11.0', date:'2026-12-01', text:'クイズ課・リクルーター課を管理課の部に変更／コンプラ部を追加' },
+  { v:'1.10.1', date:'2026-12-01', text:'入力時の自動拡大を止めるよう修正' },
+  { v:'1.10.0', date:'2026-12-01', text:'通知バッジを追加' },
+  { v:'1.9.1', date:'2026-12-01', text:'リンクのプレビューを変更' },
+  { v:'1.9.0', date:'2026-12-01', text:'FAQを追加／バックアップの書き出し・復元を追加' },
+  { v:'1.8.0', date:'2026-12-01', text:'一般設定にライト／ダークモードを追加' },
+  { v:'1.7.0', date:'2026-11-30', text:'緊急モードを追加' },
+  { v:'1.6.0', date:'2026-11-30', text:'切符記録を追加' },
+  { v:'1.5.1', date:'2026-11-30', text:'課ページをカード形式に変更' },
+  { v:'1.5.0', date:'2026-11-30', text:'課ページにマニュアル・テンプレートを追加' },
+  { v:'1.4.0', date:'2026-11-30', text:'担当課ページを追加／一般設定の色選択を修正' },
+  { v:'1.3.0', date:'2026-11-30', text:'メンション（運営連絡・意見・相談・内部通報）を追加／ダッシュボードを追加' },
+  { v:'1.2.0', date:'2026-11-30', text:'活動状況タイムラインを追加／休止の予約・状況確認中への自動切替を追加' },
+  { v:'1.1.0', date:'2026-11-30', text:'モーダルを中央表示に変更／組織図をアイコンのみに変更' },
   {v:'1.0.0', date:'2026-11-30', text:'第1段階を公開：ログイン（不正試行ロック付き）、管理人名簿・組織図、代表専用設定（メンバー管理・ロック解除・編集履歴）、一般設定'}
 ];
 const FB_CONFIG = { apiKey: 'AIzaSyARffQJjzvLvSgIYSXpkqRzsypdd2fubk8', projectId: 'saigai-navi-admin' };
@@ -1080,6 +1097,15 @@ async function fsList(coll, useAuth=true){
   if(!j || !j.documents) return [];
   return j.documents.map(fsDocToObj);
 }
+/* 期間内の分だけ読む（ダッシュボード用。全件読みを避けて無料枠を守る） */
+async function fsQuerySince(coll, field, since, limit){
+  const body = { structuredQuery: { from: [{ collectionId: coll }],
+    where: { fieldFilter: { field: { fieldPath: field }, op: 'GREATER_THAN_OR_EQUAL', value: fsEnc(since) } },
+    orderBy: [{ field: { fieldPath: field }, direction: 'DESCENDING' }], limit: limit || 1000 } };
+  const j = await fsReq('POST', ':runQuery', body);
+  if(!Array.isArray(j)) return [];
+  return j.filter(x => x.document).map(x => fsDocToObj(x.document));
+}
 async function fsSet(path, data){ return fsReq('PATCH', path+'?'+Object.keys(fsFields(data)).map(k=>'updateMask.fieldPaths='+encodeURIComponent(k)).join('&'), {fields: fsFields(data)}); }
 async function fsCreate(coll, docId, data){ return fsReq('POST', coll+'?documentId='+encodeURIComponent(docId), {fields: fsFields(data)}); }
 async function fsUpdate(path, data){ return fsSet(path, data); }
@@ -1117,6 +1143,8 @@ function usageToday(){
 function countUsage(method, j){
   const u = usageToday();
   if(method === 'GET') u.r += (j && j.documents) ? Math.max(1, j.documents.length) : 1;
+  else if(Array.isArray(j)) u.r += Math.max(1, j.filter(x => x && x.document).length); /* runQueryは返った件数分 */
+  else if(method === 'POST' && j && j.name && String(j.name).includes('/documents/')) u.w += 1;
   else u.w += 1;
   const s = localSettings(); s.usage = u; saveJSON('sn_local', s);
 }
@@ -1389,7 +1417,7 @@ function clearCatDot(cat){
 }
 function refreshNotifUI(){
   renderNav();
-  document.querySelectorAll('[data-ct]').forEach(b => { b.innerHTML = ctLabel(b.dataset.ct); });
+  document.querySelectorAll('[data-ct]').forEach(b => { const lb = b.querySelector('.slide-tab-label'); if(lb) lb.innerHTML = ctLabel(b.dataset.ct); });
 }
 async function markItemRead(coll, item){
   if(!isUnreadItem(item)) return;
@@ -1754,7 +1782,7 @@ function renderNav(){
     const tabItems = deptTabList(dd.name).map(t =>
       '<button class="menu-subsub' + (currentPage === 'dept' && currentDept && currentDept.dept === dd.name && deptTab === t.id ? ' on' : '') +
       '" data-msub="depttab:' + esc(dd.name) + ':' + t.id + '">' + icon(t.icon) +
-      '<span class="m-label">' + esc(t.label) + '</span></button>').join('');
+      '<span class="m-label">' + esc(t.short || t.label) + '</span></button>').join('');
     return '<button class="menu-sub' + (currentPage === 'dept' && currentDept && currentDept.dept === dd.name ? ' on' : '') + (dOpen ? ' open' : '') +
       '" data-mdept="' + esc(dd.name) + '" aria-expanded="' + dOpen + '">' +
       deptIconHtml(dd.name) + '<span class="m-label">' + esc(dd.name) + '</span>' +
@@ -1784,14 +1812,14 @@ function renderNav(){
     '<div class="menu-spacer"></div>' +
     '<div class="menu-sec">その他</div>' +
     menuItem('mypage', 'circle-user-round', 'マイ情報') +
-    '<button class="menu-item" data-menu="settings">' + icon('settings') + '<span class="m-label">一般設定</span></button>' +
+    menuItem('settings', 'settings', '一般設定') +
     (me.role === 'representative' ? menuItem('admin', 'user-round-key', '代表専用設定') : '') +
     '<div class="menu-theme"><button data-mtheme="light" class="' + (localSettings().theme === 'dark' ? '' : 'on') + '">' + icon('sun') + 'ライト</button>' +
     '<button data-mtheme="dark" class="' + (localSettings().theme === 'dark' ? 'on' : '') + '">' + icon('moon') + 'ダーク</button></div>' +
     '<button class="menu-item" id="menu-logout">' + icon('log-out') + '<span class="m-label">ログアウト</span></button>';
   menu.querySelectorAll('[data-menu]').forEach(b => { b.onclick = () => {
     closeMenu();
-    if(b.dataset.menu === 'settings') openSettings(); else goPage(b.dataset.menu);
+    goPage(b.dataset.menu);
   }; });
   const fitMenuSubs = () => {
     /* 3段目の開閉アニメーション中は親の高さが途中値になるため、開く分を足して計算し、終わってから測り直す */
@@ -1967,6 +1995,7 @@ function goPage(p){
   else if(p==='rules') renderRulesPage(root);
   else if(p==='admin') renderAdminGate(root);
   else if(p==='faq') renderFaqPage(root);
+  else if(p==='settings'){ setView = null; renderSettingsPage(root); }
   window.scrollTo(0,0);
 }
 const fmtT = t => { const p = String(t || '').split(':'); return (parseInt(p[0], 10) || 0) + ':' + String(parseInt(p[1], 10) || 0).padStart(2, '0'); };
@@ -2193,6 +2222,157 @@ function renderHome(root){
 }
 
 
+
+/* ---------- 横スライドのタブ切り替え（共通） ----------
+   担当課タブと同じ形。既存のカード（section.blk）をそのままパネルとして横に並べる。
+   パネルはDOMに残るので、入力途中の内容や状態はタブを切り替えても消えない。 */
+let slideTabState = {};
+let slideTabOnSelect = {};
+let slideTabRO = {};
+function slideTabCurrent(key, tabs){
+  if(!tabs.some(t => t.id === slideTabState[key])) slideTabState[key] = tabs.length ? tabs[0].id : '';
+  return slideTabState[key];
+}
+function syncSlideTabHeight(key){
+  const vp = document.querySelector('[data-slide-vp="' + key + '"]'); if(!vp) return;
+  const panel = vp.querySelector('[data-slide-panel="' + key + ':' + slideTabState[key] + '"]');
+  if(panel) vp.style.height = panel.offsetHeight + 'px';
+}
+function selectSlideTab(key, id, opts){
+  const vp = document.querySelector('[data-slide-vp="' + key + '"]');
+  slideTabState[key] = id;
+  if(!vp){ if(slideTabOnSelect[key] && !(opts && opts.silent)) slideTabOnSelect[key](id); return; }
+  const track = vp.querySelector('.slide-track');
+  const panels = [...track.querySelectorAll(':scope > .slide-panel')];
+  const idx = panels.findIndex(el => el.dataset.slidePanel === key + ':' + id);
+  if(idx < 0) return;
+  const bar = document.querySelector('[data-slide-bar="' + key + '"]');
+  if(bar) bar.querySelectorAll('[data-slide-tab]').forEach(b => {
+    const on = b.dataset.slideTab === key + ':' + id;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    if(on && bar.scrollWidth > bar.clientWidth + 4)
+      bar.scrollLeft = Math.max(0, b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2);
+  });
+  panels.forEach((el, i) => { const off = i !== idx; el.setAttribute('aria-hidden', off ? 'true' : 'false'); if('inert' in el) el.inert = off; });
+  track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+  vp.scrollLeft = 0;
+  syncSlideTabHeight(key);
+  setTimeout(() => syncSlideTabHeight(key), 420);
+  if(slideTabOnSelect[key] && !(opts && opts.silent)) slideTabOnSelect[key](id);
+}
+/* sections: パネルにする要素の配列（tabs と同じ順番）。opts: {aria, onSelect, before: 挿入位置の目印要素} */
+function makeSlideTabs(key, tabs, sections, opts){
+  opts = opts || {};
+  if(!sections.length || !sections[0] || !sections[0].parentNode) return;
+  const cur = slideTabCurrent(key, tabs);
+  if(opts.onSelect) slideTabOnSelect[key] = opts.onSelect;
+  const bar = document.createElement('div');
+  bar.className = 'slide-tabs'; bar.setAttribute('role', 'tablist');
+  bar.setAttribute('aria-label', opts.aria || '切り替え');
+  bar.dataset.slideBar = key;
+  bar.innerHTML = tabs.map(t => '<button type="button" class="slide-tab" role="tab" data-slide-tab="' + key + ':' + t.id + '"' +
+    (t.attr ? ' ' + t.attr : '') + ' aria-selected="' + (t.id === cur) + '" aria-label="' + esc(t.label) + '" title="' + esc(t.label) + '">' +
+    icon(t.icon) + '<span class="slide-tab-label">' + (t.labelHtml || esc(t.label)) + '</span></button>').join('');
+  const vp = document.createElement('div');
+  vp.className = 'slide-viewport'; vp.dataset.slideVp = key;
+  const track = document.createElement('div');
+  track.className = 'slide-track';
+  vp.appendChild(track);
+  const parent = sections[0].parentNode;
+  parent.insertBefore(bar, sections[0]);
+  parent.insertBefore(vp, sections[0]);
+  sections.forEach((sec, i) => {
+    sec.classList.add('slide-panel');
+    sec.setAttribute('role', 'tabpanel');
+    sec.dataset.slidePanel = key + ':' + tabs[i].id;
+    if(!sec.id) sec.id = 'spanel-' + key + '-' + tabs[i].id;
+    track.appendChild(sec);
+  });
+  bar.querySelectorAll('[data-slide-tab]').forEach(b => {
+    b.onclick = () => selectSlideTab(key, b.dataset.slideTab.slice(key.length + 1));
+  });
+  bar.onkeydown = e => {
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+    const btns = [...bar.querySelectorAll('[data-slide-tab]')];
+    const curI = btns.findIndex(b => b.dataset.slideTab === key + ':' + slideTabState[key]);
+    const nx = e.key === 'Home' ? 0 : e.key === 'End' ? btns.length - 1
+      : (curI + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+    e.preventDefault();
+    selectSlideTab(key, btns[nx].dataset.slideTab.slice(key.length + 1));
+    btns[nx].focus();
+  };
+  bindSlideTabSwipe(key, vp);
+  if(slideTabRO[key]) slideTabRO[key].disconnect();
+  if(typeof ResizeObserver !== 'undefined'){
+    slideTabRO[key] = new ResizeObserver(() => syncSlideTabHeight(key));
+    [...track.children].forEach(c => slideTabRO[key].observe(c));
+  }
+  selectSlideTab(key, cur, { silent:true });
+}
+/* 横スワイプでもタブ移動（担当課タブと同じ決まり：入力欄・横スクロール要素・iframeの中では始めない） */
+function bindSlideTabSwipe(key, vp){
+  if(vp.dataset.swipeBound) return;
+  vp.dataset.swipeBound = '1';
+  let suppressUntil = 0;
+  vp.addEventListener('click', e => { if(Date.now() < suppressUntil){ e.stopPropagation(); e.preventDefault(); } }, true);
+  let st = null;
+  const panels = () => { const tr = vp.querySelector('.slide-track'); return tr ? [...tr.querySelectorAll(':scope > .slide-panel')] : []; };
+  const curIdx = ps => ps.findIndex(pn => pn.dataset.slidePanel === key + ':' + slideTabState[key]);
+  vp.addEventListener('pointerdown', e => {
+    if(st || e.pointerType === 'mouse') return;
+    const tg = e.target;
+    if(tg.closest && tg.closest('input,select,textarea,[contenteditable="true"],iframe')) return;
+    let el = tg;
+    while(el && el !== vp){
+      if(el.scrollWidth > el.clientWidth + 4){
+        const ox = getComputedStyle(el).overflowX;
+        if(ox === 'auto' || ox === 'scroll') return;
+      }
+      el = el.parentElement;
+    }
+    st = { id:e.pointerId, x:e.clientX, y:e.clientY, t:Date.now(), drag:false, dx:0 };
+  });
+  vp.addEventListener('pointermove', e => {
+    if(!st || e.pointerId !== st.id) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if(!st.drag){
+      if(Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.4){ if(Math.abs(dy) > 24) st = null; return; }
+      st.drag = true;
+      try{ vp.setPointerCapture(e.pointerId); }catch(err){}
+      const tr0 = vp.querySelector('.slide-track'); if(tr0) tr0.style.transition = 'none';
+      vp.style.transition = 'none';
+      const ps = panels(); const idx = curIdx(ps);
+      const nb = ps[idx + (dx < 0 ? 1 : -1)];
+      if(nb && ps[idx]) vp.style.height = Math.max(ps[idx].offsetHeight, nb.offsetHeight) + 'px';
+    }
+    st.dx = dx;
+    const ps = panels(); const idx = curIdx(ps);
+    let d = dx;
+    if((idx <= 0 && dx > 0) || (idx >= ps.length - 1 && dx < 0)) d = dx * 0.35;
+    const tr = vp.querySelector('.slide-track');
+    if(tr) tr.style.transform = 'translateX(calc(' + (-idx * 100) + '% + ' + d + 'px))';
+    if(e.cancelable) e.preventDefault();
+  }, { passive:false });
+  const finish = (commit, e) => {
+    if(!st || (e && e.pointerId !== undefined && e.pointerId !== st.id)) return;
+    const s = st; st = null;
+    const tr = vp.querySelector('.slide-track');
+    if(tr) tr.style.transition = '';
+    vp.style.transition = '';
+    if(!s.drag){ syncSlideTabHeight(key); return; }
+    suppressUntil = Date.now() + 450;
+    const ps = panels(); const idx = curIdx(ps);
+    const v = s.dx / Math.max(1, Date.now() - s.t);
+    let ni = idx;
+    if(commit && (s.dx <= -56 || (s.dx <= -32 && v < -0.45))) ni = idx + 1;
+    else if(commit && (s.dx >= 56 || (s.dx >= 32 && v > 0.45))) ni = idx - 1;
+    ni = Math.max(0, Math.min(ps.length - 1, ni));
+    if(ps[ni]) selectSlideTab(key, ps[ni].dataset.slidePanel.slice(key.length + 1));
+  };
+  vp.addEventListener('pointerup', e => finish(true, e));
+  vp.addEventListener('pointercancel', e => finish(false, e));
+}
+
 /* ---------- 名簿・組織図 ---------- */
 let rosterFilter = { q:'', dept:'', status:'' };
 let rosterTab = 'org';
@@ -2226,9 +2406,15 @@ function renderRosterPage(root){
     '<select id="rdept"><option value="">全ての課</option>' + DEPTS.map(d=>'<option '+(rosterFilter.dept===d.name?'selected':'')+' value="'+esc(d.name)+'">'+esc(d.name)+'</option>').join('') + '</select>' +
     '<select id="rstatus"><option value="">全ての状態</option>' + Object.keys(STATUSES).map(s=>'<option '+(rosterFilter.status===s?'selected':'')+' value="'+s+'">'+STATUSES[s]+'</option>').join('') + '</select></div>' +
     '<div id="roster-list"></div></section>';
-  const tabsHtml = '<div class="subtabs"><button data-rtab="org" class="' + (rosterTab === 'org' ? 'on' : '') + '">組織図</button><button data-rtab="list" class="' + (rosterTab === 'list' ? 'on' : '') + '">名簿</button></div>';
-  root.innerHTML = tabsHtml + (rosterTab === 'org' ? org : list);
-  document.querySelectorAll('[data-rtab]').forEach(b => { b.onclick = () => { rosterTab = b.dataset.rtab; renderRosterPage(root); }; });
+  root.innerHTML = org + list;
+  slideTabState.roster = rosterTab;
+  makeSlideTabs('roster', [
+    { id:'org', label:'組織図', icon:'network', attr:'data-rtab="org"' },
+    { id:'list', label:'名簿', icon:'contact-round', attr:'data-rtab="list"' }
+  ], [...root.querySelectorAll(':scope > section.blk')], {
+    aria:'組織図と名簿の切り替え',
+    onSelect: id => { rosterTab = id; }
+  });
   document.querySelectorAll('[data-dept-open]').forEach(b => { b.onclick = () => openDeptDetail(b.dataset.deptOpen); });
   document.querySelectorAll('[data-org-frame]').forEach(b => { b.onclick = () => openOrgFrame(b.dataset.orgFrame); });
   const drawList = ()=>{
@@ -2246,12 +2432,10 @@ function renderRosterPage(root){
       : '<p class="muted">該当するメンバーがいません。</p>';
     document.querySelectorAll('#roster-list [data-login]').forEach(b=>{ b.onclick = ()=> showMemberDetail(b.dataset.login); });
   };
-  if(rosterTab === 'list'){
-    drawList();
-    $('#rq').oninput = e=>{ rosterFilter.q = e.target.value; drawList(); };
-    $('#rdept').onchange = e=>{ rosterFilter.dept = e.target.value; drawList(); };
-    $('#rstatus').onchange = e=>{ rosterFilter.status = e.target.value; drawList(); };
-  }
+  drawList();
+  $('#rq').oninput = e=>{ rosterFilter.q = e.target.value; drawList(); };
+  $('#rdept').onchange = e=>{ rosterFilter.dept = e.target.value; drawList(); };
+  $('#rstatus').onchange = e=>{ rosterFilter.status = e.target.value; drawList(); };
   helpify(root);
 }
 function openDeptDetail(deptName){
@@ -2443,13 +2627,16 @@ function memberName(id){ const m = members.find(x => x.loginId === id); return m
 function orderedDeptTabs(dept){
   return DEPT_TABS.slice();
 }
+const DEPT_GEN_IDS = ['eqgen','volgen','tsugen','tygen'];
 function sortDeptTabsBySavedOrder(list){
   const ord = localSettings().deptSecOrder;
   if(!Array.isArray(ord) || !ord.length) return list;
-  return list.slice().sort((a, b) => {
-    const ia = ord.indexOf(a.id), ib = ord.indexOf(b.id);
-    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
-  });
+  /* ジェネレーターの位置は全課共通の1枠として扱う（地震課で先頭にしたら
+     他の課のジェネレーターも先頭。保存値に無い場合は従来通り末尾） */
+  const genIdx = ord.findIndex(id => DEPT_GEN_IDS.includes(id));
+  const key = id => DEPT_GEN_IDS.includes(id) ? (genIdx < 0 ? 999 : genIdx)
+    : (ord.indexOf(id) < 0 ? 999 : ord.indexOf(id));
+  return list.slice().sort((a, b) => key(a.id) - key(b.id));
 }
 /* 担当課ページのカードはタブ切り替え。選択中はアイコン＋名前で白く高く、
    他はアイコンだけで黒く低く。パネルは横にスライドして切り替わる。
@@ -2577,12 +2764,25 @@ function openDeptTabReorder(dept){
     '<span class="ts-handle" data-tsort-handle="' + t.id + '" title="ドラッグで並び替え" aria-label="' + esc(t.label) + 'をドラッグで並び替え">' + icon('menu') + '</span></div>').join('');
   openModal('<h3>' + icon('arrow-up-down') + 'タブの並び替え（' + esc(dept) + '）</h3>' +
     '<div class="tab-sort-list" id="tab-sort-list">' + rowsHtml(deptTabList(dept)) + '</div>' +
-    '<p class="blk-note" style="margin-top:10px">右の☰をドラッグして並び替えます。上にあるものほど、タブでは左に並びます。この端末だけの設定です（他の人には影響しません）。</p>' +
+    '<p class="blk-note" style="margin-top:10px">右の☰をドラッグして並び替えます。上にあるものほど、タブでは左に並びます。全ての担当課に同じ順番が反映されます。この端末だけの設定です（他の人には影響しません）。</p>' +
     '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" id="tsort-reset">既定に戻す</button><span class="grow"></span><button class="btn" id="tsort-done">完了</button></div>');
   const list = $('#tab-sort-list');
   const saveOrder = () => {
     const ids = [...list.querySelectorAll('[data-tsort]')].map(el => el.dataset.tsort);
-    const st = localSettings(); st.deptSecOrder = ids; saveJSON('sn_local', st);
+    const st = localSettings();
+    if(!ids.some(id => DEPT_GEN_IDS.includes(id))){
+      /* ジェネレーターの無い課で並び替えても、他課のジェネレーター位置を消さない。
+         前の位置（直前のタブの後ろ）を引き継ぎ、無ければ既定（タスクの後ろ） */
+      const prev = Array.isArray(st.deptSecOrder) ? st.deptSecOrder : [];
+      const gi = prev.findIndex(id => DEPT_GEN_IDS.includes(id));
+      let at = ids.indexOf('tasks') + 1;
+      if(gi >= 0){
+        const before = prev.slice(0, gi).filter(id => ids.includes(id));
+        at = before.length ? ids.indexOf(before[before.length - 1]) + 1 : 0;
+      }
+      ids.splice(at, 0, gi >= 0 ? prev[gi] : 'eqgen');
+    }
+    st.deptSecOrder = ids; saveJSON('sn_local', st);
     drawDeptBody(dept);
   };
   list.querySelectorAll('[data-tsort-handle]').forEach(h => {
@@ -3810,6 +4010,14 @@ function renderMyPage(root){
   const devin = $('#dev-import-btn'); if(devin) devin.onclick = () => { const f = $('#dev-import-file'); if(f) f.click(); };
   const devf = $('#dev-import-file'); if(devf) devf.onchange = () => { if(devf.files && devf.files[0]) importDeviceData(devf.files[0]); };
   $('#logout-btn').onclick = doLogout;
+  makeSlideTabs('mypage', [
+    { id:'profile', label:'プロフィール', icon:'circle-user-round' },
+    { id:'rest', label:'活動休止', icon:'moon' },
+    { id:'fresh', label:'新着連絡', icon:'bell' },
+    { id:'tasks', label:'今日やること', icon:'list-checks' },
+    { id:'affil', label:'担当切り替え', icon:'arrow-left-right' },
+    { id:'device', label:'端末データ', icon:'smartphone' }
+  ], [...root.querySelectorAll(':scope > section.blk')], { aria:'マイ情報の切り替え' });
   helpify(root);
 }
 async function saveMyStatus(patch){
@@ -4091,7 +4299,7 @@ const DEFAULT_RULES = {
     { id:'r5', title:'第5章 禁止事項', body:'次の行為を禁止します。\n・確認できていない災害情報を、事実として発信すること\n・他の管理人や利用者への誹謗中傷、嫌がらせ、差別的な言動\n・内部の情報（このサイトの内容、メンバーの個人情報など）を、許可なく外部に持ち出すこと\n・他人のアカウントやパスワードを使うこと、自分のパスワードを他人に教えること\n・切符記録や編集履歴など、運営の記録を不正に書き換えること\n・内部通報の内容を、通報した人の許可なく他のメンバーに漏らすこと\n・その他、災害ナビの信頼を損なう行為' },
     { id:'r6', title:'第6章 例外規定', body:'・人命に関わる緊急事態では、このルールの一部よりも、人命の安全を優先して行動してよい場合があります。その場合は、事後に必ず担当責任者または代表へ報告してください。\n・緊急モードの間は、代表・総責任者の指示が、通常の運用より優先されます。\n・やむを得ない事情でルール通りにできなかった場合でも、正直に報告すれば、その事情を考慮して対応します。' },
     { id:'r7', title:'第7章 ルールの見直し', body:'・このルールは、代表が中心となり、必要に応じて見直します。\n・大きく変更するときは、運営連絡などで事前に全員へ知らせます。\n・ルールへの意見や提案は、「意見・提案」や「相談・問い合わせ」からいつでも出せます。コンプラ部でもルールの検討を行います。\n・変更した場合は、最終改定日を更新し、このページでいつでも確認できるようにします。' },
-    { id:'r8', title:'第8章 罰則・対応措置', body:'・ルールに違反した場合は、内容に応じて「注意」「警告」「強制退会」の3段階で対応し、切符記録に残します。\n・1回目は注意（黄）、2回目は警告（赤）、3回目は強制退会（紫）が目安です。\n・ただし、故意の不正や個人情報の漏えいなど重大な違反は、回数に関係なく、直ちに強制退会などの重い措置を取ることがあります。\n・切符記録は、権限を持つ担当だけが見られます。措置を取るときは、本人に理由を説明します。\n・措置に納得できない場合は、「相談・問い合わせ」から代表へ申し出ることができます。内部通報を使うこともできます。' },
+    { id:'r8', title:'第8章 罰則・対応措置', body:'・ルールに違反した場合は、内容に応じて「注意」「警告」「強制退会」の3段階で対応し、切符記録に残します。\n・1回目は注意（黄）、2回目は警告（赤）、3回目は強制退会（紫）が目安です。\n・ただし、故意の不正や個人情報の漏えいなど重大な違反は、回数に関係なく、直ちに強制退会などの重い措置を取ることがあります。\n・切符記録は、権限を持つ担当だけが見られます。措置を取るときは、本人に理由を説明します。\n・警告の人が自主退出した場合は、名前を変えて戻ってきてもノーカウントにならないよう、担当者が強制退会として記録し、再参加を防ぎます。\n・措置に納得できない場合は、「相談・問い合わせ」から代表へ申し出ることができます。内部通報を使うこともできます。' },
     { id:'r9', title:'第9章 問い合わせ', body:'・ルールの内容で分からないことがあれば、「相談・問い合わせ」から気軽に聞いてください。\n・自分の課・部のことなら担当責任者へ、全体のことなら代表へ相談してください。\n・不正を見つけた場合や、通常の相談では言いにくいことは、内部通報を使ってください。通報の内容は代表だけが読みます。' },
     { id:'r10', title:'第10章 施行日・附則', body:'・このルールは、2026年12月7日から施行します。\n・このルールの変更は代表が行い、変更した場合は最終改定日を更新します。\n## 改定履歴\n・2026年12月7日：制定' }
   ]
@@ -4221,11 +4429,27 @@ async function renderTicketsPage(root){
     root.innerHTML = '<section class="blk"><h2>' + icon('ticket') + ' 切符記録</h2><p>担当のみ閲覧可能です。</p><p class="small muted">切符記録は、権限を持つ担当だけが見られる場所です。必要な場合は代表に相談してください。</p></section>';
     helpify(root); return;
   }
+  const tkPanel = (stageId, title, ic) => '<section class="blk"><h2>' + icon(ic) + esc(title) + '</h2>' +
+    '<div id="' + (stageId === 'all' ? 'tk-list' : 'tk-list-' + stageId) + '"><p class="muted small">読み込み中…</p></div></section>';
   root.innerHTML = '<section class="blk"><div class="sec-head-row"><h2>' + icon('ticket') + ' 切符記録</h2>' + (acc === 'edit' ? '<button class="btn small sub" id="tk-new">＋ 記録</button>' : '') + '</div>' +
-    '<p class="blk-note">オープンチャットでの違反対応の記録です。編集した順に並びます。記録は1人につき1つで、同じ記録を開いて段階を進めていきます。新しい切符を記録するときに名前を入れると、すでに記録がある人はその記録を開けます。段階は注意（黄）→警告（赤）→強制退会（紫）で、基本は3回目で強制退会です。記録は不正を防ぐため簡単には削除できません。削除するには代表の承諾が必要です（削除ボタンから代表へ連絡できます）。</p>' +
-    '<button class="btn sub" id="tk-filter" style="width:100%">' + icon('search') + ' 条件検索：' + esc(tkFilterSummary()) + '</button>' +
-    '<div id="tk-list" style="margin-top:12px"><p class="muted small">読み込み中…</p></div></section>' +
+    '<p class="blk-note">オープンチャットでの違反対応の記録です。編集した順に並びます。記録は1人につき1つで、同じ記録を開いて段階を進めていきます。新しい切符を記録するときに名前を入れると、すでに記録がある人はその記録を開けます。段階は注意（黄）→警告（赤）→強制退会（紫）で、基本は3回目で強制退会です。<b>警告の人が自主退出した場合は、戻ってこられないよう強制退会として記録します</b>（その人の記録を開いて「自主退出したので強制退会にする」を押してください）。記録は不正を防ぐため簡単には削除できません。削除するには代表の承諾が必要です（削除ボタンから代表へ連絡できます）。</p>' +
+    '<button class="btn sub" id="tk-filter" style="width:100%">' + icon('search') + ' 条件検索：' + esc(tkFilterSummary()) + '</button></section>' +
+    tkPanel('all', 'すべての記録', 'ticket') +
+    tkPanel('notice', '注意', 'info') +
+    tkPanel('warning', '警告', 'triangle-exclamation-point') +
+    tkPanel('ban', '強制退会', 'log-out') +
     '<section class="blk"><h2>' + icon('book-open') + '関連マニュアル・テンプレート</h2><p class="blk-note">切符記録に関係するマニュアル・テンプレートだけがここに出ます。この画面からそのまま追加・編集できます。</p><div id="tk-related"><p class="muted small">読み込み中…</p></div></section>';
+  slideTabState.tickets = tkStageF || 'all';
+  makeSlideTabs('tickets', [
+    { id:'all', label:'すべて', icon:'ticket', attr:'data-tktab="all"' },
+    { id:'notice', label:'注意', icon:'info', attr:'data-tktab="notice"' },
+    { id:'warning', label:'警告', icon:'triangle-exclamation-point', attr:'data-tktab="warning"' },
+    { id:'ban', label:'強制退会', icon:'log-out', attr:'data-tktab="ban"' },
+    { id:'related', label:'関連マニュアル・テンプレート', icon:'book-open', attr:'data-tktab="related"' }
+  ], [...root.querySelectorAll(':scope > section.blk')].slice(1), {
+    aria:'切符記録の段階の切り替え',
+    onSelect: id => { if(id !== 'related'){ tkStageF = id === 'all' ? '' : id; const fb = $('#tk-filter'); if(fb) fb.innerHTML = icon('search') + ' 条件検索：' + esc(tkFilterSummary()); } }
+  });
   helpify(root);
   const nb = $('#tk-new'); if(nb) nb.onclick = () => openTicketForm(null);
   const fb = $('#tk-filter'); if(fb) fb.onclick = () => openTicketFilter();
@@ -4284,13 +4508,13 @@ function openTicketFilter(){
     '<button class="btn ghost" id="tkq-reset" style="margin-top:8px">条件をリセット（全て・全期間）</button>');
   document.querySelectorAll('#tkq-stage button').forEach(b => { b.onclick = () => { st = b.dataset.s; document.querySelectorAll('#tkq-stage button').forEach(x => x.classList.toggle('on', x === b)); }; });
   document.querySelectorAll('#tkq-period button').forEach(b => { b.onclick = () => { pd = parseInt(b.dataset.p, 10) || 0; document.querySelectorAll('#tkq-period button').forEach(x => x.classList.toggle('on', x === b)); }; });
-  const apply = () => { const fb2 = $('#tk-filter'); if(fb2) fb2.innerHTML = icon('search') + ' 条件検索：' + esc(tkFilterSummary()); drawTicketList(); };
+  const apply = () => { const fb2 = $('#tk-filter'); if(fb2) fb2.innerHTML = icon('search') + ' 条件検索：' + esc(tkFilterSummary()); drawTicketList(); selectSlideTab('tickets', tkStageF || 'all', { silent:true }); };
   $('#tkq-apply').onclick = () => { tkQuery = $('#tkq-q').value; tkStageF = st; tkPeriod = pd; pagerState.tk = 1; closeModal(); apply(); };
   $('#tkq-reset').onclick = () => { tkQuery = ''; tkStageF = ''; tkPeriod = 0; pagerState.tk = 1; closeModal(); apply(); };
 }
 function tkSplitAliases(s){ return String(s || '').split(/[、,・\s]+/).filter(Boolean); }
 function tkDocEntries(d){
-  if(Array.isArray(d.entries) && d.entries.length) return d.entries.map(e => ({ stage:e.stage || 'notice', at:e.at || 0, room:e.room || '', cats:(e.cats || []).slice(), violation:e.violation || '', handlerId:e.handlerId || '', handlerName:e.handlerName || '', memo:e.memo || '' }));
+  if(Array.isArray(d.entries) && d.entries.length) return d.entries.map(e => ({ stage:e.stage || 'notice', at:e.at || 0, room:e.room || '', cats:(e.cats || []).slice(), violation:e.violation || '', handlerId:e.handlerId || '', handlerName:e.handlerName || '', memo:e.memo || '', leftVoluntarily:!!e.leftVoluntarily }));
   return [{ stage:d.stage || 'notice', at:d.occurredAt || d.createdAt || 0, room:d.room || '', cats:(d.violCats || []).slice(), violation:d.violation || '', handlerId:d.handlerId || '', handlerName:d.handlerName || '', memo:tkMemoText(d) }];
 }
 function tkPersons(){
@@ -4315,22 +4539,30 @@ function tkPersons(){
       occurredAt:latest.at || primary.occurredAt || 0, room:latest.room || primary.room || '',
       handlerId:latest.handlerId || primary.handlerId || '', handlerName:latest.handlerName || primary.handlerName || '',
       memo:latest.memo || '', profileTags:[...new Set(ds.flatMap(d => d.profileTags || []))],
+      leftVoluntarily: ds.some(d => d.leftVoluntarily) || entries.some(e => e.leftVoluntarily),
+      leftAt: Math.max(0, ...ds.map(d => d.leftAt || 0)),
       updatedAt:Math.max(...ds.map(d => d.updatedAt || d.createdAt || 0)),
       createdAt:Math.min(...ds.map(d => d.createdAt || d.occurredAt || Date.now())) };
   });
 }
 function tkEntryText(e){ const cats = (e.cats || []).filter(Boolean); return cats.length ? cats.join('・') : String(e.violation || ''); }
 function drawTicketList(){
-  const box = $('#tk-list'); if(!box) return;
+  if(!$('#tk-list')) return;
   const q = tkQuery.trim();
-  let list = tkPersons().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-  if(q) list = list.filter(p => (p.name || '').includes(q) || (p.aliases || '').includes(q));
-  if(tkStageF) list = list.filter(p => p.stage === tkStageF);
-  if(tkPeriod) list = list.filter(p => (p.occurredAt || 0) >= Date.now() - tkPeriod * 86400000);
-  box.innerHTML = list.length ? pageSlice('tk', list, 20).map(p => { const st = tkStageOf(p.stage); const latest = p.entries[p.entries.length - 1] || {}; const reasons = (latest.cats || []).length ? latest.cats : (latest.violation ? [latest.violation.slice(0, 24)] : []);
-    return '<button class="list-row pressable" data-tk="' + esc(p._id) + '"><span class="tk-chip ' + st.cls + '">' + st.label + '</span><span class="grow"><b>' + esc(p.name || '') + '</b><br><span class="small muted">' + esc(fmtDTDot(p.occurredAt)) + '</span>' + reasons.map(c => '<span class="tk-reason">' + esc(c) + '</span>').join('') + '</span></button>'; }).join('') + pagerHtml('tk', list.length, 20) : '<p class="muted">記録がありません。</p>';
-  document.querySelectorAll('[data-tk]').forEach(b => { b.onclick = () => openTicket(b.dataset.tk); });
-  bindPager(box, drawTicketList);
+  let all = tkPersons().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  if(q) all = all.filter(p => (p.name || '').includes(q) || (p.aliases || '').includes(q));
+  if(tkPeriod) all = all.filter(p => (p.occurredAt || 0) >= Date.now() - tkPeriod * 86400000);
+  for(const stageId of ['all', 'notice', 'warning', 'ban']){
+    const box = stageId === 'all' ? $('#tk-list') : $('#tk-list-' + stageId);
+    if(!box) continue;
+    const list = stageId === 'all' ? all : all.filter(p => p.stage === stageId);
+    const pgKey = stageId === 'all' ? 'tk' : 'tk-' + stageId;
+    box.innerHTML = list.length ? pageSlice(pgKey, list, 20).map(p => { const st = tkStageOf(p.stage); const latest = p.entries[p.entries.length - 1] || {}; const reasons = (latest.cats || []).length ? latest.cats : (latest.violation ? [latest.violation.slice(0, 24)] : []);
+      return '<button class="list-row pressable" data-tk="' + esc(p._id) + '"><span class="tk-chip ' + st.cls + '">' + st.label + '</span><span class="grow"><b>' + esc(p.name || '') + '</b>' + (p.leftVoluntarily ? ' <span class="tk-reason">自主退出→強制退会</span>' : '') + '<br><span class="small muted">' + esc(fmtDTDot(p.occurredAt)) + '</span>' + reasons.map(c => '<span class="tk-reason">' + esc(c) + '</span>').join('') + '</span></button>'; }).join('') + pagerHtml(pgKey, list.length, 20) : '<p class="muted">記録がありません。</p>';
+    box.querySelectorAll('[data-tk]').forEach(b => { b.onclick = () => openTicket(b.dataset.tk); });
+    bindPager(box, drawTicketList);
+  }
+  syncSlideTabHeight('tickets');
 }
 function openTicket(id){
   const p = tkPersons().find(x => x._id === id); if(!p) return;
@@ -4348,9 +4580,25 @@ function openTicket(id){
     ((p.profileTags || []).length ? '<p>' + p.profileTags.map(x => '<span class="chip">' + esc(x) + '</span>').join(' ') + '</p>' : '') +
     '<h4>履歴（時系列）</h4><div class="tk-tl">' + p.entries.map(tlItem).join('') + '</div>' +
     '<div class="small" style="background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px">この人の記録は ' + p.entries.length + ' 件あります。<b>' + esc(nextStageHint(p.entries)) + '</b></div>' +
+    (p.leftVoluntarily ? '<p class="small" style="background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px"><b>自主退出→強制退会</b>：警告中に自主退出したため、ルールにより強制退会として記録されています。名前を変えて戻ってきた場合も、この記録（名前・別名・タグ）で照合してください。</p>' : '') +
+    (acc === 'edit' && p.stage === 'warning' ? '<hr class="hr"><button class="btn danger" id="tk-left">自主退出したので強制退会にする</button>' +
+      '<p class="small muted" style="margin-top:6px">警告の人が自主退出したら、名前を変えて戻ってきてもノーカウントにならないよう、強制退会として記録します（担当者が実行します）。</p>' : '') +
     (acc === 'edit' ? '<hr class="hr"><button class="btn sub" id="tk-edit">切符を更新</button>' +
       '<button class="btn danger" id="tk-del" style="margin-top:8px">この記録を削除する</button>' +
       '<p class="small muted" style="margin-top:6px">記録は不正を防ぐため簡単には削除できません。削除するには代表の承諾が必要です。</p>' : ''));
+  const lb = $('#tk-left'); if(lb) lb.onclick = async () => {
+    if(!(await askConfirm('「' + (p.name || '') + '」は警告中に自主退出しましたか？\nルールにより強制退会として記録します。段階は戻せません。'))) return;
+    const now = Date.now();
+    const entry = { stage:'ban', at:now, room:p.room || '', cats:[], violation:'警告中に自主退出したため、ルールにより強制退会',
+      handlerId: me.loginId, handlerName: me.name, memo:'自主退出（再参加防止のため強制退会として記録）', leftVoluntarily:true };
+    try{
+      await tkSavePerson(p, { name:p.name, aliases:p.aliases, profileTags:p.profileTags, leftVoluntarily:true, leftAt:now }, p.entries.concat([entry]));
+      await audit('切符記録を編集', (p.name || '') + '／警告中に自主退出→強制退会');
+      drawTicketList();
+      openTicket(p._id);
+      toast('強制退会として記録しました');
+    }catch(e){ toast('保存に失敗しました'); }
+  };
   const eb = $('#tk-edit'); if(eb) eb.onclick = () => openTicketForm(p);
   const db = $('#tk-del'); if(db) db.onclick = async () => {
     if(me.role === 'representative'){
@@ -4540,11 +4788,20 @@ function openTicketForm(person){
     if(existing){ box.innerHTML = ''; return; }
     const nm = $('#tkf-name').value.trim();
     if(!nm){ box.innerHTML = ''; return; }
-    const hit = tkPersons().find(p => p.name === nm || tkSplitAliases(p.aliases).includes(nm));
+    const persons = tkPersons();
+    const hit = persons.find(p => p.name === nm || tkSplitAliases(p.aliases).includes(nm));
+    const similar = hit ? [] : persons.filter(p => (p.name && (p.name.includes(nm) || nm.includes(p.name))) ||
+      tkSplitAliases(p.aliases).some(a => a.includes(nm) || nm.includes(a))).slice(0, 5);
     box.innerHTML = hit
-      ? '<div class="small" style="background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px">この人の記録があります（' + hit.entries.length + ' 件）。<b>' + esc(nextStageHint(hit.entries)) + '</b><button type="button" class="tk-hist-row" id="tkf-open-existing" style="margin-top:6px"><span class="tk-chip ' + tkStageOf(hit.stage).cls + '">' + tkStageOf(hit.stage).label + '</span><span class="grow">' + esc(hit.name) + 'の記録を開く</span><span>›</span></button></div>'
-      : '<div class="small" style="background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px">この名前の過去の記録はありません。</div>';
+      ? '<div class="small" style="background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px">この人の記録があります（' + hit.entries.length + ' 件）。<b>' + esc(nextStageHint(hit.entries)) + '</b>' +
+        (hit.leftVoluntarily ? '<br><b>警告中に自主退出→強制退会</b>の記録です。戻ってきた場合は新規ではなくこの記録で対応してください。' : '') +
+        '<button type="button" class="tk-hist-row" id="tkf-open-existing" style="margin-top:6px"><span class="tk-chip ' + tkStageOf(hit.stage).cls + '">' + tkStageOf(hit.stage).label + '</span><span class="grow">' + esc(hit.name) + 'の記録を開く</span><span>›</span></button></div>'
+      : '<div class="small" style="background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px">この名前の過去の記録はありません。' +
+        (similar.length ? '<br>名前が似ている記録があります（名前を変えて戻ってきた人ではないか確認してください）：' +
+          similar.map(p => '<button type="button" class="tk-hist-row" data-tkf-similar="' + esc(p._id) + '" style="margin-top:6px"><span class="tk-chip ' + tkStageOf(p.stage).cls + '">' + tkStageOf(p.stage).label + '</span><span class="grow">' + esc(p.name) + (p.aliases ? '（別名：' + esc(p.aliases) + '）' : '') + (p.leftVoluntarily ? '／自主退出→強制退会' : '') + '</span><span>›</span></button>').join('') : '') +
+        '</div>';
     const ob = $('#tkf-open-existing'); if(ob) ob.onclick = () => openTicketForm(hit);
+    box.querySelectorAll('[data-tkf-similar]').forEach(b => { b.onclick = () => { const p = tkPersons().find(x => x._id === b.dataset.tkfSimilar); if(p) openTicketForm(p); }; });
   };
   $('#tkf-name').addEventListener('input', updHist); updHist();
   $('#tkf-save').onclick = async () => {
@@ -4563,7 +4820,8 @@ function openTicketForm(person){
     const outEntries = entries.filter(x => tkStageNum(x.stage) !== targetNum).concat([entry]);
     try{
       await tkSavePerson(existing, { name, aliases: $('#tkf-aliases').value.trim(),
-        profileTags: Array.from(document.querySelectorAll('[data-tktag]:checked')).map(x => x.dataset.tktag) }, outEntries);
+        profileTags: Array.from(document.querySelectorAll('[data-tktag]:checked')).map(x => x.dataset.tktag),
+        ...(existing && existing.leftVoluntarily ? { leftVoluntarily:true, leftAt: existing.leftAt || 0 } : {}) }, outEntries);
       await audit(existing ? '切符記録を編集' : '切符を記録', name + '／' + tkStageOf(entry.stage).label);
       closeModal(); drawTicketList(); toast('記録しました');
     }catch(err){ $('#tkf-err').textContent = '保存に失敗しました。'; }
@@ -5784,14 +6042,17 @@ function dashBuckets(items, days){
   items.forEach(a => { for(let i = out.length - 1; i >= 0; i--){ if((a.at || 0) >= out[i].start){ out[i].count++; break; } } });
   return out;
 }
+let dashCache = null; /* {since, logs, ns, os, cs, rs} 期間を広げたときだけ読み直す */
 async function drawDashboard(){
   const body = $('#dash-body'); if(!body) return;
-  let logs = [], ns = [], os = [], cs = [], rs = [];
-  try{ logs = await fsList('auditLog'); }catch(e){}
-  try{ ns = await fsList('notices'); }catch(e){}
-  try{ os = await fsList('opinions'); }catch(e){}
-  try{ cs = await fsList('consults'); }catch(e){}
-  try{ rs = await fsList('reports'); }catch(e){}
+  const needSince = Date.now() - Math.max(dashDays, 1) * 86400000;
+  if(!dashCache || dashCache.since > needSince){
+    const sinceQ = Math.min(needSince, new Date().setHours(0, 0, 0, 0));
+    const q = async (coll, field) => { try{ return await fsQuerySince(coll, field, sinceQ); }catch(e){ return []; } };
+    const [logs, ns, os, cs, rs] = await Promise.all([q('auditLog','at'), q('notices','createdAt'), q('opinions','createdAt'), q('consults','createdAt'), q('reports','createdAt')]);
+    dashCache = { since: sinceQ, logs, ns, os, cs, rs };
+  }
+  const { logs, ns, os, cs, rs } = dashCache;
   if(!$('#dash-body')) return;
   const since = Date.now() - dashDays * 86400000;
   const inP = ts => (ts || 0) >= since;
@@ -5818,7 +6079,7 @@ async function drawDashboard(){
     '<div style="display:flex;justify-content:space-between" class="small muted"><span>' + esc(buckets[0].label) + '</span><span>' + esc(buckets[buckets.length - 1].label) + '</span></div>';
   body.innerHTML =
     '<div class="bento">' +
-    '<div class="bento-tile wide"><div class="small muted"><span class="online-dot"></span>オンライン中のメンバー（直近5分）</div><div class="dash-num big">' + online.length + '人</div><div class="small muted">' + (online.length ? online.map(m => esc(m.name) + '（' + agoMin(m.presenceAt) + '）').join('／') : '今オンラインの人はいません') + '</div></div>' +
+    '<div class="bento-tile wide" id="dash-online"><div class="small muted"><span class="online-dot"></span>オンライン中のメンバー（直近5分）</div><div class="dash-num big">' + online.length + '人</div><div class="small muted">' + (online.length ? online.map(m => esc(m.name) + '（' + agoMin(m.presenceAt) + '）').join('／') : '今オンラインの人はいません') + '</div></div>' +
     '<div class="bento-tile wide"><div class="small muted">無料枠の目安（この端末での今日の推定）</div>' +
     '<div class="small" style="margin-top:6px">読み取り 約' + usage.r.toLocaleString() + '回 / 50,000回（1日）</div>' + quotaBar(usage.r, 50000) +
     '<div class="small" style="margin-top:10px">書き込み 約' + usage.w.toLocaleString() + '回 / 20,000回（1日）</div>' + quotaBar(usage.w, 20000) +
@@ -5835,7 +6096,38 @@ async function drawDashboard(){
     '<div class="bento-tile alt"><div class="small muted">新しく増えたメンバー</div><div class="dash-num">' + newMembers + '人</div><div class="small muted">期間内の登録</div></div>' +
     '<div class="bento-tile alt"><div class="small muted">現在のメンバー数</div><div class="dash-num">' + members.length + '人</div><div class="small muted">無効化を除く</div></div>' +
     '</div>';
-  const ab = $('#dash-audit-btn'); if(ab) ab.onclick = () => { admView = 'audit'; renderAdmin($('#page-root')); };
+  const ab = $('#dash-audit-btn'); if(ab) ab.onclick = () => openAuditModal();
+}
+function auditListHtml(logs){
+  const arr = (logs || []).slice().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,100);
+  return arr.map(l =>
+    '<div class="list-row"><span class="grow"><b>' + esc(l.actorName || '') + '</b> <span class="small">' + esc(l.action || '') + '</span><br>' +
+    '<span class="small muted">' + esc(fmtDT(l.at)) + '／' + esc(l.detail || '') + '</span></span></div>').join('')
+    || '<p class="muted small">履歴はまだありません。</p>';
+}
+async function openAuditModal(){
+  openModal('<h3>' + icon('history') + ' 操作の履歴（編集履歴）</h3>' +
+    '<p class="blk-note">誰が・いつ・何をしたかの記録です。削除・変更はできません。最新の100件を表示します。</p>' +
+    '<div id="dash-audit-list" style="max-height:55vh;overflow:auto"><p class="muted small">読み込み中…</p></div>' +
+    '<button class="btn" id="dash-audit-close" style="margin-top:10px">閉じる</button>');
+  $('#dash-audit-close').onclick = closeModal;
+  let logs = dashCache ? dashCache.logs : null;
+  if(!logs || logs.length < 100){
+    try{ logs = await fsQuerySince('auditLog', 'at', 0, 100); }catch(e){ logs = logs || []; }
+  }
+  const box = $('#dash-audit-list'); if(box) box.innerHTML = auditListHtml(logs);
+}
+/* 更新ボタン：オンラインの人だけ読み直す（全データは読まない） */
+async function refreshDashOnline(){
+  const tile = $('#dash-online'); if(!tile) return;
+  let online = [];
+  try{ online = await fsQuerySince('members', 'presenceAt', Date.now() - 5 * 60000, 300); }catch(e){}
+  online.forEach(o => { const m = members.find(x => x.loginId === (o.loginId || o._id)); if(m) m.presenceAt = o.presenceAt; });
+  const nowMs = Date.now();
+  const agoMin = ts => { const m = Math.max(0, Math.round((nowMs - ts) / 60000)); return m <= 0 ? '今' : m + '分前'; };
+  tile.innerHTML = '<div class="small muted"><span class="online-dot"></span>オンライン中のメンバー（直近5分）</div>' +
+    '<div class="dash-num big">' + online.length + '人</div><div class="small muted">' +
+    (online.length ? online.map(m => esc(m.name) + '（' + agoMin(m.presenceAt) + '）').join('／') : '今オンラインの人はいません') + '</div>';
 }
 const ADM_GROUPS = [
   ['状況を見る', [
@@ -5881,7 +6173,7 @@ async function renderAdmin(root){
   if(admView === 'dashboard'){
     html += '<section class="blk"><h2>' + icon('gauge') + 'ダッシュボード</h2><p class="blk-note">みんながどれくらい使っているかの数字です。期間を切り替えて見られます。オンライン判定は、開いている端末が3分ごとに知らせる仕組みです。</p>' +
       '<div class="seg" id="dash-period">' + [['1日',1],['7日',7],['1か月',30],['3か月',90],['6か月',180],['1年',365]].map(([l, d]) => '<button data-d="' + d + '" class="' + (dashDays === d ? 'on' : '') + '">' + l + '</button>').join('') + '</div>' +
-      '<button class="btn small sub" id="dash-refresh" style="margin-bottom:8px">最新の状態に更新する</button>' +
+      '<button class="btn small sub" id="dash-refresh" style="margin-bottom:8px">オンラインの人を更新する</button>' +
       '<div id="dash-body"><p class="muted small">読み込み中…</p></div></section>';
   }else if(admView === 'members'){
     html += '<section class="blk"><h2>' + icon('users') + 'メンバー管理</h2><p class="blk-note">アカウントの発行・プロフィール編集は代表のみ行えます。</p>' +
@@ -5920,8 +6212,7 @@ async function renderAdmin(root){
     const dr = $('#dash-refresh');
     if(dr) dr.onclick = async () => {
       dr.disabled = true;
-      try{ const ms = await fsList('members'); if(ms.length) members = ms; }catch(e){}
-      await drawDashboard();
+      await refreshDashOnline();
       dr.disabled = false;
     };
     drawDashboard();
@@ -5976,12 +6267,9 @@ async function renderAdmin(root){
   }
   if(admView === 'audit'){
     try{
-      const logs = await fsList('auditLog');
-      logs.sort((a,b)=>(b.at||0)-(a.at||0));
+      const logs = await fsQuerySince('auditLog', 'at', 0, 100);
       const box = $('#adm-audit'); if(!box) return;
-      box.innerHTML = logs.slice(0,100).map(l=>
-        '<div class="list-row"><span class="grow"><b>'+esc(l.actorName||'')+'</b> <span class="small">'+esc(l.action||'')+'</span><br>' +
-        '<span class="small muted">'+esc(fmtDT(l.at))+'／'+esc(l.detail||'')+'</span></span></div>').join('') || '<p class="muted small">履歴はまだありません。</p>';
+      box.innerHTML = auditListHtml(logs);
     }catch(e){ const box = $('#adm-audit'); if(box) box.innerHTML = '<p class="muted small">読み込めませんでした。</p>'; }
   }
   if(admView === 'data'){
@@ -6260,7 +6548,26 @@ function openMemberEditor(m){
     roster.members = roster.members.filter(x=>x.loginId!==m.loginId);
     await fsUpdate('meta/roster', { members: roster.members });
     await audit('member-deactivate', 'メンバーを無効化: '+m.name);
-    await loadAll(); closeModal(); toast('無効化しました'); renderAdmin($('#page-root'));
+    /* 警告中の人が退出（無効化）したら、ルールにより強制退会として記録する。
+       名前が完全一致する警告の記録が1件だけのときだけ自動で行う（別人の誤記録を防ぐ）。 */
+    let leftMsg = '';
+    try{
+      if(ticketAccess() === 'edit'){
+        if(!tickets.length){ try{ tickets = await fsList('tickets'); }catch(e){} }
+        const hits = tkPersons().filter(p => p.stage === 'warning' && (p.name === m.name || tkSplitAliases(p.aliases).includes(m.name)));
+        if(hits.length === 1){
+          const p = hits[0]; const now = Date.now();
+          await tkSavePerson(p, { name:p.name, aliases:p.aliases, profileTags:p.profileTags, leftVoluntarily:true, leftAt:now },
+            p.entries.concat([{ stage:'ban', at:now, room:p.room || '', cats:[], violation:'警告中に自主退出したため、ルールにより強制退会',
+              handlerId: me.loginId, handlerName: me.name, memo:'自主退出（メンバー無効化に伴い自動で強制退会として記録）', leftVoluntarily:true }]));
+          await audit('切符記録を編集', (p.name || '') + '／警告中に自主退出→強制退会（自動）');
+          leftMsg = '／警告中だったため強制退会として記録しました';
+        }else if(hits.length > 1){
+          leftMsg = '／警告の記録が複数あるため自動記録はしていません。切符記録で確認してください';
+        }
+      }
+    }catch(e){}
+    await loadAll(); closeModal(); toast('無効化しました' + leftMsg); renderAdmin($('#page-root'));
   };
 }
 
@@ -6276,22 +6583,39 @@ function canPostNotice(){
   return ['chief', 'leader'].includes(me.role);
 }
 
+const COMMS_TABS = [
+  { id:'notices', label:'運営連絡', icon:'megaphone' },
+  { id:'opinions', label:'意見・提案', icon:'message-circle-more' },
+  { id:'consults', label:'相談・問い合わせ', icon:'message-circle' },
+  { id:'reports', label:'内部通報', icon:'flag' }
+];
 async function renderComms(root){
-  const tabs = ['notices', 'opinions', 'consults', 'reports'];
-  root.innerHTML = '<div class="subtabs">' + tabs.map(id => '<button data-ct="' + id + '" class="' + (commsTab === id ? 'on' : '') + '">' + ctLabel(id) + '</button>').join('') + '</div><div id="comms-body"><p class="muted">読み込み中…</p></div>';
-  document.querySelectorAll('[data-ct]').forEach(b => { b.onclick = () => { commsTab = b.dataset.ct; clearCatDot(commsTab); renderComms(root); }; });
+  slideTabState.comms = commsTab;
+  root.innerHTML = COMMS_TABS.map(t =>
+    '<section class="blk"><h2>' + icon(t.icon) + esc(t.label) + '</h2>' +
+    '<div id="' + (t.id === 'notices' ? 'comms-body' : 'comms-body-' + t.id) + '"><p class="muted">読み込み中…</p></div></section>').join('');
+  makeSlideTabs('comms', COMMS_TABS.map(t => ({ ...t, labelHtml: ctLabel(t.id), attr:'data-ct="' + t.id + '"' })),
+    [...root.querySelectorAll(':scope > section.blk')], {
+      aria:'メンションの切り替え',
+      onSelect: id => { commsTab = id; clearCatDot(id); refreshNotifUI(); }
+    });
   await Promise.all([loadComms(), loadSurveys().catch(() => {})]);
   drawCommsBody();
 }
+function commsBodyOf(id){ return id === 'notices' ? $('#comms-body') : $('#comms-body-' + id); }
 function drawCommsBody(){
-  const body = $('#comms-body'); if(!body) return;
-  setTimeout(() => helpify(body), 0);
-  if(commsTab === 'notices') drawNotices(body);
-  else if(commsTab === 'opinions') drawOpinions(body);
-  else if(commsTab === 'consults') drawConsults(body);
-  else drawReports(body);
-  bindSurveyCards(body);
-  // サブタブ・ナビの通知表示を最新化
+  for(const t of COMMS_TABS){
+    const body = commsBodyOf(t.id); if(!body) continue;
+    if(t.id === 'notices') drawNotices(body);
+    else if(t.id === 'opinions') drawOpinions(body);
+    else if(t.id === 'consults') drawConsults(body);
+    else drawReports(body);
+    bindSurveyCards(body);
+  }
+  const cur = commsBodyOf(commsTab);
+  if(cur) setTimeout(() => helpify(cur), 0);
+  syncSlideTabHeight('comms');
+  // タブ・ナビの通知表示を最新化
   refreshNotifUI();
 }
 function refreshComms(){ const root = $('#page-root'); if(root && currentPage === 'comms') renderComms(root); }
@@ -6787,13 +7111,13 @@ function tourSteps(){
       body:'自分が担当している未完了のタスクが、期限の近い順に出ます。期限を過ぎたものは赤く「期限切れ」と表示されます。\nタップすると担当課ページのタスク欄へ移動します。' },
     { page:'home', sel:'[data-tour="home-mention"]', title:'ホーム：メンション',
       body:'自分宛ての未読が何件あるかを、種類ごとに分けて表示します。\n左上の☰メニューの印やベルの数字の印にも同じ数が入るので、どこを見ていても新着に気づけます。' },
-    { page:'comms', sel:'#page-root .subtabs', title:'メンション：運営連絡',
+    { page:'comms', sel:'#page-root .slide-tabs', tab:'comms:notices', title:'メンション：運営連絡',
       body:'連絡まわりは4つに分かれています。まず「運営連絡」です。\n対象者（全員／課別／人別）を絞って掲載でき、重要なものや「確認した」ボタンを付けるものも作れます。誰が読んだかも分かります。' },
-    { page:'comms', sel:'#page-root .subtabs', title:'メンション：意見・提案',
+    { page:'comms', sel:'#page-root .slide-tabs', tab:'comms:opinions', title:'メンション：意見・提案',
       body:'「意見・提案」は、いいねやコメントで議論できる場所です。代表が状態（確認待ち／検討中／対応済みなど）を付けます。\n自分の投稿とコメントはいつでも削除できます。' },
-    { page:'comms', sel:'#page-root .subtabs', title:'メンション：相談・問い合わせ',
+    { page:'comms', sel:'#page-root .slide-tabs', tab:'comms:consults', title:'メンション：相談・問い合わせ',
       body:'「相談・問い合わせ」は、相手を選んで1対1でやり取りする場所です。\n終わったら完了にできます。困ったときはここで聞いてください。' },
-    { page:'comms', sel:'#page-root .subtabs', title:'メンション：内部通報とアンケート',
+    { page:'comms', sel:'#page-root .slide-tabs', tab:'comms:reports', title:'メンション：内部通報とアンケート',
       body:'「内部通報」は代表だけが読める場所で、仕組みの上でも他の人は開けません。\nアンケートが実施中のときは、運営連絡と通知センターに回答の枠が出ます。' },
     { page:'comms', sel:'#hdr-bell', title:'通知センター（ベルのボタン）',
       body:'右上のベルは通知センターです。自分宛ての連絡、未回答のアンケート、期限が近いタスクなどが新しい順にまとまります。\n未読の数だけ数字の印が付くので、まずここを開けば「自分が対応すべきもの」が分かります。' }
@@ -6831,9 +7155,9 @@ function tourSteps(){
       body:'休むときはここで活動休止にできます。理由は「全員に表示」か「代表のみ」かを選べます。\n設定した状態は、ホームの活動状況の表にもそのまま反映されます。' },
     { page:'mypage', sel:'[data-tour="my-rest"] > h2', title:'マイ情報：休止予約',
       body:'先の日付の休止は「休止予約」であらかじめ登録でき、時間が来ると自動で休止中になります。\n休むことをはっきり共有できるのが、このサイトの大事な考え方です。' },
-    { page:'roster', sel:'#page-root .subtabs', title:'名簿・組織図：組織図',
+    { page:'roster', sel:'#page-root .slide-tabs', tab:'roster:org', title:'名簿・組織図：組織図',
       body:'組織図では、代表・総責任者・各課の構成が一目で分かります。\n課の枠をタップすると、その課の詳細と所属者の詳細が見られます。' },
-    { page:'roster', sel:'#page-root .subtabs', title:'名簿・組織図：名簿',
+    { page:'roster', sel:'#page-root .slide-tabs', tab:'roster:list', title:'名簿・組織図：名簿',
       body:'名簿では、全管理人の状態や活動時間が確認できます。\nメンバーの詳細から、そのまま相談を始めることもできます。' },
     { page:'rules', sel:'#page-root .sec-head-row', title:'管理運営ルール',
       body:'管理人として活動する上での決まり（規約）が、章ごとにまとまっています。章をタップすると開閉します。施行日と最終改定日も表示されます。\n活動の前に一度目を通してください。編集できるのは代表だけです。' },
@@ -6873,7 +7197,7 @@ function startTour(auto){
   const hl = document.createElement('div'); hl.className = 'tour-hl'; hl.id = 'tour-hl'; hl.style.display = 'none';
   const card = document.createElement('div'); card.className = 'tour-card'; card.id = 'tour-card';
   document.body.appendChild(block); document.body.appendChild(hl); document.body.appendChild(card);
-  tourState = { steps: tourSteps(), idx: 0, auto: !!auto, peeking: false, touchY: null, deptTab0: deptTab };
+  tourState = { steps: tourSteps(), idx: 0, auto: !!auto, peeking: false, touchY: null, deptTab0: deptTab, slideTab0: { ...slideTabState }, commsTab0: commsTab, rosterTab0: rosterTab };
   window.addEventListener('resize', tourReposition);
   showTourStep(0);
 }
@@ -6903,6 +7227,9 @@ function resumeTour(){
 function endTour(){
   if(!tourState) return;
   if(tourState.deptTab0) deptTab = tourState.deptTab0;
+  if(tourState.slideTab0) slideTabState = { ...tourState.slideTab0 };
+  if(tourState.commsTab0) commsTab = tourState.commsTab0;
+  if(tourState.rosterTab0) rosterTab = tourState.rosterTab0;
   tourState = null;
   document.body.classList.remove('tour-on');
   document.removeEventListener('touchmove', tourBlockScroll);
@@ -6951,6 +7278,21 @@ async function showTourStep(i){
       selectDeptTab(panel.id.slice(5));
       await sleepMs(450);
       if(!tourState || tourState.idx !== i) return;
+    }
+    /* 横スライドタブ（マイ情報・名簿組織図・メンション・切符記録）も同じく、
+       説明するタブ／対象が入っているタブを開いてから明るく抜く */
+    let slideKey = '', slideId = '';
+    if(st.tab){ const j = st.tab.indexOf(':'); slideKey = st.tab.slice(0, j); slideId = st.tab.slice(j + 1); }
+    else {
+      const sp = tourState.target && tourState.target.closest ? tourState.target.closest('.slide-panel') : null;
+      if(sp && sp.dataset.slidePanel){ const j = sp.dataset.slidePanel.indexOf(':'); slideKey = sp.dataset.slidePanel.slice(0, j); slideId = sp.dataset.slidePanel.slice(j + 1); }
+    }
+    if(slideKey && slideId && slideTabState[slideKey] !== slideId){
+      selectSlideTab(slideKey, slideId);
+      await sleepMs(450);
+      if(!tourState || tourState.idx !== i) return;
+      const el2 = document.querySelector(st.sel);
+      if(el2) tourState.target = el2;
     }
   }
   positionTourCard();
@@ -7074,36 +7416,68 @@ function applyLocalSettings(){
   if(typeof applyPageAccent === 'function') applyPageAccent();
   var tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute('content', s.theme === 'dark' ? '#101014' : (s.accent || '#1C529D'));
 }
-function openSettings(){
+let setView = null; /* 一般設定のサブページ（null=一覧） */
+const SET_GROUPS = [
+  ['見た目', [
+    ['appearance', 'eye', '画面の見た目', 'ライト／ダーク・文字の大きさと太さ・アクセントカラー']
+  ]],
+  ['使い方と情報', [
+    ['tour', 'book-open', '使い方ガイド', '機能紹介をもう一度見る'],
+    ['history', 'history', 'バージョン履歴', 'Ver.' + APP_VERSION + ' までの変更']
+  ]]
+];
+function renderSettingsPage(root){
+  if(!setView){
+    root.innerHTML = '<section class="blk"><h2>' + icon('settings') + '一般設定</h2>' +
+      '<p class="blk-note">項目を選ぶと、その設定のページが開きます。設定はこの端末にだけ保存されます。</p></section>' +
+      SET_GROUPS.map(g =>
+        '<div class="adm-group"><h3>' + esc(g[0]) + '</h3><div class="adm-list">' +
+        g[1].map(it =>
+          '<button class="adm-row" data-set-view="' + it[0] + '">' +
+          '<span class="adm-ic">' + icon(it[1]) + '</span>' +
+          '<span class="grow"><span class="adm-name">' + esc(it[2]) + '</span>' +
+          '<span class="adm-sub">' + esc(it[3]) + '</span></span>' +
+          '<span class="adm-chev">' + icon('chevron-right') + '</span></button>').join('') +
+        '</div></div>').join('');
+    root.querySelectorAll('[data-set-view]').forEach(b => { b.onclick = () => {
+      if(b.dataset.setView === 'tour'){ startTour(); return; }
+      setView = b.dataset.setView; renderSettingsPage($('#page-root')); window.scrollTo(0, 0);
+    }; });
+    helpify(root);
+    return;
+  }
+  const back = '<button class="adm-back" id="set-back">' + icon('chevron-right') + '一般設定</button>';
   const s = localSettings();
-  const latest = APP_CHANGELOG[0];
-  const rest = APP_CHANGELOG.slice(1);
-  openModal('<h3>' + icon('settings') + ' 一般設定</h3>' +
-    '<button class="btn sub" id="set-tour" style="margin-bottom:16px">' + icon('book-open') + ' 使い方ガイド（機能紹介）を見る</button>' +
-    '<div class="field"><label>画面の明るさ</label><div class="seg" id="set-theme"><button data-th="light" class="' + (s.theme === 'dark' ? '' : 'on') + '">ライトモード</button><button data-th="dark" class="' + (s.theme === 'dark' ? 'on' : '') + '">ダークモード</button></div><p class="blk-note">ダークモードでは背景が暗くなり、文字は白で表示されます。この端末にだけ保存されます。</p></div>' +
-    '<div class="field"><label>文字の大きさ： <b id="set-fs-val">' + s.fontSize + 'px</b></label><input type="range" id="set-fs-range" min="10" max="20" step="1" value="' + s.fontSize + '"><div style="display:flex;justify-content:space-between" class="small muted"><span>小さい</span><span>大きい</span></div></div>' +
-    '<div class="field"><label>文字の太さ</label><div class="seg" id="set-fw">' +
-      '<button data-v="400" class="' + (s.fontWeight===400?'on':'') + '">標準</button><button data-v="700" class="' + (s.fontWeight===700?'on':'') + '">太字</button></div></div>' +
-    '<div class="field"><label>アクセントカラー</label><div style="display:flex;align-items:center;gap:10px"><input type="color" id="set-ac-input" value="' + esc(s.accent) + '"><span class="small" id="set-ac-val">' + esc(s.accent) + '</span></div><p class="blk-note">タップして色を選ぶと、その場で画面に反映されます</p></div>' +
-    '<p class="blk-note">設定はこの端末にだけ保存されます。</p>' +
-    '<hr class="hr"><div class="field"><label>バージョン履歴（Ver.' + APP_VERSION + '）</label>' +
-    '<p class="small" style="margin:4px 0"><b>Ver.' + esc(latest.v) + '</b>（' + esc(latest.date) + '）' + esc(latest.text) + '</p>' +
-    (rest.length ? '<div id="set-hist" class="hidden">' + rest.map(c => '<p class="small" style="margin:4px 0"><b>Ver.' + esc(c.v) + '</b>（' + esc(c.date) + '）' + esc(c.text) + '</p>').join('') + '</div><button class="btn small ghost" id="set-hist-btn">もっと見る</button>' : '') + '</div>' +
-    '<button class="btn" id="set-close">閉じる</button>');
+  let html = back;
+  if(setView === 'appearance'){
+    html += '<section class="blk"><h2>' + icon('eye') + '画面の見た目</h2>' +
+      '<div class="field"><label>画面の明るさ</label><div class="seg" id="set-theme"><button data-th="light" class="' + (s.theme === 'dark' ? '' : 'on') + '">ライトモード</button><button data-th="dark" class="' + (s.theme === 'dark' ? 'on' : '') + '">ダークモード</button></div><p class="blk-note">ダークモードでは背景が暗くなり、文字は白で表示されます。この端末にだけ保存されます。</p></div>' +
+      '<div class="field"><label>文字の大きさ： <b id="set-fs-val">' + s.fontSize + 'px</b></label><input type="range" id="set-fs-range" min="10" max="20" step="1" value="' + s.fontSize + '"><div style="display:flex;justify-content:space-between" class="small muted"><span>小さい</span><span>大きい</span></div></div>' +
+      '<div class="field"><label>文字の太さ</label><div class="seg" id="set-fw">' +
+        '<button data-v="400" class="' + (s.fontWeight===400?'on':'') + '">標準</button><button data-v="700" class="' + (s.fontWeight===700?'on':'') + '">太字</button></div></div>' +
+      '<div class="field"><label>アクセントカラー</label><div style="display:flex;align-items:center;gap:10px"><input type="color" id="set-ac-input" value="' + esc(s.accent) + '"><span class="small" id="set-ac-val">' + esc(s.accent) + '</span></div><p class="blk-note">タップして色を選ぶと、その場で画面に反映されます</p></div>' +
+      '<p class="blk-note">設定はこの端末にだけ保存されます。</p></section>';
+  }else if(setView === 'history'){
+    const latest = APP_CHANGELOG[0], rest = APP_CHANGELOG.slice(1);
+    html += '<section class="blk"><h2>' + icon('history') + 'バージョン履歴</h2>' +
+      '<p class="blk-note">今のバージョンは Ver.' + APP_VERSION + ' です。</p>' +
+      '<p class="small" style="margin:4px 0"><b>Ver.' + esc(latest.v) + '</b>（' + esc(latest.date) + '）' + esc(latest.text) + '</p>' +
+      (rest.length ? '<div id="set-hist" class="hidden">' + rest.map(c => '<p class="small" style="margin:4px 0"><b>Ver.' + esc(c.v) + '</b>（' + esc(c.date) + '）' + esc(c.text) + '</p>').join('') + '</div><button class="btn small ghost" id="set-hist-btn">もっと見る</button>' : '') +
+      '</section>';
+  }
+  root.innerHTML = html;
+  $('#set-back').onclick = () => { setView = null; renderSettingsPage($('#page-root')); window.scrollTo(0, 0); };
   const upd = (fn)=>{ const cur = localSettings(); fn(cur); saveJSON('sn_local', cur); applyLocalSettings(); };
   const range = $('#set-fs-range');
-  range.addEventListener('input', e => { const v = parseInt(e.target.value, 10); $('#set-fs-val').textContent = v + 'px'; upd(c => c.fontSize = v); });
+  if(range) range.addEventListener('input', e => { const v = parseInt(e.target.value, 10); $('#set-fs-val').textContent = v + 'px'; upd(c => c.fontSize = v); });
   document.querySelectorAll('#set-fw button').forEach(b => { b.onclick = () => { upd(c => c.fontWeight = parseInt(b.dataset.v, 10)); document.querySelectorAll('#set-fw button').forEach(x => x.classList.toggle('on', x === b)); }; });
-  document.querySelectorAll('#set-theme button').forEach(b => { b.onclick = () => { upd(c => c.theme = b.dataset.th); document.querySelectorAll('#set-theme button').forEach(x => x.classList.toggle('on', x === b)); }; });
+  document.querySelectorAll('#set-theme button').forEach(b => { b.onclick = () => { upd(c => c.theme = b.dataset.th); document.querySelectorAll('#set-theme button').forEach(x => x.classList.toggle('on', x === b)); renderNav(); }; });
   const ac = $('#set-ac-input');
-  const applyAccent = e => { upd(c => c.accent = e.target.value); const lbl = $('#set-ac-val'); if(lbl) lbl.textContent = e.target.value; };
-  ac.addEventListener('input', applyAccent);
-  ac.addEventListener('change', applyAccent);
+  if(ac){ const applyAccent = e => { upd(c => c.accent = e.target.value); const lbl = $('#set-ac-val'); if(lbl) lbl.textContent = e.target.value; };
+    ac.addEventListener('input', applyAccent); ac.addEventListener('change', applyAccent); }
   const hb = $('#set-hist-btn');
   if(hb) hb.onclick = () => { const h = $('#set-hist'); const open = h.classList.toggle('hidden') === false; hb.textContent = open ? '閉じる' : 'もっと見る'; };
-  $('#set-close').onclick = closeModal;
-  const tb = $('#set-tour'); if(tb) tb.onclick = () => { closeModal(); startTour(); };
-  helpify($('#modal-root'));
+  helpify(root);
 }
 
 /* ================= 開始 ================= */
@@ -8330,7 +8704,7 @@ let panning=null;const pointers=new Map();let pinch=null;
 function canvasPos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*720/r.height];}
 cv.addEventListener("pointerdown",e=>{
   if(foreign())return;
-  pointers.set(e.pointerId,canvasPos(e));cv.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,canvasPos(e));try{cv.setPointerCapture(e.pointerId);}catch(err){}
   if(pointers.size===2){const p=[...pointers.values()];pinch={d:Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),span:viewSpan};panning=null;return;}
   const[x,y]=canvasPos(e);panning={x,y,lat:viewLat,lon:viewLon};
 });
@@ -9404,7 +9778,7 @@ function fitViewToAreas(){
 let panning=null;const pointers=new Map();let pinch=null;
 function canvasPos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*720/r.height];}
 cv.addEventListener("pointerdown",e=>{if(saving)return;
- pointers.set(e.pointerId,canvasPos(e));cv.setPointerCapture(e.pointerId);
+ pointers.set(e.pointerId,canvasPos(e));try{cv.setPointerCapture(e.pointerId);}catch(err){}
  if(pointers.size===2){const p=[...pointers.values()];pinch={d:Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),span:viewSpan};panning=null;return;}
  const[x,y]=canvasPos(e);panning={x,y,lat:viewLat,lon:viewLon};
 });
@@ -9989,7 +10363,7 @@ window.addEventListener('storage',function(e){if(e.key==='sn_local')applyFs();})
 <div class="seg"><span class="seglabel">対象</span>
 <button type="button" class="chip" data-scope="all" aria-pressed="false">全部まとめて</button>
 <button type="button" class="chip" data-scope="single" aria-pressed="true">1つずつ</button></div>
-<label style="margin-top:10px">地図の広さ（右ほど拡大）<span style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="font-size:1.1rem;font-weight:800;line-height:1">−</span><input id="zoom" type="range" min="8" max="55" step="1" value="21" style="flex:1;min-width:0;padding:0"><span aria-hidden="true" style="font-size:1.1rem;font-weight:800;line-height:1">＋</span></span></label>
+<label style="margin-top:10px">地図の広さ（右ほど拡大）<span style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="font-size:1.1rem;font-weight:800;line-height:1">−</span><input id="zoom" type="range" min="11" max="54" step="1" value="21" style="flex:1;min-width:0;padding:0"><span aria-hidden="true" style="font-size:1.1rem;font-weight:800;line-height:1">＋</span></span></label>
 <details class="faq-box"><summary>内容を確認・直す</summary><div class="faq-inner">
 <div class="grid">
 <label>区分<select id="kind"><option value="auto">自動</option><option value="TD">熱帯低気圧</option><option value="TY">台風</option><option value="L">消滅（温帯低気圧）</option><option value="TDEND">消滅（熱帯低気圧）</option></select></label>
