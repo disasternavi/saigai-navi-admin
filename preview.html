@@ -376,6 +376,16 @@ input[type=color]{width:64px;height:40px;border:1px solid var(--line);border-rad
 .adm-chev{color:var(--muted);flex:none;display:flex}
 .adm-chev .ic{width:1.2em;height:1.2em;color:var(--muted)}
 .adm-back{display:inline-flex;align-items:center;gap:2px;color:var(--accent);font-weight:700;padding:6px 4px 10px;font-size:1rem}
+.adm-page-head{margin:2px 4px 14px}
+.adm-page-head h2{font-size:1.05rem;margin:0 0 4px;line-height:1.35;display:flex;align-items:center;gap:7px}
+.adm-page-head .adm-note{color:var(--muted);font-size:.82rem;margin:0;padding-left:15px}
+.adm-card{background:#fff;border:1px solid rgba(16,24,40,.05);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -16px rgba(16,24,40,.18)}
+.adm-card>h3{font-size:.95rem;margin:0 0 10px;display:flex;align-items:center;gap:7px}
+.adm-card .list-row:last-child{border-bottom:none}
+body.dark .adm-card{background:#1c1c22;border-color:var(--line);color:#f2f2f5;box-shadow:none}
+body.emg .adm-card{background:#1b1b23;border-color:#ff3040;color:#f2f2f5;box-shadow:none}
+.quota-link{display:inline-flex;align-items:center;gap:4px;margin-top:10px;color:var(--accent);font-weight:700;font-size:.88rem;text-decoration:none}
+.quota-link:active{opacity:.6}
 .adm-back .ic{width:1.15em;height:1.15em;color:var(--accent);transform:rotate(180deg)}
 .quota-bar{height:10px;border-radius:99px;background:var(--bg-soft);border:1px solid var(--line);overflow:hidden;margin-top:8px}
 .quota-fill{height:100%;background:var(--accent);border-radius:99px;min-width:2px}
@@ -388,7 +398,7 @@ body.emg .adm-list{background:#1b1b23;border-color:#ff3040;color:#f2f2f5;box-sha
 body.emg .adm-row:active{background:#26262f}
 .bento{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .bento-tile{border-radius:18px;padding:14px;background:#fff;border:1px solid rgba(16,24,40,.05);box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -14px rgba(16,24,40,.16)}
-.bento-tile{background:color-mix(in srgb, var(--accent) 6%, #fff);border-color:color-mix(in srgb, var(--accent) 22%, #fff)}
+.bento-tile{background:#fff}
 .bento-tile.alt{background:#fff}
 .bento-tile.wide{grid-column:span 2}
 .dash-num{font-size:1.45rem;font-weight:800;line-height:1.25}
@@ -763,7 +773,7 @@ setInterval(() => {
 }, 30000);
 function icon(name){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
 const APP_CHANGELOG = [
-  { v:'1.35.0', date:'2026-12-22', text:'台風情報ジェネレーターを追加／担当課・マイ情報・組織図名簿・メンション・切符記録をスライドタブに変更／切符を注意・警告・強制退会別タブに変更／警告中の自主退出を強制退会にする仕組みを追加／代表専用設定を一覧＋ページ形式に変更しダッシュボードを追加／一般設定をページ形式に変更／バージョン履歴を簡潔に変更／ダッシュボードの読み取り回数を削減' },
+  { v:'1.35.0', date:'2026-12-22', text:'台風情報ジェネレーターを追加／担当課・マイ情報・組織図名簿・メンション・切符記録をスライドタブに変更／切符を注意・警告・強制退会別タブに変更／警告中の自主退出を強制退会にする仕組みを追加／代表専用設定を一覧＋ページ形式に変更しダッシュボードを追加／一般設定をページ形式に変更／バージョン履歴を簡潔に変更／ダッシュボードの読み取り回数を削減／設定ページの二重カードを解消し戻り位置を保持' },
   { v:'1.34.0', date:'2026-12-21', text:'津波情報ジェネレーターを追加／津波課へ通知バナーを追加' },
   { v:'1.33.0', date:'2026-12-19', text:'火山情報ジェネレーターを追加／火山課へ通知バナーを追加' },
   { v:'1.32.0', date:'2026-12-18', text:'地震情報ジェネレーターを追加' },
@@ -1178,6 +1188,7 @@ let emgPlans = {}, emgPlansLoaded = false, emgType = null, emgPreviewMin = null;
 let tkQuery = '', tkStageF = '', tkPeriod = 0;
 let dashDays = 7;
 let admView = null; // 代表専用設定のサブページ（null=一覧）
+let admListScroll = 0; // 一覧から各ページへ移動したときのスクロール位置（戻るときに復元）
 let myFreshAll = false;
 let members = [];         // 全メンバー
 let siteConfig = { emergencyOn:false, checkTimeoutHours:24 };
@@ -5683,8 +5694,8 @@ async function openSurveyAnswer(svId){
 
 function svAdminSectionHtml(){
   const list = surveys.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  return '<section class="blk"><h2>' + icon('clipboard-list') + 'アンケート</h2><p class="blk-note">作成・編集・結果の閲覧は代表のみです。実施中のアンケートは、対象者の通知センターと運営連絡に表示されます（専用ページやヘッダーのボタンはありません）。回答データは代表と本人だけが読めます。</p>' +
-    '<button class="btn" id="sv-new">＋ アンケートを作成する</button>' +
+  return '<div class="adm-page-head"><h2>' + icon('clipboard-list') + 'アンケート</h2><p class="adm-note">作成・編集・結果の閲覧は代表のみです。実施中のアンケートは、対象者の通知センターと運営連絡に表示されます（専用ページやヘッダーのボタンはありません）。回答データは代表と本人だけが読めます。</p></div>' +
+    '<div class="adm-card"><button class="btn" id="sv-new">＋ アンケートを作成する</button>' +
     '<div style="margin-top:10px">' + (list.length ? list.map(sv =>
       '<div class="list-row"><span class="grow"><b>' + esc(sv.title) + '</b> ' +
       (svNotStarted(sv) ? '<span class="chip">開始前</span>' : svIsOpen(sv) ? '<span class="chip">実施中</span>' : '<span class="chip">締切済み</span>') +
@@ -5692,7 +5703,7 @@ function svAdminSectionHtml(){
       '<br><span class="small muted">' + esc(svDeadlineLabel(sv)) + '／対象 ' + svTargetIds(sv).length + '人</span></span>' +
       '<button class="btn small sub" data-sv-results="' + esc(sv._id) + '">結果</button>' +
       '<button class="btn small sub" data-sv-edit="' + esc(sv._id) + '">編集</button></div>').join('')
-      : '<p class="muted small">アンケートはまだありません。</p>') + '</div></section>';
+      : '<p class="muted small">アンケートはまだありません。</p>') + '</div></div>';
 }
 function bindSurveyAdmin(scope){
   const nb = scope.querySelector('#sv-new'); if(nb) nb.onclick = () => openSurveyEditor(null);
@@ -6083,7 +6094,8 @@ async function drawDashboard(){
     '<div class="bento-tile wide"><div class="small muted">無料枠の目安（この端末での今日の推定）</div>' +
     '<div class="small" style="margin-top:6px">読み取り 約' + usage.r.toLocaleString() + '回 / 50,000回（1日）</div>' + quotaBar(usage.r, 50000) +
     '<div class="small" style="margin-top:10px">書き込み 約' + usage.w.toLocaleString() + '回 / 20,000回（1日）</div>' + quotaBar(usage.w, 20000) +
-    '<div class="small muted" style="margin-top:8px">※この端末で数えた推定です。全員分の正確な回数はアプリからは分からず、Firebaseコンソールでのみ確認できます。枠を使い切るとその日は読み書きが止まりますが、データは消えず翌日に戻ります。</div></div>' +
+    '<div class="small muted" style="margin-top:8px">※この端末で数えた推定です。全員分の正確な回数はアプリからは分からず、Firebaseコンソールでのみ確認できます。枠を使い切るとその日は読み書きが止まりますが、データは消えず翌日に戻ります。</div>' +
+    '<a class="quota-link" href="https://console.firebase.google.com/project/saigai-navi-admin/firestore/usage" target="_blank" rel="noopener">Firebaseコンソールで正確な回数を見る ↗</a></div>' +
     '<div class="bento-tile"><div class="small muted">今日の操作の回数</div><div class="dash-num">' + todayOps + '回</div><div class="small muted">編集履歴の記録数</div></div>' +
     '<div class="bento-tile"><div class="small muted">今日活動した人数</div><div class="dash-num">' + todayActive + '人</div></div>' +
     '<div class="bento-tile wide"><div class="small muted">活動した人数</div><div class="dash-num big">' + activeUsers + '人</div><div class="small muted">全メンバー ' + members.length + '人中</div></div>' +
@@ -6153,8 +6165,8 @@ function admTitle(key){
 }
 async function renderAdmin(root){
   if(!admView){
-    root.innerHTML = '<section class="blk"><h2>' + icon('user-round-key') + '代表専用設定</h2>' +
-      '<p class="blk-note">項目を選ぶと、その設定のページが開きます。</p></section>' +
+    root.innerHTML = '<div class="adm-page-head"><h2>' + icon('user-round-key') + '代表専用設定</h2>' +
+      '<p class="adm-note">項目を選ぶと、その設定のページが開きます。</p></div>' +
       ADM_GROUPS.map(g =>
         '<div class="adm-group"><h3>' + esc(g[0]) + '</h3><div class="adm-list">' +
         g[1].map(it =>
@@ -6164,48 +6176,48 @@ async function renderAdmin(root){
           '<span class="adm-sub">' + esc(it[3]) + '</span></span>' +
           '<span class="adm-chev">' + icon('chevron-right') + '</span></button>').join('') +
         '</div></div>').join('');
-    root.querySelectorAll('[data-adm-view]').forEach(b => { b.onclick = () => { admView = b.dataset.admView; renderAdmin($('#page-root')); window.scrollTo(0, 0); }; });
+    root.querySelectorAll('[data-adm-view]').forEach(b => { b.onclick = () => { admListScroll = window.scrollY || 0; admView = b.dataset.admView; renderAdmin($('#page-root')); window.scrollTo(0, 0); }; });
     helpify(root);
     return;
   }
   const back = '<button class="adm-back" id="adm-back">' + icon('chevron-right') + '代表専用設定</button>';
   let html = back;
   if(admView === 'dashboard'){
-    html += '<section class="blk"><h2>' + icon('gauge') + 'ダッシュボード</h2><p class="blk-note">みんながどれくらい使っているかの数字です。期間を切り替えて見られます。オンライン判定は、開いている端末が3分ごとに知らせる仕組みです。</p>' +
-      '<div class="seg" id="dash-period">' + [['1日',1],['7日',7],['1か月',30],['3か月',90],['6か月',180],['1年',365]].map(([l, d]) => '<button data-d="' + d + '" class="' + (dashDays === d ? 'on' : '') + '">' + l + '</button>').join('') + '</div>' +
-      '<button class="btn small sub" id="dash-refresh" style="margin-bottom:8px">オンラインの人を更新する</button>' +
-      '<div id="dash-body"><p class="muted small">読み込み中…</p></div></section>';
+    html += '<div class="adm-page-head"><h2>' + icon('gauge') + 'ダッシュボード</h2><p class="adm-note">みんながどれくらい使っているかの数字です。期間を切り替えて見られます。オンライン判定は、開いている端末が3分ごとに知らせる仕組みです。</p></div>' +
+      '<div class="adm-card"><h3>見る期間</h3><div class="seg" id="dash-period">' + [['1日',1],['7日',7],['1か月',30],['3か月',90],['6か月',180],['1年',365]].map(([l, d]) => '<button data-d="' + d + '" class="' + (dashDays === d ? 'on' : '') + '">' + l + '</button>').join('') + '</div>' +
+      '<div style="margin-top:12px"><button class="btn small sub" id="dash-refresh">オンラインの人を更新する</button></div></div>' +
+      '<div id="dash-body"><p class="muted small">読み込み中…</p></div>';
   }else if(admView === 'members'){
-    html += '<section class="blk"><h2>' + icon('users') + 'メンバー管理</h2><p class="blk-note">アカウントの発行・プロフィール編集は代表のみ行えます。</p>' +
-      '<button class="btn" id="adm-add">＋ メンバーを追加（アカウント発行）</button>' +
+    html += '<div class="adm-page-head"><h2>' + icon('users') + 'メンバー管理</h2><p class="adm-note">アカウントの発行・プロフィール編集は代表のみ行えます。</p></div>' +
+      '<div class="adm-card"><button class="btn" id="adm-add">＋ メンバーを追加（アカウント発行）</button>' +
       '<div id="adm-members" style="margin-top:10px">' +
       members.map(m=>'<div class="list-row">' + avaHtml(m) +
         '<span class="grow"><b>'+esc(m.name)+'</b> '+roleChip(m)+'<br><span class="small muted">'+esc(affilText(m))+'</span></span>' +
         '<button class="btn small sub" data-edit="'+esc(m.loginId)+'">編集</button></div>').join('') +
-      '</div></section>';
+      '</div></div>';
   }else if(admView === 'surveys'){
     html += svAdminSectionHtml();
   }else if(admView === 'activity'){
-    html += '<section class="blk"><h2>' + icon('clock') + '活動状況の設定</h2><p class="blk-note">休止の終了予定を過ぎても本人が「再開／延長」を選ばない場合、何時間後に「状況確認中」へ切り替えるかを設定します。</p>' +
-      '<div class="field"><label>状況確認中への切替</label><select id="cfg-check-hours"><option value="24" ' + (siteConfig.checkTimeoutHours === 36 ? '' : 'selected') + '>24時間後</option><option value="36" ' + (siteConfig.checkTimeoutHours === 36 ? 'selected' : '') + '>36時間後</option></select></div>' +
-      '<button class="btn sub" id="cfg-save">設定を保存する</button></section>';
+    html += '<div class="adm-page-head"><h2>' + icon('clock') + '活動状況の設定</h2><p class="adm-note">休止の終了予定を過ぎても本人が「再開／延長」を選ばない場合、何時間後に「状況確認中」へ切り替えるかを設定します。</p></div>' +
+      '<div class="adm-card"><div class="field"><label>状況確認中への切替</label><select id="cfg-check-hours"><option value="24" ' + (siteConfig.checkTimeoutHours === 36 ? '' : 'selected') + '>24時間後</option><option value="36" ' + (siteConfig.checkTimeoutHours === 36 ? 'selected' : '') + '>36時間後</option></select></div>' +
+      '<button class="btn sub" id="cfg-save">設定を保存する</button></div>';
   }else if(admView === 'locks'){
-    html += '<section class="blk"><h2>' + icon('lock') + '端末ロックの解除</h2><p class="blk-note">パスワードを間違えてロックされた端末は、ここから解除できます。</p><div id="adm-locks"><p class="muted small">読み込み中…</p></div></section>';
+    html += '<div class="adm-page-head"><h2>' + icon('lock') + '端末ロックの解除</h2><p class="adm-note">パスワードを間違えてロックされた端末は、ここから解除できます。</p></div><div class="adm-card"><div id="adm-locks"><p class="muted small">読み込み中…</p></div></div>';
   }else if(admView === 'tktags'){
-    html += '<section class="blk"><h2>' + icon('tag') + '切符の対象者タグ</h2><p class="blk-note">切符を記録するときに付けられる、対象者の特徴タグです（例：常連／新規／再三の注意あり など）。ここで用意したものだけが選べます。</p>' +
-      '<div id="adm-tktags">' + ((siteConfig.ticketTags || []).length ? siteConfig.ticketTags.map(x => '<span class="chip">' + esc(x) + ' <a href="#" data-tktag-del="' + esc(x) + '" style="color:#c00;text-decoration:none">×</a></span>').join(' ') : '<span class="small muted">まだタグがありません。</span>') + '</div>' +
-      '<div class="field" style="margin-top:10px"><input type="text" id="adm-tktag-new" placeholder="新しいタグ"></div>' +
-      '<button class="btn sub" id="adm-tktag-add">タグを追加する</button></section>';
+    html += '<div class="adm-page-head"><h2>' + icon('tag') + '切符の対象者タグ</h2><p class="adm-note">切符を記録するときに付けられる、対象者の特徴タグです（例：常連／新規／再三の注意あり など）。ここで用意したものだけが選べます。</p></div>' +
+      '<div class="adm-card"><h3>用意してあるタグ</h3><div id="adm-tktags">' + ((siteConfig.ticketTags || []).length ? siteConfig.ticketTags.map(x => '<span class="chip">' + esc(x) + ' <a href="#" data-tktag-del="' + esc(x) + '" style="color:#c00;text-decoration:none">×</a></span>').join(' ') : '<span class="small muted">まだタグがありません。</span>') + '</div>' +
+      '</div><div class="adm-card"><h3>タグを追加する</h3><div class="field"><input type="text" id="adm-tktag-new" placeholder="新しいタグ"></div>' +
+      '<button class="btn sub" id="adm-tktag-add">タグを追加する</button></div>';
   }else if(admView === 'audit'){
-    html += '<section class="blk"><h2>' + icon('history') + '編集履歴</h2><p class="blk-note">誰が・いつ・何をしたかの記録です。削除・変更はできません。最新の100件を表示します。</p><div id="adm-audit"><p class="muted small">読み込み中…</p></div></section>';
+    html += '<div class="adm-page-head"><h2>' + icon('history') + '編集履歴</h2><p class="adm-note">誰が・いつ・何をしたかの記録です。削除・変更はできません。最新の100件を表示します。</p></div><div class="adm-card"><div id="adm-audit"><p class="muted small">読み込み中…</p></div></div>';
   }else if(admView === 'data'){
-    html += '<section class="blk"><h2>' + icon('database') + 'データ管理</h2><p class="blk-note">サイト全体のデータを1つのファイルに書き出すバックアップと、そのファイルからの復元ができます。復元すると、現在のデータがファイルの内容で上書きされます。メンバーのパスワード自体はファイルに含まれません（ログインは今のアカウントのまま使えて、データだけが戻ります）。</p>' +
-      '<button class="btn" id="adm-export">全データを書き出す（バックアップ）</button>' +
-      '<div class="field" style="margin-top:16px"><label>バックアップから復元する</label><input type="file" id="adm-import-file" accept=".json,application/json"></div>' +
-      '<button class="btn ghost" id="adm-import-btn">選んだファイルで復元する</button></section>';
+    html += '<div class="adm-page-head"><h2>' + icon('database') + 'データ管理</h2><p class="adm-note">サイト全体のデータを1つのファイルに書き出すバックアップと、そのファイルからの復元ができます。復元すると、現在のデータがファイルの内容で上書きされます。メンバーのパスワード自体はファイルに含まれません（ログインは今のアカウントのまま使えて、データだけが戻ります）。</p></div>' +
+      '<div class="adm-card"><h3>バックアップ</h3><button class="btn" id="adm-export">全データを書き出す（バックアップ）</button></div>' +
+      '<div class="adm-card"><h3>復元</h3><div class="field"><label>バックアップから復元する</label><input type="file" id="adm-import-file" accept=".json,application/json"></div>' +
+      '<button class="btn ghost" id="adm-import-btn">選んだファイルで復元する</button></div>';
   }
   root.innerHTML = html;
-  $('#adm-back').onclick = () => { admView = null; renderAdmin($('#page-root')); window.scrollTo(0, 0); };
+  $('#adm-back').onclick = () => { admView = null; renderAdmin($('#page-root')); window.scrollTo(0, admListScroll); requestAnimationFrame(() => window.scrollTo(0, admListScroll)); };
   helpify(root);
   if(admView === 'dashboard'){
     document.querySelectorAll('#dash-period button').forEach(b => { b.onclick = () => { dashDays = parseInt(b.dataset.d, 10); document.querySelectorAll('#dash-period button').forEach(x => x.classList.toggle('on', x === b)); drawDashboard(); }; });
@@ -7417,6 +7429,7 @@ function applyLocalSettings(){
   var tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute('content', s.theme === 'dark' ? '#101014' : (s.accent || '#1C529D'));
 }
 let setView = null; /* 一般設定のサブページ（null=一覧） */
+let setListScroll = 0; /* 一覧のスクロール位置（戻るときに復元） */
 const SET_GROUPS = [
   ['見た目', [
     ['appearance', 'eye', '画面の見た目', 'ライト／ダーク・文字の大きさと太さ・アクセントカラー']
@@ -7428,8 +7441,8 @@ const SET_GROUPS = [
 ];
 function renderSettingsPage(root){
   if(!setView){
-    root.innerHTML = '<section class="blk"><h2>' + icon('settings') + '一般設定</h2>' +
-      '<p class="blk-note">項目を選ぶと、その設定のページが開きます。設定はこの端末にだけ保存されます。</p></section>' +
+    root.innerHTML = '<div class="adm-page-head"><h2>' + icon('settings') + '一般設定</h2>' +
+      '<p class="adm-note">項目を選ぶと、その設定のページが開きます。設定はこの端末にだけ保存されます。</p></div>' +
       SET_GROUPS.map(g =>
         '<div class="adm-group"><h3>' + esc(g[0]) + '</h3><div class="adm-list">' +
         g[1].map(it =>
@@ -7441,7 +7454,7 @@ function renderSettingsPage(root){
         '</div></div>').join('');
     root.querySelectorAll('[data-set-view]').forEach(b => { b.onclick = () => {
       if(b.dataset.setView === 'tour'){ startTour(); return; }
-      setView = b.dataset.setView; renderSettingsPage($('#page-root')); window.scrollTo(0, 0);
+      setListScroll = window.scrollY || 0; setView = b.dataset.setView; renderSettingsPage($('#page-root')); window.scrollTo(0, 0);
     }; });
     helpify(root);
     return;
@@ -7450,23 +7463,22 @@ function renderSettingsPage(root){
   const s = localSettings();
   let html = back;
   if(setView === 'appearance'){
-    html += '<section class="blk"><h2>' + icon('eye') + '画面の見た目</h2>' +
-      '<div class="field"><label>画面の明るさ</label><div class="seg" id="set-theme"><button data-th="light" class="' + (s.theme === 'dark' ? '' : 'on') + '">ライトモード</button><button data-th="dark" class="' + (s.theme === 'dark' ? 'on' : '') + '">ダークモード</button></div><p class="blk-note">ダークモードでは背景が暗くなり、文字は白で表示されます。この端末にだけ保存されます。</p></div>' +
-      '<div class="field"><label>文字の大きさ： <b id="set-fs-val">' + s.fontSize + 'px</b></label><input type="range" id="set-fs-range" min="10" max="20" step="1" value="' + s.fontSize + '"><div style="display:flex;justify-content:space-between" class="small muted"><span>小さい</span><span>大きい</span></div></div>' +
-      '<div class="field"><label>文字の太さ</label><div class="seg" id="set-fw">' +
-        '<button data-v="400" class="' + (s.fontWeight===400?'on':'') + '">標準</button><button data-v="700" class="' + (s.fontWeight===700?'on':'') + '">太字</button></div></div>' +
-      '<div class="field"><label>アクセントカラー</label><div style="display:flex;align-items:center;gap:10px"><input type="color" id="set-ac-input" value="' + esc(s.accent) + '"><span class="small" id="set-ac-val">' + esc(s.accent) + '</span></div><p class="blk-note">タップして色を選ぶと、その場で画面に反映されます</p></div>' +
-      '<p class="blk-note">設定はこの端末にだけ保存されます。</p></section>';
+    html += '<div class="adm-page-head"><h2>' + icon('eye') + '画面の見た目</h2><p class="adm-note">設定はこの端末にだけ保存されます。</p></div>' +
+      '<div class="adm-card"><div class="field"><label>画面の明るさ</label><div class="seg" id="set-theme"><button data-th="light" class="' + (s.theme === 'dark' ? '' : 'on') + '">ライトモード</button><button data-th="dark" class="' + (s.theme === 'dark' ? 'on' : '') + '">ダークモード</button></div><p class="blk-note">ダークモードでは背景が暗くなり、文字は白で表示されます。この端末にだけ保存されます。</p></div></div>' +
+      '<div class="adm-card"><div class="field"><label>文字の大きさ： <b id="set-fs-val">' + s.fontSize + 'px</b></label><input type="range" id="set-fs-range" min="10" max="20" step="1" value="' + s.fontSize + '"><div style="display:flex;justify-content:space-between" class="small muted"><span>小さい</span><span>大きい</span></div></div></div>' +
+      '<div class="adm-card"><div class="field"><label>文字の太さ</label><div class="seg" id="set-fw">' +
+        '<button data-v="400" class="' + (s.fontWeight===400?'on':'') + '">標準</button><button data-v="700" class="' + (s.fontWeight===700?'on':'') + '">太字</button></div></div></div>' +
+      '<div class="adm-card"><div class="field"><label>アクセントカラー</label><div style="display:flex;align-items:center;gap:10px"><input type="color" id="set-ac-input" value="' + esc(s.accent) + '"><span class="small" id="set-ac-val">' + esc(s.accent) + '</span></div><p class="blk-note">タップして色を選ぶと、その場で画面に反映されます</p></div></div>';
   }else if(setView === 'history'){
     const latest = APP_CHANGELOG[0], rest = APP_CHANGELOG.slice(1);
-    html += '<section class="blk"><h2>' + icon('history') + 'バージョン履歴</h2>' +
-      '<p class="blk-note">今のバージョンは Ver.' + APP_VERSION + ' です。</p>' +
+    html += '<div class="adm-page-head"><h2>' + icon('history') + 'バージョン履歴</h2>' +
+      '<p class="adm-note">今のバージョンは Ver.' + APP_VERSION + ' です。</p></div><div class="adm-card">' +
       '<p class="small" style="margin:4px 0"><b>Ver.' + esc(latest.v) + '</b>（' + esc(latest.date) + '）' + esc(latest.text) + '</p>' +
       (rest.length ? '<div id="set-hist" class="hidden">' + rest.map(c => '<p class="small" style="margin:4px 0"><b>Ver.' + esc(c.v) + '</b>（' + esc(c.date) + '）' + esc(c.text) + '</p>').join('') + '</div><button class="btn small ghost" id="set-hist-btn">もっと見る</button>' : '') +
-      '</section>';
+      '</div>';
   }
   root.innerHTML = html;
-  $('#set-back').onclick = () => { setView = null; renderSettingsPage($('#page-root')); window.scrollTo(0, 0); };
+  $('#set-back').onclick = () => { setView = null; renderSettingsPage($('#page-root')); window.scrollTo(0, setListScroll); requestAnimationFrame(() => window.scrollTo(0, setListScroll)); };
   const upd = (fn)=>{ const cur = localSettings(); fn(cur); saveJSON('sn_local', cur); applyLocalSettings(); };
   const range = $('#set-fs-range');
   if(range) range.addEventListener('input', e => { const v = parseInt(e.target.value, 10); $('#set-fs-val').textContent = v + 'px'; upd(c => c.fontSize = v); });
