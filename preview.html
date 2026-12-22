@@ -8253,11 +8253,21 @@ const AREAS=[
 const AREA_BY_CODE={},AREA_ORDER={},AREA_BY_NAME={};
 AREAS.forEach((a,i)=>{AREA_BY_CODE[a[0]]=a;AREA_ORDER[a[0]]=i;AREA_BY_NAME[a[1]]=a[0];});
 const LEVELS={
- major:{label:"大津波警報",color:"#a020f0",rank:4},
- warning:{label:"津波警報",color:"#e60012",rank:3},
- advisory:{label:"津波注意報",color:"#ffd400",rank:2},
+ major:{label:"大津波警報",color:"#7100f1",rank:4},
+ warning:{label:"津波警報",color:"#f10000",rank:3},
+ advisory:{label:"津波注意報",color:"#f3f425",rank:2},
  forecast:{label:"津波予報",color:"#29b6f6",rank:1},
  none:{label:"解除",color:"#9aa3ad",rank:0}
+};
+/* Canva実測（1280x720）：カード本体・見出し・バッジ・文字の色と作り。
+   本体は黒#000不透明度53%・角丸19・枠線実線太さ2・ドロップ影（方向0/オフセット0/ぼかし11/不透明度100＝四方グロー）。
+   見出しは同じ幅・同じ設定の黒図形を上部に重ねる二重構造（53%黒2枚重ねで濃くなる）。 */
+const CARD_STYLE={
+ major:{edge:"#7100f1",headText:"#7100f1",headOutline:"#ffed00",badgeBg:"#7100f1",badgeText:"#ffed01",badgeBorder:"#ffed01",headGlow:"#7100f1"},
+ warning:{edge:"#f10000",headText:"#ff0000",headOutline:"",badgeBg:"#f10000",badgeText:"#fff",badgeBorder:"#fff",headGlow:"#ff0000"},
+ advisory:{edge:"#f3f425",headText:"#f3f325",headOutline:"",badgeBg:"#ffed00",badgeText:"#000",badgeBorder:"#000",headGlow:""},
+ forecast:{edge:"#29b6f6",headText:"#000",headOutline:"",badgeBg:"#29b6f6",badgeText:"#000",badgeBorder:"#000",headGlow:""},
+ none:{edge:"#9aa3ad",headText:"#d5dbe3",headOutline:"",badgeBg:"#9aa3ad",badgeText:"#000",badgeBorder:"#000",headGlow:""}
 };
 function kindLevel(name){
  const s=String(name||"");
@@ -8468,44 +8478,73 @@ function drawLegend(){
  }
  ctx.restore();
 }
-function glassPanel(x,y,w,h,edge){
- ctx.save();roundRect(x,y,w,h,20);ctx.clip();
- try{const snap=document.createElement("canvas");snap.width=cv.width;snap.height=cv.height;
-   snap.getContext("2d").drawImage(cv,0,0);
-   ctx.filter="blur("+(14*exportScale)+"px)";ctx.drawImage(snap,0,0,cv.width,cv.height,0,0,1280,720);ctx.filter="none";}catch(e){}
- ctx.fillStyle="rgba(0,0,0,.62)";ctx.fillRect(x,y,w,h);ctx.restore();
- ctx.save();ctx.shadowColor=edge;ctx.shadowBlur=16*exportScale;
- ctx.strokeStyle=edge;ctx.lineWidth=2.5;roundRect(x,y,w,h,20);ctx.stroke();ctx.restore();
- ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1;roundRect(x,y,w,h,20);ctx.stroke();
+/* Canvaのカード本体：黒53%・角丸19・枠線2・影ぼかし11の四方グロー。
+   canvasの影は塗りの不透明度に引かれるため、枠線の描画で影を重ねて不透明度100のグローにする */
+function canvaPanel(x,y,w,h,edge){
+ ctx.fillStyle="rgba(0,0,0,.53)";roundRect(x,y,w,h,19);ctx.fill();
+ ctx.save();ctx.shadowColor=edge;ctx.shadowBlur=11*exportScale;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
+ ctx.strokeStyle=edge;ctx.lineWidth=2;
+ for(let i=0;i<3;i++){roundRect(x,y,w,h,19);ctx.stroke();}
+ ctx.restore();
+}
+/* 見出し：本体と同じ幅・同じ設定の黒53%図形（高さ78.2）を上部に重ねる二重構造。
+   津波予報だけは前回指定どおり水色地に黒文字（不透明度100） */
+function canvaHeading(x,y,w,level){
+ const cs=CARD_STYLE[level]||CARD_STYLE.advisory;
+ if(level==="forecast"){
+   ctx.fillStyle=cs.edge;roundRect(x,y,w,78.2,19);ctx.fill();
+ }else{
+   ctx.fillStyle="rgba(0,0,0,.53)";roundRect(x,y,w,78.2,19);ctx.fill();
+ }
+ ctx.save();ctx.shadowColor=cs.edge;ctx.shadowBlur=11*exportScale;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
+ ctx.strokeStyle=cs.edge;ctx.lineWidth=2;
+ for(let i=0;i<3;i++){roundRect(x,y,w,78.2,19);ctx.stroke();}
+ ctx.restore();
+}
+/* 見出し文字：Noto Sans JP 35.4pt太字（=47.2px）。大津波は袋文字（太さ112・色#ffed00）、
+   警報はグロー強さ100。中央揃え */
+function canvaHeadText(label,cx,cy,level){
+ const cs=CARD_STYLE[level]||CARD_STYLE.advisory;
+ ctx.save();ctx.font="900 47.2px 'GlowSansNum','Noto Sans JP',sans-serif";
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ if(cs.headOutline){
+   ctx.lineJoin="round";ctx.strokeStyle=cs.headOutline;ctx.lineWidth=8;
+   ctx.strokeText(label,cx,cy);
+   ctx.fillStyle=cs.headText;ctx.fillText(label,cx,cy);
+ }else if(cs.headGlow){
+   ctx.shadowColor=cs.headGlow;ctx.shadowBlur=8*exportScale;
+   ctx.fillStyle=cs.headText;ctx.fillText(label,cx,cy);
+ }else{
+   ctx.fillStyle=cs.headText;ctx.fillText(label,cx,cy);
+ }
+ ctx.restore();ctx.textAlign="left";ctx.textBaseline="alphabetic";
+}
+/* 発表時刻：ラベル17.3pt太字白（=23.1px）、時刻28pt白グロー100（=37.3px、数字はGlow Sans太字） */
+function canvaTime(x,labelY,timeY,maxW){
+ ctx.fillStyle="#fff";ctx.font="700 23.1px 'GlowSansNum','Noto Sans JP',sans-serif";
+ ctx.textAlign="left";ctx.textBaseline="alphabetic";
+ ctx.fillText("発表時刻",x,labelY);
+ ctx.save();ctx.shadowColor="rgba(255,255,255,.95)";ctx.shadowBlur=9*exportScale;
+ ctx.fillStyle="#fff";fitMixed(state.timeText||"―",x,timeY,maxW,"left",37.3,500);
+ ctx.restore();ctx.textAlign="left";
 }
 function drawMain(){
  drawMap(false);
  const lv=LEVELS[state.level]||LEVELS.advisory;
- const cardX=36,cardY=132;
- /* 到達予想地点・高さはメインに出さない。発表時刻だけ。
-    カード幅は見出しと発表時刻の文字に合わせ、見出し背景が無駄に長くならないようにする */
- ctx.font="900 46px 'GlowSansNum','Noto Sans JP',sans-serif";
+ const cs=CARD_STYLE[state.level]||CARD_STYLE.advisory;
+ /* Canva実測：本体 X41.3 Y145.3 幅284.5（5文字の区分）。
+    津波予報など短い見出しは文字に合わせて幅を縮める（見出し背景を無駄に長くしない前回指定）。
+    メインは発表時刻だけ（到達予想地点・高さは出さない） */
+ const cardX=41.3,cardY=145.3;
+ ctx.font="900 47.2px 'GlowSansNum','Noto Sans JP',sans-serif";
  const labelW=ctx.measureText(lv.label).width;
- const timeW=mixedWidth(state.timeText||"―",36,500);
- const cardW=Math.ceil(Math.max(labelW,Math.min(timeW,340)))+36;
- const cardH=186;
- glassPanel(cardX,cardY,cardW,cardH,lv.color);
- /* 黒見出しにレベル色太字（大津波は黄色の袋文字、津波予報は水色地に黒字） */
- const headW=Math.min(cardW,Math.ceil(labelW)+36);
- ctx.save();roundRect(cardX,cardY,headW,82,20);ctx.clip();
- ctx.fillStyle=state.level==="forecast"?lv.color:"#0e0e0e";ctx.fillRect(cardX,cardY,headW,82);ctx.restore();
- ctx.font="900 46px 'GlowSansNum','Noto Sans JP',sans-serif";ctx.textAlign="left";ctx.textBaseline="alphabetic";
- if(state.level==="major"){
-   ctx.save();ctx.lineJoin="round";ctx.strokeStyle="#ffd400";ctx.lineWidth=9;
-   ctx.translate(cardX+18,cardY+58);
-   ctx.strokeText(lv.label,0,0);ctx.fillStyle=lv.color;ctx.fillText(lv.label,0,0);ctx.restore();
- }else{
-   ctx.fillStyle=state.level==="forecast"?"#111":lv.color;
-   ctx.fillText(lv.label,cardX+18,cardY+58);
- }
- ctx.fillStyle="rgba(255,255,255,.92)";ctx.font="500 22px 'GlowSansNum','Noto Sans JP',sans-serif";
- ctx.fillText("発表時刻",cardX+18,cardY+118);
- ctx.fillStyle="#fff";fitMixed(state.timeText||"―",cardX+18,cardY+162,cardW-36,"left",36,500);
+ const timeW=mixedWidth(state.timeText||"―",37.3,500);
+ const cardW=(state.level==="forecast"||state.level==="none")?Math.ceil(Math.max(labelW+48,Math.min(timeW,300)+40)):284.5;
+ const cardH=196;
+ canvaPanel(cardX,cardY,cardW,cardH,cs.edge);
+ canvaHeading(cardX,cardY,cardW,state.level);
+ canvaHeadText(lv.label,cardX+cardW/2,cardY+39.1,state.level);
+ canvaTime(cardX+20,cardY+116,cardY+164,cardW-40);
  drawLegend();
  drawBanner();
  drawTitle();
@@ -8542,50 +8581,45 @@ function drawDetail(idx){
  const rows=pages[pageNo]||[];
  /* 左上「津波情報」カードはメイン画像と完全に同じ大きさ・見た目 */
  drawTitleCard();
- /* テーブル：画面幅いっぱい近く（列が余ればその分縮小）、縦は下まで */
+ /* Canva実測：本体 X29.9 Y136.4 幅1201.6 高さ536.4、黒53%・角丸19・枠線2・影ぼかし11。
+    列が余ればその分だけ幅を縮め、行数が少なければ高さも縮める（前回指定） */
+ const cs=CARD_STYLE[state.level]||CARD_STYLE.advisory;
  const cols=Math.max(1,Math.min(3,Math.ceil(rows.length/13)));
  const perCol=Math.max(1,Math.ceil(rows.length/cols));
- const tableX=16,tableY=138,tableH=Math.min(546,98+32+8+perCol*36+18);
- const tableW=cols===3?1248:cols===2?848:560;
+ const tableX=29.9,tableY=136.4,tableH=Math.min(536.4,90+32+8+perCol*36+16);
+ const tableW=cols===3?1201.6:cols===2?801.1:560;
  const colW=tableW/cols;
- ctx.fillStyle="rgba(52,68,86,.82)";roundRect(tableX,tableY,tableW,tableH,18);ctx.fill();
- ctx.save();ctx.shadowColor=lv.color;ctx.shadowBlur=18*exportScale;
- ctx.strokeStyle=lv.color;ctx.lineWidth=2.5;roundRect(tableX,tableY,tableW,tableH,18);ctx.stroke();ctx.restore();
- /* 上段左：大きなレベルバッジ（注意報=黄地黒字／警報=赤地／大津波=紫地＋黄色袋文字） */
- ctx.font="900 46px 'GlowSansNum','Noto Sans JP',sans-serif";
- const badgeW=Math.ceil(ctx.measureText(lv.label).width)+36,badgeH=70,badgeX=tableX+14,badgeY=tableY+14;
- ctx.fillStyle=lv.color;roundRect(badgeX,badgeY,badgeW,badgeH,14);ctx.fill();
- ctx.font="900 46px 'GlowSansNum','Noto Sans JP',sans-serif";ctx.textAlign="center";
- if(state.level==="major"){
-   ctx.save();ctx.lineJoin="round";ctx.strokeStyle="#ffd400";ctx.lineWidth=9;
-   ctx.strokeText(lv.label,badgeX+badgeW/2,badgeY+50);ctx.fillStyle="#fff";
-   ctx.fillText(lv.label,badgeX+badgeW/2,badgeY+50);ctx.restore();
- }else{
-   ctx.fillStyle=state.level==="warning"?"#fff":"#111";
-   ctx.fillText(lv.label,badgeX+badgeW/2,badgeY+50);
- }
- ctx.textAlign="left";
- /* バッジの右：発表時刻 */
- const timeX=badgeX+badgeW+24;
- ctx.fillStyle="rgba(255,255,255,.92)";ctx.font="500 22px 'GlowSansNum','Noto Sans JP',sans-serif";
- ctx.fillText("発表時刻",timeX,tableY+40);
- ctx.fillStyle="#fff";fitMixed(state.timeText||"―",timeX,tableY+82,Math.max(120,tableX+tableW-150-timeX),"left",36,500);
+ canvaPanel(tableX,tableY,tableW,tableH,cs.edge);
+ /* 上段左：バッジ 幅284.5 高さ78.2 角丸19 不透明度100（本体の左上に重ねる）。
+    注意報=黄地#ffed00黒文字黒枠／警報=赤地#f10000白文字白枠／大津波=紫地#7100f1黄文字#ffed01黄枠 */
+ const badgeW=284.5,badgeH=78.2,badgeX=tableX,badgeY=tableY;
+ ctx.save();ctx.shadowColor=cs.edge;ctx.shadowBlur=11*exportScale;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
+ ctx.fillStyle=cs.badgeBg;roundRect(badgeX,badgeY,badgeW,badgeH,19);ctx.fill();ctx.restore();
+ ctx.strokeStyle=cs.badgeBorder;ctx.lineWidth=2;roundRect(badgeX,badgeY,badgeW,badgeH,19);ctx.stroke();
+ ctx.save();ctx.font="900 47.2px 'GlowSansNum','Noto Sans JP',sans-serif";
+ ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=cs.badgeText;
+ ctx.fillText(lv.label,badgeX+badgeW/2,badgeY+badgeH/2+2);ctx.restore();
+ ctx.textAlign="left";ctx.textBaseline="alphabetic";
+ /* バッジの右：発表時刻（メインカードと同じ文字の作り） */
+ const timeX=badgeX+badgeW+20;
+ canvaTime(timeX,tableY+34,tableY+72,Math.max(80,tableX+tableW-140-timeX));
  /* 右上：白い角丸「ページ 1/3」 */
- const pgW=108,pgH=70,pgX=tableX+tableW-pgW-14,pgY=tableY+14;
+ const pgW=108,pgH=70,pgX=tableX+tableW-pgW-14,pgY=tableY+7;
  ctx.fillStyle="#fff";roundRect(pgX,pgY,pgW,pgH,12);ctx.fill();
  ctx.fillStyle="#111";ctx.textAlign="center";
  ctx.font="700 19px 'GlowSansNum','Noto Sans JP',sans-serif";
  ctx.fillText("ページ",pgX+pgW/2,pgY+25);
  fitMixed((pageNo+1)+"/"+pages.length,pgX+pgW/2,pgY+60,pgW-12,"center",36,500);
  ctx.textAlign="left";
- /* 列見出し行（薄い帯＋レベル色の文字） */
- const bandY=tableY+98,bandH=32;
- ctx.fillStyle="rgba(255,255,255,.14)";ctx.fillRect(tableX+8,bandY,tableW-16,bandH);
+ /* 列見出し行（背景帯#6d6d6d＋レベル色の文字） */
+ const bandY=tableY+90,bandH=32;
+ ctx.save();roundRect(tableX,tableY,tableW,tableH,19);ctx.clip();
+ ctx.fillStyle="#6d6d6d";ctx.fillRect(tableX,bandY,tableW,bandH);ctx.restore();
  const widths=[0.38,0.16,0.46].map(f=>f*(colW-16));
  const heads=["地点","高さ","到達予想時刻"];
  for(let c=0;c<cols;c++){
    const x0=tableX+8+c*colW;
-   ctx.fillStyle={major:"#e8b6ff",warning:"#ffb3b3",advisory:"#ffd400",forecast:"#aee3ff",none:"#d5dbe3"}[state.level]||"#fff";ctx.font="700 22px 'GlowSansNum','Noto Sans JP',sans-serif";
+   ctx.fillStyle={major:"#e8b6ff",warning:"#ffb3b3",advisory:"#f3f325",forecast:"#aee3ff",none:"#d5dbe3"}[state.level]||"#fff";ctx.font="700 22px 'GlowSansNum','Noto Sans JP',sans-serif";
    let hx=x0;
    heads.forEach((h,i)=>{
      if(i===0)fitText(h,hx+10,bandY+24,widths[i]-12,"left");
