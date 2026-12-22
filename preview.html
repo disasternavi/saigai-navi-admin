@@ -208,7 +208,7 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
 .dept-tab{flex:0 0 auto;width:2.9em;min-width:2.9em;min-height:2.85em;display:inline-flex;align-items:center;justify-content:center;gap:.4em;background:var(--accent);color:var(--accent-ink,#fff);border:2.5px solid var(--accent);border-bottom:none;border-radius:.875rem .875rem 0 0;padding:.5em .45em .45em;font-size:1rem;line-height:1;font-weight:800;white-space:nowrap;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:min-height .22s cubic-bezier(.32,.72,0,1),background .15s,color .15s,flex-grow .22s cubic-bezier(.32,.72,0,1)}
 .dept-tab .ic{width:1.3em;height:1.3em;color:inherit;flex:none;display:block;vertical-align:0;filter:none}
 .dept-tab .dept-tab-label{display:none;font-size:.95em;line-height:1.15;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.dept-tab[aria-selected="true"]{background:#fff;color:color-mix(in srgb,var(--accent) 55%,var(--ink));min-height:3.65em;flex:1 1 auto;width:auto;margin-bottom:-2.5px;position:relative;z-index:2}
+.dept-tab[aria-selected="true"]{background:#fff;color:color-mix(in srgb,var(--accent) 55%,var(--ink));min-height:3.65em;flex:1 0 auto;width:auto;max-width:92vw;margin-bottom:-2.5px;position:relative;z-index:2}
 .dept-tab[aria-selected="true"] .dept-tab-label{display:inline}
 body.dark .dept-tab,body.emg .dept-tab{background:color-mix(in srgb,var(--accent) 80%,#fff)}
 body.dark .dept-tab[aria-selected="true"],body.emg .dept-tab[aria-selected="true"]{background:#1c1c22}
@@ -237,7 +237,7 @@ body.dark .tab-sort-row.dragging,body.emg .tab-sort-row.dragging{box-shadow:0 10
 .slide-tab{flex:0 0 auto;width:2.9em;min-width:2.9em;min-height:2.85em;display:inline-flex;align-items:center;justify-content:center;gap:.4em;background:var(--accent);color:var(--accent-ink,#fff);border:2.5px solid var(--accent);border-bottom:none;border-radius:.875rem .875rem 0 0;padding:.5em .45em .45em;font-size:1rem;line-height:1;font-weight:800;white-space:nowrap;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:min-height .22s cubic-bezier(.32,.72,0,1),background .15s,color .15s,flex-grow .22s cubic-bezier(.32,.72,0,1)}
 .slide-tab .ic{width:1.3em;height:1.3em;color:inherit;flex:none;display:block;vertical-align:0;filter:none}
 .slide-tab .slide-tab-label{display:none;font-size:.95em;line-height:1.15;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.slide-tab[aria-selected="true"]{background:#fff;color:color-mix(in srgb,var(--accent) 55%,var(--ink));min-height:3.65em;flex:1 1 auto;width:auto;margin-bottom:-2.5px;position:relative;z-index:2}
+.slide-tab[aria-selected="true"]{background:#fff;color:color-mix(in srgb,var(--accent) 55%,var(--ink));min-height:3.65em;flex:1 0 auto;width:auto;max-width:92vw;margin-bottom:-2.5px;position:relative;z-index:2}
 .slide-tab[aria-selected="true"] .slide-tab-label{display:inline}
 body.dark .slide-tab,body.emg .slide-tab{background:color-mix(in srgb,var(--accent) 80%,#fff)}
 body.dark .slide-tab[aria-selected="true"],body.emg .slide-tab[aria-selected="true"]{background:#1c1c22}
@@ -414,7 +414,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .modal h3{margin:0 0 12px;font-size:1.05rem;padding-right:36px}
 .modal .x{position:absolute;top:12px;right:14px;font-size:1.3rem;width:36px;height:36px}
 .modal-wrap{position:relative}
-.help-btn{display:inline-flex;width:22px;height:22px;border-radius:50%;background:none;align-items:center;justify-content:center;vertical-align:middle;margin-left:6px;padding:0}
+.help-btn{display:inline-flex;width:34px;height:34px;border-radius:50%;background:none;align-items:center;justify-content:center;vertical-align:middle;margin:-6px 0 -6px 2px;padding:0}
 .help-btn .ic{width:20px;height:20px}
 section.blk>h2.has-ic,.sec-head-row h2.has-ic{border-left:none;padding-left:0;display:flex;align-items:center;gap:7px}
 h2.has-ic .ic{width:1.25em;height:1.25em}
@@ -773,7 +773,7 @@ setInterval(() => {
 }, 30000);
 function icon(name){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
 const APP_CHANGELOG = [
-  { v:'1.35.0', date:'2026-12-22', text:'台風ジェネレーターを追加／各ページをスライドタブに変更／切符を段階別タブに変更／警告中の自主退出を強制退会にする仕組みを追加／代表専用設定・一般設定をページ形式に変更／ダッシュボードを追加し読み取りを削減／二重カードを解消／説明文を「？」モーダルに統一／タブの選択中を広く変更' },
+  { v:'1.35.0', date:'2026-12-22', text:'台風ジェネレーターを追加／各ページをスライドタブに変更／切符を段階別タブに変更／警告中の自主退出を強制退会にする仕組みを追加／代表専用設定・一般設定をページ形式に変更／ダッシュボードを追加し読み取りを削減／二重カードを解消／説明文を「？」モーダルに統一／タブの選択中を広く変更／再点検の修正（タブ・「？」・切符・ダッシュボード）' },
   { v:'1.34.0', date:'2026-12-21', text:'津波情報ジェネレーターを追加／津波課へ通知バナーを追加' },
   { v:'1.33.0', date:'2026-12-19', text:'火山情報ジェネレーターを追加／火山課へ通知バナーを追加' },
   { v:'1.32.0', date:'2026-12-18', text:'地震情報ジェネレーターを追加' },
@@ -1013,11 +1013,17 @@ function helpify(container){
     const scope = n.closest('section.blk, .card, .modal-box, .field, .adm-page-head, .adm-card, .bento-tile, .dept-sec, .modal') || n.parentElement;
     let head = null;
     if(scope){
+      const inField = scope.classList && scope.classList.contains('field');
+      let labelHead = null;
       scope.querySelectorAll('h2, h3, h4, label, [data-help-head]').forEach(h => {
         if(h.contains(n)) return;
         if(h.tagName === 'LABEL' && h.querySelector('input, select, textarea')) return;
-        if(h.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING) head = h;
+        if(!(h.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+        if(h.tagName === 'LABEL') labelHead = h; else head = h;
       });
+      /* 欄の中の説明はその欄のラベルへ。それ以外は題名へ（ラベルは題名が無いときだけ） */
+      if(inField && labelHead) head = labelHead;
+      else if(!head) head = labelHead;
     }
     if(head){ head.appendChild(btn); n.remove(); }
     else n.replaceWith(btn);
@@ -2289,6 +2295,10 @@ function selectSlideTab(key, id, opts){
       bar.scrollLeft = Math.max(0, b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2);
   });
   panels.forEach((el, i) => { const off = i !== idx; el.setAttribute('aria-hidden', off ? 'true' : 'false'); if('inert' in el) el.inert = off; });
+  setTimeout(() => { const bar2 = document.querySelector('[data-slide-bar="' + key + '"]');
+    const b2 = bar2 && bar2.querySelector('[data-slide-tab="' + key + ':' + id + '"]');
+    if(bar2 && b2 && slideTabState[key] === id && bar2.scrollWidth > bar2.clientWidth + 4)
+      bar2.scrollLeft = Math.max(0, b2.offsetLeft - (bar2.clientWidth - b2.offsetWidth) / 2); }, 280);
   track.style.transform = 'translateX(-' + (idx * 100) + '%)';
   vp.scrollLeft = 0;
   syncSlideTabHeight(key);
@@ -2701,6 +2711,10 @@ function selectDeptTab(id){
   if(bar && btn){ const bl = btn.offsetLeft, br = bl + btn.offsetWidth;
     if(bl < bar.scrollLeft) bar.scrollLeft = Math.max(0, bl - 2);
     else if(br > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = br - bar.clientWidth + 2; }
+  setTimeout(() => { const bar2 = document.querySelector('.dept-tabs');
+    const b2 = bar2 && bar2.querySelector('[data-dtab="' + id + '"]');
+    if(bar2 && b2 && deptTab === id && bar2.scrollWidth > bar2.clientWidth + 4)
+      bar2.scrollLeft = Math.max(0, b2.offsetLeft - (bar2.clientWidth - b2.offsetWidth) / 2); }, 280);
   track.style.transform = 'translateX(-' + (idx * 100) + '%)';
   const vp = document.querySelector('.dept-tab-viewport'); if(vp) vp.scrollLeft = 0;
   syncDeptTabHeight();
@@ -3369,7 +3383,7 @@ function drawTemplateSection(body, dept){
   body.innerHTML =
     '<p class="blk-note">テンプレートは、コピーしても改行や配置が一切変わりません。色丸は用途の目安です（紫＝緊急／赤＝やや速報／黄＝普段）。並びはFAQと同じくカテゴリごとです。</p>' +
     (tpUi.sortMode ?
-      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><b>掲載順の並び替え中</b><p class="blk-note">取っ手をドラッグすると順番を変えられます（同じカテゴリの中だけ移動できます）。離した時点で保存されます。</p><span class="grow"></span><button class="btn small" id="tp-sort-done">完了</button></div>' :
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><b data-help-head>掲載順の並び替え中</b><p class="blk-note">取っ手をドラッグすると順番を変えられます（同じカテゴリの中だけ移動できます）。離した時点で保存されます。</p><span class="grow"></span><button class="btn small" id="tp-sort-done">完了</button></div>' :
       '<div class="search-row"><input type="text" id="tp-q" placeholder="本文・カテゴリで検索" value="' + esc(tpUi.q) + '"></div>' +
       (cats.length > 1 ? '<div class="dept-chips" style="margin-bottom:10px"><button data-tpcatf="" class="' + (!tpUi.catF ? 'on' : '') + '"' + (!tpUi.catF ? ' style="background:var(--accent);border-color:var(--accent)"' : '') + '>すべて</button>' + cats.map(c => '<button data-tpcatf="' + esc(c) + '" class="' + (tpUi.catF === c ? 'on' : '') + '"' + (tpUi.catF === c ? ' style="background:var(--accent);border-color:var(--accent)"' : '') + '>' + esc(c) + '</button>').join('') + '</div>' : '') +
       (canEdit && items.length > 1 ? '<div style="margin-bottom:10px"><button class="btn small ghost" id="tp-sort-start">⇅ 掲載順を並び替え</button></div>' : '')) +
@@ -4104,6 +4118,7 @@ async function setEmergency(on, type){
 function openEmgStart(){
   openModal('<h3>' + icon('siren') + ' 緊急モード</h3>' +
     '<p class="blk-note">大きな災害が起きたときの運営モードです。開始すると、サイト全体が黒×赤の緊急デザインに切り替わり、ホームに災害の種類ごとの「やるべきこと」タイムラインが出ます。対応が終わったら、必ずこのボタンから終了してください。</p>' +
+    '<p class="small" style="font-weight:700;margin:0 0 10px">対応が終わったら、必ず緊急ボタンから終了してください。</p>' +
     '<div class="field"><label>災害の種類</label>' + EMG_TYPES.map((t, i) => '<label class="check-row"><input type="radio" name="emg-type" value="' + t.id + '" ' + (i === 0 ? 'checked' : '') + '><span>' + esc(t.label) + '</span></label>').join('') + '</div>' +
     '<button class="btn danger" id="emg-start-btn">開始する</button>');
   $('#emg-start-btn').onclick = async () => {
@@ -4622,17 +4637,25 @@ function openTicket(id){
       '<button class="btn danger" id="tk-del" style="margin-top:8px">この記録を削除する</button>' +
       '<p class="small muted" style="margin-top:6px">記録は不正を防ぐため簡単には削除できません。削除するには代表の承諾が必要です。</p>' : ''));
   const lb = $('#tk-left'); if(lb) lb.onclick = async () => {
-    if(!(await askConfirm('「' + (p.name || '') + '」は警告中に自主退出しましたか？\nルールにより強制退会として記録します。段階は戻せません。'))) return;
+    if(lb.disabled) return;
+    lb.disabled = true;
+    if(!(await askConfirm('「' + (p.name || '') + '」は警告中に自主退出しましたか？\nルールにより強制退会として記録します。段階は戻せません。'))){ lb.disabled = false; return; }
+    /* 開いている間に他の人が記録していたら、二重に記録しない */
+    const fresh = tkPersons().find(x => x._id === p._id);
+    if(fresh && (fresh.stage === 'ban' || fresh.leftVoluntarily)){
+      drawTicketList(); openTicket(p._id); toast('すでに強制退会として記録されています'); return;
+    }
+    const base = fresh || p;
     const now = Date.now();
-    const entry = { stage:'ban', at:now, room:p.room || '', cats:[], violation:'警告中に自主退出したため、ルールにより強制退会',
+    const entry = { stage:'ban', at:now, room:base.room || '', cats:[], violation:'警告中に自主退出したため、ルールにより強制退会',
       handlerId: me.loginId, handlerName: me.name, memo:'自主退出（再参加防止のため強制退会として記録）', leftVoluntarily:true };
     try{
-      await tkSavePerson(p, { name:p.name, aliases:p.aliases, profileTags:p.profileTags, leftVoluntarily:true, leftAt:now }, p.entries.concat([entry]));
-      await audit('切符記録を編集', (p.name || '') + '／警告中に自主退出→強制退会');
-      drawTicketList();
-      openTicket(p._id);
-      toast('強制退会として記録しました');
-    }catch(e){ toast('保存に失敗しました'); }
+      await tkSavePerson(base, { name:base.name, aliases:base.aliases, profileTags:base.profileTags, leftVoluntarily:true, leftAt:now }, base.entries.concat([entry]));
+    }catch(e){ toast('保存に失敗しました'); return; }
+    try{ await audit('切符記録を編集', (base.name || '') + '／警告中に自主退出→強制退会'); }catch(e){}
+    drawTicketList();
+    openTicket(p._id);
+    toast('強制退会として記録しました');
   };
   const eb = $('#tk-edit'); if(eb) eb.onclick = () => openTicketForm(p);
   const db = $('#tk-del'); if(db) db.onclick = async () => {
@@ -4764,7 +4787,7 @@ function openTicketEntryEdit(person, entryIdx){
     }catch(e){ $('#tke-err').textContent = '保存に失敗しました。'; }
   };
 }
-function openTicketForm(person){
+function openTicketForm(person, draft){
   const existing = person || null;
   const entries = existing ? existing.entries.map(e => ({ ...e, cats:(e.cats || []).slice() })) : [];
   const curStageNum = existing ? tkStageNum(existing.stage) : 0;
@@ -4817,6 +4840,15 @@ function openTicketForm(person){
   };
   loadTarget();
   drawPast();
+  if(draft){
+    if(draft.memo) $('#tkf-memo').value = draft.memo;
+    if(draft.cats && draft.cats.length && !selCats.size){
+      draft.cats.forEach(c => selCats.add(c));
+      const area2 = $('#tkf-cats-area');
+      area2.innerHTML = tkCatsDropdownHtml(targetNum, selCats);
+      tkBindCatsDropdown(area2, targetNum, selCats);
+    }
+  }
   $('#tkf-stage').addEventListener('change', loadTarget);
   const updHist = () => {
     const box = $('#tkf-history'); if(!box) return;
@@ -4824,9 +4856,14 @@ function openTicketForm(person){
     const nm = $('#tkf-name').value.trim();
     if(!nm){ box.innerHTML = ''; return; }
     const persons = tkPersons();
-    const hit = persons.find(p => p.name === nm || tkSplitAliases(p.aliases).includes(nm));
-    const similar = hit ? [] : persons.filter(p => (p.name && (p.name.includes(nm) || nm.includes(p.name))) ||
-      tkSplitAliases(p.aliases).some(a => a.includes(nm) || nm.includes(a))).slice(0, 5);
+    const normName = s => String(s || '').normalize('NFKC').replace(/[\s　]+/g, '')
+      .replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+    const nn = normName(nm);
+    const hit = persons.find(p => normName(p.name) === nn || tkSplitAliases(p.aliases).some(a => normName(a) === nn));
+    const similar = (hit || nn.length < 2) ? [] : persons.filter(p => {
+      const names = [p.name, ...tkSplitAliases(p.aliases)].map(normName).filter(x => x.length >= 2);
+      return names.some(x => x.includes(nn) || nn.includes(x));
+    }).slice(0, 5);
     box.innerHTML = hit
       ? '<div class="small" style="background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px">この人の記録があります（' + hit.entries.length + ' 件）。<b>' + esc(nextStageHint(hit.entries)) + '</b>' +
         (hit.leftVoluntarily ? '<br><b>警告中に自主退出→強制退会</b>の記録です。戻ってきた場合は新規ではなくこの記録で対応してください。' : '') +
@@ -4835,8 +4872,10 @@ function openTicketForm(person){
         (similar.length ? '<br>名前が似ている記録があります（名前を変えて戻ってきた人ではないか確認してください）：' +
           similar.map(p => '<button type="button" class="tk-hist-row" data-tkf-similar="' + esc(p._id) + '" style="margin-top:6px"><span class="tk-chip ' + tkStageOf(p.stage).cls + '">' + tkStageOf(p.stage).label + '</span><span class="grow">' + esc(p.name) + (p.aliases ? '（別名：' + esc(p.aliases) + '）' : '') + (p.leftVoluntarily ? '／自主退出→強制退会' : '') + '</span><span>›</span></button>').join('') : '') +
         '</div>';
-    const ob = $('#tkf-open-existing'); if(ob) ob.onclick = () => openTicketForm(hit);
-    box.querySelectorAll('[data-tkf-similar]').forEach(b => { b.onclick = () => { const p = tkPersons().find(x => x._id === b.dataset.tkfSimilar); if(p) openTicketForm(p); }; });
+    const draftNow = () => ({ memo: $('#tkf-memo') ? $('#tkf-memo').value : '',
+      cats: [...document.querySelectorAll('[data-tkcat]:checked')].map(x => x.dataset.tkcat) });
+    const ob = $('#tkf-open-existing'); if(ob) ob.onclick = () => openTicketForm(hit, draftNow());
+    box.querySelectorAll('[data-tkf-similar]').forEach(b => { b.onclick = () => { const p = tkPersons().find(x => x._id === b.dataset.tkfSimilar); if(p) openTicketForm(p, draftNow()); }; });
   };
   $('#tkf-name').addEventListener('input', updHist); updHist();
   $('#tkf-save').onclick = async () => {
@@ -6027,6 +6066,7 @@ async function openSurveyResults(svId){
     (sv.anonymous ? '' : '<hr class="hr"><h4>回答した人</h4><p>' +
       (answeredIds.length ? answeredIds.map(id => '<span class="chip">' + esc(nameOf(id)) + '</span>').join(' ') : '<span class="muted small">まだいません。</span>') + '</p>');
   bg.querySelector('.x').onclick = closeModal;
+  helpify(bg);
   const rb = bg.querySelector('#sv-remind');
   if(rb) rb.onclick = async () => {
     rb.disabled = true;
@@ -6077,15 +6117,15 @@ function dashBuckets(items, days){
   items.forEach(a => { for(let i = out.length - 1; i >= 0; i--){ if((a.at || 0) >= out[i].start){ out[i].count++; break; } } });
   return out;
 }
-let dashCache = null; /* {since, logs, ns, os, cs, rs} 期間を広げたときだけ読み直す */
+let dashCache = null; /* {since, at, logs, ns, os, cs, rs} 期間を広げたときと3分経ったときに読み直す */
 async function drawDashboard(){
   const body = $('#dash-body'); if(!body) return;
   const needSince = Date.now() - Math.max(dashDays, 1) * 86400000;
-  if(!dashCache || dashCache.since > needSince){
+  if(!dashCache || dashCache.since > needSince || Date.now() - (dashCache.at || 0) > 3 * 60000){
     const sinceQ = Math.min(needSince, new Date().setHours(0, 0, 0, 0));
     const q = async (coll, field) => { try{ return await fsQuerySince(coll, field, sinceQ); }catch(e){ return []; } };
     const [logs, ns, os, cs, rs] = await Promise.all([q('auditLog','at'), q('notices','createdAt'), q('opinions','createdAt'), q('consults','createdAt'), q('reports','createdAt')]);
-    dashCache = { since: sinceQ, logs, ns, os, cs, rs };
+    dashCache = { since: sinceQ, at: Date.now(), logs, ns, os, cs, rs };
   }
   const { logs, ns, os, cs, rs } = dashCache;
   if(!$('#dash-body')) return;
@@ -6132,6 +6172,7 @@ async function drawDashboard(){
     '<div class="bento-tile alt"><div class="small muted">新しく増えたメンバー</div><div class="dash-num">' + newMembers + '人</div><div class="small muted">期間内の登録</div></div>' +
     '<div class="bento-tile alt"><div class="small muted">現在のメンバー数</div><div class="dash-num">' + members.length + '人</div><div class="small muted">無効化を除く</div></div>' +
     '</div>';
+  helpify(body);
   const ab = $('#dash-audit-btn'); if(ab) ab.onclick = () => openAuditModal();
 }
 function auditListHtml(logs){
@@ -6156,8 +6197,9 @@ async function openAuditModal(){
 /* 更新ボタン：オンラインの人だけ読み直す（全データは読まない） */
 async function refreshDashOnline(){
   const tile = $('#dash-online'); if(!tile) return;
-  let online = [];
+  let online = null;
   try{ online = await fsQuerySince('members', 'presenceAt', Date.now() - 5 * 60000, 300); }catch(e){}
+  if(!online){ toast('更新できませんでした（通信エラー）。表示は前のままです'); return; }
   online.forEach(o => { const m = members.find(x => x.loginId === (o.loginId || o._id)); if(m) m.presenceAt = o.presenceAt; });
   const nowMs = Date.now();
   const agoMin = ts => { const m = Math.max(0, Math.round((nowMs - ts) / 60000)); return m <= 0 ? '今' : m + '分前'; };
@@ -6237,7 +6279,7 @@ async function renderAdmin(root){
   }else if(admView === 'data'){
     html += '<div class="adm-page-head"><h2>' + icon('database') + 'データ管理</h2><p class="adm-note">サイト全体のデータを1つのファイルに書き出すバックアップと、そのファイルからの復元ができます。復元すると、現在のデータがファイルの内容で上書きされます。メンバーのパスワード自体はファイルに含まれません（ログインは今のアカウントのまま使えて、データだけが戻ります）。</p></div>' +
       '<div class="adm-card"><h3>バックアップ</h3><button class="btn" id="adm-export">全データを書き出す（バックアップ）</button></div>' +
-      '<div class="adm-card"><h3>復元</h3><div class="field"><label>バックアップから復元する</label><input type="file" id="adm-import-file" accept=".json,application/json"></div>' +
+      '<div class="adm-card"><h3>復元</h3><p class="small" style="color:var(--danger);font-weight:700;margin:0 0 10px">復元すると、現在のデータは上書きされ、元に戻せません。</p><div class="field"><label>バックアップから復元する</label><input type="file" id="adm-import-file" accept=".json,application/json"></div>' +
       '<button class="btn ghost" id="adm-import-btn">選んだファイルで復元する</button></div>';
   }
   root.innerHTML = html;
@@ -7074,6 +7116,7 @@ async function openConsult(id){
 function drawReports(body){
   if(me.role !== 'representative'){
     body.innerHTML = '<p class="blk-note">内部通報は、管理人の立場を使った不正を、代表にだけ伝えるための仕組みです。例：管理者権限の悪用を見たとき、不適切な管理者による噂の流布、管理データの不正な編集など。内容は代表だけが見られます。他の管理人には、通報したこと自体も含めて一切表示されません。送信したあと、自分の通報をここで確認することはできません。</p>' +
+      '<p class="small" style="font-weight:700;margin:0 0 10px">内容は代表だけが見られます。送信したあとは、自分の通報を確認できません。</p>' +
       '<div class="field"><label>件名</label><input type="text" id="rp-title"></div>' +
       '<div class="field"><label>内容</label><textarea id="rp-body" rows="7"></textarea></div>' +
       '<p class="err-msg" id="rp-err"></p>' +
