@@ -8266,7 +8266,7 @@ const CARD_STYLE={
  major:{edge:"#7100f1",headText:"#7100f1",headOutline:"#ffed00",badgeBg:"#7100f1",badgeText:"#ffed01",badgeBorder:"#ffed01",headGlow:"#7100f1"},
  warning:{edge:"#f10000",headText:"#ff0000",headOutline:"",badgeBg:"#f10000",badgeText:"#fff",badgeBorder:"#fff",headGlow:"#ff0000"},
  advisory:{edge:"#f3f425",headText:"#f3f325",headOutline:"",badgeBg:"#ffed00",badgeText:"#000",badgeBorder:"#000",headGlow:""},
- forecast:{edge:"#29b6f6",headText:"#000",headOutline:"",badgeBg:"#29b6f6",badgeText:"#000",badgeBorder:"#000",headGlow:""},
+ forecast:{edge:"#29b6f6",headText:"#29b6f6",headOutline:"",badgeBg:"rgba(0,0,0,.53)",badgeText:"#29b6f6",badgeBorder:"#29b6f6",headGlow:""},
  none:{edge:"#9aa3ad",headText:"#d5dbe3",headOutline:"",badgeBg:"#9aa3ad",badgeText:"#000",badgeBorder:"#000",headGlow:""}
 };
 function kindLevel(name){
@@ -8366,9 +8366,10 @@ function fitMixed(text,x,y,maxW,align,size,jpWeight){
  ctx.restore();ctx.textAlign="left";return total;
 }
 function drawMap(dim){
- const g=ctx.createLinearGradient(0,0,0,720);g.addColorStop(0,"#cfeaf8");g.addColorStop(1,"#a8d8f0");
+ /* 海は地震ジェネレーターと同じ濃い青、陸地はグレー、県境は黒（メイン・詳細の背景地図共通） */
+ const g=ctx.createLinearGradient(0,0,0,720);g.addColorStop(0,"#001a8f");g.addColorStop(1,"#000d52");
  ctx.fillStyle=g;ctx.fillRect(0,0,1280,720);
- ctx.fillStyle="#8fbf7a";ctx.strokeStyle="#4a7a3a";ctx.lineWidth=1.6;
+ ctx.fillStyle="#858585";ctx.strokeStyle="#000";ctx.lineWidth=1.6;
  for(const ring of GEO_RINGS){
    ctx.beginPath();let started=false;
    for(const p of ring){const[x,y]=project(p[1],p[0]);if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);}
@@ -8488,14 +8489,10 @@ function canvaPanel(x,y,w,h,edge){
  ctx.restore();
 }
 /* 見出し：本体と同じ幅・同じ設定の黒53%図形（高さ78.2）を上部に重ねる二重構造。
-   津波予報だけは前回指定どおり水色地に黒文字（不透明度100） */
+   津波予報も注意報（黄文字・黒背景）と同じ作りで、色だけ水色（水色文字・黒背景） */
 function canvaHeading(x,y,w,level){
  const cs=CARD_STYLE[level]||CARD_STYLE.advisory;
- if(level==="forecast"){
-   ctx.fillStyle=cs.edge;roundRect(x,y,w,78.2,19);ctx.fill();
- }else{
-   ctx.fillStyle="rgba(0,0,0,.53)";roundRect(x,y,w,78.2,19);ctx.fill();
- }
+ ctx.fillStyle="rgba(0,0,0,.53)";roundRect(x,y,w,78.2,19);ctx.fill();
  ctx.save();ctx.shadowColor=cs.edge;ctx.shadowBlur=11*exportScale;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
  ctx.strokeStyle=cs.edge;ctx.lineWidth=2;
  for(let i=0;i<3;i++){roundRect(x,y,w,78.2,19);ctx.stroke();}
@@ -8590,8 +8587,9 @@ function drawDetail(idx){
  const tableW=cols===3?1201.6:cols===2?801.1:560;
  const colW=tableW/cols;
  canvaPanel(tableX,tableY,tableW,tableH,cs.edge);
- /* 上段左：バッジ 幅284.5 高さ78.2 角丸19 不透明度100（本体の左上に重ねる）。
-    注意報=黄地#ffed00黒文字黒枠／警報=赤地#f10000白文字白枠／大津波=紫地#7100f1黄文字#ffed01黄枠 */
+ /* 上段左：バッジ 幅284.5 高さ78.2 角丸19（本体の左上に重ねる）。
+    注意報=黄地#ffed00黒文字黒枠／警報=赤地#f10000白文字白枠／大津波=紫地#7100f1黄文字#ffed01黄枠。
+    津波予報はメイン見出しと同じ二重構造：黒53%を重ねて水色文字・水色枠（水色地に黒文字ではない） */
  const badgeW=284.5,badgeH=78.2,badgeX=tableX,badgeY=tableY;
  ctx.save();ctx.shadowColor=cs.edge;ctx.shadowBlur=11*exportScale;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
  ctx.fillStyle=cs.badgeBg;roundRect(badgeX,badgeY,badgeW,badgeH,19);ctx.fill();ctx.restore();
