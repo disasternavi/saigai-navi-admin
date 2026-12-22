@@ -2566,7 +2566,7 @@ function restoreTyGenState(){
     const w = tyGenFrame.contentWindow, d = tyGenFrame.contentDocument;
     const sv = tyGenSaved; tyGenSaved = null;
     Object.entries(sv.fields).forEach(([id,v])=>{ const el=d.getElementById(id); if(el) el.value=v; });
-    w.eval('manualHold=true;viewMode=' + JSON.stringify(sv.mode[0]) + ';scopeMode=' + JSON.stringify(sv.mode[1])
+    w.eval('manualHold=true;["kind","head","sub","time","location","scale","intensity","course","speed","pressure","wind","gust"].forEach(id=>dirtyFields.add(id));viewMode=' + JSON.stringify(sv.mode[0]) + ';scopeMode=' + JSON.stringify(sv.mode[1])
       + ';selectedId=' + JSON.stringify(sv.mode[2])
       + ';viewLat=' + sv.view[0] + ';viewLon=' + sv.view[1] + ';viewSpan=' + sv.view[2]
       + ';syncScopeButtons();rebuildChips();clampView();draw();');
@@ -9502,6 +9502,7 @@ const LOGO_IMG=new Image();LOGO_IMG.src="data:image/png;base64,iVBORw0KGgoAAAANS
 let creditText="出典：気象庁ホームページを加工して作成・地図：国土地理院／地震速報・災害ナビ #Disaster Navi";
 let viewLat=27,viewLon=133,viewSpan=42,exportScale=1,exportDpi=72;
 let manualHold=false,viewMode="forecast",scopeMode="single",selectedId="";
+const dirtyFields=new Set(); /* 手で直した欄だけを手直しとして扱う（自動で入れた値を手直しと誤認しない） */
 let storms=[],isSample=false,appliedKey="";
 const STATIONS=[[43.06,141.35],[42.98,143.20],[43.77,142.36],[44.36,141.68],[41.77,140.73],[40.82,140.74],[39.72,141.15],[38.26,140.87],[39.72,140.10],[38.25,140.34],[37.75,140.47],[36.34,140.47],[35.69,139.75],[35.44,139.64],[36.39,138.19],[37.92,139.06],[36.70,137.21],[36.59,136.65],[36.06,136.22],[35.18,136.91],[34.69,135.50],[34.68,133.92],[35.50,134.24],[35.47,133.05],[34.40,132.46],[33.56,130.38],[32.80,130.71],[32.75,129.87],[31.56,130.55],[33.24,131.61],[33.56,133.55],[34.07,134.56],[34.34,134.04],[33.83,132.77],[34.23,135.17],[35.69,139.69],[26.21,127.69],[24.34,124.16],[24.80,125.28],[28.38,129.50],[27.09,142.19],[25.83,131.23]];
 function havKm(a,b,c,d){const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r;const h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h));}
@@ -9509,33 +9510,71 @@ function nearestStationKm(lat,lon){let m=1e9;for(const s of STATIONS)m=Math.min(
 function project(lat,lon){const s=720/viewSpan;return [640+(lon-viewLon)*Math.cos(viewLat*Math.PI/180)*s,360-(lat-viewLat)*s];}
 function kmPx(km,lat){return km/111.19*(720/viewSpan);}
 function roundRect(x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
-/* 数字・英語はGlow Sans太字、単位は小さく細く */
-function mixedRuns(text){
- const runs=[];let cur="",kind=null;
- const kindOf=ch=>/[0-9]/.test(ch)?"num":/[A-Za-z]/.test(ch)?"latin":/[日号時分秒年月]/.test(ch)?"unit":"jp";
- for(const ch of String(text)){const k=kindOf(ch);if(k!==kind){if(cur)runs.push({t:cur,kind});cur=ch;kind=k;}else cur+=ch;}
- if(cur)runs.push({t:cur,kind});return runs;
+/* 文字の決まり（全画像で統一）:
+   - 数字はGlow Sans太字で一番大きく
+   - 単位（km/h・m/s・hPa・日・号・時・分・年・月・秒）は常に数字の0.68倍・細字
+   - 「/」「:」「( )」などの記号で大きさが変わらない（単位は1つのまとまりで扱う）
+   - 日本語はNoto Sans JP。収まらないときは横に潰さず、文字全体を同じ割合で小さくする
+     （長い地名だけ長体＝横圧縮を明示指定） */
+const UNIT_RATIO=0.68;
+function mixedRuns(text,opts){
+ opts=opts||{};
+ const runs=[];
+ const re=/(km\/h|m\/s|hPa)|\d+(?:\.\d+)?|[A-Za-z]+|./g;
+ let m;
+ while((m=re.exec(String(text)))!==null){
+  const t=m[0];let kind;
+  if(/^(km\/h|m\/s|hPa)$/.test(t))kind="latin";
+  else if(/^\d/.test(t))kind="num";
+  else if(/^[A-Za-z]+$/.test(t))kind="latin";
+  else if(!opts.plainUnits&&/^[日号時分年月秒]$/.test(t))kind="unit";
+  else kind="jp";
+  const last=runs[runs.length-1];
+  if(last&&last.kind===kind)last.t+=t;else runs.push({t,kind});
+ }
+ return runs;
 }
-function runFont(run,size,jpWeight){
+function runFont(run,size,jpWeight,opts){
+ opts=opts||{};
+ const unitSize=opts.uniform?size:Math.max(9,Math.round(size*UNIT_RATIO));
  if(run.kind==="num")return "700 "+size+"px 'GlowSansNum','Noto Sans JP',sans-serif";
- if(run.kind==="latin")return "400 "+Math.max(9,Math.round(size*0.72))+"px 'GlowSansNum','Noto Sans JP',sans-serif";
- if(run.kind==="unit")return (jpWeight||500)+" "+Math.max(9,Math.round(size*0.72))+"px 'GlowSansNum','Noto Sans JP',sans-serif";
- return (jpWeight||500)+" "+size+"px 'GlowSansNum','Noto Sans JP',sans-serif";
+ if(run.kind==="latin")return "400 "+unitSize+"px 'GlowSansNum','Noto Sans JP',sans-serif";
+ if(run.kind==="unit")return "500 "+unitSize+"px 'Noto Sans JP',sans-serif";
+ return (jpWeight||500)+" "+size+"px 'Noto Sans JP',sans-serif";
 }
-function mixedWidth(text,size,jpWeight){let w=0;for(const r of mixedRuns(text)){ctx.font=runFont(r,size,jpWeight);w+=ctx.measureText(r.t).width;}return w;}
-function drawMixed(text,x,y,size,jpWeight,align,maxW){
- const w=mixedWidth(text,size,jpWeight);let sx=align==="right"?x-w:align==="center"?x-w/2:x;
+function mixedWidth(text,size,jpWeight,opts){
+ let w=0;for(const r of mixedRuns(text,opts)){ctx.font=runFont(r,size,jpWeight,opts);w+=ctx.measureText(r.t).width;}
+ return w;
+}
+function drawMixed(text,x,y,size,jpWeight,align,maxW,opts){
+ opts=opts||{};
+ let w=mixedWidth(text,size,jpWeight,opts);
+ if(maxW&&w>maxW&&!opts.compress){
+  size=Math.max(10,size*maxW/w);
+  w=mixedWidth(text,size,jpWeight,opts);
+ }
+ let sx=align==="right"?x-w:align==="center"?x-w/2:x;
+ const baseColor=ctx.fillStyle;
  ctx.save();
- if(maxW&&w>maxW){ctx.translate(sx,y);ctx.scale(Math.max(.42,maxW/w),1);ctx.translate(-sx,-y);}
+ if(maxW&&w>maxW&&opts.compress){
+  ctx.translate(sx,y);ctx.scale(Math.max(.42,maxW/w),1);ctx.translate(-sx,-y);
+ }
  ctx.textAlign="left";ctx.textBaseline="alphabetic";
- for(const r of mixedRuns(text)){ctx.font=runFont(r,size,jpWeight);ctx.fillText(r.t,sx,y);sx+=ctx.measureText(r.t).width;}
- ctx.restore();return w;
+ for(const r of mixedRuns(text,opts)){
+  ctx.font=runFont(r,size,jpWeight,opts);
+  ctx.fillStyle=(opts.unitColor&&(r.kind==="latin"||r.kind==="unit"))?opts.unitColor:baseColor;
+  ctx.fillText(r.t,sx,y);sx+=ctx.measureText(r.t).width;
+ }
+ ctx.restore();ctx.fillStyle=baseColor;
+ return align==="right"||align==="center"?w:(sx-x);
 }
-function fitText(text,x,y,maxW,size,jpWeight,align){return drawMixed(text,x,y,size,jpWeight,align||"left",maxW);}
+function fitText(text,x,y,maxW,size,jpWeight,align,opts){
+ return drawMixed(text,x,y,size,jpWeight,align||"left",maxW,opts);
+}
 function isTyphoonCat(c){return ["TS","STS","TY"].includes(c);}
 function stormKind(s){
  const k=$("kind").value;
- if(scopeMode==="single"&&s&&s.id===selectedId&&k!=="auto")return k;
+ if(scopeMode==="single"&&s&&s.id===selectedId&&dirtyFields.has("kind")&&k!=="auto")return k;
  if(!s)return "TY";
  if(s.category==="L")return "L";
  if(isTyphoonCat(s.category))return "TY";
@@ -9583,7 +9622,7 @@ function closestApproach(s){
  return {best,enter,nowD:nearestStationKm(s.analysis.lat,s.analysis.lon),nowT:Date.parse(s.analysis.time)};
 }
 function subText(s){
- if(scopeMode==="single"&&s&&s.id===selectedId&&$("sub").value.trim())return $("sub").value.trim();
+ if(scopeMode==="single"&&s&&s.id===selectedId&&dirtyFields.has("sub")&&$("sub").value.trim())return $("sub").value.trim();
  const kind=stormKind(s);
  if(kind==="TD"){
   const f=(s.forecasts||[]).find(x=>isTyphoonCat(x.category));
@@ -9598,7 +9637,7 @@ function subText(s){
  return "";
 }
 function headText(s){
- if(scopeMode==="single"&&s&&s.id===selectedId&&$("head").value.trim())return $("head").value.trim();
+ if(scopeMode==="single"&&s&&s.id===selectedId&&dirtyFields.has("head")&&$("head").value.trim())return $("head").value.trim();
  const kind=stormKind(s);
  if(kind==="TD")return "熱帯低気圧";
  if(kind==="L")return "温帯低気圧";
@@ -9607,19 +9646,25 @@ function headText(s){
 }
 function drawMap(){
  const g=ctx.createLinearGradient(0,0,0,720);
- g.addColorStop(0,"#0a2e44");g.addColorStop(.55,"#062238");g.addColorStop(1,"#02101f");
+ g.addColorStop(0,"#0a2c42");g.addColorStop(.55,"#062136");g.addColorStop(1,"#031627");
  ctx.fillStyle=g;ctx.fillRect(0,0,1280,720);
- /* 経緯線 */
- ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1;
- for(let lon=90;lon<=180;lon+=10){const a=project(60,lon),b=project(-10,lon);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
- for(let lat=-10;lat<=60;lat+=10){const a=project(lat,90),b=project(lat,180);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
- const ringPath=ring=>{ctx.beginPath();let started=false;
-  for(const p of ring){const[x,y]=project(p[1],p[0]);if(x<-300||x>1580||y<-300||y>1020){started=false;continue;}
-   if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);}ctx.closePath();};
- ctx.fillStyle="#4a5d5a";ctx.strokeStyle="rgba(0,0,0,.55)";ctx.lineWidth=1;
+ /* 経緯線（見本のようにゆるく曲げる） */
+ ctx.strokeStyle="rgba(255,255,255,.20)";ctx.lineWidth=1;
+ for(let lon=90;lon<=180;lon+=10){
+  const a=project(62,lon),b=project(-12,lon),c=project(25,lon+(lon-viewLon)*0.06);
+  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo(c[0],c[1],b[0],b[1]);ctx.stroke();
+ }
+ for(let lat=-10;lat<=60;lat+=10){
+  const a=project(lat,88),b=project(lat,182),c=project(lat+2.2,135);
+  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo(c[0],c[1],b[0],b[1]);ctx.stroke();
+ }
+ const ringPath=ring=>{ctx.beginPath();
+  ring.forEach((p,i)=>{const[x,y]=project(p[1],p[0]);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+  ctx.closePath();};
+ ctx.fillStyle="#4d5f5a";ctx.strokeStyle="rgba(0,0,0,.6)";ctx.lineWidth=1;
  for(const ring of WORLD_RINGS){ringPath(ring);ctx.fill();ctx.stroke();}
- /* 日本は紫（見本画像） */
- ctx.fillStyle="#8b93d8";ctx.strokeStyle="rgba(10,10,40,.7)";ctx.lineWidth=1;
+ /* 日本は薄紫（見本画像）。県境は目立たせない */
+ ctx.fillStyle="#8f97d6";ctx.strokeStyle="rgba(24,24,64,.28)";ctx.lineWidth=.7;
  for(const ring of GEO_RINGS){ringPath(ring);ctx.fill();ctx.stroke();}
 }
 function intensityColor(t){
@@ -9634,18 +9679,22 @@ function drawStormAreas(s){
  const[x,y]=project(a.lat,a.lon);
  const galeKm=s.galeRadiusKm||Math.max(0,...(a.gale||[]).map(g=>g.rangeKm||0));
  const stormKm=Math.max(0,...(a.storm||[]).map(g=>g.rangeKm||0));
- if(galeKm>0){ctx.beginPath();ctx.arc(x,y,kmPx(galeKm,a.lat),0,7);ctx.fillStyle="rgba(168,180,0,.78)";ctx.fill();}
- if(stormKm>0){
-  ctx.beginPath();ctx.arc(x,y,kmPx(stormKm,a.lat),0,7);ctx.fillStyle="rgba(230,90,0,.88)";ctx.fill();
-  ctx.beginPath();ctx.arc(x,y,kmPx(stormKm,a.lat)*.58,0,7);ctx.fillStyle="rgba(210,0,0,.92)";ctx.fill();
-  ctx.save();ctx.font="900 25px 'Noto Sans JP',sans-serif";ctx.textAlign="center";
-  ctx.lineWidth=5;ctx.strokeStyle="rgba(60,0,20,.85)";
-  const ty=y-kmPx(stormKm,a.lat)-8;
-  ctx.strokeText("暴風警戒域",x,ty);ctx.fillStyle="#ff4d7e";ctx.fillText("暴風警戒域",x,ty);ctx.restore();
+ const galeR=galeKm>0?kmPx(galeKm,a.lat):0;
+ const stormR=stormKm>0?kmPx(stormKm,a.lat):0;
+ if(galeR>0){ctx.beginPath();ctx.arc(x,y,galeR,0,7);ctx.fillStyle="rgba(165,175,0,.82)";ctx.fill();}
+ if(stormR>0){
+  ctx.beginPath();ctx.arc(x,y,stormR,0,7);ctx.fillStyle="rgba(215,85,0,.88)";ctx.fill();
+  ctx.beginPath();ctx.arc(x,y,stormR*.58,0,7);ctx.fillStyle="rgba(205,0,0,.94)";ctx.fill();
+  ctx.save();ctx.font="900 24px 'Noto Sans JP',sans-serif";ctx.textAlign="center";
+  ctx.lineWidth=5;ctx.strokeStyle="rgba(60,0,20,.85)";ctx.lineJoin="round";
+  const ty=(scopeMode==="single"&&x>900)?y+stormR+30:(stormR>=44?y-stormR+30:y-stormR-10);
+  const tx=scopeMode==="single"?Math.min(x,946-78):x;
+  ctx.strokeText("暴風警戒域",tx,ty);ctx.fillStyle="#ff4d7e";ctx.fillText("暴風警戒域",tx,ty);ctx.restore();
  }
- if(isTyphoonCat(s.category)&&s.number&&galeKm>0){
+ if(isTyphoonCat(s.category)&&s.number&&galeR>=52){
   ctx.save();ctx.fillStyle="#ffe500";ctx.textAlign="center";
-  drawMixed(String(parseInt(s.number.slice(-2),10)||"")+"号",x,y+kmPx(galeKm,a.lat)-14,34,900,"center");
+  ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=4;
+  drawMixed(String(parseInt(s.number.slice(-2),10)||"")+"号",x,y+galeR-16,32,900,"center");
   ctx.restore();
  }
 }
@@ -9653,7 +9702,7 @@ function drawTrack(s,labels){
  const a=s.analysis;if(!a)return;
  const line=(pts,dash)=>{if(!pts||pts.length<2)return;ctx.save();ctx.strokeStyle="#fff";ctx.lineWidth=2.4;ctx.setLineDash(dash||[]);
   ctx.beginPath();pts.forEach((p,i)=>{const[x,y]=project(p[0],p[1]);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();ctx.restore();};
- if(s.track){line(s.track.pre,[7,6]);line(s.track.ty);}
+ if(s.track){line(s.track.pre);line(s.track.ty);}
  const pts=[a,...(viewMode==="forecast"?(s.forecasts||[]):[])];
  if(viewMode==="forecast")line(pts.map(p=>[p.lat,p.lon]));
  /* 予報円 */
@@ -9669,43 +9718,61 @@ function drawTrack(s,labels){
   ctx.strokeStyle="rgba(0,0,0,.5)";ctx.lineWidth=1;ctx.stroke();}
  if(viewMode==="forecast"&&labels)drawTrackLabels(s,labels);
 }
+function japanBox(){
+ const a1=project(45.8,128.5),a2=project(30.5,146.5);
+ return {x:Math.min(a1[0],a2[0]),y:Math.min(a1[1],a2[1]),w:Math.abs(a2[0]-a1[0]),h:Math.abs(a2[1]-a1[1])};
+}
+function rectOverlapArea(b,c){
+ const w=Math.min(b.x+b.w,c.x+c.w)-Math.max(b.x,c.x);
+ const h=Math.min(b.y+b.h,c.y+c.h)-Math.max(b.y,c.y);
+ return (w>0&&h>0)?w*h:0;
+}
+function rectCirclePenalty(b,cx,cy,r,weight){
+ const nx=Math.max(b.x,Math.min(cx,b.x+b.w)),ny=Math.max(b.y,Math.min(cy,b.y+b.h));
+ const d=Math.hypot(cx-nx,cy-ny);
+ return d<r?(r-d)*weight:0;
+}
 function drawTrackLabels(s,labels){
  if(viewMode!=="forecast")return;
- /* 予報円の日時ラベル：予報円・日本地図・カードに被らない位置を選ぶ */
- const japanBox=(()=>{const a1=project(45.6,129),a2=project(30.8,146.2);
-  return {x:Math.min(a1[0],a2[0]),y:Math.min(a1[1],a2[1]),w:Math.abs(a2[0]-a1[0]),h:Math.abs(a2[1]-a1[1])};})();
- const cards=[{x:30,y:12,w:360,h:125},{x:30,y:144,w:306,h:174}];
- if(scopeMode==="single")cards.push({x:946,y:250,w:306,h:435});
- cards.push({x:980,y:8,w:292,h:120},{x:760,y:680,w:512,h:40});
- const overlap=(b,c)=>b.x<c.x+c.w&&b.x+b.w>c.x&&b.y<c.y+c.h&&b.y+b.h>c.y;
+ /* 予報円の日時ラベル：予報円・日本地図・カード・他のラベルに被らない位置を選ぶ */
+ const size=scopeMode==="all"?17:20,h=30;
+ const obstacles=[{x:30,y:12,w:360,h:125},{x:985,y:8,w:287,h:108},{x:690,y:680,w:590,h:40},...labels];
+ if(scopeMode==="single")obstacles.push({x:30,y:144,w:306,h:174},{x:946,y:250,w:306,h:435});
+ const jb=japanBox();
+ const circles=[];
+ for(const st of shownStorms()){
+  for(const f of st.forecasts||[])if(f.probKm){const[cx,cy]=project(f.lat,f.lon);circles.push({cx,cy,r:kmPx(f.probKm,f.lat),w:7});}
+  const a=st.analysis;
+  if(a){const[cx,cy]=project(a.lat,a.lon);
+   const gk=st.galeRadiusKm||Math.max(0,...(a.gale||[]).map(g=>g.rangeKm||0));
+   if(gk)circles.push({cx,cy,r:kmPx(gk,a.lat),w:3});}
+ }
  for(const f of s.forecasts||[]){
   const[x,y]=project(f.lat,f.lon);
   const text=fmtLabelTimeDay(f.time);
-  const inten=f.intensity&&f.intensity!=="-"?f.intensity:"";
-  const w=Math.min(250,mixedWidth(text,21,700)+(inten?mixedWidth(inten,21,900)+8:0)+10),h=34;
-  const offs=[[26,-64],[26,26],[-w-26,-64],[-w-26,26],[-w/2,-118],[-w/2,72],[64,-18],[-w-64,-18],[26,-118],[-w-26,-118],[90,-90],[-w-90,-90],[90,50],[-w-90,50],[-w/2,-170],[-w/2,120]];
+  const inten=f.intensity&&f.intensity!=="-"&&intensityColor(f.intensity)?f.intensity:"";
+  const w=mixedWidth(text,size,700)+(inten?mixedWidth(inten,size,900)+7:0)+8;
   let best=null;
-  for(const[dx,dy]of offs){
-   const b={x:x+dx,y:y+dy,w,h};let score=0;
-   if(b.x<8||b.y<8||b.x+b.w>1272||b.y+b.h>712)score+=1000;
-   for(const c of cards)if(overlap(b,c))score+=900;
-   if(overlap(b,japanBox))score+=900;
-   for(const o of labels)if(overlap(b,o))score+=900;
-   for(const g of s.forecasts||[]){if(!g.probKm)continue;const[gx,gy]=project(g.lat,g.lon);
-    const cx=Math.max(b.x,Math.min(gx,b.x+b.w)),cy=Math.max(b.y,Math.min(gy,b.y+b.h));
-    if(Math.hypot(gx-cx,gy-cy)<kmPx(g.probKm,g.lat)*.92)score+=120;}
-   if(!best||score<best.score)best={b,score};
-   if(score===0)break;
-  }
+  for(const dx of[-w-24,-w-72,-w/2,24,72])
+   for(const dy of[-152,-114,-78,-42,-15,18,54,92,130]){
+    const b={x:x+dx,y:y+dy,w,h};
+    let score=Math.hypot(b.x+w/2-x,b.y+h/2-y)*0.45;
+    if(b.x<8||b.y<8||b.x+b.w>1272||b.y+b.h>676)score+=100000;
+    for(const c of obstacles)score+=rectOverlapArea(b,c)*14;
+    for(const c of labels)score+=rectOverlapArea(b,c)*22;
+    score+=rectOverlapArea(b,jb)*7;
+    for(const c of circles)score+=rectCirclePenalty(b,c.cx,c.cy,c.r,c.w);
+    if(!best||score<best.score)best={b,score};
+   }
   const b=best.b;labels.push(b);
-  ctx.save();ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=1.4;
-  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(b.x+b.w/2,b.y+h);ctx.stroke();
+  ctx.save();ctx.strokeStyle="rgba(255,255,255,.92)";ctx.lineWidth=1.4;
+  const ax=Math.max(b.x+6,Math.min(x,b.x+b.w-6));
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ax,b.y+h);ctx.stroke();
   ctx.beginPath();ctx.moveTo(b.x,b.y+h);ctx.lineTo(b.x+b.w,b.y+h);ctx.stroke();
-  ctx.fillStyle="#fff";ctx.shadowColor="rgba(0,0,0,.9)";ctx.shadowBlur=4;
+  ctx.fillStyle="#fff";ctx.shadowColor="rgba(0,0,0,.92)";ctx.shadowBlur=5;
   let tx=b.x+4;
-  tx+=drawMixed(text,tx,b.y+24,21,700,"left");
-  const col=intensityColor(inten);
-  if(inten&&col){ctx.fillStyle=col;drawMixed(inten,tx+8,b.y+24,21,900,"left");}
+  tx+=drawMixed(text,tx,b.y+21,size,700,"left");
+  if(inten){ctx.fillStyle=intensityColor(inten);drawMixed(inten,tx+7,b.y+21,size,900,"left");}
   ctx.restore();
  }
 }
@@ -9719,7 +9786,7 @@ function drawTitleCard(){
  roundRect(95.2,41.9,283.6,70.6,35.3);ctx.fillStyle="#000";ctx.fill();
  roundRect(41.3,23.6,107.8,107.8,25);ctx.fillStyle="#0e0e0e";ctx.fill();ctx.restore();
  /* 台風課アイコン tornado（Lucide）白 */
- ctx.save();ctx.translate(95.2,77.5);ctx.strokeStyle="#fff";ctx.lineWidth=6;ctx.lineCap="round";
+ ctx.save();ctx.translate(95.2,77.5);ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.lineCap="round";
  ctx.beginPath();
  for(let a=0;a<=Math.PI*5.2;a+=.15){const r=2+a*1.85,x=Math.cos(a)*r,y=Math.sin(a)*r*.82;a===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
  ctx.stroke();ctx.restore();
@@ -9728,16 +9795,16 @@ function drawTitleCard(){
 function drawDatetimeCard(s){
  canvaPanel(41.3,155.2,284.5,152.1,"#fff");
  const manual=scopeMode==="single"&&s&&s.id===selectedId;
- const timeText=manual&&$("time").value.trim()?$("time").value.trim():(s?fmtDayTime(s.analysis.time):"");
- const loc=manual&&$("location").value.trim()?$("location").value.trim():(s?s.analysis.location||"":"");
+ const timeText=manual&&dirtyFields.has("time")&&$("time").value.trim()?$("time").value.trim():(s?fmtDayTime(s.analysis.time):"");
+ const loc=manual&&dirtyFields.has("location")&&$("location").value.trim()?$("location").value.trim():(s?s.analysis.location||"":"");
  ctx.fillStyle="#fff";
- drawMixed(timeText,64,155.2+52,37.3,500,"left",205);
- drawMixed("現在",64+Math.min(205,mixedWidth(timeText,37.3,500))+8,155.2+52,22,500,"left");
- drawMixed("中心位置",64,155.2+88,20,500,"left");
- fitText(loc,64,155.2+132,240,28.8,500,"left");
+ const tw=drawMixed(timeText,64,155.2+52,36,500,"left");
+ drawMixed("現在",64+tw+9,155.2+52,20,500,"left");
+ drawMixed("中心位置",64,155.2+90,20,500,"left");
+ fitText(loc,64,155.2+134,240,28,500,"left",{compress:true});
 }
 function fieldVal(id,fallback){
- if(scopeMode==="single"&&$(id).value.trim())return $(id).value.trim();
+ if(scopeMode==="single"&&dirtyFields.has(id)&&$(id).value.trim())return $(id).value.trim();
  return fallback==null||fallback===""?"－":String(fallback);
 }
 function drawInfoCard(s){
@@ -9746,74 +9813,101 @@ function drawInfoCard(s){
  canvaPanel(x,y,w,78.2,"#fff");
  const kind=stormKind(s),head=headText(s);
  ctx.fillStyle=kind==="TY"?"#ffe500":"#fff";
- fitText(head,x+w/2,y+56,w-24,47.2,900,"center");
+ fitText(head,x+w/2,y+56,w-24,47,900,"center",{compress:true});
  const sub=subText(s);
  if(sub){
-  ctx.save();ctx.textAlign="center";
-  const m=sub.match(/^(\d+)(時間後に接近)$/);
+  ctx.save();
+  const m=sub.match(/^(\d+)(時間後に接近|時間以内に台風へ)$/);
   if(m){
-   const total=mixedWidth(m[1],24,900)+mixedWidth(m[2],21,700);
-   ctx.fillStyle="#d80404";let tx=x+w/2-total/2;
-   tx+=drawMixed(m[1],tx,y+112,24,900,"left");
-   ctx.fillStyle="#fff";ctx.shadowColor="#fff";ctx.shadowBlur=3;
-   drawMixed(m[2],tx,y+112,21,700,"left");
+   const total=mixedWidth(m[1],28,900,{plainUnits:true})+mixedWidth(m[2],21,700,{plainUnits:true});
+   let tx=x+w/2-total/2;
+   ctx.fillStyle="#d80404";
+   tx+=drawMixed(m[1],tx,y+112,28,900,"left",0,{plainUnits:true});
+   ctx.fillStyle="#fff";ctx.shadowColor="rgba(255,255,255,.65)";ctx.shadowBlur=3;
+   drawMixed(m[2],tx,y+112,21,700,"left",0,{plainUnits:true});
   }else{
-   ctx.fillStyle="#fff";ctx.shadowColor="#fff";ctx.shadowBlur=3;
-   fitText(sub,x+w/2,y+112,w-24,21,700,"center");
+   ctx.fillStyle="#fff";ctx.shadowColor="rgba(255,255,255,.65)";ctx.shadowBlur=3;
+   fitText(sub,x+w/2,y+112,w-24,21,700,"center",{plainUnits:true});
   }
   ctx.restore();
  }
  const a=s?s.analysis:{};
+ const scale=fieldVal("scale",a.scale&&a.scale!=="-"?a.scale:"－");
+ const inten=fieldVal("intensity",a.intensity&&a.intensity!=="-"?a.intensity:"－");
+ const course=fieldVal("course",a.course);
+ const speed=fieldVal("speed",a.speedKmh!=null?a.speedKmh:"ゆっくり");
+ const pressure=fieldVal("pressure",a.pressure);
+ const wind=fieldVal("wind",a.wind),gust=fieldVal("gust",a.gust);
  const rows=[
-  ["大きさ／強さ",fieldVal("scale",a.scale&&a.scale!=="-"?a.scale:"－")+" "+fieldVal("intensity",a.intensity&&a.intensity!=="-"?a.intensity:"－")],
-  ["方向／速さ",fieldVal("course",a.course)+" "+fieldVal("speed",a.speedKmh!=null?a.speedKmh:"ゆっくり")+(fieldVal("speed",a.speedKmh)!=="－"&&fieldVal("speed",a.speedKmh)!=="ゆっくり"?"km/h":"")],
-  ["中心気圧",fieldVal("pressure",a.pressure)+"hPa"],
-  ["最大風速／瞬間風速",fieldVal("wind",a.wind)+"m/s "+fieldVal("gust",a.gust)+"m/s"]
+  ["大きさ／強さ",scale+" "+inten],
+  ["方向／速さ",course+" "+speed+(/^\d/.test(speed)?"km/h":"")],
+  ["中心気圧",pressure==="－"?"－":pressure+"hPa"],
+  ["最大風速／瞬間風速",(wind==="－"?"－":wind+"m/s")+" "+(gust==="－"?"－":gust+"m/s")]
  ];
- let ry=y+172;
+ let ry=y+180;
  rows.forEach((r,i)=>{
   if(i>0){ctx.save();ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1;ctx.setLineDash([5,5]);
-   ctx.beginPath();ctx.moveTo(x+14,ry-34);ctx.lineTo(x+w-14,ry-34);ctx.stroke();ctx.restore();}
+   ctx.beginPath();ctx.moveTo(x+14,ry-36);ctx.lineTo(x+w-14,ry-36);ctx.stroke();ctx.restore();}
   ctx.fillStyle="#fff";
-  fitText(r[0],x+16,ry,118,i===3?16.5:20,700,"left");
-  fitText(r[1],x+w-16,ry,116,22,700,"right");
-  ry+=72;
+  fitText(r[0],x+16,ry,122,i===3?17:21,700,"left");
+  fitText(r[1],x+w-16,ry,114,22,700,"right");
+  ry+=68;
  });
 }
 function placeMultiBox(s,placed){
  const a=s.analysis;if(!a)return null;
  const[cx,cy]=project(a.lat,a.lon);
- const w=252,h=168;
- const japan=(()=>{const a1=project(45.6,129),a2=project(30.8,146.2);
-  return {x:Math.min(a1[0],a2[0]),y:Math.min(a1[1],a2[1]),w:Math.abs(a2[0]-a1[0]),h:Math.abs(a2[1]-a1[1])};})();
- const cands=[[cx-w-30,cy-h-20],[cx+30,cy-h-20],[cx-w-30,cy+30],[cx+30,cy+30],[40,470],[980,470],[980,150],[40,330],[700,470],[700,140],[360,470]];
- let best=null;
- for(const[bx,by]of cands){
-  const b={x:Math.max(10,Math.min(1280-w-10,bx)),y:Math.max(140,Math.min(720-h-44,by)),w,h};
-  let score=Math.hypot(b.x+w/2-cx,b.y+h/2-cy)/8;
-  for(const p of placed)if(b.x<p.x+p.w&&b.x+b.w>p.x&&b.y<p.y+p.h&&b.y+b.h>p.y)score+=600;
-  if(b.x<japan.x+japan.w&&b.x+b.w>japan.x&&b.y<japan.y+japan.h&&b.y+b.h>japan.y)score+=600;
-  if(cx>b.x&&cx<b.x+b.w&&cy>b.y&&cy<b.y+b.h)score+=600;
-  if(!best||score<best.score)best={b,score};
+ const w=240,h=156,jb=japanBox();
+ const obstacles=[{x:30,y:12,w:360,h:125},{x:985,y:8,w:287,h:108},{x:690,y:680,w:590,h:40},...placed];
+ const circles=[];
+ for(const st of shownStorms()){
+  const aa=st.analysis;if(!aa)continue;
+  const[ax,ay]=project(aa.lat,aa.lon);
+  const gk=st.galeRadiusKm||Math.max(0,...(aa.gale||[]).map(g=>g.rangeKm||0));
+  if(gk)circles.push({cx:ax,cy:ay,r:kmPx(gk,aa.lat),w:26});
+  for(const f of st.forecasts||[])if(f.probKm){const[fx,fy]=project(f.lat,f.lon);circles.push({cx:fx,cy:fy,r:kmPx(f.probKm,f.lat),w:0.6});}
  }
+ let best=null;
+ for(let bx=12;bx<=1280-w-12;bx+=36)
+  for(let by=140;by<=676-h;by+=34){
+   const b={x:bx,y:by,w,h};
+   if(Math.hypot(b.x+w/2-cx,b.y+h/2-cy)>470)continue; /* 箱は対象の近くに置く（離れると別の台風の箱に見える） */
+   let score=Math.hypot(b.x+w/2-cx,b.y+h/2-cy)*0.85;
+   for(const c of obstacles)score+=rectOverlapArea(b,c)*16;
+   score+=rectOverlapArea(b,jb)*10;
+   for(const c of circles)score+=rectCirclePenalty(b,c.cx,c.cy,c.r,c.w);
+   if(cx>b.x-14&&cx<b.x+b.w+14&&cy>b.y-14&&cy<b.y+b.h+14)score+=100000;
+   if(!best||score<best.score)best={b,score};
+  }
+ if(!best)best={b:{x:Math.max(12,Math.min(1280-w-12,cx-w/2)),y:Math.max(140,Math.min(676-h,cy+40)),w,h}};
  placed.push(best.b);return best.b;
 }
 function drawMultiBox(s,b){
  const a=s.analysis;if(!a||!b)return;
  const w=b.w,h=b.h;
- ctx.save();roundRect(b.x,b.y,w,h,12);ctx.fillStyle="rgba(0,70,95,.82)";ctx.fill();ctx.restore();
+ ctx.save();roundRect(b.x,b.y,w,h,12);ctx.fillStyle="rgba(0,72,96,.84)";ctx.fill();ctx.restore();
  const kind=stormKind(s);
- ctx.fillStyle="#fff";ctx.textAlign="center";
- fitText(headText(s),b.x+w/2,b.y+36,w-16,27,700,"center");
+ /* 見出し：台風（白）13（黄・大）号（白・小）／熱帯低気圧（白） */
+ if(kind==="TY"&&s.number){
+  const num=String(parseInt(s.number.slice(-2),10)||"");
+  const total=mixedWidth("台風",25,700)+mixedWidth(num,30,900)+mixedWidth("号",25,700);
+  let tx=b.x+w/2-total/2;
+  ctx.fillStyle="#fff";tx+=drawMixed("台風",tx,b.y+35,25,700,"left");
+  ctx.fillStyle="#ffe500";tx+=drawMixed(num,tx,b.y+35,30,900,"left");
+  ctx.fillStyle="#fff";drawMixed("号",tx,b.y+35,25,700,"left");
+ }else{
+  ctx.fillStyle="#fff";fitText(headText(s),b.x+w/2,b.y+35,w-16,25,700,"center");
+ }
  const d=new Date(a.time),j=new Date(d.getTime()+9*3600000),hh=j.getUTCHours();
- fitText(j.getUTCDate()+"日 "+(hh<12?"午前":"午後")+(hh%12||12)+"時",b.x+w/2,b.y+68,w-16,23,500,"center");
- ctx.textAlign="left";
- const lines=[["中心気圧",(a.pressure||"－")+"hPa"],["最大風速",(a.wind||"－")+"m/s"],
+ ctx.fillStyle="#fff";
+ fitText(j.getUTCDate()+"日 "+(hh<12?"午前":"午後")+(hh%12||12)+"時",b.x+w/2,b.y+66,w-16,22,500,"center");
+ const lines=[["中心気圧",(a.pressure||"－")+(a.pressure?"hPa":"")],
+  ["最大風速",(a.wind||"－")+(a.wind?"m/s":"")],
   [(a.course||"")+"へ",(a.speedKmh!=null?a.speedKmh:"ゆっくり")+(a.speedKmh!=null?"km/h":"")]];
  lines.forEach((ln,i)=>{
-  const ly=b.y+100+i*28;
-  ctx.fillStyle=i===2?"#ffe500":"#fff";fitText(ln[0],b.x+18,ly,110,21,700,"left");
-  ctx.fillStyle="#ffe500";fitText(ln[1],b.x+w-16,ly,120,25,700,"right");
+  const ly=b.y+96+i*27;
+  ctx.fillStyle=i===2?"#ffe500":"#fff";fitText(ln[0],b.x+18,ly,104,20,700,"left");
+  ctx.fillStyle="#ffe500";fitText(ln[1],b.x+w-16,ly,112,24,700,"right",{unitColor:"#fff"});
  });
 }
 function drawLogoCredit(){
@@ -9822,50 +9916,63 @@ function drawLogoCredit(){
   const lw=250,lh=lw*LOGO_IMG.naturalHeight/LOGO_IMG.naturalWidth;
   ctx.drawImage(LOGO_IMG,1280-24-lw,69.5-lh/2,lw,lh);ctx.restore();
  }
- const cw=Math.min(mixedWidth(creditText,19,500),1050);
- ctx.fillStyle="#302F2F";ctx.fillRect(1278-cw-16,688,cw+16,32);
- ctx.fillStyle="#fff";fitText(creditText,1270,711,1050,19,500,"right");
+ const cw=mixedWidth(creditText,18,500,{uniform:true});
+ ctx.fillStyle="#302F2F";ctx.fillRect(1280-cw-24,688,cw+24,32);
+ ctx.fillStyle="#fff";drawMixed(creditText,1268,711,18,500,"right",0,{uniform:true});
 }
 function draw(){
  ctx.setTransform(exportScale,0,0,exportScale,0,0);
  drawMap();
  const list=shownStorms();
- const labels=[];
- const dissipated=scopeMode==="single"&&list[0]&&(stormKind(list[0])==="L"||stormKind(list[0])==="TDEND");
- for(const s of list)if(!dissipated)drawStormAreas(s);
  const main=selectedStorm();
+ const dissipated=scopeMode==="single"&&list[0]&&(stormKind(list[0])==="L"||stormKind(list[0])==="TDEND");
  if(scopeMode==="all"){
-  const placed=[{x:30,y:12,w:360,h:300}];
+  const placed=[];
   const boxes=list.map(s=>placeMultiBox(s,placed));
+  for(const s of list)drawStormAreas(s);
   for(const s of list)drawTrack(s,null);
-  list.forEach((s,i)=>drawMultiBox(s,boxes[i]));
+  list.forEach((s,i)=>{const b=boxes[i];
+   if(b&&s.analysis){const[cx,cy]=project(s.analysis.lat,s.analysis.lon);
+    if(Math.hypot(b.x+b.w/2-cx,b.y+b.h/2-cy)>240){
+     ctx.save();ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=1.4;ctx.setLineDash([6,5]);
+     ctx.beginPath();ctx.moveTo(cx,cy);
+     ctx.lineTo(Math.max(b.x,Math.min(cx,b.x+b.w)),Math.max(b.y,Math.min(cy,b.y+b.h)));ctx.stroke();ctx.restore();
+    }}
+   drawMultiBox(s,b);});
   const labelAvoid=boxes.filter(Boolean);
   for(const s of list)drawTrackLabels(s,labelAvoid);
+  drawTitleCard();
  }else if(dissipated){
   const keep=viewMode;viewMode="analysis";
   for(const s of list)drawTrack(s,null);
   viewMode=keep;
-  const a=list[0].analysis;if(a){const[x,y]=project(a.lat,a.lon);
-   ctx.save();ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.lineCap="round";
-   ctx.beginPath();ctx.moveTo(x-13,y-13);ctx.lineTo(x+13,y+13);ctx.moveTo(x+13,y-13);ctx.lineTo(x-13,y+13);ctx.stroke();ctx.restore();}
- }else{
-  for(const s of list)drawTrack(s,labels);
- }
- drawTitleCard();
- if(main)drawDatetimeCard(main);
- if(scopeMode==="all"){
- }else if(main){
+  const a=list[0].analysis;
+  if(a){const[x,y]=project(a.lat,a.lon);
+   ctx.save();ctx.lineCap="round";
+   ctx.strokeStyle="rgba(0,0,0,.75)";ctx.lineWidth=8;
+   ctx.beginPath();ctx.moveTo(x-14,y-14);ctx.lineTo(x+14,y+14);ctx.moveTo(x+14,y-14);ctx.lineTo(x-14,y+14);ctx.stroke();
+   ctx.strokeStyle="#fff";ctx.lineWidth=4.5;
+   ctx.beginPath();ctx.moveTo(x-14,y-14);ctx.lineTo(x+14,y+14);ctx.moveTo(x+14,y-14);ctx.lineTo(x-14,y+14);ctx.stroke();
+   ctx.restore();}
+  drawTitleCard();
+  if(main)drawDatetimeCard(main);
   const kind=stormKind(main);
-  if(kind==="L"||kind==="TDEND"){
-   const text=kind==="L"?"台風は温帯低気圧に変わりました":"台風は熱帯低気圧に変わりました";
-   ctx.save();ctx.font="900 44px 'Noto Sans JP',sans-serif";ctx.textAlign="center";
-   ctx.lineWidth=9;ctx.strokeStyle="#000";ctx.strokeText(text,640,530);
-   ctx.fillStyle="#fff";ctx.fillText(text,640,530);ctx.restore();
-  }else drawInfoCard(main);
+  const text=kind==="L"?"台風は温帯低気圧に変わりました":"熱帯低気圧は消滅しました";
+  ctx.save();ctx.font="900 42px 'Noto Sans JP',sans-serif";ctx.textAlign="center";ctx.lineJoin="round";
+  ctx.lineWidth=9;ctx.strokeStyle="#000";ctx.strokeText(text,640,552);
+  ctx.fillStyle="#fff";ctx.fillText(text,640,552);ctx.restore();
+ }else{
+  for(const s of list)drawStormAreas(s);
+  const labels=[];
+  for(const s of list)drawTrack(s,labels);
+  drawTitleCard();
+  if(main)drawDatetimeCard(main);
+  if(main)drawInfoCard(main);
  }
  drawLogoCredit();
 }
 function syncFields(s){
+ dirtyFields.clear();
  if(!s)return;
  $("head").value="";$("sub").value="";
  const a=s.analysis||{};
@@ -9906,8 +10013,11 @@ function syncScopeButtons(){
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{viewMode=b.dataset.view;syncScopeButtons();draw();});
 document.querySelectorAll("[data-scope]").forEach(b=>b.onclick=()=>{scopeMode=b.dataset.scope;syncScopeButtons();rebuildChips();draw();});
-for(const id of["kind","head","sub","time","location","scale","intensity","course","speed","pressure","wind","gust"])
- $(id).addEventListener("input",()=>{manualHold=true;pendingShare=null;draw();});
+for(const id of["kind","head","sub","time","location","scale","intensity","course","speed","pressure","wind","gust"]){
+ const onEdit=()=>{dirtyFields.add(id);manualHold=true;pendingShare=null;draw();};
+ $(id).addEventListener("input",onEdit);
+ $(id).addEventListener("change",onEdit);
+}
 $("helpBtn").addEventListener("click",()=>{const h=$("help");h.style.display=h.style.display==="none"?"block":"none";});
 /* 地図の移動・拡大 */
 let panning=null;const pointers=new Map();let pinch=null,saving=false,pendingShare=null;
@@ -9948,7 +10058,7 @@ document.querySelectorAll("[data-dpi]").forEach(b=>b.addEventListener("click",()
 }));
 async function saveImage(){
  if(saving)return;
- const sig=JSON.stringify([viewMode,scopeMode,selectedId,exportDpi,viewLat,viewLon,viewSpan,
+ const sig=JSON.stringify([viewMode,scopeMode,selectedId,exportDpi,viewLat,viewLon,viewSpan,appliedKey,storms.map(s=>s.id+(s.analysis?s.analysis.time:"")).join("|"),
   ["kind","head","sub","time","location","scale","intensity","course","speed","pressure","wind","gust"].map(id=>$(id).value)]);
  if(pendingShare&&pendingShare.sig===sig){
   saving=true;$("saveBtn").disabled=true;
@@ -9992,11 +10102,11 @@ async function deliver(file){
 $("saveBtn").addEventListener("click",saveImage);
 /* 見本データ（台風が無いときのデザイン確認用） */
 function sampleStorms(){
- const now=new Date();now.setMinutes(0,0,0);
+ const now=new Date();now.setMinutes(0,0,0);now.setHours(now.getHours()-now.getHours()%3);
  const iso=h=>new Date(now.getTime()+h*3600000).toISOString();
- const fc=(base,pts)=>pts.map((p,i)=>({hours:[12,24,45,69,93,117][i],time:iso([12,24,45,69,93,117][i]),
+ const fc=(base,pts)=>pts.map((p,i)=>({hours:[12,24,48,72,96,120][i],time:iso([12,24,48,72,96,120][i]),
   lat:p[0],lon:p[1],category:"TY",intensity:p[2]||"",pressure:p[3]||"",wind:p[4]||"",gust:"",
-  course:"北西",speedKmh:20,probKm:[65,95,155,220,320,420][i],stormKm:180}));
+  course:"北西",speedKmh:20,probKm:[70,110,180,260,360,460][i],stormKm:180}));
  return [
   {id:"SAMPLE13",number:"2613",name:"",category:"TY",issue:iso(0),
    analysis:{time:iso(0),lat:18.5,lon:131.5,location:"フィリピン海",course:"西北西",speedKmh:20,
@@ -10013,13 +10123,13 @@ function sampleStorms(){
    track:{pre:[[22.0,158.0],[24.0,156.0]],ty:[[24.0,156.0],[25.5,154.5],[27.5,152.0]]},
    galeRadiusKm:330},
   {id:"SAMPLETD",number:"",name:"",category:"TD",issue:iso(0),
-   analysis:{time:iso(0),lat:15.0,lon:135.0,location:"フィリピン海",course:"西北西",speedKmh:15,
+   analysis:{time:iso(0),lat:11.0,lon:146.0,location:"フィリピン海",course:"西北西",speedKmh:15,
     pressure:"1002",wind:"15",gust:"23",scale:"",intensity:"",
     gale:[{area:"全域",rangeKm:220}],storm:[]},
-   forecasts:[{hours:12,time:iso(12),lat:16.5,lon:133.5,category:"TD",intensity:"",pressure:"1000",wind:"15",gust:"23",course:"西北西",speedKmh:15,probKm:65,stormKm:0},
-    {hours:24,time:iso(24),lat:18.0,lon:132.0,category:"TS",intensity:"",pressure:"998",wind:"18",gust:"25",course:"西北西",speedKmh:15,probKm:95,stormKm:0},
-    {hours:45,time:iso(45),lat:20.5,lon:130.0,category:"TY",intensity:"強い",pressure:"985",wind:"35",gust:"50",course:"北西",speedKmh:20,probKm:155,stormKm:120}],
-   track:{pre:[[12.5,138.5],[13.5,137.0],[15.0,135.0]],ty:[]},galeRadiusKm:220}
+   forecasts:[{hours:12,time:iso(12),lat:12.5,lon:144.5,category:"TD",intensity:"",pressure:"1000",wind:"15",gust:"23",course:"西北西",speedKmh:15,probKm:70,stormKm:0},
+    {hours:24,time:iso(24),lat:14.0,lon:143.0,category:"TS",intensity:"",pressure:"998",wind:"18",gust:"25",course:"西北西",speedKmh:15,probKm:110,stormKm:0},
+    {hours:48,time:iso(48),lat:16.0,lon:140.5,category:"TY",intensity:"強い",pressure:"985",wind:"35",gust:"50",course:"北西",speedKmh:20,probKm:180,stormKm:120}],
+   track:{pre:[[8.5,149.5],[9.5,148.0],[11.0,146.0]],ty:[]},galeRadiusKm:220}
  ];
 }
 function parseStorm(id,spec,fore){
@@ -10078,10 +10188,8 @@ async function fetchData(manual){
   else{storms=sampleStorms();isSample=true;}
   if(!storms.some(s=>s.id===selectedId))selectedId=storms[0]?storms[0].id:"";
   const key=storms.map(s=>s.id+s.issue).join("|");
-  if(manual||!manualHold||wasSample!==isSample){
-   if(manual)manualHold=false;
-   $("kind").value="auto";syncFields(selectedStorm());
-  }
+  if(manual){manualHold=false;$("kind").value="auto";syncFields(selectedStorm());}
+  else if(!manualHold||wasSample!==isSample){$("kind").value="auto";syncFields(selectedStorm());}
   appliedKey=key;
   rebuildChips();draw();
   const now=new Date();
@@ -10095,7 +10203,9 @@ async function fetchData(manual){
  }catch(e){
   if(seq!==fetchSeq)return;
   if(!storms.length){storms=sampleStorms();isSample=true;selectedId=storms[0].id;syncFields(selectedStorm());rebuildChips();draw();}
-  $("status").textContent="通信エラーです。再取得ボタンを押してください。";
+  $("status").textContent=isSample
+   ?"通信エラーです。現在はデザイン確認用の見本を表示しています（実況ではありません）。再取得ボタンを押してください。"
+   :"通信エラーです。再取得ボタンを押してください。";
   if(manual){btn.classList.remove("fetching");btn.classList.add("failed");
    note.style.color="#e60012";note.textContent="取り直せませんでした。通信を確認してもう一度押してください。";}
  }
