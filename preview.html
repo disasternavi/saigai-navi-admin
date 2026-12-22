@@ -205,10 +205,10 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
    --accent-ink はその色の上に読める文字色（applyPageAccent が明るさで決める） */
 .dept-tabs{display:flex;gap:.375rem;align-items:flex-end;padding:0 2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .dept-tabs::-webkit-scrollbar{display:none}
-.dept-tab{flex:1 1 0;min-width:2.9em;min-height:2.85em;display:inline-flex;align-items:center;justify-content:center;gap:.4em;background:var(--accent);color:var(--accent-ink,#fff);border:2.5px solid var(--accent);border-bottom:none;border-radius:.875rem .875rem 0 0;padding:.5em .45em .45em;font-size:1rem;line-height:1;font-weight:800;white-space:nowrap;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:min-height .22s cubic-bezier(.32,.72,0,1),background .15s,color .15s,flex-grow .22s cubic-bezier(.32,.72,0,1)}
+.dept-tab{flex:0 0 auto;width:2.9em;min-width:2.9em;min-height:2.85em;display:inline-flex;align-items:center;justify-content:center;gap:.4em;background:var(--accent);color:var(--accent-ink,#fff);border:2.5px solid var(--accent);border-bottom:none;border-radius:.875rem .875rem 0 0;padding:.5em .45em .45em;font-size:1rem;line-height:1;font-weight:800;white-space:nowrap;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:min-height .22s cubic-bezier(.32,.72,0,1),background .15s,color .15s,flex-grow .22s cubic-bezier(.32,.72,0,1)}
 .dept-tab .ic{width:1.3em;height:1.3em;color:inherit;flex:none;display:block;vertical-align:0;filter:none}
 .dept-tab .dept-tab-label{display:none;font-size:.95em;line-height:1.15;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.dept-tab[aria-selected="true"]{background:#fff;color:color-mix(in srgb,var(--accent) 55%,var(--ink));min-height:3.65em;flex:none;margin-bottom:-2.5px;position:relative;z-index:2}
+.dept-tab[aria-selected="true"]{background:#fff;color:color-mix(in srgb,var(--accent) 55%,var(--ink));min-height:3.65em;flex:1 1 auto;width:auto;margin-bottom:-2.5px;position:relative;z-index:2}
 .dept-tab[aria-selected="true"] .dept-tab-label{display:inline}
 body.dark .dept-tab,body.emg .dept-tab{background:color-mix(in srgb,var(--accent) 80%,#fff)}
 body.dark .dept-tab[aria-selected="true"],body.emg .dept-tab[aria-selected="true"]{background:#1c1c22}
@@ -234,10 +234,10 @@ body.dark .tab-sort-row.dragging,body.emg .tab-sort-row.dragging{box-shadow:0 10
    大きさは文字サイズ設定（rem）に追随、ライト／ダーク両対応） */
 .slide-tabs{display:flex;gap:.375rem;align-items:flex-end;padding:0 2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .slide-tabs::-webkit-scrollbar{display:none}
-.slide-tab{flex:1 1 0;min-width:2.9em;min-height:2.85em;display:inline-flex;align-items:center;justify-content:center;gap:.4em;background:var(--accent);color:var(--accent-ink,#fff);border:2.5px solid var(--accent);border-bottom:none;border-radius:.875rem .875rem 0 0;padding:.5em .45em .45em;font-size:1rem;line-height:1;font-weight:800;white-space:nowrap;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:min-height .22s cubic-bezier(.32,.72,0,1),background .15s,color .15s,flex-grow .22s cubic-bezier(.32,.72,0,1)}
+.slide-tab{flex:0 0 auto;width:2.9em;min-width:2.9em;min-height:2.85em;display:inline-flex;align-items:center;justify-content:center;gap:.4em;background:var(--accent);color:var(--accent-ink,#fff);border:2.5px solid var(--accent);border-bottom:none;border-radius:.875rem .875rem 0 0;padding:.5em .45em .45em;font-size:1rem;line-height:1;font-weight:800;white-space:nowrap;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:min-height .22s cubic-bezier(.32,.72,0,1),background .15s,color .15s,flex-grow .22s cubic-bezier(.32,.72,0,1)}
 .slide-tab .ic{width:1.3em;height:1.3em;color:inherit;flex:none;display:block;vertical-align:0;filter:none}
 .slide-tab .slide-tab-label{display:none;font-size:.95em;line-height:1.15;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.slide-tab[aria-selected="true"]{background:#fff;color:color-mix(in srgb,var(--accent) 55%,var(--ink));min-height:3.65em;flex:none;margin-bottom:-2.5px;position:relative;z-index:2}
+.slide-tab[aria-selected="true"]{background:#fff;color:color-mix(in srgb,var(--accent) 55%,var(--ink));min-height:3.65em;flex:1 1 auto;width:auto;margin-bottom:-2.5px;position:relative;z-index:2}
 .slide-tab[aria-selected="true"] .slide-tab-label{display:inline}
 body.dark .slide-tab,body.emg .slide-tab{background:color-mix(in srgb,var(--accent) 80%,#fff)}
 body.dark .slide-tab[aria-selected="true"],body.emg .slide-tab[aria-selected="true"]{background:#1c1c22}
@@ -773,7 +773,7 @@ setInterval(() => {
 }, 30000);
 function icon(name){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
 const APP_CHANGELOG = [
-  { v:'1.35.0', date:'2026-12-22', text:'台風情報ジェネレーターを追加／担当課・マイ情報・組織図名簿・メンション・切符記録をスライドタブに変更／切符を注意・警告・強制退会別タブに変更／警告中の自主退出を強制退会にする仕組みを追加／代表専用設定を一覧＋ページ形式に変更しダッシュボードを追加／一般設定をページ形式に変更／バージョン履歴を簡潔に変更／ダッシュボードの読み取り回数を削減／設定ページの二重カードを解消し戻り位置を保持' },
+  { v:'1.35.0', date:'2026-12-22', text:'台風ジェネレーターを追加／各ページをスライドタブに変更／切符を段階別タブに変更／警告中の自主退出を強制退会にする仕組みを追加／代表専用設定・一般設定をページ形式に変更／ダッシュボードを追加し読み取りを削減／二重カードを解消／説明文を「？」モーダルに統一／タブの選択中を広く変更' },
   { v:'1.34.0', date:'2026-12-21', text:'津波情報ジェネレーターを追加／津波課へ通知バナーを追加' },
   { v:'1.33.0', date:'2026-12-19', text:'火山情報ジェネレーターを追加／火山課へ通知バナーを追加' },
   { v:'1.32.0', date:'2026-12-18', text:'地震情報ジェネレーターを追加' },
@@ -997,9 +997,12 @@ function closeAllModals(){
   unlockBodyScroll();
 }
 const helpTexts = [];
+/* 説明文（.blk-note / .adm-note）は常時表示せず、題名の右の「？」を
+   タップしたときだけ説明モーダルで見せる。全ページ共通の方式。
+   data-keep-note が付いたもの（バージョン表示など情報そのもの）は除く。 */
 function helpify(container){
   if(!container || !container.querySelectorAll) return;
-  container.querySelectorAll('.blk-note').forEach(n => {
+  container.querySelectorAll('.blk-note:not([data-keep-note]), .adm-note:not([data-keep-note])').forEach(n => {
     const text = (n.textContent || '').trim();
     if(!text) { n.remove(); return; }
     const idx = helpTexts.push(text) - 1;
@@ -1007,11 +1010,12 @@ function helpify(container){
     btn.type = 'button'; btn.className = 'help-btn'; btn.innerHTML = icon('circle-question-mark');
     btn.setAttribute('aria-label', '説明を見る');
     btn.onclick = e => { e.stopPropagation(); showHelp('説明', helpTexts[idx]); };
-    const scope = n.closest('section.blk, .card, .modal-box, .field') || n.parentElement;
+    const scope = n.closest('section.blk, .card, .modal-box, .field, .adm-page-head, .adm-card, .bento-tile, .dept-sec, .modal') || n.parentElement;
     let head = null;
     if(scope){
-      scope.querySelectorAll('h2, h3, label').forEach(h => {
+      scope.querySelectorAll('h2, h3, h4, label, [data-help-head]').forEach(h => {
         if(h.contains(n)) return;
+        if(h.tagName === 'LABEL' && h.querySelector('input, select, textarea')) return;
         if(h.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING) head = h;
       });
     }
@@ -1019,6 +1023,26 @@ function helpify(container){
     else n.replaceWith(btn);
   });
 }
+/* どのページ・タブ・モーダルでも、後から描き直された説明文まで
+   漏れなく「？」に変えるための見張り（メンションの他タブ等）。 */
+let helpifyQueued = false;
+function queueHelpify(){
+  if(helpifyQueued) return;
+  helpifyQueued = true;
+  const run = () => { helpifyQueued = false; helpify(document.body); };
+  if(window.requestAnimationFrame) requestAnimationFrame(run); else setTimeout(run, 0);
+}
+try{
+  new MutationObserver(muts => {
+    for(const m of muts){
+      for(const node of m.addedNodes){
+        if(node.nodeType !== 1) continue;
+        if((node.classList && (node.classList.contains('blk-note') || node.classList.contains('adm-note'))) ||
+           (node.querySelector && node.querySelector('.blk-note, .adm-note'))){ queueHelpify(); return; }
+      }
+    }
+  }).observe(document.body, { childList:true, subtree:true });
+}catch(e){}
 function showHelp(title, text){ openModal('<h3>'+esc(title)+'</h3><p style="white-space:pre-wrap">'+esc(text)+'</p><button class="btn" onclick="void(0)" id="help-ok">閉じる</button>', { stack:true }); $('#help-ok').onclick=closeModal; }
 function askConfirm(msg){
   return new Promise(res=>{
@@ -4079,7 +4103,7 @@ async function setEmergency(on, type){
 }
 function openEmgStart(){
   openModal('<h3>' + icon('siren') + ' 緊急モード</h3>' +
-    '<p class="small">大きな災害が起きたときの運営モードです。開始すると、サイト全体が黒×赤の緊急デザインに切り替わり、ホームに災害の種類ごとの「やるべきこと」タイムラインが出ます。対応が終わったら、必ずこのボタンから終了してください。</p>' +
+    '<p class="blk-note">大きな災害が起きたときの運営モードです。開始すると、サイト全体が黒×赤の緊急デザインに切り替わり、ホームに災害の種類ごとの「やるべきこと」タイムラインが出ます。対応が終わったら、必ずこのボタンから終了してください。</p>' +
     '<div class="field"><label>災害の種類</label>' + EMG_TYPES.map((t, i) => '<label class="check-row"><input type="radio" name="emg-type" value="' + t.id + '" ' + (i === 0 ? 'checked' : '') + '><span>' + esc(t.label) + '</span></label>').join('') + '</div>' +
     '<button class="btn danger" id="emg-start-btn">開始する</button>');
   $('#emg-start-btn').onclick = async () => {
@@ -4341,7 +4365,7 @@ function renderRulesPage(root){
   root.innerHTML = '<section class="blk"><div class="sec-head-row"><h2 style="margin:0">' + icon('scroll-text') + ' 管理運営ルール</h2>' +
     (isRep && secs.length ? '<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small sub" id="rules-reorder">' + (rulesReorder ? '並び替えを終わる' : '⇅ 並び替え') + '</button><button class="btn small sub" id="rules-eff">施行日を変更</button><button class="btn small sub" id="rules-new">＋ 章を追加</button></span>' : '') +
     '</div>' +
-    '<p class="small" style="margin:8px 0">このルールは、災害ナビの管理人として活動する上での決まり（規約）です。全員が安心して活動できるよう、活動の前に一度目を通してください。</p>' +
+    '<p class="blk-note" style="margin:8px 0">このルールは、災害ナビの管理人として活動する上での決まり（規約）です。全員が安心して活動できるよう、活動の前に一度目を通してください。</p>' +
     '<p class="small muted" style="margin:4px 0 10px">' + (rules.effective ? '施行日：' + esc(fmtEffDate(rules.effective)) : '施行日：未設定') + (rules.updatedAt ? '／最終改定日：' + esc(fmtYMD(rules.updatedAt)) : '') + '</p>' +
     '<div id="rules-list"></div>' +
     '</section>';
@@ -4759,7 +4783,7 @@ function openTicketForm(person){
     '<div class="field" style="margin-bottom:10px"><label>交付したトークルーム・対応した人</label><div style="display:flex;gap:8px;align-items:center">' +
       '<select id="tkf-room" style="flex:1;min-width:0">' + ['メイン','サブ'].map(r => '<option value="' + r + '">' + r + '</option>').join('') + '</select>' +
       '<span id="tkf-handler-wrap" style="flex:1;min-width:0;display:flex"></span>' +
-    '</div>' + (me.role === 'representative' || me.role === 'chief' ? '' : '<p class="small muted" style="margin-top:4px">「対応した人」を変更できるのは総責任者・代表のみです。</p>') + '</div>' +
+    '</div>' + (me.role === 'representative' || me.role === 'chief' ? '' : '<p class="blk-note" style="margin-top:4px">「対応した人」を変更できるのは総責任者・代表のみです。</p>') + '</div>' +
     '<div id="tkf-cats-area"></div>' +
     (tags.length ? '<div class="field" style="margin-bottom:10px"><label>対象者のタグ（代表が用意したものから選択）</label>' + tags.map(x => '<label class="check-row"><input type="checkbox" data-tktag="' + esc(x) + '" ' + ((existing && existing.profileTags || []).includes(x) ? 'checked' : '') + '><span>' + esc(x) + '</span></label>').join('') + '</div>' : '') +
     '<div class="field" style="margin-bottom:10px"><label>補足メモ</label><textarea id="tkf-memo" rows="2" style="min-height:0"></textarea></div>' +
@@ -5743,15 +5767,15 @@ function openSurveyEditor(existing){
     '<div class="field"><label>対象者</label><select id="sve-target">' +
       [['all', '全員'], ['depts', '課別'], ['members', '人別']].map(([v, l]) =>
         '<option value="' + v + '"' + (sv.targetType === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>' +
-      '<p class="small muted">代表は「人別」で選んだ場合だけ対象になります。</p></div>' +
+      '<p class="blk-note">代表は「人別」で選んだ場合だけ対象になります。</p></div>' +
     '<div id="sve-depts" class="' + (sv.targetType === 'depts' ? '' : 'hidden') + '">' +
       DEPTS.map(d => '<label class="check-row"><input type="checkbox" data-sve-dept="' + esc(d.name) + '"' + ((sv.targetDepts || []).map(normDept).includes(d.name) ? ' checked' : '') + '><span>' + deptIconHtml(d.name) + ' ' + esc(d.name) + '</span></label>').join('') + '</div>' +
     '<div id="sve-members" class="' + (sv.targetType === 'members' ? '' : 'hidden') + '" style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:2px 12px">' +
       members.map(m => '<label class="check-row"><input type="checkbox" data-sve-member="' + esc(m.loginId) + '"' + ((sv.targetIds || []).includes(m.loginId) ? ' checked' : '') + '><span>' + esc(m.name) + '（' + esc(ROLES[m.role] || m.role) + '）</span></label>').join('') + '</div>' +
     '<div class="field"><label>開始日時（任意）</label><input type="datetime-local" id="sve-start" value="' + localVal(sv.startAt) + '">' +
-      '<p class="small muted">設定すると、その日時までは対象者に表示されず通知も出ません。空欄ならすぐ開始します。</p></div>' +
+      '<p class="blk-note">設定すると、その日時までは対象者に表示されず通知も出ません。空欄ならすぐ開始します。</p></div>' +
     '<div class="field"><label>期限（日時・任意）</label><input type="datetime-local" id="sve-deadline" value="' + localVal(sv.deadline) + '">' +
-      '<p class="small muted">過ぎると自動で締め切ります。あとから延長もできます。</p></div>' +
+      '<p class="blk-note">過ぎると自動で締め切ります。あとから延長もできます。</p></div>' +
     '<h4>質問</h4><div id="sve-questions"></div>' +
     '<button type="button" class="btn sub" id="sve-addq" style="margin-bottom:12px">＋ 質問を追加</button>' +
     '<p class="err-msg" id="sve-err"></p>' +
@@ -5993,7 +6017,7 @@ async function openSurveyResults(svId){
     '<h3>' + icon('clipboard-list') + ' ' + esc(sv.title) + ' の結果</h3>' +
     '<p class="small muted">' + (svIsOpen(sv) ? '実施中' : '締切済み') + '／' + esc(svDeadlineLabel(sv)) + '／' +
     (sv.anonymous ? '匿名' : '記名') + '／回答 ' + answers.length + '件（回答した人 ' + answeredIds.length + '人／対象 ' + targets.length + '人）</p>' +
-    (sv.anonymous ? '<p class="small muted">匿名アンケートのため、回答に名前は表示されません。</p>' : '') +
+    (sv.anonymous ? '<p class="blk-note">匿名アンケートのため、回答に名前は表示されません。</p>' : '') +
     (sv.questions || []).map(q => svResultQuestionHtml(q, answers, sv.anonymous)).join('') +
     '<hr class="hr"><h4>未回答の人（' + unanswered.length + '人）</h4>' +
     (unanswered.length
@@ -6091,10 +6115,10 @@ async function drawDashboard(){
   body.innerHTML =
     '<div class="bento">' +
     '<div class="bento-tile wide" id="dash-online"><div class="small muted"><span class="online-dot"></span>オンライン中のメンバー（直近5分）</div><div class="dash-num big">' + online.length + '人</div><div class="small muted">' + (online.length ? online.map(m => esc(m.name) + '（' + agoMin(m.presenceAt) + '）').join('／') : '今オンラインの人はいません') + '</div></div>' +
-    '<div class="bento-tile wide"><div class="small muted">無料枠の目安（この端末での今日の推定）</div>' +
+    '<div class="bento-tile wide"><div class="small muted" data-help-head>無料枠の目安（この端末での今日の推定）</div>' +
     '<div class="small" style="margin-top:6px">読み取り 約' + usage.r.toLocaleString() + '回 / 50,000回（1日）</div>' + quotaBar(usage.r, 50000) +
     '<div class="small" style="margin-top:10px">書き込み 約' + usage.w.toLocaleString() + '回 / 20,000回（1日）</div>' + quotaBar(usage.w, 20000) +
-    '<div class="small muted" style="margin-top:8px">※この端末で数えた推定です。全員分の正確な回数はアプリからは分からず、Firebaseコンソールでのみ確認できます。枠を使い切るとその日は読み書きが止まりますが、データは消えず翌日に戻ります。</div>' +
+    '<div class="blk-note" style="margin-top:8px">※この端末で数えた推定です。全員分の正確な回数はアプリからは分からず、Firebaseコンソールでのみ確認できます。枠を使い切るとその日は読み書きが止まりますが、データは消えず翌日に戻ります。</div>' +
     '<a class="quota-link" href="https://console.firebase.google.com/project/saigai-navi-admin/firestore/usage" target="_blank" rel="noopener">Firebaseコンソールで正確な回数を見る ↗</a></div>' +
     '<div class="bento-tile"><div class="small muted">今日の操作の回数</div><div class="dash-num">' + todayOps + '回</div><div class="small muted">編集履歴の記録数</div></div>' +
     '<div class="bento-tile"><div class="small muted">今日活動した人数</div><div class="dash-num">' + todayActive + '人</div></div>' +
@@ -6624,8 +6648,8 @@ function drawCommsBody(){
     else drawReports(body);
     bindSurveyCards(body);
   }
-  const cur = commsBodyOf(commsTab);
-  if(cur) setTimeout(() => helpify(cur), 0);
+  helpify($('#page-root'));
+  setTimeout(() => helpify($('#page-root')), 0);
   syncSlideTabHeight('comms');
   // タブ・ナビの通知表示を最新化
   refreshNotifUI();
@@ -7472,7 +7496,7 @@ function renderSettingsPage(root){
   }else if(setView === 'history'){
     const latest = APP_CHANGELOG[0], rest = APP_CHANGELOG.slice(1);
     html += '<div class="adm-page-head"><h2>' + icon('history') + 'バージョン履歴</h2>' +
-      '<p class="adm-note">今のバージョンは Ver.' + APP_VERSION + ' です。</p></div><div class="adm-card">' +
+      '<p class="adm-note" data-keep-note>今のバージョンは Ver.' + APP_VERSION + ' です。</p></div><div class="adm-card">' +
       '<p class="small" style="margin:4px 0"><b>Ver.' + esc(latest.v) + '</b>（' + esc(latest.date) + '）' + esc(latest.text) + '</p>' +
       (rest.length ? '<div id="set-hist" class="hidden">' + rest.map(c => '<p class="small" style="margin:4px 0"><b>Ver.' + esc(c.v) + '</b>（' + esc(c.date) + '）' + esc(c.text) + '</p>').join('') + '</div><button class="btn small ghost" id="set-hist-btn">もっと見る</button>' : '') +
       '</div>';
@@ -7595,7 +7619,7 @@ window.addEventListener('storage',function(e){if(e.key==='sn_local')applyFs();})
 <label>北緯<input id="lat" inputmode="decimal" value="39.3"></label>
 <label>東経<input id="lon" inputmode="decimal" value="142.1"></label>
 </div>
-<p class="hint">地図はドラッグで移動、ピンチで拡大縮小できます。配置されたバッジと×印は動きません。</p>
+<p class="hint" data-help-note style="display:none">地図はドラッグで移動、ピンチで拡大縮小できます。配置されたバッジと×印は動きません。</p>
 <details class="faq-box"><summary>都道府県 → 震度バッジ</summary><div class="faq-inner"><div id="areaChips"></div></div></details>
 <p class="hint" id="areaNote"></p>
 </div>
@@ -8401,7 +8425,7 @@ for(const ev of["pointerdown","pointermove","pointerup","pointercancel"]){
     cv.dispatchEvent(new PointerEvent(ev,{pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY,bubbles:true}));
   });
 }
-$("eqHelpBtn").addEventListener("click",()=>{const h=$("eqHelp");h.style.display=h.style.display==="none"?"block":"none";});
+$("eqHelpBtn").addEventListener("click",()=>{const texts=[$("eqHelp").textContent].concat([...document.querySelectorAll("[data-help-note]")].map(e=>e.textContent));const bg=document.createElement("div");bg.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px";bg.innerHTML='<div role="dialog" aria-label="説明" style="background:var(--card,#fff);color:var(--ink,#17202b);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:80vh;overflow:auto"><h3 style="margin:0 0 10px">説明</h3>'+texts.map(t=>'<p style="white-space:pre-wrap;line-height:1.6">'+t.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</p>').join("")+'<button type="button" style="width:100%;padding:12px;border:0;border-radius:12px;background:var(--blue,#2563eb);color:#fff;font-weight:800;cursor:pointer">閉じる</button></div>';bg.addEventListener("click",e=>{if(e.target===bg||e.target.tagName==="BUTTON")bg.remove();});document.body.appendChild(bg);});
 // 開いている間、60秒ごとに新しい発表を確認して自動で更新する
 setInterval(()=>{if(!document.hidden)fetchLatestQuake();},60000);
 let historyFilter="all";
@@ -8487,7 +8511,7 @@ window.addEventListener('storage',function(e){if(e.key==='sn_local')applyFs();})
 <label>経度<input id="lon" inputmode="decimal" value="130.66"></label>
 <label>降灰予報の時間帯<select id="ashPeriod"><option value="auto">自動（現在〜直近）</option></select></label>
 </div>
-<p class="hint">降灰範囲・小さな噴石の落下範囲は気象庁の降灰予報XMLから自動で描きます。予報が出ていない火山では表示されません。地図はドラッグで移動、ピンチで拡大縮小できます。</p>
+<p class="hint" data-help-note style="display:none">降灰範囲・小さな噴石の落下範囲は気象庁の降灰予報XMLから自動で描きます。予報が出ていない火山では表示されません。地図はドラッグで移動、ピンチで拡大縮小できます。</p>
 </div></details>
 <details class="faq-box"><summary>画質</summary><div class="faq-inner"><div style="display:flex;gap:6px;flex-wrap:wrap" id="dpiChips">
 <button type="button" class="chip" data-dpi="72" aria-pressed="false">72dpi</button>
@@ -8504,7 +8528,7 @@ window.addEventListener('storage',function(e){if(e.key==='sn_local')applyFs();})
 <details id="historyBox" class="faq-box"><summary>表示する火山（基本はレベルが高い順）</summary><div class="faq-inner">
 <div id="history" style="display:flex;flex-direction:column;gap:6px"></div></div></details>
 <details id="foreignBox" class="faq-box"><summary>遠地噴火（自動取得・新しい順）</summary><div class="faq-inner">
-<p class="hint" style="margin:0 0 8px">東京VAAC（気象庁、アジア・太平洋、数時間以内）と、Smithsonian GVP由来のNASA EONET（週次程度、世界）です。速報はVAAC側を見てください。</p>
+<p class="hint" data-help-note style="display:none">東京VAAC（気象庁、アジア・太平洋、数時間以内）と、Smithsonian GVP由来のNASA EONET（週次程度、世界）です。速報はVAAC側を見てください。</p>
 <div id="foreignHistory" style="display:flex;flex-direction:column;gap:6px"></div></div></details>
 <p id="status" class="hint" style="margin-top:8px">読み込み中…</p>
 
@@ -8746,7 +8770,7 @@ for(const id of["mode","level","name","place","time","timeKind","lat","lon","ash
     }
     draw();
   });
-$("helpBtn").addEventListener("click",()=>{const h=$("help");h.style.display=h.style.display==="none"?"block":"none";});
+$("helpBtn").addEventListener("click",()=>{const texts=[$("help").textContent].concat([...document.querySelectorAll("[data-help-note]")].map(e=>e.textContent));const bg=document.createElement("div");bg.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px";bg.innerHTML='<div role="dialog" aria-label="説明" style="background:var(--card,#fff);color:var(--ink,#17202b);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:80vh;overflow:auto"><h3 style="margin:0 0 10px">説明</h3>'+texts.map(t=>'<p style="white-space:pre-wrap;line-height:1.6">'+t.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</p>').join("")+'<button type="button" style="width:100%;padding:12px;border:0;border-radius:12px;background:var(--blue,#2563eb);color:#fff;font-weight:800;cursor:pointer">閉じる</button></div>';bg.addEventListener("click",e=>{if(e.target===bg||e.target.tagName==="BUTTON")bg.remove();});document.body.appendChild(bg);});
 $("zoomBtn").addEventListener("click",()=>{
   const r=cv.getBoundingClientRect();$("zoomModal").style.display="block";$("cvModalHome").appendChild(cv);
   cv.style.position="absolute";cv.style.left=r.left+"px";cv.style.top=r.top+"px";cv.style.width=r.width+"px";
@@ -9229,7 +9253,7 @@ window.addEventListener('storage',function(e){if(e.key==='sn_local')applyFs();})
 <textarea id="areasText" rows="5"></textarea></label>
 <label style="margin-top:10px">詳細の観測点（1行に1地点：観測点名｜予想高さ｜到達予想時刻｜状態）
 <textarea id="stationsText" rows="5"></textarea></label>
-<p class="hint">予報区の縁の色・到達予想・観測点の状態は気象庁の発表から自動で入れます。手で直した内容は60秒ごとの自動更新では上書きされません。地図はドラッグで移動、ピンチで拡大縮小できます。</p>
+<p class="hint" data-help-note style="display:none">予報区の縁の色・到達予想・観測点の状態は気象庁の発表から自動で入れます。手で直した内容は60秒ごとの自動更新では上書きされません。地図はドラッグで移動、ピンチで拡大縮小できます。</p>
 </div></details>
 <details class="faq-box"><summary>画質</summary><div class="faq-inner"><div style="display:flex;gap:6px;flex-wrap:wrap" id="dpiChips">
 <button type="button" class="chip" data-dpi="72" aria-pressed="false">72dpi</button>
@@ -9829,7 +9853,7 @@ function parseManual(){
 }
 for(const id of["level","time","epi","mag","areasText","stationsText"])
  $(id).addEventListener("input",()=>{manualHold=true;if(saving){pendingManual=true;pendingManualSeq=++pendingSeq;return;}pendingShare=null;setSaveBusy(null,false);parseManual();});
-$("helpBtn").addEventListener("click",()=>{const h=$("help");h.style.display=h.style.display==="none"?"block":"none";});
+$("helpBtn").addEventListener("click",()=>{const texts=[$("help").textContent].concat([...document.querySelectorAll("[data-help-note]")].map(e=>e.textContent));const bg=document.createElement("div");bg.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px";bg.innerHTML='<div role="dialog" aria-label="説明" style="background:var(--card,#fff);color:var(--ink,#17202b);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:80vh;overflow:auto"><h3 style="margin:0 0 10px">説明</h3>'+texts.map(t=>'<p style="white-space:pre-wrap;line-height:1.6">'+t.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</p>').join("")+'<button type="button" style="width:100%;padding:12px;border:0;border-radius:12px;background:var(--blue,#2563eb);color:#fff;font-weight:800;cursor:pointer">閉じる</button></div>';bg.addEventListener("click",e=>{if(e.target===bg||e.target.tagName==="BUTTON")bg.remove();});document.body.appendChild(bg);});
 $("zoomBtn").addEventListener("click",()=>{if(saving)return;
  const r=cv.getBoundingClientRect();$("zoomModal").style.display="block";$("cvModalHome").appendChild(cv);
  cv.style.position="absolute";cv.style.left=r.left+"px";cv.style.top=r.top+"px";cv.style.width=r.width+"px";
@@ -10391,7 +10415,7 @@ window.addEventListener('storage',function(e){if(e.key==='sn_local')applyFs();})
 <label>最大風速（m/s）<input id="wind" value="" inputmode="numeric"></label>
 <label>瞬間風速（m/s）<input id="gust" value="" inputmode="numeric"></label>
 </div>
-<p class="hint">台風・熱帯低気圧の位置、予報円、暴風警戒域、強風域は気象庁の発表から自動で入れます。手で直した内容は60秒ごとの自動更新では上書きされません。地図はドラッグで移動、ピンチで拡大縮小できます。</p>
+<p class="hint" data-help-note style="display:none">台風・熱帯低気圧の位置、予報円、暴風警戒域、強風域は気象庁の発表から自動で入れます。手で直した内容は60秒ごとの自動更新では上書きされません。地図はドラッグで移動、ピンチで拡大縮小できます。</p>
 </div></details>
 <details class="faq-box"><summary>画質</summary><div class="faq-inner"><div style="display:flex;gap:6px;flex-wrap:wrap" id="dpiChips">
 <button type="button" class="chip" data-dpi="72" aria-pressed="false">72dpi</button>
@@ -11012,7 +11036,7 @@ for(const id of["kind","head","sub","time","location","scale","intensity","cours
  $(id).addEventListener("input",onEdit);
  $(id).addEventListener("change",onEdit);
 }
-$("helpBtn").addEventListener("click",()=>{const h=$("help");h.style.display=h.style.display==="none"?"block":"none";});
+$("helpBtn").addEventListener("click",()=>{const texts=[$("help").textContent].concat([...document.querySelectorAll("[data-help-note]")].map(e=>e.textContent));const bg=document.createElement("div");bg.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px";bg.innerHTML='<div role="dialog" aria-label="説明" style="background:var(--card,#fff);color:var(--ink,#17202b);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:80vh;overflow:auto"><h3 style="margin:0 0 10px">説明</h3>'+texts.map(t=>'<p style="white-space:pre-wrap;line-height:1.6">'+t.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</p>').join("")+'<button type="button" style="width:100%;padding:12px;border:0;border-radius:12px;background:var(--blue,#2563eb);color:#fff;font-weight:800;cursor:pointer">閉じる</button></div>';bg.addEventListener("click",e=>{if(e.target===bg||e.target.tagName==="BUTTON")bg.remove();});document.body.appendChild(bg);});
 /* 地図の移動・拡大 */
 let panning=null;const pointers=new Map();let pinch=null,saving=false,pendingShare=null;
 function canvasPos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*720/r.height];}
