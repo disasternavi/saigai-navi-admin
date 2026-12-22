@@ -122,6 +122,15 @@ body.dark .menu-item.on,body.emg .menu-item.on{background:rgba(255,255,255,.14)}
 .menu-sub.on{background:rgba(16,24,40,.09);font-weight:800}
 body.dark .menu-sub.on,body.emg .menu-sub.on{background:rgba(255,255,255,.14)}
 .menu-sub .m-label{flex:1}
+.menu-sub .m-chev{transition:transform .25s cubic-bezier(.32,.72,0,1);color:var(--muted)}
+.menu-sub .m-chev .ic{width:1.05em;height:1.05em;color:var(--muted)}
+.menu-sub.open .m-chev{transform:rotate(90deg)}
+.menu-subsub{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:8px 8px 8px 62px;border-radius:12px;color:var(--ink);font-size:.92em}
+.menu-subsub .ic{width:1.2em;height:1.2em}
+.menu-subsub.on{background:rgba(16,24,40,.09);font-weight:800}
+body.dark .menu-subsub.on,body.emg .menu-subsub.on{background:rgba(255,255,255,.14)}
+body.dark .menu-subsub,body.emg .menu-subsub{color:#fff}
+.menu-subsub .m-label{flex:1}
 .use-dot{display:inline-block;width:.85em;height:.85em;border-radius:50%;vertical-align:-.08em}
 .dept-ic{display:inline-flex;flex:none;vertical-align:-.28em}
 .dept-ic .ic{color:inherit;width:1.3em;height:1.3em}
@@ -205,10 +214,20 @@ body.dark .dept-tab,body.emg .dept-tab{background:color-mix(in srgb,var(--accent
 body.dark .dept-tab[aria-selected="true"],body.emg .dept-tab[aria-selected="true"]{background:#1c1c22}
 body.emg .dept-tab[aria-selected="true"]{background:#1b1b23}
 .dept-tab-viewport{overflow:hidden;overflow:clip;overflow-anchor:none;border-top:2.5px solid var(--accent);touch-action:pan-y;transition:height .38s cubic-bezier(.32,.72,0,1)}
+.dept-tab-viewport button,.dept-tab-viewport a{touch-action:pan-y}
 .dept-tab-track{display:flex;align-items:flex-start;transition:transform .38s cubic-bezier(.32,.72,0,1);will-change:transform}
 .dept-tab-track>.dept-sec{flex:0 0 100%;min-width:0;margin-bottom:0;border-radius:0 0 20px 20px}
-.dept-tab-track.reorder{flex-direction:column;transform:none!important}
-.dept-tab-track.reorder>.dept-sec{flex:none;width:100%;margin-bottom:20px;border-radius:20px}
+/* タブ並び替えモーダル（リスト＋右のドラッグハンドル。表示トグルは付けない） */
+.tab-sort-list{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card)}
+.tab-sort-row{display:flex;align-items:center;gap:12px;padding:.7em 14px;background:var(--card);position:relative}
+.tab-sort-row+.tab-sort-row{border-top:1px solid var(--line)}
+.tab-sort-row .ts-ic{flex:none;width:2.4em;height:2.4em;border-radius:.65em;display:grid;place-items:center;background:var(--accent-soft,rgba(16,24,40,.07));color:var(--accent)}
+.tab-sort-row .ts-ic .ic{width:1.35em;height:1.35em}
+.tab-sort-row .ts-name{flex:1;min-width:0;font-weight:700}
+.tab-sort-row .ts-handle{flex:none;cursor:grab;touch-action:none;color:var(--muted);padding:8px 4px 8px 12px;user-select:none;-webkit-user-select:none}
+.tab-sort-row .ts-handle .ic{width:1.3em;height:1.3em}
+.tab-sort-row.dragging{z-index:2;box-shadow:0 10px 28px rgba(16,24,40,.28);border-radius:14px;cursor:grabbing}
+body.dark .tab-sort-row.dragging,body.emg .tab-sort-row.dragging{box-shadow:0 10px 28px rgba(0,0,0,.7)}
 @media (prefers-reduced-motion:reduce){.dept-tab,.dept-tab-track,.dept-tab-viewport{transition:none}}
 .sec-head-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sec-head-row h2{font-size:1.05rem;margin:0;line-height:1.35;flex:1 1 auto;min-width:max-content;display:flex;align-items:center;gap:7px}
@@ -418,7 +437,6 @@ body.emg .cal-day{background:#26262f;color:#f2f2f5}
 .tpl-sort-item .grow{flex:1;min-width:0}
 .drag-handle{flex:none;cursor:grab;touch-action:none;font-size:1.1rem;color:var(--muted);padding:6px 10px;user-select:none;-webkit-user-select:none}
 .tpl-sort-item.dragging{opacity:.45}
-.sec-move{display:inline-flex;gap:4px;margin-left:auto}
 .mn-sec-head{display:flex;align-items:center;gap:8px;cursor:pointer}
 .mn-sec-head .mn-arrow{margin-left:auto;flex:none;font-size:.72rem;color:var(--muted);transition:transform .18s ease}
 .mn-sec-head.closed .mn-arrow{transform:rotate(-90deg)}
@@ -703,7 +721,7 @@ setInterval(() => {
 }, 30000);
 function icon(name){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
 const APP_CHANGELOG = [
-  { v:'1.35.0', date:'2026-12-22', text:'台風課ページのタスクの下に「台風情報ジェネレーター」を追加しました。開くと気象庁の最新の台風・熱帯低気圧を自動で取り、実況図と5日間予報（予報円・暴風警戒域・強風域入り）の画像が出来上がった状態になります。複数あるときは全部まとめた画像と1つずつの画像の両方が作れます。台風課の人には、発生・台風になったとき・日本への接近・消滅を画面上部のバナーで知らせます（サイトを開いている間だけ）。あわせて、地震・火山・津波・台風の各ジェネレーターでクレジット表記の背景をダークグレーに統一し、画像の文字をM PLUS 1pに統一しました（数字は太字、単位は太さはそのままで小さく表示。火山名や地名の漢字も欠けないよう収録を広げました）。台風画像は、アイコンを台風課のものに合わせ、詳細カードを見本通りの配置に作り直し、予報円の外側を結ぶ線を入れ、全部まとめた表示でも詳細カードを小さくして台風に被らない場所に置くようにし、中心点は白いバツ印にしました。見本を表示しているときは画像にも「見本」の札が入ります。各ジェネレーターの画面の文字の大きさは、一般設定の「文字の大きさ」に合わせるようにしました（画像の中の文字は変わりません）。担当課ページのカード（スケジュール・タスク・ジェネレーター・マニュアル・テンプレート）はタブ切り替えになり、横にスライドして切り替わります。台風の切り替えも画像の上のタブになりました。タブの色は担当課の色に合わせ、横にスワイプしても切り替えられるようにしました。画像の画質の初期値は全ジェネレーターで150dpiに統一しました' },
+  { v:'1.35.0', date:'2026-12-22', text:'台風課ページのタスクの下に「台風情報ジェネレーター」を追加しました。開くと気象庁の最新の台風・熱帯低気圧を自動で取り、実況図と5日間予報（予報円・暴風警戒域・強風域入り）の画像が出来上がった状態になります。複数あるときは全部まとめた画像と1つずつの画像の両方が作れます。台風課の人には、発生・台風になったとき・日本への接近・消滅を画面上部のバナーで知らせます（サイトを開いている間だけ）。あわせて、地震・火山・津波・台風の各ジェネレーターでクレジット表記の背景をダークグレーに統一し、画像の文字をM PLUS 1pに統一しました（数字は太字、単位は太さはそのままで小さく表示。火山名や地名の漢字も欠けないよう収録を広げました）。台風画像は、アイコンを台風課のものに合わせ、詳細カードを見本通りの配置に作り直し、予報円の外側を結ぶ線を入れ、全部まとめた表示でも詳細カードを小さくして台風に被らない場所に置くようにし、中心点は白いバツ印にしました。見本を表示しているときは画像にも「見本」の札が入ります。各ジェネレーターの画面の文字の大きさは、一般設定の「文字の大きさ」に合わせるようにしました（画像の中の文字は変わりません）。担当課ページのカード（スケジュール・タスク・ジェネレーター・マニュアル・テンプレート）はタブ切り替えになり、横にスライドして切り替わります。台風の切り替えも画像の上のタブになりました。タブの色は担当課の色に合わせ、横にスワイプしても切り替えられるようにしました。画像の画質の初期値は全ジェネレーターで150dpiに統一しました。あわせて、使い方ガイドが担当課タブの中身を説明するときはそのタブを開くようにし、ジェネレーターの手直しが課やホームを往復しても消えないようにし、ボタンの上から横にスワイプしてもタブを切り替えられるようにしました。ハンバーガーメニューの担当課も3段になり、課を押すとスケジュール・タスク・ジェネレーター・マニュアル・テンプレートを選んで、そのタブを直接開けるようになりました。ジェネレーターの地図の広さバーは右へ動かすと拡大する向きに統一し、左端に−、右端に＋を付けました。担当課の「表示するタブの設定」は無くし（全てのタブが表示されます）、「セクションの並び替え」はリストをドラッグしてタブの左からの順番を変える形にしました' },
   { v:'1.34.0', date:'2026-12-21', text:'津波課ページのタスクの下に「津波情報ジェネレーター」を追加しました。開くと気象庁の最新の津波警報・注意報・予報を自動で取り、予報区の縁を色で示した津波情報画像と、観測点ごとの到達予想・状態の詳細画像（ページ分割）が出来上がった状態になります。警報・大津波警報のときは「つなみ にげろ！」のバナーも入ります。津波課の人には、発表・対象予報区の拡大縮小・解除を画面上部のバナーで知らせます（サイトを開いている間だけ）' },
   { v:'1.33.0', date:'2026-12-19', text:'火山課ページのタスクの下に「火山情報ジェネレーター」を追加しました。開くと最新の噴火警戒レベルと降灰予報を自動で取り、火山情報画像が出来上がった状態になります。遠地噴火も自動取得して位置に×が入ります。火山課の人には、噴火警戒レベルの変動・噴火速報・遠地噴火の新しい発表を画面上部のバナーで知らせます（サイトを開いている間だけ）' },
   { v:'1.32.0', date:'2026-12-18', text:'地震課ページのタスクの下に「地震情報ジェネレーター」を追加しました。開くと最新の地震発表を自動で取り、地震情報画像が出来上がった状態になります。発表が進むと自動で更新され、LINEへ送る・PNG保存ができます' },
@@ -1642,11 +1660,12 @@ function renderHeader(){
 }
 /* Ver.1.31.0：ハンバーガーメニュー（画面ごと右にずれる） */
 let menuGroupsOpen = { comms:false, dept:false, roster:false };
+let menuDeptOpen = null; /* ハンバーガー3段目: 開いている担当課（タブ一覧） */
 function toggleMenu(force){
   const open = (typeof force === 'boolean') ? force : !document.body.classList.contains('menu-open');
   if(open){
     if(currentPage === 'comms') menuGroupsOpen.comms = true;
-    if(currentPage === 'dept') menuGroupsOpen.dept = true;
+    if(currentPage === 'dept'){ menuGroupsOpen.dept = true; if(currentDept) menuDeptOpen = currentDept.dept; }
     if(currentPage === 'roster') menuGroupsOpen.roster = true;
     renderNav();
   }
@@ -1663,7 +1682,7 @@ function menuGroup(id, ic, label, badge, subsHtml){
   return '<button class="menu-item' + (currentPage === id ? ' on' : '') + (open ? ' open' : '') + '" data-mgroup="' + id + '">' + icon(ic) +
     '<span class="m-label">' + esc(label) + '</span>' + (badge || '') +
     '<span class="m-chev">' + icon('chevron-right') + '</span></button>' +
-    '<div class="menu-subs" data-msubs="' + id + '"' + (open ? ' style="max-height:680px"' : '') + '>' + subsHtml + '</div>';
+        '<div class="menu-subs" data-msubs="' + id + '">' + subsHtml + '</div>';
 }
 function renderNav(){
   const menu = $('#side-menu');
@@ -1677,10 +1696,21 @@ function renderNav(){
     (cat === 'notices' && unreadNoticeCount() ? '<span class="menu-badge">' + unreadNoticeCount() + '</span>' : (catHasDot(cat) ? '<span class="nt-dot"></span>' : '')) +
     '</button>').join('');
   const openDepts = DEPTS.filter(dd => canOpenDept(dd.name));
-  const deptSubs = openDepts.map(dd =>
-    '<button class="menu-sub' + (currentPage === 'dept' && currentDept && currentDept.dept === dd.name ? ' on' : '') + '" data-msub="dept:' + esc(dd.name) + '">' +
-    deptIconHtml(dd.name) + '<span class="m-label">' + esc(dd.name) + '</span>' +
-    (deptHasNewTask(dd.name) ? '<span class="nt-dot"></span>' : '') + '</button>').join('');
+  /* 3段目: 担当課を押すと、その課のタブ（スケジュール/タスク/ジェネレーター/マニュアル・テンプレート）が開く。
+     ジェネレーターの無い課には出ない（deptTabList が課ごとに返す）。アイコンはタブと同じ。 */
+  const deptSubs = openDepts.map(dd => {
+    const dOpen = menuDeptOpen === dd.name;
+    const tabItems = deptTabList(dd.name).map(t =>
+      '<button class="menu-subsub' + (currentPage === 'dept' && currentDept && currentDept.dept === dd.name && deptTab === t.id ? ' on' : '') +
+      '" data-msub="depttab:' + esc(dd.name) + ':' + t.id + '">' + icon(t.icon) +
+      '<span class="m-label">' + esc(t.label) + '</span></button>').join('');
+    return '<button class="menu-sub' + (currentPage === 'dept' && currentDept && currentDept.dept === dd.name ? ' on' : '') + (dOpen ? ' open' : '') +
+      '" data-mdept="' + esc(dd.name) + '" aria-expanded="' + dOpen + '">' +
+      deptIconHtml(dd.name) + '<span class="m-label">' + esc(dd.name) + '</span>' +
+      (deptHasNewTask(dd.name) ? '<span class="nt-dot"></span>' : '') +
+      '<span class="m-chev">' + icon('chevron-right') + '</span></button>' +
+      '<div class="menu-subs" data-mdeptsubs="' + esc(dd.name) + '">' + tabItems + '</div>';
+  }).join('');
   const deptBadge = deptHasNewTask(null) ? '<span class="nt-dot"></span>' : '';
   const rosterSubs =
     '<button class="menu-sub' + (currentPage === 'roster' && rosterTab === 'org' ? ' on' : '') + '" data-msub="roster:org">' + icon('network') + '<span class="m-label">組織図</span></button>' +
@@ -1712,18 +1742,45 @@ function renderNav(){
     closeMenu();
     if(b.dataset.menu === 'settings') openSettings(); else goPage(b.dataset.menu);
   }; });
+  const fitMenuSubs = () => {
+    /* 3段目の開閉アニメーション中は親の高さが途中値になるため、開く分を足して計算し、終わってから測り直す */
+    let extra = 0;
+    menu.querySelectorAll('[data-mdeptsubs]').forEach(box => {
+      const open = menuDeptOpen === box.dataset.mdeptsubs;
+      if(open) extra += Math.max(0, box.scrollHeight - box.offsetHeight);
+      box.style.maxHeight = open ? box.scrollHeight + 'px' : '0px';
+    });
+    menu.querySelectorAll('[data-msubs]').forEach(box => {
+      box.style.maxHeight = menuGroupsOpen[box.dataset.msubs] ? (box.scrollHeight + extra) + 'px' : '0px';
+    });
+    setTimeout(() => {
+      menu.querySelectorAll('[data-msubs]').forEach(box => {
+        if(menuGroupsOpen[box.dataset.msubs]) box.style.maxHeight = box.scrollHeight + 'px';
+      });
+    }, 340);
+  };
   menu.querySelectorAll('[data-mgroup]').forEach(b => { b.onclick = () => {
     const id = b.dataset.mgroup;
     menuGroupsOpen[id] = !menuGroupsOpen[id];
     b.classList.toggle('open', menuGroupsOpen[id]);
-    const box = menu.querySelector('[data-msubs="' + id + '"]');
-    if(box) box.style.maxHeight = menuGroupsOpen[id] ? '680px' : '0px';
+    fitMenuSubs();
   }; });
+  menu.querySelectorAll('[data-mdept]').forEach(b => { b.onclick = () => {
+    const name = b.dataset.mdept;
+    menuDeptOpen = (menuDeptOpen === name) ? null : name;
+    menu.querySelectorAll('[data-mdept]').forEach(x => {
+      const on = x.dataset.mdept === menuDeptOpen;
+      x.classList.toggle('open', on); x.setAttribute('aria-expanded', on);
+    });
+    fitMenuSubs();
+  }; });
+  fitMenuSubs();
   menu.querySelectorAll('[data-msub]').forEach(b => { b.onclick = () => {
     const v = b.dataset.msub, i = v.indexOf(':'), kind = v.slice(0, i), arg = v.slice(i + 1);
     closeMenu();
     if(kind === 'comms'){ commsTab = arg; clearCatDot(arg); goPage('comms'); }
     else if(kind === 'dept'){ currentDept = { dept: arg, team: '' }; deptTab = 'schedule'; goPage('dept'); }
+    else if(kind === 'depttab'){ const j = arg.lastIndexOf(':'); currentDept = { dept: arg.slice(0, j), team: '' }; deptTab = arg.slice(j + 1); goPage('dept'); }
     else if(kind === 'roster'){ rosterTab = arg; goPage('roster'); }
   }; });
   menu.querySelectorAll('[data-mtheme]').forEach(b => { b.onclick = () => {
@@ -1845,6 +1902,7 @@ function applyPageAccent(){
   }
 }
 function goPage(p){
+  if(currentPage === 'dept' && p !== 'dept'){ saveEqGenState(); saveVolGenState(); saveTsuGenState(); saveTyGenState(); }
   currentPage = p;
   applyPageAccent();
   renderNav();
@@ -2210,12 +2268,10 @@ function deptTabList(dept){
   const gen = deptGenTab(dept);
   if(gen){
     const ti = list.findIndex(t => t.id === 'tasks');
-    const mi = list.findIndex(t => t.id === 'manualtpl');
-    if(ti >= 0) list.splice(ti + 1, 0, gen);
-    else if(mi >= 0) list.splice(mi, 0, gen);
-    else list.push(gen);
+    if(ti >= 0) list.splice(ti + 1, 0, gen); else list.push(gen);
   }
-  return list;
+  /* ジェネレーターも含め、保存された左からの順番に並べる */
+  return sortDeptTabsBySavedOrder(list);
 }
 let deptTab = 'schedule';
 let mtTab = 'manual';
@@ -2330,16 +2386,16 @@ function canEditDept(dept){
   if(me.role === 'representative' || me.role === 'chief') return true;
   return me.role === 'leader' && isDeptMember(dept);
 }
-function deptHiddenTabs(dept){ return (deptInfo[dept] && deptInfo[dept].hiddenTabs) || []; }
 function memberName(id){ const m = members.find(x => x.loginId === id); return m ? m.name : ''; }
-/* 担当課ページのセクション順（この端末だけのカスタマイズ。sn_local の deptSecOrder） */
-let deptSecReorder = false;
+/* 担当課タブの左からの順番（この端末だけのカスタマイズ。sn_local の deptSecOrder）。
+   「表示するタブの設定」は廃止したため、保存済みの hiddenTabs は読まない（全タブ表示）。 */
 function orderedDeptTabs(dept){
-  const hidden = deptHiddenTabs(dept);
-  const base = DEPT_TABS.filter(t => !hidden.includes(t.id));
+  return DEPT_TABS.slice();
+}
+function sortDeptTabsBySavedOrder(list){
   const ord = localSettings().deptSecOrder;
-  if(!Array.isArray(ord) || !ord.length) return base;
-  return base.slice().sort((a, b) => {
+  if(!Array.isArray(ord) || !ord.length) return list;
+  return list.slice().sort((a, b) => {
     const ia = ord.indexOf(a.id), ib = ord.indexOf(b.id);
     return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
   });
@@ -2351,7 +2407,6 @@ function orderedDeptTabs(dept){
 let deptTabRO = null;
 function syncDeptTabHeight(){
   const vp = document.querySelector('.dept-tab-viewport'); if(!vp) return;
-  if(deptSecReorder){ vp.style.height = ''; return; }
   const panel = document.querySelector('#dsec-' + deptTab);
   if(panel) vp.style.height = panel.offsetHeight + 'px';
 }
@@ -2368,8 +2423,12 @@ function selectDeptTab(id){
       if(box && box.scrollWidth > box.clientWidth + 4)
         box.scrollLeft = Math.max(0, b.offsetLeft - (box.clientWidth - b.offsetWidth) / 2); }
   });
-  panels.forEach((el, i) => { el.setAttribute('aria-hidden', i === idx ? 'false' : 'true'); });
-  if(!deptSecReorder) track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+  panels.forEach((el, i) => { const off = i !== idx; el.setAttribute('aria-hidden', off ? 'true' : 'false'); if('inert' in el) el.inert = off; });
+  const bar = document.querySelector('.dept-tabs'); const btn = bar && bar.querySelector('[data-dtab="' + id + '"]');
+  if(bar && btn){ const bl = btn.offsetLeft, br = bl + btn.offsetWidth;
+    if(bl < bar.scrollLeft) bar.scrollLeft = Math.max(0, bl - 2);
+    else if(br > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = br - bar.clientWidth + 2; }
+  track.style.transform = 'translateX(-' + (idx * 100) + '%)';
   const vp = document.querySelector('.dept-tab-viewport'); if(vp) vp.scrollLeft = 0;
   syncDeptTabHeight();
   setTimeout(syncDeptTabHeight, 420);
@@ -2385,7 +2444,7 @@ function bindDeptTabSwipe(){
   let st = null;
   const panels = () => { const tr = vp.querySelector('.dept-tab-track'); return tr ? [...tr.querySelectorAll(':scope > .dept-sec')] : []; };
   vp.addEventListener('pointerdown', e => {
-    if(deptSecReorder || st) return;
+    if(st) return;
     if(e.pointerType === 'mouse') return;
     const tg = e.target;
     if(tg.closest && tg.closest('input,select,textarea,[contenteditable="true"],iframe')) return;
@@ -2445,6 +2504,10 @@ function drawDeptTabs(dept){
   if(!tabs.some(t => t.id === deptTab)) deptTab = tabs.length ? tabs[0].id : 'schedule';
   box.innerHTML = tabs.map(t => '<button type="button" class="dept-tab" role="tab" data-dtab="' + t.id + '" aria-selected="' + (t.id === deptTab) + '" aria-label="' + esc(t.label) + '" title="' + esc(t.label) + '">' + icon(t.icon) + '<span class="dept-tab-label">' + esc(t.label) + '</span></button>').join('');
   box.querySelectorAll('[data-dtab]').forEach(b => { b.onclick = () => selectDeptTab(b.dataset.dtab); });
+  box.onkeydown = e => { if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+    const btns = [...box.querySelectorAll('[data-dtab]')]; const cur = btns.findIndex(b => b.dataset.dtab === deptTab);
+    let nx = e.key === 'Home' ? 0 : e.key === 'End' ? btns.length - 1 : (cur + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+    e.preventDefault(); selectDeptTab(btns[nx].dataset.dtab); btns[nx].focus(); };
 }
 /* ヘッダーカードのアバター列タップで開く名簿モーダル。個人タップでメンバー詳細が上に重なる。 */
 function openDeptRoster(dept){
@@ -2453,17 +2516,76 @@ function openDeptRoster(dept){
     (inDept.length ? inDept.map(m => '<button class="list-row pressable" data-dr-login="' + esc(m.loginId) + '">' + avaHtml(m) + '<span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '</span><span class="small">' + statusChip(m) + '</span></button>').join('') : '<p class="muted">メンバーがいません。</p>'));
   document.querySelectorAll('[data-dr-login]').forEach(b => { b.onclick = () => showMemberDetail(b.dataset.drLogin, { stack:true }); });
 }
-function moveDeptSec(dept, id, dir){
-  const ids = orderedDeptTabs(dept).map(t => t.id);
-  const i = ids.indexOf(id), j = i + dir;
-  if(i < 0 || j < 0 || j >= ids.length) return;
-  const tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp;
-  const s = localSettings(); s.deptSecOrder = ids; saveJSON('sn_local', s);
-  drawDeptBody(dept);
+/* タブの並び替えモーダル：リストの右のハンドル（☰）をドラッグして、横スライド式タブの左からの順番を変える。
+   表示/非表示のトグルは付けない（表示するタブの設定は廃止）。この端末だけの設定。 */
+let tabSortDrag = null;
+function openDeptTabReorder(dept){
+  const rowsHtml = tabs => tabs.map(t =>
+    '<div class="tab-sort-row" data-tsort="' + t.id + '"><span class="ts-ic">' + icon(t.icon) + '</span>' +
+    '<span class="ts-name">' + esc(t.label) + '</span>' +
+    '<span class="ts-handle" data-tsort-handle="' + t.id + '" title="ドラッグで並び替え" aria-label="' + esc(t.label) + 'をドラッグで並び替え">' + icon('menu') + '</span></div>').join('');
+  openModal('<h3>' + icon('arrow-up-down') + 'タブの並び替え（' + esc(dept) + '）</h3>' +
+    '<div class="tab-sort-list" id="tab-sort-list">' + rowsHtml(deptTabList(dept)) + '</div>' +
+    '<p class="blk-note" style="margin-top:10px">右の☰をドラッグして並び替えます。上にあるものほど、タブでは左に並びます。この端末だけの設定です（他の人には影響しません）。</p>' +
+    '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" id="tsort-reset">既定に戻す</button><span class="grow"></span><button class="btn" id="tsort-done">完了</button></div>');
+  const list = $('#tab-sort-list');
+  const saveOrder = () => {
+    const ids = [...list.querySelectorAll('[data-tsort]')].map(el => el.dataset.tsort);
+    const st = localSettings(); st.deptSecOrder = ids; saveJSON('sn_local', st);
+    drawDeptBody(dept);
+  };
+  list.querySelectorAll('[data-tsort-handle]').forEach(h => {
+    h.addEventListener('pointerdown', e => {
+      if(tabSortDrag) return;
+      const row = h.closest('[data-tsort]'); if(!row) return;
+      e.preventDefault();
+      const rows = [...list.querySelectorAll('[data-tsort]')];
+      tabSortDrag = { row, rows, startY: e.clientY, idx: rows.indexOf(row), target: rows.indexOf(row),
+        h: row.offsetHeight || 48, pointerId: e.pointerId };
+      row.classList.add('dragging');
+      rows.forEach(r => { if(r !== row) r.style.transition = 'transform .18s cubic-bezier(.32,.72,0,1)'; });
+      try{ h.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    h.addEventListener('pointermove', e => {
+      const d = tabSortDrag; if(!d || e.pointerId !== d.pointerId) return;
+      const dy = e.clientY - d.startY;
+      d.row.style.transform = 'translateY(' + dy + 'px)';
+      d.target = Math.max(0, Math.min(d.rows.length - 1, d.idx + Math.round(dy / d.h)));
+      d.rows.forEach((r, i) => {
+        if(r === d.row) return;
+        let shift = 0;
+        if(d.idx < d.target && i > d.idx && i <= d.target) shift = -d.h;
+        else if(d.idx > d.target && i < d.idx && i >= d.target) shift = d.h;
+        r.style.transform = shift ? 'translateY(' + shift + 'px)' : '';
+      });
+    });
+    const finish = e => {
+      const d = tabSortDrag; if(!d || (e && e.pointerId !== d.pointerId)) return;
+      tabSortDrag = null;
+      d.rows.forEach(r => { r.style.transform = ''; r.style.transition = ''; });
+      d.row.classList.remove('dragging');
+      if(d.target !== d.idx){
+        const ref = d.rows[d.target];
+        if(d.target > d.idx) list.insertBefore(d.row, ref.nextSibling);
+        else list.insertBefore(d.row, ref);
+        saveOrder();
+      }
+    };
+    h.addEventListener('pointerup', finish);
+    h.addEventListener('pointercancel', finish);
+  });
+  $('#tsort-done').onclick = () => closeModal();
+  $('#tsort-reset').onclick = () => {
+    const st = localSettings(); delete st.deptSecOrder; saveJSON('sn_local', st);
+    list.innerHTML = rowsHtml(deptTabList(dept));
+    openDeptTabReorder(dept);
+    drawDeptBody(dept);
+    toast('既定の順番に戻しました');
+  };
 }
 
 async function renderDeptPage(root){
-  saveVolGenState(); saveTsuGenState(); saveTyGenState();
+  saveEqGenState(); saveVolGenState(); saveTsuGenState(); saveTyGenState();
   applyPageAccent();
   const seq = ++deptRenderSeq;
   const d = currentDept || (me.affiliations || [])[0] || null;
@@ -2495,17 +2617,15 @@ async function renderDeptPage(root){
     '<button class="pill-btn" id="dept-reorder">セクションの並び替え</button>' +
     (canEditDept(dept) ? '<button class="pill-btn" id="dc-intro-edit">紹介文を編集</button>' : '') +
     '<button class="pill-btn" id="dept-board-edit"' + (canWriteBoard(dept) ? '' : ' style="display:none"') + '>課題を編集</button>' +
-    (me.role === 'representative' ? '<button class="pill-btn" id="dept-tabset">表示するタブの設定</button>' : '') +
     '</div>' +
     '</section>' +
     '<div id="dept-body"><p class="muted">読み込み中…</p></div>' +
     '<button class="btn ghost" id="dept-back">マイページに戻る</button>';
   $('#dept-back').onclick = () => goPage('mypage');
   const av = $('#dept-avatars'); if(av) av.onclick = () => openDeptRoster(dept);
-  const ts = $('#dept-tabset'); if(ts) ts.onclick = () => openDeptTabSettings(dept);
   const be = $('#dept-board-edit'); if(be) be.onclick = () => openBoardForm(dept);
   const ie = $('#dc-intro-edit'); if(ie) ie.onclick = () => openDeptIntroEditor(dept);
-  const ro = $('#dept-reorder'); if(ro) ro.onclick = () => { deptSecReorder = true; drawDeptBody(dept); const el = document.querySelector('#dept-body'); if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const ro = $('#dept-reorder'); if(ro) ro.onclick = () => openDeptTabReorder(dept);
   await loadDeptData();
   if(seq !== deptRenderSeq) return;
   drawDeptBody(dept);
@@ -2554,6 +2674,37 @@ function drawDeptIntro(dept){
 }
 /* 地震情報ジェネレーター（地震課ページ、タスクの下） */
 let eqGenFrame = null;
+let eqGenSaved = null; /* 課を移って戻っても手直しが消えないよう、離れる前に控える */
+function saveEqGenState(){
+  try{
+    const d = eqGenFrame && eqGenFrame.contentDocument; if(!d || !eqGenFrame.isConnected) return;
+    const fields = {};
+    ['zoom','time','place','mag','depth','lat','lon','paste'].forEach(id=>{ const el=d.getElementById(id); if(el) fields[id]=el.value; });
+    eqGenSaved = { fields,
+      areas: eqGenFrame.contentWindow.eval('JSON.stringify(quakeAreas)'),
+      intensity: eqGenFrame.contentWindow.eval('intensity'),
+      reportLabel: eqGenFrame.contentWindow.eval('reportLabel'),
+      appliedSig: eqGenFrame.contentWindow.eval('appliedSig'),
+      appliedKey: eqGenFrame.contentWindow.eval('appliedKey'),
+      viewingLatest: eqGenFrame.contentWindow.eval('viewingLatest'),
+      viewingKey: eqGenFrame.contentWindow.eval('viewingKey'),
+      view: eqGenFrame.contentWindow.eval('[viewLat,viewLon,viewSpan]') };
+  }catch(e){}
+}
+function restoreEqGenState(){
+  if(!eqGenSaved) return;
+  try{
+    const w = eqGenFrame.contentWindow, d = eqGenFrame.contentDocument;
+    const sv = eqGenSaved; eqGenSaved = null;
+    Object.entries(sv.fields).forEach(([id,v])=>{ const el=d.getElementById(id); if(el) el.value=v; });
+    w.eval('quakeAreas=' + sv.areas + ';intensity=' + JSON.stringify(sv.intensity)
+      + ';reportLabel=' + JSON.stringify(sv.reportLabel)
+      + ';appliedSig=' + JSON.stringify(sv.appliedSig) + ';appliedKey=' + JSON.stringify(sv.appliedKey)
+      + ';viewingLatest=' + JSON.stringify(sv.viewingLatest) + ';viewingKey=' + JSON.stringify(sv.viewingKey)
+      + ';viewLat=' + JSON.stringify(sv.view[0]) + ';viewLon=' + JSON.stringify(sv.view[1]) + ';viewSpan=' + sv.view[2]
+      + ';syncChips();syncAreaChips();clampView();draw();');
+  }catch(e){}
+}
 function mountEqGen(){
   const host = document.getElementById('eqgen-host');
   if(!host) return;
@@ -2567,7 +2718,7 @@ function mountEqGen(){
       const st = d.createElement('style'); st.textContent = 'body{min-height:0}header{position:static}'; d.head.appendChild(st);
       const th = d.createElement('style'); d.head.appendChild(th);
       const applyTh = () => { const dark = document.body.classList.contains('dark') || document.body.classList.contains('emg');
-        th.textContent = dark ? ':root{--ink:#f2f2f5;--muted:#b9b9c6;--line:#3a3a46;--card:#1a1a21;--field:#101014;--ghost:#26262f;--sel:rgba(188,26,51,.22)} .chip.unplaced{background:rgba(230,0,18,.14);color:#ffb3c0}' : ''; };
+        th.textContent = dark ? ':root{--ink:#f2f2f5;--muted:#b9b9c6;--line:#3a3a46;--card:#1a1a21;--field:#101014;--ghost:#26262f;--sel:rgba(188,26,51,.22)} .chip.unplaced{background:rgba(230,0,18,.14);color:#ffb3c0} .iconbtn{color:#f2f2f5;border-color:#4a4a58}' : ''; };
       applyTh();
       const applyFs = () => { try { d.documentElement.style.fontSize = Math.min(20, Math.max(10, localSettings().fontSize || 16)) + 'px'; } catch(e){} };
       applyFs();
@@ -2576,7 +2727,7 @@ function mountEqGen(){
       const fit = () => { const h = Math.ceil(d.body.getBoundingClientRect().height); if(h > 200) eqGenFrame.style.height = h + 'px'; };
       fit();
       if(window.ResizeObserver) new ResizeObserver(fit).observe(d.body);
-      setTimeout(fit, 600); setTimeout(fit, 2000);
+      setTimeout(fit, 600); setTimeout(fit, 2000); restoreEqGenState();
     } catch(e){} };
     eqGenFrame.srcdoc = document.getElementById('eqgen-src').textContent.replace(/<\\\/script/g, '</' + 'script');
   }
@@ -2587,7 +2738,7 @@ let volGenFrame = null;
 let volGenSaved = null; /* 課を移って戻っても手直しが消えないよう、離れる前に控える */
 function saveVolGenState(){
   try{
-    const d = volGenFrame && volGenFrame.contentDocument; if(!d) return;
+    const d = volGenFrame && volGenFrame.contentDocument; if(!d || !volGenFrame.isConnected) return;
     if(!volGenFrame.contentWindow.eval('manualHold')) { volGenSaved = null; return; }
     const fields = {};
     ['mode','level','name','place','timeKind','time','lat','lon','ashPeriod','scale'].forEach(id=>{ const el=d.getElementById(id); if(el) fields[id]=el.value; });
@@ -2624,7 +2775,7 @@ function mountVolGen(){
       const st = d.createElement('style'); st.textContent = 'body{min-height:0}header{position:static}'; d.head.appendChild(st);
       const th = d.createElement('style'); d.head.appendChild(th);
       const applyTh = () => { const dark = document.body.classList.contains('dark') || document.body.classList.contains('emg');
-        th.textContent = dark ? ':root{--ink:#f2f2f5;--muted:#b9b9c6;--line:#3a3a46;--card:#1a1a21;--field:#101014;--ghost:#26262f;--sel:rgba(113,75,52,.28)}' : ''; };
+        th.textContent = dark ? ':root{--ink:#f2f2f5;--muted:#b9b9c6;--line:#3a3a46;--card:#1a1a21;--field:#101014;--ghost:#26262f;--sel:rgba(113,75,52,.28)} .iconbtn{color:#f2f2f5;border-color:#4a4a58}' : ''; };
       applyTh();
       const applyFs = () => { try { d.documentElement.style.fontSize = Math.min(20, Math.max(10, localSettings().fontSize || 16)) + 'px'; } catch(e){} };
       applyFs();
@@ -2645,7 +2796,7 @@ let tsuGenFrame = null;
 let tsuGenSaved = null; /* 課を移って戻っても手直しが消えないよう、離れる前に控える */
 function saveTsuGenState(){
   try{
-    const d = tsuGenFrame && tsuGenFrame.contentDocument; if(!d) return;
+    const d = tsuGenFrame && tsuGenFrame.contentDocument; if(!d || !tsuGenFrame.isConnected) return;
     if(!tsuGenFrame.contentWindow.eval('manualHold')) { tsuGenSaved = null; return; }
     const fields = {};
     ['level','time','epi','mag','areasText','stationsText'].forEach(id=>{ const el=d.getElementById(id); if(el) fields[id]=el.value; });
@@ -2678,7 +2829,7 @@ function mountTsuGen(){
       const st = d.createElement('style'); st.textContent = 'body{min-height:0}header{position:static}'; d.head.appendChild(st);
       const th = d.createElement('style'); d.head.appendChild(th);
       const applyTh = () => { const dark = document.body.classList.contains('dark') || document.body.classList.contains('emg');
-        th.textContent = dark ? ':root{--ink:#f2f2f5;--muted:#b9b9c6;--line:#3a3a46;--card:#1a1a21;--field:#101014;--ghost:#26262f;--sel:rgba(123,70,172,.28)}' : ''; };
+        th.textContent = dark ? ':root{--ink:#f2f2f5;--muted:#b9b9c6;--line:#3a3a46;--card:#1a1a21;--field:#101014;--ghost:#26262f;--sel:rgba(123,70,172,.28)} .iconbtn{color:#f2f2f5;border-color:#4a4a58}' : ''; };
       applyTh();
       const applyFs = () => { try { d.documentElement.style.fontSize = Math.min(20, Math.max(10, localSettings().fontSize || 16)) + 'px'; } catch(e){} };
       applyFs();
@@ -2699,7 +2850,7 @@ let tyGenFrame = null;
 let tyGenSaved = null; /* 課を移って戻っても手直しが消えないよう、離れる前に控える */
 function saveTyGenState(){
   try{
-    const d = tyGenFrame && tyGenFrame.contentDocument; if(!d) return;
+    const d = tyGenFrame && tyGenFrame.contentDocument; if(!d || !tyGenFrame.isConnected) return;
     if(!tyGenFrame.contentWindow.eval('manualHold')) { tyGenSaved = null; return; }
     const fields = {};
     ['kind','head','sub','time','location','scale','intensity','course','speed','pressure','wind','gust']
@@ -2734,7 +2885,7 @@ function mountTyGen(){
       const st = d.createElement('style'); st.textContent = 'body{min-height:0}header{position:static}'; d.head.appendChild(st);
       const th = d.createElement('style'); d.head.appendChild(th);
       const applyTh = () => { const dark = document.body.classList.contains('dark') || document.body.classList.contains('emg');
-        th.textContent = dark ? ':root{--ink:#f2f2f5;--muted:#b9b9c6;--line:#3a3a46;--card:#1a1a21;--field:#101014;--ghost:#26262f;--sel:rgba(246,163,184,.28)}' : ''; };
+        th.textContent = dark ? ':root{--ink:#f2f2f5;--muted:#b9b9c6;--line:#3a3a46;--card:#1a1a21;--field:#101014;--ghost:#26262f;--sel:rgba(246,163,184,.28)} .iconbtn{color:#f2f2f5;border-color:#4a4a58}' : ''; };
       applyTh();
       const applyFs = () => { try { d.documentElement.style.fontSize = Math.min(20, Math.max(10, localSettings().fontSize || 16)) + 'px'; } catch(e){} };
       applyFs();
@@ -2758,16 +2909,13 @@ function drawDeptBody(dept){
   if(!tabs.some(t => t.id === deptTab)) deptTab = tabs.length ? tabs[0].id : 'schedule';
   const gen = deptGenTab(dept);
   const panelHtml = t => gen && t.id === gen.id
-    ? '<div class="dept-sec" id="dsec-' + gen.id + '" role="tabpanel"><div class="dept-sec-head"><h3 class="dept-sec-title">' + icon(gen.icon) + esc(gen.title) + '</h3></div><div id="' + gen.host + '"></div></div>'
-    : '<div class="dept-sec" id="dsec-' + t.id + '" role="tabpanel"><div class="dept-sec-head"><h3 class="dept-sec-title">' + icon(t.icon) + esc(t.label) + '</h3>' + (deptSecReorder ? '<span class="sec-move"><button class="btn small ghost" data-sec-up="' + t.id + '" aria-label="上へ">↑</button><button class="btn small ghost" data-sec-down="' + t.id + '" aria-label="下へ">↓</button></span>' : '') + '<span class="dept-sec-act" id="dact-' + t.id + '"></span></div><div id="dbody-' + t.id + '"></div></div>';
-  const reorderBar = deptSecReorder ? '<div class="sec-reorder-bar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><b>タブの並び替え中</b><p class="blk-note">各カードの ↑ ↓ でタブの順番を変えられます。この端末だけの設定です（他の人には影響しません）。</p><span class="grow"></span><button class="btn small" id="dsec-done">完了</button><button class="btn small ghost" id="dsec-reset">既定に戻す</button></div>' : '';
+    ? '<div class="dept-sec gen-sec" id="dsec-' + gen.id + '" role="tabpanel"><div class="dept-sec-head"><h3 class="dept-sec-title">' + icon(gen.icon) + esc(gen.title) + '</h3></div><div id="' + gen.host + '"></div></div>'
+    : '<div class="dept-sec" id="dsec-' + t.id + '" role="tabpanel"><div class="dept-sec-head"><h3 class="dept-sec-title">' + icon(t.icon) + esc(t.label) + '</h3>' + '<span class="dept-sec-act" id="dact-' + t.id + '"></span></div><div id="dbody-' + t.id + '"></div></div>';
   const keepGen = gen ? body.querySelector('#dsec-' + gen.id) : null;
   let track = body.querySelector('.dept-tab-track');
   if(keepGen && track){
     /* iframeは動かすと中身が読み直されて手直しが消えるため、ジェネレーターのパネルだけ残して他を差し替える */
     [...track.children].forEach(c => { if(c !== keepGen) c.remove(); });
-    const oldBar = body.querySelector('.sec-reorder-bar'); if(oldBar) oldBar.remove();
-    if(reorderBar){ const tmp = document.createElement('div'); tmp.innerHTML = reorderBar; body.insertBefore(tmp.firstChild, body.querySelector('#dept-tabs')); }
     const genIdx = tabs.findIndex(t => t.id === gen.id);
     tabs.forEach((t, i) => {
       if(t.id === gen.id) return;
@@ -2775,12 +2923,11 @@ function drawDeptBody(dept){
       if(i < genIdx) track.insertBefore(tmp.firstChild, keepGen); else track.appendChild(tmp.firstChild);
     });
   } else {
-    body.innerHTML = reorderBar +
+    body.innerHTML =
       '<div id="dept-tabs" class="dept-tabs" role="tablist" aria-label="担当課ページの切り替え"></div>' +
       '<div class="dept-tab-viewport"><div class="dept-tab-track">' + tabs.map(panelHtml).join('') + '</div></div>';
     track = body.querySelector('.dept-tab-track');
   }
-  if(track) track.classList.toggle('reorder', !!deptSecReorder);
   if(gen){
     try{
       if(gen.id === 'eqgen') mountEqGen();
@@ -2791,12 +2938,6 @@ function drawDeptBody(dept){
   }
   tabs.filter(t => !gen || t.id !== gen.id).forEach(t => drawDeptSection(t.id, dept));
   drawDeptCardBoard(dept);
-  if(deptSecReorder){
-    const done = $('#dsec-done'); if(done) done.onclick = () => { deptSecReorder = false; drawDeptBody(dept); };
-    const rst = $('#dsec-reset'); if(rst) rst.onclick = () => { const s = localSettings(); delete s.deptSecOrder; saveJSON('sn_local', s); deptSecReorder = false; drawDeptBody(dept); toast('既定の順番に戻しました'); };
-    body.querySelectorAll('[data-sec-up]').forEach(b => { b.onclick = () => moveDeptSec(dept, b.dataset.secUp, -1); });
-    body.querySelectorAll('[data-sec-down]').forEach(b => { b.onclick = () => moveDeptSec(dept, b.dataset.secDown, 1); });
-  }
   drawDeptTabs(dept);
   selectDeptTab(deptTab);
   bindDeptTabSwipe();
@@ -3177,19 +3318,6 @@ function openTemplateForm(dept, existing, opts){
   };
 }
 
-function openDeptTabSettings(dept){
-  const hidden = deptHiddenTabs(dept);
-  const targets = DEPT_TABS.slice();
-  openModal('<h3>表示するタブの設定（' + esc(dept) + '）</h3>' +
-    '<p class="blk-note">不要なセクションはオフにできます。名簿は、課カードのメンバーアイコンからいつでも見られます。</p>' +
-    targets.map(t => '<label class="check-row"><input type="checkbox" data-ts-tab="' + t.id + '" ' + (hidden.includes(t.id) ? '' : 'checked') + '><span>' + t.label + '</span></label>').join('') +
-    '<button class="btn" id="ts-save" style="margin-top:12px">保存する</button>');
-  $('#ts-save').onclick = async () => {
-    const newHidden = targets.filter(t => { const c = document.querySelector('[data-ts-tab="' + t.id + '"]'); return c && !c.checked; }).map(t => t.id);
-    const doc = Object.assign({}, deptInfo[dept] || {}, { dept, hiddenTabs: newHidden, updatedAt: Date.now() });
-    try{ await fsSet('deptPages/' + deptDocId(dept), doc); deptInfo[dept] = doc; await audit('dept-tabset', dept + 'の表示タブを変更'); closeModal(); toast('保存しました'); renderDeptPage($('#page-root')); }catch(e){ toast('保存に失敗しました'); }
-  };
-}
 function openDeptIntroEditor(dept){
   const intro = (deptInfo[dept] && deptInfo[dept].intro) || '';
   openModal('<h3>紹介文の編集（' + esc(dept) + '）</h3>' +
@@ -6605,7 +6733,7 @@ function startTour(auto){
   const hl = document.createElement('div'); hl.className = 'tour-hl'; hl.id = 'tour-hl'; hl.style.display = 'none';
   const card = document.createElement('div'); card.className = 'tour-card'; card.id = 'tour-card';
   document.body.appendChild(block); document.body.appendChild(hl); document.body.appendChild(card);
-  tourState = { steps: tourSteps(), idx: 0, auto: !!auto, peeking: false, touchY: null };
+  tourState = { steps: tourSteps(), idx: 0, auto: !!auto, peeking: false, touchY: null, deptTab0: deptTab };
   window.addEventListener('resize', tourReposition);
   showTourStep(0);
 }
@@ -6634,6 +6762,7 @@ function resumeTour(){
 }
 function endTour(){
   if(!tourState) return;
+  if(tourState.deptTab0) deptTab = tourState.deptTab0;
   tourState = null;
   document.body.classList.remove('tour-on');
   document.removeEventListener('touchmove', tourBlockScroll);
@@ -6674,6 +6803,13 @@ async function showTourStep(i){
       const el = document.querySelector(st.sel);
       if(el){ tourState.target = el; break; }
       await sleepMs(100);
+      if(!tourState || tourState.idx !== i) return;
+    }
+    /* 対象が担当課タブのパネル内なら、そのタブを開いてから明るく抜く（隠れたまま説明しない） */
+    const panel = tourState.target && tourState.target.closest ? tourState.target.closest('.dept-sec') : null;
+    if(panel && panel.id.indexOf('dsec-') === 0 && deptTab !== panel.id.slice(5)){
+      selectDeptTab(panel.id.slice(5));
+      await sleepMs(450);
       if(!tourState || tourState.idx !== i) return;
     }
   }
@@ -6920,7 +7056,7 @@ window.addEventListener('storage',function(e){if(e.key==='sn_local')applyFs();})
 <button id="zoomModalClose" type="button" style="position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:2;border:0;border-radius:999px;padding:10px 18px;font-size:1rem;font-weight:800;cursor:pointer">閉じる</button>
 <div id="cvModalHome"></div>
 </div>
-<label style="display:block;margin-top:10px">地図の広さ（左ほど拡大）<input id="zoom" type="range" min="0.75" max="18" step="0.25" value="8" style="width:100%"></label>
+<label style="display:block;margin-top:10px">地図の広さ（右ほど拡大）<span style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="font-size:1.1rem;font-weight:800;line-height:1">−</span><input id="zoom" type="range" min="0.75" max="18" step="0.25" value="10.75" style="flex:1;min-width:0;padding:0"><span aria-hidden="true" style="font-size:1.1rem;font-weight:800;line-height:1">＋</span></span></label>
 <p id="status">最新の発表を読み込んでいます…</p>
 <details class="faq-box">
 <summary>内容を確認・直す</summary>
@@ -7099,7 +7235,7 @@ function clampView(){
   viewSpan=Math.max(0.75,Math.min(18,viewSpan));
   if(viewLat!=null)viewLat=Math.max(23.44,Math.min(50,viewLat));
   if(viewLon!=null)viewLon=Math.max(120,Math.min(155,viewLon));
-  $("zoom").value=String(viewSpan);
+  $("zoom").value=String(18.75-viewSpan); /* 右ほど拡大 */
 }
 function current(){
 const epiLat=parseFloat(val("lat")),epiLon=parseFloat(val("lon"));
@@ -7374,7 +7510,7 @@ const got=Object.keys(p).length;
 setStatus(!got?"読み取れる項目がまだありません。":missing.length?"発表文から"+got+"項目を読み取りました。読み取れなかった項目："+missing.join("・")+"（手で入れてください）":"発表文から全7項目を読み取りました。内容を確認してください。");
 draw();
 });
-$("zoom").addEventListener("input",()=>{viewSpan=parseFloat($("zoom").value);clampView();draw();});
+$("zoom").addEventListener("input",()=>{viewSpan=18.75-parseFloat($("zoom").value);clampView();draw();});
 for(const id of["time","place","mag","depth","lat","lon"])
 $(id).addEventListener("input",draw);
 function syncAreaChips(){
@@ -7811,7 +7947,7 @@ window.addEventListener('storage',function(e){if(e.key==='sn_local')applyFs();})
 <button id="fetchBtn" class="iconbtn" type="button" aria-label="最新の発表を取り直す"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></div>
 <p id="fetchNote" class="hint" aria-live="polite" style="display:none;margin-top:6px;font-weight:700"></p>
 <div id="cvHome" style="margin-top:10px"><canvas id="cv" width="1280" height="720" aria-label="火山情報画像のプレビュー"></canvas></div>
-<label style="margin-top:10px">地図の広さ（左ほど拡大）<input id="zoom" type="range" min="0.8" max="18" step="0.25" value="4" style="padding:0"></label>
+<label style="margin-top:10px">地図の広さ（右ほど拡大）<span style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="font-size:1.1rem;font-weight:800;line-height:1">−</span><input id="zoom" type="range" min="0.8" max="18" step="any" value="14.8" style="flex:1;min-width:0;padding:0"><span aria-hidden="true" style="font-size:1.1rem;font-weight:800;line-height:1">＋</span></span></label>
 <details class="faq-box"><summary>内容を確認・直す</summary><div class="faq-inner">
 <div class="grid">
 <label>区分<select id="mode"><option value="domestic">国内（火山情報）</option><option value="foreign">遠地噴火</option></select></label>
@@ -7870,7 +8006,7 @@ function clampView(){
   viewSpan=Math.max(0.8,Math.min(18,viewSpan));
   viewLat=Math.max(23.44,Math.min(50,viewLat));
   viewLon=Math.max(120,Math.min(155,viewLon));
-  $("zoom").value=String(viewSpan);
+  $("zoom").value=String(18.8-viewSpan); /* 右ほど拡大 */
 }
 function project(lat,lon){
   const scale=720/viewSpan;let d=lon-viewLon;if(d>180)d-=360;if(d<-180)d+=360;
@@ -8070,7 +8206,7 @@ cv.addEventListener("pointermove",e=>{
 function endP(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;panning=null;}
 cv.addEventListener("pointerup",endP);cv.addEventListener("pointercancel",endP);
 cv.addEventListener("wheel",e=>{e.preventDefault();if(foreign())return;viewSpan*=e.deltaY>0?1.12:0.89;clampView();draw();},{passive:false});
-$("zoom").addEventListener("input",()=>{viewSpan=parseFloat($("zoom").value);clampView();draw();});
+$("zoom").addEventListener("input",()=>{viewSpan=18.8-parseFloat($("zoom").value);clampView();draw();});
 for(const id of["mode","level","name","place","time","timeKind","lat","lon","ashPeriod","scale"])
   $(id).addEventListener("input",()=>{
     manualHold=true; // 手で選んだ・直した内容は60秒更新で上書きしない
@@ -8555,7 +8691,7 @@ window.addEventListener('storage',function(e){if(e.key==='sn_local')applyFs();})
 <p id="fetchNote" class="hint" aria-live="polite" style="display:none;margin-top:6px;font-weight:700"></p>
 <div id="cvHome" style="margin-top:10px"><canvas id="cv" width="1280" height="720" aria-label="津波情報画像のプレビュー"></canvas></div>
 <div id="pageChips" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"></div>
-<label style="margin-top:10px">地図の広さ（左ほど拡大）<input id="zoom" type="range" min="0.8" max="18" step="0.25" value="14" style="padding:0"></label>
+<label style="margin-top:10px">地図の広さ（右ほど拡大）<span style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="font-size:1.1rem;font-weight:800;line-height:1">−</span><input id="zoom" type="range" min="0.8" max="18" step="any" value="4.8" style="flex:1;min-width:0;padding:0"><span aria-hidden="true" style="font-size:1.1rem;font-weight:800;line-height:1">＋</span></span></label>
 <details class="faq-box"><summary>内容を確認・直す</summary><div class="faq-inner">
 <div class="grid">
 <label>区分<select id="level"><option value="major">大津波警報</option><option value="warning">津波警報</option><option value="advisory">津波注意報</option><option value="forecast" selected>津波予報（若干の海面変動）</option><option value="none">解除・なし</option></select></label>
@@ -8728,7 +8864,7 @@ function clampView(){
  viewSpan=Math.max(0.8,Math.min(18,viewSpan));
  viewLat=Math.max(23,Math.min(50,viewLat));
  viewLon=Math.max(119,Math.min(156,viewLon));
- $("zoom").value=String(viewSpan);
+ $("zoom").value=String(18.8-viewSpan); /* 右ほど拡大 */
 }
 function project(lat,lon){
  const scale=720/viewSpan;let d=lon-viewLon;if(d>180)d-=360;if(d<-180)d+=360;
@@ -9144,7 +9280,7 @@ cv.addEventListener("pointermove",e=>{if(saving)return;
 function endP(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;panning=null;}
 cv.addEventListener("pointerup",endP);cv.addEventListener("pointercancel",endP);
 cv.addEventListener("wheel",e=>{e.preventDefault();if(saving)return;viewSpan*=e.deltaY>0?1.12:0.89;clampView();draw();},{passive:false});
-$("zoom").addEventListener("input",()=>{if(saving)return;viewSpan=parseFloat($("zoom").value);clampView();draw();});
+$("zoom").addEventListener("input",()=>{if(saving)return;viewSpan=18.8-parseFloat($("zoom").value);clampView();draw();});
 /* 手直し */
 function parseManual(){
  state.level=$("level").value;
@@ -9674,7 +9810,7 @@ input,select,textarea{width:100%;font-size:max(16px,1rem);border:1px solid var(-
    選択中はカード色で高く、他は台風課の色で低く、上だけ角丸。
    大きさは文字サイズ設定（rem）に合わせて伸縮し、入りきらない分は横スクロール。
    ダーク時は親から --card/--ink が暗色に差し替わるので、そのまま追随する */
-.stormTabs{display:flex;gap:.375rem;align-items:flex-end;overflow-x:auto;overflow-y:hidden;padding:.625rem 2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.stormTabs{display:flex;gap:.375rem;align-items:flex-end;overflow-x:auto;overflow-y:hidden;padding:.625rem 2px 0;min-height:calc(4.0925rem - 2.5px);scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .stormTabs::-webkit-scrollbar{display:none}
 .stormTab{flex:1 0 auto;min-width:5.2em;min-height:2.85em;display:inline-flex;align-items:center;justify-content:center;background:var(--blue);color:#fff;border:2.5px solid var(--blue);border-bottom:none;border-radius:.875rem .875rem 0 0;padding:.5em .45em .45em;font-size:.95rem;line-height:1.15;font-weight:800;white-space:nowrap;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:min-height .18s var(--ease-out),background .12s,color .12s}
 .stormTab[aria-pressed="true"]{background:var(--card);color:color-mix(in srgb,var(--blue) 55%,var(--ink));min-height:3.65em;margin-bottom:-2.5px;position:relative;z-index:1}
@@ -9713,7 +9849,7 @@ window.addEventListener('storage',function(e){if(e.key==='sn_local')applyFs();})
 <div class="seg"><span class="seglabel">対象</span>
 <button type="button" class="chip" data-scope="all" aria-pressed="false">全部まとめて</button>
 <button type="button" class="chip" data-scope="single" aria-pressed="true">1つずつ</button></div>
-<label style="margin-top:10px">地図の広さ（左ほど拡大）<input id="zoom" type="range" min="8" max="55" step="1" value="42" style="padding:0"></label>
+<label style="margin-top:10px">地図の広さ（右ほど拡大）<span style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="font-size:1.1rem;font-weight:800;line-height:1">−</span><input id="zoom" type="range" min="8" max="55" step="1" value="21" style="flex:1;min-width:0;padding:0"><span aria-hidden="true" style="font-size:1.1rem;font-weight:800;line-height:1">＋</span></span></label>
 <details class="faq-box"><summary>内容を確認・直す</summary><div class="faq-inner">
 <div class="grid">
 <label>区分<select id="kind"><option value="auto">自動</option><option value="TD">熱帯低気圧</option><option value="TY">台風</option><option value="L">消滅（温帯低気圧）</option><option value="TDEND">消滅（熱帯低気圧）</option></select></label>
@@ -10354,7 +10490,7 @@ $("helpBtn").addEventListener("click",()=>{const h=$("help");h.style.display=h.s
 /* 地図の移動・拡大 */
 let panning=null;const pointers=new Map();let pinch=null,saving=false,pendingShare=null;
 function canvasPos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*720/r.height];}
-function clampView(){viewSpan=Math.max(9,Math.min(52,viewSpan));viewLat=Math.max(-8,Math.min(58,viewLat));viewLon=Math.max(92,Math.min(178,viewLon));$("zoom").value=viewSpan;}
+function clampView(){viewSpan=Math.max(9,Math.min(52,viewSpan));viewLat=Math.max(-8,Math.min(58,viewLat));viewLon=Math.max(92,Math.min(178,viewLon));$("zoom").value=63-viewSpan; /* 右ほど拡大 */}
 function anchorView(cx,cy,anchorLat,anchorLon){
  const s=720/viewSpan;
  viewLon=anchorLon-(cx-640)/s;
@@ -10379,7 +10515,7 @@ cv.addEventListener("pointerup",endP);cv.addEventListener("pointercancel",endP);
 cv.addEventListener("wheel",e=>{e.preventDefault();if(saving)return;
  const[x,y]=canvasPos(e);const[alat,alon]=unproject(x,y);
  viewSpan*=e.deltaY>0?1.12:0.89;clampView();anchorView(x,y,alat,alon);draw();},{passive:false});
-$("zoom").addEventListener("input",()=>{if(saving)return;viewSpan=parseFloat($("zoom").value);clampView();draw();});
+$("zoom").addEventListener("input",()=>{if(saving)return;viewSpan=63-parseFloat($("zoom").value);clampView();draw();});
 $("zoomBtn").addEventListener("click",()=>{if(saving)return;
  const r=cv.getBoundingClientRect();$("zoomModal").style.display="block";$("cvModalHome").appendChild(cv);
  cv.style.position="absolute";cv.style.left=r.left+"px";cv.style.top=r.top+"px";cv.style.width=r.width+"px";
