@@ -4655,50 +4655,71 @@ async function checkTsunamiNotify(){
     const entries = list.filter(e => e && e.json && !/_VTSE51_/.test(e.json))
       .sort((x, y) => String(y.rdt).localeCompare(String(x.rdt)));
     const top = entries[0]; if(!top) return;
-    const areas = {};   /* code -> レベル名（解除・なしは除く） */
-    let level = '';
-    for(const k of (top.kind || [])){
-      const lv = tsuKindLevel(k.kind);
-      if(lv && TSU_RANK[lv] >= 2) areas[String(k.code)] = lv;
-      if(lv && (!level || TSU_RANK[lv] > TSU_RANK[level])) level = lv;
-    }
-    const sig = Object.keys(areas).sort().map(c => c + ':' + areas[c]).join(',');
     const now = Date.now();
     const st = localSettings();
-    const prev = st.tsuState || null;   /* {eid, sig, level, rdt} */
+    const prev0 = st.tsuState || null;   /* {eid, sig, level, rdt} */
     const notified = st.tsuNotified || {};
     Object.keys(notified).forEach(k => { if(now - notified[k] > 7 * 86400000) delete notified[k]; });
-    const repT = Date.parse(top.rdt || '');
     const fmtWhen = t => { const d = new Date(t); return isFinite(d.getTime())
       ? (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + '発表' : ''; };
-    let title = null, key = null;
-    if(prev && prev.eid === top.eid){
-      if(prev.sig && !sig){
-        title = '津波警報・注意報が解除されました'; key = 'off:' + top.eid + ':' + top.rdt;
-      }else if(sig && sig !== prev.sig){
-        const prevCodes = new Set(prev.sig ? prev.sig.split(',').map(s => s.split(':')[0]) : []);
-        const codes = Object.keys(areas);
-        const expanded = codes.some(c => !prevCodes.has(c));
-        const shrunk = [...prevCodes].some(c => !areas[c]);
-        title = level + 'の対象予報区が' + (expanded && shrunk ? '変わりました' : expanded ? '拡大しました' : shrunk ? '縮小しました' : '切り替わりました')
-          + '（' + codes.length + '予報区）';
-        key = 'chg:' + top.eid + ':' + top.rdt + ':' + sig;
+    /* 読めない発表・未来日付・古い発表への巻き戻りでは通知も記録更新もしない */
+    const parseEntry = e => {
+      if(!e || !Array.isArray(e.kind) || !e.kind.length) return null;
+      const repT = Date.parse(e.rdt || '');
+      if(!isFinite(repT) || repT - now > 3600000) return null;
+      const areas = {}; let level = '', readable = false;
+      for(const k of e.kind){
+        if(!k || k.code == null) return null;
+        const lv = tsuKindLevel(k.kind);
+        if(lv) readable = true;
+        if(String(k.kind || '').includes('解除')) readable = true;
+        if(lv && TSU_RANK[lv] >= 2) areas[String(k.code)] = lv;
+        if(lv && (!level || TSU_RANK[lv] > TSU_RANK[level])) level = lv;
       }
-    }else if(sig && isFinite(repT) && now - repT <= 24 * 3600000 && repT - now <= 3600000){
-      /* 新しい発表（初回確認でも直近24時間以内なら知らせる。古い継続は知らせない） */
-      title = level + 'が発表されました（' + Object.keys(areas).length + '予報区）';
-      key = 'new:' + top.eid + ':' + top.rdt;
+      if(!readable) return null;
+      return { e, areas, level, repT, sig:Object.keys(areas).sort().map(c => c + ':' + areas[c]).join(',') };
+    };
+    if(prev0 && String(top.rdt) < String(prev0.rdt || '')) return;   /* 巻き戻り */
+    /* 前回確認以降の発表を古い順にたどる（60秒の間に発表→解除が起きても取りこぼさない） */
+    const cand = entries.map(parseEntry).filter(Boolean)
+      .filter(x => !prev0 || String(x.e.rdt) > String(prev0.rdt || ''))
+      .sort((a, b) => String(a.e.rdt).localeCompare(String(b.e.rdt)));
+    if(!cand.length) return;
+    let prev = prev0;
+    const notes = [];
+    for(const cur of cand){
+      const { e, areas, level, sig, repT } = cur;
+      let title = null, key = null;
+      if(prev && prev.eid === e.eid){
+        if(prev.sig && !sig){
+          title = '津波警報・注意報が解除されました'; key = 'off:' + e.eid + ':' + e.rdt;
+        }else if(sig && sig !== prev.sig){
+          const prevCodes = new Set(prev.sig ? prev.sig.split(',').map(s => s.split(':')[0]) : []);
+          const codes = Object.keys(areas);
+          const expanded = codes.some(c => !prevCodes.has(c));
+          const shrunk = [...prevCodes].some(c => !areas[c]);
+          title = level + 'の対象予報区が' + (expanded && shrunk ? '変わりました' : expanded ? '拡大しました' : shrunk ? '縮小しました' : '切り替わりました')
+            + '（' + codes.length + '予報区）';
+          key = 'chg:' + e.eid + ':' + e.rdt + ':' + sig;
+        }
+      }else if(sig && now - repT <= 24 * 3600000){
+        title = level + 'が発表されました（' + Object.keys(areas).length + '予報区）';
+        key = 'new:' + e.eid + ':' + e.rdt;
+      }else if(prev && prev.sig && !sig && prev.eid !== e.eid){
+        /* 前の地震の警報・注意報が残ったまま新しい発表で空になった場合も解除として知らせる */
+        title = '津波警報・注意報が解除されました'; key = 'off:' + e.eid + ':' + e.rdt;
+      }
+      if(title && key && !notified[key]) notes.push({ title, key, e });
+      prev = { eid:e.eid, sig, level, rdt:e.rdt };
     }
-    /* 古い発表への巻き戻りでは記録を上書きしない */
-    if(!prev || prev.eid !== top.eid || String(top.rdt) >= String(prev.rdt || ''))
-      st.tsuState = { eid: top.eid, sig, level, rdt: top.rdt };
+    st.tsuState = prev;
     st.tsuNotified = notified;
     saveJSON('sn_local', st);
-    if(title && key && !notified[key]){
-      queuePendingBanner({ key:'tsu:' + key, kind:'tsunami', notifyKey:key,
-        createdAt:now, icon:'big-wave', title,
-        body:(top.anm ? top.anm + '／' : '') + (fmtWhen(top.rdt) ? fmtWhen(top.rdt) + '／' : '') + 'タップして津波情報画像を作る',
-        target:{ eid: top.eid, rdt: top.rdt } });
+    for(const n of notes){
+      queuePendingBanner({ key:'tsu:' + n.key, kind:'tsunami', notifyKey:n.key,
+        createdAt:now, icon:'big-wave', title:n.title,
+        body:(n.e.anm ? n.e.anm + '／' : '') + (fmtWhen(n.e.rdt) ? fmtWhen(n.e.rdt) + '／' : '') + 'タップして津波情報画像を作る',
+        target:{ eid:n.e.eid, rdt:n.e.rdt } });
     }
   }catch(e){ /* 通信できないときは何もしない（次回再確認） */ }
   finally{ if(seq === tsunamiCheckSeq) tsunamiCheckBusy = false; }
@@ -8123,7 +8144,7 @@ textarea{line-height:1.5;resize:vertical}
 <label>震源地<input id="epi" value=""></label>
 <label>マグニチュード<input id="mag" value="" inputmode="decimal"></label>
 </div>
-<label style="margin-top:10px">到達予想地点（1行に1予報区：予報区名｜予想高さ｜到達予想時刻）
+<label style="margin-top:10px">到達予想地点（1行に1予報区：予報区名｜予想高さ｜到達予想時刻｜区分）
 <textarea id="areasText" rows="5"></textarea></label>
 <label style="margin-top:10px">詳細の観測点（1行に1地点：観測点名｜予想高さ｜到達予想時刻｜状態）
 <textarea id="stationsText" rows="5"></textarea></label>
@@ -8136,6 +8157,8 @@ textarea{line-height:1.5;resize:vertical}
 <button type="button" class="chip" data-dpi="200" aria-pressed="false">200dpi</button>
 </div></div></details>
 <button class="action primary" id="saveBtn" type="button" style="margin-top:12px">端末に保存</button>
+<button class="action" id="saveAllBtn" type="button" style="margin-top:8px;background:var(--ghost);color:var(--ink)">メイン＋詳細全ページを一気保存</button>
+<button class="action" id="saveDetailAllBtn" type="button" style="margin-top:8px;background:var(--ghost);color:var(--ink)">詳細全ページを一気保存</button>
 </section>
 <section class="card">
 <div style="display:flex;align-items:center;gap:8px"><strong>津波情報ジェネレーター</strong>
@@ -8409,12 +8432,15 @@ function drawWaveIcon(x,y,size){
    ctx.stroke(new Path2D(d));
  ctx.restore();
 }
-function drawLogoCredit(){
+function drawLogo(){
  if(LOGO_IMG.complete&&LOGO_IMG.naturalWidth){
    ctx.save();ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=6*exportScale;ctx.shadowOffsetY=2*exportScale;
    const lw=250,lh=lw*LOGO_IMG.naturalHeight/LOGO_IMG.naturalWidth;
    ctx.drawImage(LOGO_IMG,1280-24-lw,69.5-lh/2,lw,lh);ctx.restore();
  }
+}
+function drawLogoCredit(){
+ drawLogo();
  const cw=Math.min(mixedWidth(creditText,19,500),1050);
  ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(1278-cw-16,688,cw+16,32);
  ctx.fillStyle="#fff";fitMixed(creditText,1270,711,1050,"right",19,500);
@@ -8428,7 +8454,7 @@ function drawBanner(){
  ctx.drawImage(BANNER_IMG,500,16,w,h);ctx.restore();
 }
 function drawLegend(){
- const items=[["advisory","注意報","#111"],["warning","警報","#fff"],["major","大津波警報","#fff"]];
+ const items=[["forecast","予報","#111"],["advisory","注意報","#111"],["warning","警報","#fff"],["major","大津波警報","#fff"]];
  let x=36;const y=652,h=42;
  ctx.save();ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=8*exportScale;ctx.shadowOffsetY=2*exportScale;
  for(const[lv,label,fg]of items){
@@ -8461,12 +8487,13 @@ function drawMain(){
  ctx.font="900 46px 'GlowSansNum','Noto Sans JP',sans-serif";
  const labelW=ctx.measureText(lv.label).width;
  const timeW=mixedWidth(state.timeText||"―",36,500);
- const cardW=Math.ceil(Math.max(labelW,timeW))+36;
+ const cardW=Math.ceil(Math.max(labelW,Math.min(timeW,340)))+36;
  const cardH=186;
  glassPanel(cardX,cardY,cardW,cardH,lv.color);
  /* 黒見出しにレベル色太字（大津波は黄色の袋文字、津波予報は水色地に黒字） */
- ctx.save();roundRect(cardX,cardY,cardW,82,20);ctx.clip();
- ctx.fillStyle=state.level==="forecast"?lv.color:"#0e0e0e";ctx.fillRect(cardX,cardY,cardW,82);ctx.restore();
+ const headW=Math.min(cardW,Math.ceil(labelW)+36);
+ ctx.save();roundRect(cardX,cardY,headW,82,20);ctx.clip();
+ ctx.fillStyle=state.level==="forecast"?lv.color:"#0e0e0e";ctx.fillRect(cardX,cardY,headW,82);ctx.restore();
  ctx.font="900 46px 'GlowSansNum','Noto Sans JP',sans-serif";ctx.textAlign="left";ctx.textBaseline="alphabetic";
  if(state.level==="major"){
    ctx.save();ctx.lineJoin="round";ctx.strokeStyle="#ffd400";ctx.lineWidth=9;
@@ -8518,7 +8545,7 @@ function drawDetail(idx){
  /* テーブル：画面幅いっぱい近く（列が余ればその分縮小）、縦は下まで */
  const cols=Math.max(1,Math.min(3,Math.ceil(rows.length/13)));
  const perCol=Math.max(1,Math.ceil(rows.length/cols));
- const tableX=16,tableY=138,tableH=546;
+ const tableX=16,tableY=138,tableH=Math.min(546,98+32+8+perCol*36+18);
  const tableW=cols===3?1248:cols===2?848:560;
  const colW=tableW/cols;
  ctx.fillStyle="rgba(52,68,86,.82)";roundRect(tableX,tableY,tableW,tableH,18);ctx.fill();
@@ -8554,11 +8581,11 @@ function drawDetail(idx){
  /* 列見出し行（薄い帯＋レベル色の文字） */
  const bandY=tableY+98,bandH=32;
  ctx.fillStyle="rgba(255,255,255,.14)";ctx.fillRect(tableX+8,bandY,tableW-16,bandH);
- const widths=[0.42,0.18,0.40].map(f=>f*(colW-16));
+ const widths=[0.38,0.16,0.46].map(f=>f*(colW-16));
  const heads=["地点","高さ","到達予想時刻"];
  for(let c=0;c<cols;c++){
    const x0=tableX+8+c*colW;
-   ctx.fillStyle=lv.color;ctx.font="700 22px 'GlowSansNum','Noto Sans JP',sans-serif";
+   ctx.fillStyle={major:"#e8b6ff",warning:"#ffb3b3",advisory:"#ffd400",forecast:"#aee3ff",none:"#d5dbe3"}[state.level]||"#fff";ctx.font="700 22px 'GlowSansNum','Noto Sans JP',sans-serif";
    let hx=x0;
    heads.forEach((h,i)=>{
      if(i===0)fitText(h,hx+10,bandY+24,widths[i]-12,"left");
@@ -8583,11 +8610,11 @@ function drawDetail(idx){
    fitMixed(r.height||"－",x0+widths[0]+widths[1]/2,y,widths[1]-6,"center",fs,500);
    /* 状態欄は作らない。到達中・観測中・欠測などがあるときだけ到達予想時刻の右に置く */
    const st=(r.status&&r.status!=="－"&&r.status!=="予想")?r.status:"";
-   const arrX=x0+widths[0]+widths[1]+Math.max(10,(widths[2]-84)/2);
-   const arrW=fitMixed(r.arrival||"－",arrX,y,widths[2]-10,"left",fs,500);
+   const arrX=x0+widths[0]+widths[1]+10;
+   const arrW=fitMixed(r.arrival||"－",arrX,y,widths[2]-14-(st?74:0),"left",fs,500);
    if(st){
      ctx.fillStyle=statusColor(st);
-     ctx.font="500 "+Math.min(22,Math.max(17,fs-3))+"px 'GlowSansNum','Noto Sans JP',sans-serif";
+     ctx.font="500 "+Math.min(20,Math.max(17,fs-5))+"px 'GlowSansNum','Noto Sans JP',sans-serif";
      fitText(st,arrX+arrW+8,y,x0+widths[0]+widths[1]+widths[2]-arrX-arrW-12,"left");
    }
  });
@@ -8596,7 +8623,8 @@ function drawDetail(idx){
    ctx.fillText("観測点の情報はありません",tableX+24,rowsY+30);
  }
  drawBanner();
- /* クレジットのみ（右上ロゴはページ表示の場所なので詳細では出さない） */
+ drawLogo();
+ /* クレジット（右上ロゴはメインと同じ位置） */
  const cw=Math.min(mixedWidth(creditText,19,500),1050);
  ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(1278-cw-16,688,cw+16,32);
  ctx.fillStyle="#fff";fitMixed(creditText,1270,711,1050,"right",19,500);
@@ -8662,14 +8690,18 @@ function parseManual(){
  state.level=$("level").value;
  state.timeText=$("time").value.trim();
  state.epi=$("epi").value.trim();state.mag=$("mag").value.trim();
+ const prevAreaLevel={};for(const a of state.areas)prevAreaLevel[a.name]=a.level;
  state.areas=$("areasText").value.split("\n").map(s=>s.trim()).filter(Boolean).map(line=>{
    const p=line.split(/[｜|]/).map(s=>s.trim());
-   return{name:p[0]||"",code:AREA_BY_NAME[p[0]]||"",height:p[1]||"",arrival:p[2]||"",level:state.level,status:""};
+   const lv=p[3]?kindLevel(p[3]):(prevAreaLevel[p[0]]||state.level);
+   return{name:p[0]||"",code:AREA_BY_NAME[p[0]]||"",height:p[1]||"",arrival:p[2]||"",level:lv==="none"&&p[3]&&!p[3].includes("解除")?state.level:lv,status:""};
  });
+ const prevSt={};for(const s of state.stations)if(!prevSt[s.name])prevSt[s.name]=s;
  state.stations=$("stationsText").value.split("\n").map(s=>s.trim()).filter(Boolean).map(line=>{
    const p=line.split(/[｜|]/).map(s=>s.trim());
+   const old=prevSt[p[0]]||{};
    return{name:p[0]||"",height:p[1]||"－",arrival:p[2]||"－",status:p[3]||"－",
-     hasInfo:[p[1],p[2],p[3]].some(v=>v&&v!=="－"),code:"",areaCode:""};
+     hasInfo:[p[1],p[2],p[3]].some(v=>v&&v!=="－"),code:old.code||"",areaCode:old.areaCode||""};
  });
  rebuildPageChips();draw();
 }
@@ -8717,6 +8749,44 @@ $("saveBtn").addEventListener("click",async()=>{
    setTimeout(()=>URL.revokeObjectURL(a.href),4000);$("status").textContent="端末に保存しました。";
  }finally{saving=false;exportScale=1;}
 });
+
+async function saveBulk(includeMain){
+ if(saving)return;
+ if(!state.timeText){$("status").textContent="発表時刻を確認して入れてから保存してください。";return;}
+ saving=true;
+ const origPage=pageIdx;
+ try{
+   await document.fonts.ready;
+   const pages=detailPages().length;
+   const targets=[];
+   if(includeMain)targets.push({idx:-1,name:"津波情報_"+LEVELS[state.level].label+"_メイン.png"});
+   for(let i=0;i<pages;i++)targets.push({idx:i,name:"津波情報_"+LEVELS[state.level].label+"_詳細"+(i+1)+"-"+pages+".png"});
+   exportScale=exportDpi/72;
+   if(exportScale!==1){cv.width=Math.round(1280*exportScale);cv.height=Math.round(720*exportScale);ctx.setTransform(exportScale,0,0,exportScale,0,0);}
+   const files=[];
+   for(const t of targets){
+     pageIdx=t.idx;draw();
+     const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+     if(blob)files.push(new File([blob],t.name,{type:"image/png"}));
+   }
+   pageIdx=origPage;
+   if(exportScale!==1){cv.width=1280;cv.height=720;ctx.setTransform(1,0,0,1,0,0);exportScale=1;}
+   draw();
+   if(!files.length){$("status").textContent="保存できませんでした。もう一度お試しください。";return;}
+   if(navigator.canShare&&navigator.canShare({files})){
+     try{await navigator.share({files});$("status").textContent="保存画面を開きました。「画像を保存」を選んでください（"+files.length+"枚）。";return;}
+     catch(e){if(e&&e.name==="AbortError")return;}
+   }
+   for(const f of files){
+     const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();
+     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+     await new Promise(r=>setTimeout(r,350));
+   }
+   $("status").textContent=files.length+"枚を端末に保存しました。";
+ }finally{saving=false;exportScale=1;pageIdx=origPage;}
+}
+$("saveAllBtn").addEventListener("click",()=>saveBulk(true));
+$("saveDetailAllBtn").addEventListener("click",()=>saveBulk(false));
 /* データ取得（気象庁bosai、無料・キー不要・CORS可） */
 function jstParts(iso){
  const d=new Date(iso);if(isNaN(d))return null;
@@ -8741,7 +8811,11 @@ function shortCondition(c){
  if(s.includes("ただちに津波来襲"))return "来襲予測";
  if(s.includes("津波到達中"))return "到達中";
  if(s.includes("第１波の到達を確認")||s.includes("第1波の到達を確認"))return "到達確認";
- if(s.includes("第１波識別不能")||s.includes("第1波識別不能"))return "識別不能";
+ if(s.includes("識別不能"))return "識別不能";
+ if(s.includes("欠測"))return "欠測";
+ if(s.includes("観測中"))return "観測中";
+ if(s.includes("微弱"))return "微弱";
+ if(s.includes("不明"))return "不明";
  return s;
 }
 /* bosai JSON / 防災情報XML のどちらも同じ形にそろえる */
@@ -8835,15 +8909,19 @@ function buildState(main,detail){
    if(!rec.height&&heightByArea[areaCode])rec.height=heightByArea[areaCode];
    return rec;
  };
+ const allowed=new Set(areas.filter(a=>a.level!=="none").map(a=>a.code));
  const detailItems=(detail&&detail.items)||[];
- for(const it of detailItems)for(const st of it.stations||[]){
+ for(const it of detailItems){if(allowed.size&&!allowed.has(it.code))continue;
+  for(const st of it.stations||[]){
    const rec=getSt(st,it.code);
    if(st.arrival)rec.arrival=fmtHM(st.arrival);
    const sc=shortCondition(st.condition);
    if(sc)rec.status=sc;
    else if(st.arrival)rec.status="予想";
+  }
  }
- for(const it of (detail&&detail.obs)||[])for(const st of it.stations||[]){
+ for(const it of (detail&&detail.obs)||[]){if(allowed.size&&!allowed.has(it.code))continue;
+  for(const st of it.stations||[]){
    const rec=getSt(st,it.code);
    const conds=[st.firstCondition,st.maxCondition,st.maxHeightCondition].filter(Boolean).join("　");
    if(conds.includes("欠測"))rec.obsStatus="欠測";
@@ -8854,6 +8932,7 @@ function buildState(main,detail){
    else if(conds.includes("識別不能"))rec.obsStatus="識別不能";
    else if(st.firstArrival||st.maxHeight!=="")rec.obsStatus="到達確認";
    if(!rec.arrival&&st.firstArrival)rec.arrival=fmtHM(st.firstArrival);
+  }
  }
  const stations=[...stMap.values()].map(r=>{
    const status=r.obsStatus||r.status||"－";
@@ -8873,7 +8952,7 @@ function syncFields(){
  $("time").value=state.timeText;
  $("epi").value=state.epi;$("mag").value=state.mag;
  $("areasText").value=state.areas.filter(a=>a.level!=="none")
-   .map(a=>[a.name,a.height,a.arrival].join("｜")).join("\n");
+   .map(a=>[a.name,a.height,a.arrival,LEVELS[a.level].label].join("｜")).join("\n");
  $("stationsText").value=state.stations
    .map(s=>[s.name,s.height,s.arrival,s.status].join("｜")).join("\n");
 }
@@ -8951,11 +9030,17 @@ async function fetchData(force){
    }));
    const top=entries[0];
    if(!top){$("status").textContent="津波の発表はありません。";return true;}
+   const appliedRdt=appliedKey.split("|")[1]||"";
+   if(appliedRdt&&String(top.rdt)<appliedRdt&&!manualHold){
+     $("status").textContent="取得できた発表が今表示中のものより古いため、切り替えていません。再取得ボタンを押してください。";
+     return false;
+   }
    const topKey=top.eid+"|"+top.rdt;
    if(!manualHold&&(force||appliedKey.split("|").slice(0,2).join("|")!==topKey)){
      const st=await loadSnapshot(top);
      if(seq!==fetchSeq)return false;
-     if(st&&!manualHold)applyState(st,false);
+     if(!st){$("status").textContent="通信エラーです。再取得ボタンを押してください。";return false;}
+     if(!manualHold)applyState(st,false);
    }
    const expired=state.valid&&new Date(state.valid)<new Date();
    $("status").textContent=manualHold
@@ -8970,11 +9055,16 @@ async function fetchData(force){
 }
 /* 通知バナーから開いたとき、その発表を選ぶ */
 let notifyFetchAt=0;
-function selectFromNotify(t){
+function selectFromNotify(t,retry){
  if(!t)return false;
  const entry=entries.find(e=>e.eid===t.eid)||entries[0];
  if(entry&&(t.eid?entry.eid===t.eid:true)){
-   loadSnapshot(entry).then(st=>{if(st)applyState(st,true);});
+   loadSnapshot(entry).then(st=>{
+     if(st){applyState(st,true);
+       $("status").textContent="通知の発表を表示しています（自動更新では切り替わりません）。";}
+     else if((retry||0)<5)setTimeout(()=>selectFromNotify(t,(retry||0)+1),1000);
+     else $("status").textContent="通知の発表を取得できませんでした。再取得ボタンを押してください。";
+   });
    return true;
  }
  const now=Date.now();
@@ -8983,7 +9073,7 @@ function selectFromNotify(t){
 }
 let fetchBtnBusy=false;
 $("fetchBtn").addEventListener("click",async()=>{
- if(fetchBtnBusy)return;fetchBtnBusy=true;manualHold=false;
+ if(fetchBtnBusy)return;fetchBtnBusy=true;const prevManualHold=manualHold;manualHold=false;
  const btn=$("fetchBtn"),note=$("fetchNote"),orig=btn.innerHTML;
  btn.classList.remove("done","failed");btn.classList.add("fetching");btn.setAttribute("aria-busy","true");
  note.style.display="block";note.textContent="最新の発表を取り直しています…";
@@ -8993,7 +9083,7 @@ $("fetchBtn").addEventListener("click",async()=>{
  const now=new Date(),hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0"),ss=String(now.getSeconds()).padStart(2,"0");
  if(ok){btn.classList.add("done");btn.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
    note.textContent="✓ 取り直しました（"+hh+":"+mm+":"+ss+"）";}
- else{btn.classList.add("failed");note.textContent="取り直せませんでした（通信エラー）。もう一度押してみてください。";}
+ else{manualHold=prevManualHold;btn.classList.add("failed");note.textContent="取り直せませんでした（通信エラー）。もう一度押してみてください。";}
  setTimeout(()=>{btn.classList.remove("done","failed");btn.innerHTML=orig;},1800);
  fetchBtnBusy=false;
 });
