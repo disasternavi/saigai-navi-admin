@@ -173,16 +173,16 @@ section.blk>.blk-note{color:var(--muted);font-size:.82rem;margin:0 0 10px;paddin
 .dot.active{background:var(--ok)} .dot.resting{background:var(--warn)} .dot.resumed{background:#007FC4} .dot.checking{background:#F3823C} .dot.out{background:#9aa3ad} .dot.unset{background:#c4ccd4}
 .tl2-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .tl2-inner{position:relative;min-width:100%}
-.tl2-row{display:flex;align-items:center;padding:3px 0;cursor:pointer}
+.tl2-row{display:flex;align-items:center;padding:3px 0;cursor:pointer;position:relative;z-index:5}
 .tl2-head{display:flex;align-items:center}
-.tl2-ava{position:sticky;left:0;flex:0 0 40px;display:flex;justify-content:center;z-index:5;background:var(--card)}
+.tl2-ava{position:sticky;left:0;flex:0 0 40px;display:flex;justify-content:center;z-index:6;background:var(--card)}
 .tl2-track{position:relative;flex:1;display:block}
 .tl2-ticks{height:20px}
 .tl2-ticks span{position:absolute;top:2px;font-size:.68rem;color:var(--muted);white-space:nowrap;transform:translateX(3px)}
 .tl2-bar{position:relative;display:block;height:20px;border-radius:999px;overflow:hidden}
 .tl2-seg{position:absolute;top:0;bottom:0}
 .tl2-rest{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.5) 0 5px,rgba(0,0,0,.14) 5px 10px)}
-.tl2-status{position:absolute;z-index:5;left:calc(var(--tlsl,0px) + 6px);top:50%;transform:translateY(-50%);font-size:.68rem;font-weight:700;color:#1c2733;display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.85);padding:1px 7px 1px 4px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.tl2-status{position:absolute;z-index:6;left:calc(var(--tlsl,0px) + 6px);top:50%;transform:translateY(-50%);font-size:.68rem;font-weight:700;color:#1c2733;display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.85);padding:1px 7px 1px 4px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .tl2-nowline{position:absolute;top:0;bottom:0;width:2px;background:#ff2d55;box-shadow:0 0 6px 2px rgba(255,45,85,.75),0 0 16px 5px rgba(255,45,85,.4);z-index:4;pointer-events:none}
 .tl2-nowlab{position:absolute;top:0;left:50%;transform:translateX(-50%);background:#ff2d55;color:#fff;font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap;box-shadow:0 0 8px rgba(255,45,85,.8)}
 .sched-tpl{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-bottom:6px;background:var(--accent-soft)}
@@ -248,22 +248,16 @@ body.emg .slide-tab[aria-selected="true"]{background:#1b1b23}
 .slide-track>.slide-panel{flex:0 0 100%;min-width:0;margin-bottom:0;border-radius:0 0 20px 20px}
 .sec-head-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 /* ホーム活動状況の切り替えタブ（スライドタブと同じ形の小さい版） */
-.tl-ctrl{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
-.tl-tabs{flex:1 1 auto;min-width:0;border-bottom:2.5px solid var(--accent)}
+.tl-ctrl{display:block}
+.tl-tabs{width:100%;border-bottom:2.5px solid var(--accent)}
 .tl-tabs .slide-tab{width:2.3em;min-width:2.3em;min-height:2.1em;border-width:2px;border-radius:.7rem .7rem 0 0;padding:.35em .35em .3em;font-size:.92rem}
 .tl-tabs .slide-tab .ic{width:1.15em;height:1.15em}
 .tl-tabs .slide-tab .dept-ic .ic{width:1.15em;height:1.15em;color:inherit}
 .tl-tabs .slide-tab:not([aria-selected="true"]) .dept-ic{color:inherit!important}
-.tl-tabs .slide-tab[aria-selected="true"]{min-height:2.5em;flex:0 0 auto;width:auto;min-width:2.3em;margin-bottom:-2.5px}
-.tl-zoom{display:flex;align-items:center;gap:6px;flex:none;padding-bottom:.3em;margin-left:auto}
+.tl-tabs .slide-tab[aria-selected="true"]{min-height:2.5em;flex:1 1 auto;width:auto;min-width:2.3em;margin-bottom:-2.5px}
+.tl-zoom{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:8px}
 .tl-zoom .chip{padding:2px 8px}
 /* 活動休止・予約の登録ボタン（2択） */
-.rest-choice{display:flex;flex-direction:column;gap:10px;margin-top:12px}
-.rest-choice-btn{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:var(--accent-soft,rgba(16,24,40,.06));border:1.5px solid var(--accent);border-radius:16px;padding:14px;color:var(--ink);cursor:pointer}
-.rest-choice-btn .ic{width:1.5em;height:1.5em;flex:none;margin-top:2px}
-.rest-choice-btn b{display:block;font-size:1.02rem}
-.rest-choice-btn .small{color:var(--muted);display:block;margin-top:2px;line-height:1.5}
-body.dark .rest-choice-btn,body.emg .rest-choice-btn{background:rgba(255,255,255,.08);color:#fff}
 .rest-current{margin-top:10px}
 /* 担当スケジュール（題名の右に課名とあと何日） */
 .home-sch-main{flex:1;min-width:0}
@@ -273,11 +267,6 @@ body.dark .rest-choice-btn,body.emg .rest-choice-btn{background:rgba(255,255,255
 .home-sch-days{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.75rem;font-weight:800;white-space:nowrap;background:var(--bg-soft);border:1px solid var(--line);color:var(--ink)}
 body.dark .home-sch-days,body.emg .home-sch-days{background:#26262f;color:#fff}
 /* FAQ並び替え */
-.faq-reorder-cat{margin-bottom:14px}
-.faq-reorder-head{display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:6px}
-.faq-reorder-head .grow{flex:1;min-width:0}
-.faq-reorder-row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-top:1px solid var(--line)}
-.faq-reorder-row .grow{flex:1;min-width:0}
 .sec-head-row h2{font-size:1.05rem;margin:0;line-height:1.35;flex:1 1 auto;min-width:max-content;display:flex;align-items:center;gap:7px}
 .dept-subtabs{position:sticky;top:120px;z-index:30}
 .tk-chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:700;flex:0 0 auto}
@@ -377,7 +366,7 @@ body.emg .dept-card-btns .pill-btn{background:#26262f;color:#f2f2f5}
 .ah-day{font-weight:800;width:1.3em;text-align:center}
 .ah-on{white-space:nowrap;font-size:.9rem}
 .ah-row select,.ah-row input{flex:1;min-width:0}
-.tl-ctrl{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.tl-ctrl{display:block;margin:0}
 .tl-wrap{position:relative}
 .tl-nowline{position:absolute;top:0;bottom:0;width:2px;background:#e5484d;opacity:.6;transform:translateX(-1px);pointer-events:none;z-index:3}
 .tl-bar{position:relative;display:block;height:38px;border-radius:10px;overflow:hidden}
@@ -642,7 +631,8 @@ button,a,[role="button"]{touch-action:manipulation}
 button:active,a:active{transform:scale(.97)}
 button,a{transition:transform .12s cubic-bezier(.23,1,.32,1)}
 summary,.tl2-row,.tl-row,.dept-avatars,.mn-sec-head{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-summary:active,.tl2-row:active,.tl-row:active,.dept-avatars:active,.mn-sec-head:active{opacity:.65}
+summary:active,.tl-row:active,.dept-avatars:active,.mn-sec-head:active{opacity:.65}
+.tl2-row:active{opacity:.65;z-index:5}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -804,7 +794,7 @@ setInterval(() => {
 }, 30000);
 function icon(name){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
 const APP_CHANGELOG = [
-  { v:'1.35.0', date:'2026-12-22', text:'台風ジェネレーターを追加／各ページをスライドタブに変更／切符を段階別タブに変更／自主退出を強制退会にする仕組みを追加／設定をページ形式に変更／ダッシュボードを追加／説明文を「？」に統一／ホーム・FAQ・ルール・休止・ヘッダー・担当スケジュールを変更' },
+  { v:'1.35.0', date:'2026-12-22', text:'台風ジェネレーターを追加／各ページをスライドタブに変更／切符を段階別タブに変更／自主退出を強制退会にする仕組みを追加／設定をページ形式に変更／ダッシュボードを追加／説明文を「？」に統一／ホーム・FAQ・ルール・休止・ヘッダー・担当スケジュールを変更／活動状況タブと時間ボタンの配置を変更／並び替えをドラッグ式に統一／休止と担当切り替えを設定の項目表示に変更／代表だけの設定を代表専用設定に集約' },
   { v:'1.34.0', date:'2026-12-21', text:'津波情報ジェネレーターを追加／津波課へ通知バナーを追加' },
   { v:'1.33.0', date:'2026-12-19', text:'火山情報ジェネレーターを追加／火山課へ通知バナーを追加' },
   { v:'1.32.0', date:'2026-12-18', text:'地震情報ジェネレーターを追加' },
@@ -2232,13 +2222,14 @@ function renderHome(root){
   const tlHtml = '<div class="tl-ctrl"><div class="slide-tabs tl-tabs" role="tablist" aria-label="活動状況の表示切り替え">' +
     tlTab('all', icon('users'), '全体（活動中 ' + actShown.length + '人）') +
     myDepts.map(dn => tlTab(dn, deptEmoji(dn), dn + '（' + members.filter(m => (m.affiliations || []).some(a => a.dept === dn)).length + '人）')).join('') +
-    '</div><span class="tl-zoom"><button class="chip" id="tl-zout" aria-label="縮小（広く表示）">' + icon('minus') + '</button><span class="small muted" id="tl-zlab">' + TL_ZOOMS[tlZoomIdx] + '時間表示</span><button class="chip" id="tl-zin" aria-label="拡大（狭く表示）">' + icon('plus') + '</button></span></div>' +
+    '</div></div>' +
     '<div class="tl2-scroll" id="tl-scroll"><div class="tl2-inner">' +
     '<div class="tl2-grid">' + scale0.grid + '</div>' +
     '<div class="tl2-head"><span class="tl2-ava"></span><span class="tl2-track tl2-ticks">' + ticks + '</span></div>' +
     rows +
     '<div class="tl2-nowline" data-w0="' + w0 + '" data-w1="' + w1 + '" style="left:calc(40px + (100% - 40px) * ' + (pct(now) / 100).toFixed(4) + ')"><span class="tl2-nowlab">' + nowLab + '</span></div>' +
     '</div></div>' +
+    '<div class="tl-zoom"><button class="chip" id="tl-zout" aria-label="縮小（広く表示）">' + icon('minus') + '</button><span class="small muted" id="tl-zlab">' + TL_ZOOMS[tlZoomIdx] + '時間表示</span><button class="chip" id="tl-zin" aria-label="拡大（狭く表示）">' + icon('plus') + '</button></div>' +
     (sorted.length > TL_CAP ? '<button class="btn small ghost" id="tl-more" style="margin-top:8px">' + (tlExpanded ? '閉じる' : 'もっと見る（あと' + (sorted.length - TL_CAP) + '人）') + '</button>' : '');
   root.innerHTML =
     (siteConfig.emergencyOn ? '<div class="emg-banner">' + icon('siren') + ' 緊急モード中：' + esc(emgTypeLabel(siteConfig.emergencyType)) + '（' + esc(fmtDT(siteConfig.emergencyStartedAt)) + ' 開始／' + esc(siteConfig.emergencyBy || '') + '）</div>' : '') +
@@ -2844,34 +2835,22 @@ function openDeptRoster(dept){
 /* タブの並び替えモーダル：リストの右のハンドル（☰）をドラッグして、横スライド式タブの左からの順番を変える。
    表示/非表示のトグルは付けない（表示するタブの設定は廃止）。この端末だけの設定。 */
 let tabSortDrag = null;
-function openDeptTabReorder(dept){
-  const rowsHtml = tabs => tabs.map(t =>
-    '<div class="tab-sort-row" data-tsort="' + t.id + '"><span class="ts-ic">' + icon(t.icon) + '</span>' +
-    '<span class="ts-name">' + esc(t.label) + '</span>' +
-    '<span class="ts-handle" data-tsort-handle="' + t.id + '" title="ドラッグで並び替え" aria-label="' + esc(t.label) + 'をドラッグで並び替え">' + icon('menu') + '</span></div>').join('');
-  openModal('<h3>' + icon('arrow-up-down') + 'タブの並び替え（' + esc(dept) + '）</h3>' +
-    '<div class="tab-sort-list" id="tab-sort-list">' + rowsHtml(deptTabList(dept)) + '</div>' +
-    '<p class="blk-note" style="margin-top:10px">右の☰をドラッグして並び替えます。上にあるものほど、タブでは左に並びます。全ての担当課に同じ順番が反映されます。この端末だけの設定です（他の人には影響しません）。</p>' +
-    '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" id="tsort-reset">既定に戻す</button><span class="grow"></span><button class="btn" id="tsort-done">完了</button></div>');
+/* 並び替え系UIは全てこの形（リスト＋右の☰ドラッグのモーダル）に統一する。
+   items: [{id,label,icon,sub}] / onSave(ids) は離した時点で呼ばれる */
+function openSortModal(title, note, items, onSave){
+  const rowsHtml = items.map(t =>
+    '<div class="tab-sort-row" data-tsort="' + esc(t.id) + '"><span class="ts-ic">' + icon(t.icon || 'menu') + '</span>' +
+    '<span class="ts-name">' + esc(t.label) + (t.sub ? '<span class="small muted" style="display:block;font-weight:400">' + esc(t.sub) + '</span>' : '') + '</span>' +
+    '<span class="ts-handle" data-tsort-handle="' + esc(t.id) + '" title="ドラッグで並び替え" aria-label="' + esc(t.label) + 'をドラッグで並び替え">' + icon('menu') + '</span></div>').join('');
+  openModal('<h3>' + icon('arrow-up-down') + esc(title) + '</h3>' +
+    '<div class="tab-sort-list" id="tab-sort-list">' + rowsHtml + '</div>' +
+    '<p class="blk-note" style="margin-top:10px">' + esc(note) + '</p>' +
+    '<div style="display:flex;gap:8px;margin-top:12px"><span class="grow"></span><button class="btn" id="tsort-done">完了</button></div>');
   const list = $('#tab-sort-list');
-  const saveOrder = () => {
-    const ids = [...list.querySelectorAll('[data-tsort]')].map(el => el.dataset.tsort);
-    const st = localSettings();
-    if(!ids.some(id => DEPT_GEN_IDS.includes(id))){
-      /* ジェネレーターの無い課で並び替えても、他課のジェネレーター位置を消さない。
-         前の位置（直前のタブの後ろ）を引き継ぎ、無ければ既定（タスクの後ろ） */
-      const prev = Array.isArray(st.deptSecOrder) ? st.deptSecOrder : [];
-      const gi = prev.findIndex(id => DEPT_GEN_IDS.includes(id));
-      let at = ids.indexOf('tasks') + 1;
-      if(gi >= 0){
-        const before = prev.slice(0, gi).filter(id => ids.includes(id));
-        at = before.length ? ids.indexOf(before[before.length - 1]) + 1 : 0;
-      }
-      ids.splice(at, 0, gi >= 0 ? prev[gi] : 'eqgen');
-    }
-    st.deptSecOrder = ids; saveJSON('sn_local', st);
-    drawDeptBody(dept);
-  };
+  bindSortDrag(list, () => onSave([...list.querySelectorAll('[data-tsort]')].map(el => el.dataset.tsort)));
+  $('#tsort-done').onclick = () => closeModal();
+}
+function bindSortDrag(list, onSave){
   list.querySelectorAll('[data-tsort-handle]').forEach(h => {
     h.addEventListener('pointerdown', e => {
       if(tabSortDrag) return;
@@ -2906,12 +2885,42 @@ function openDeptTabReorder(dept){
         const ref = d.rows[d.target];
         if(d.target > d.idx) list.insertBefore(d.row, ref.nextSibling);
         else list.insertBefore(d.row, ref);
-        saveOrder();
+        onSave();
       }
     };
     h.addEventListener('pointerup', finish);
     h.addEventListener('pointercancel', finish);
   });
+}
+function openDeptTabReorder(dept){
+  const rowsHtml = tabs => tabs.map(t =>
+    '<div class="tab-sort-row" data-tsort="' + t.id + '"><span class="ts-ic">' + icon(t.icon) + '</span>' +
+    '<span class="ts-name">' + esc(t.label) + '</span>' +
+    '<span class="ts-handle" data-tsort-handle="' + t.id + '" title="ドラッグで並び替え" aria-label="' + esc(t.label) + 'をドラッグで並び替え">' + icon('menu') + '</span></div>').join('');
+  openModal('<h3>' + icon('arrow-up-down') + 'タブの並び替え（' + esc(dept) + '）</h3>' +
+    '<div class="tab-sort-list" id="tab-sort-list">' + rowsHtml(deptTabList(dept)) + '</div>' +
+    '<p class="blk-note" style="margin-top:10px">右の☰をドラッグして並び替えます。上にあるものほど、タブでは左に並びます。全ての担当課に同じ順番が反映されます。この端末だけの設定です（他の人には影響しません）。</p>' +
+    '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" id="tsort-reset">既定に戻す</button><span class="grow"></span><button class="btn" id="tsort-done">完了</button></div>');
+  const list = $('#tab-sort-list');
+  const saveOrder = () => {
+    const ids = [...list.querySelectorAll('[data-tsort]')].map(el => el.dataset.tsort);
+    const st = localSettings();
+    if(!ids.some(id => DEPT_GEN_IDS.includes(id))){
+      /* ジェネレーターの無い課で並び替えても、他課のジェネレーター位置を消さない。
+         前の位置（直前のタブの後ろ）を引き継ぎ、無ければ既定（タスクの後ろ） */
+      const prev = Array.isArray(st.deptSecOrder) ? st.deptSecOrder : [];
+      const gi = prev.findIndex(id => DEPT_GEN_IDS.includes(id));
+      let at = ids.indexOf('tasks') + 1;
+      if(gi >= 0){
+        const before = prev.slice(0, gi).filter(id => ids.includes(id));
+        at = before.length ? ids.indexOf(before[before.length - 1]) + 1 : 0;
+      }
+      ids.splice(at, 0, gi >= 0 ? prev[gi] : 'eqgen');
+    }
+    st.deptSecOrder = ids; saveJSON('sn_local', st);
+    drawDeptBody(dept);
+  };
+  bindSortDrag(list, saveOrder);
   $('#tsort-done').onclick = () => closeModal();
   $('#tsort-reset').onclick = () => {
     const st = localSettings(); delete st.deptSecOrder; saveJSON('sn_local', st);
@@ -2921,6 +2930,7 @@ function openDeptTabReorder(dept){
     toast('既定の順番に戻しました');
   };
 }
+
 
 async function renderDeptPage(root){
   saveEqGenState(); saveVolGenState(); saveTsuGenState(); saveTyGenState();
@@ -3972,34 +3982,34 @@ function renderMyPage(root){
         list.map(r=>'<div class="list-row"><span class="grow"><b>'+esc(fmtDT(r.startAt))+' 〜 '+esc(fmtDT(r.endAt))+'</b><br><span class="small muted">理由： '+esc(r.reason||'未設定')+'／公開範囲： '+(r.reasonVis==='rep' ? '代表のみ' : '全員に表示')+'</span></span><button class="btn small sub" data-resv-edit="'+esc(r.id)+'">変更</button><button class="btn small danger" data-resv-del="'+esc(r.id)+'">削除</button></div>').join('') +
         '</div></div>'; })() +
     (restMode === '' ?
-      '<div class="rest-choice" id="st-choice">' +
-        '<button type="button" class="rest-choice-btn pressable" id="rest-open-now" data-st="resting">' + icon('moon') + '<span><b>今すぐ活動休止</b><span class="small">保存した時点から、すぐに休止中になります。今休みたいときはこちらです。</span></span></button>' +
-        '<button type="button" class="rest-choice-btn pressable" id="rest-open-reserve" data-st="reserve">' + icon('calendar') + '<span><b>活動休止を予約</b><span class="small">開始日時までは活動中のままです。開始時刻になると自動で休止中になり、終了時刻を過ぎると自動で終わります。先の予定が分かっているときはこちらです。</span></span></button>' +
+      '<div class="adm-list" id="st-choice" style="margin-top:12px">' +
+        '<button type="button" class="adm-row" id="rest-open-now" data-st="resting"><span class="adm-ic">' + icon('moon') + '</span><span class="grow"><span class="adm-name">今すぐ活動休止</span><span class="adm-sub">保存した時点から、すぐに休止中になります。今休みたいときはこちらです。</span></span><span class="adm-chev">' + icon('chevron-right') + '</span></button>' +
+        '<button type="button" class="adm-row" id="rest-open-reserve" data-st="reserve"><span class="adm-ic">' + icon('calendar') + '</span><span class="grow"><span class="adm-name">活動休止を予約</span><span class="adm-sub">開始日時までは活動中のままです。開始時刻になると自動で休止中になり、終了時刻を過ぎると自動で終わります。先の予定が分かっているときはこちらです。</span></span><span class="adm-chev">' + icon('chevron-right') + '</span></button>' +
       '</div>' : '') +
     (restMode === 'now' ?
-      '<div id="rest-form" style="margin-top:14px">' +
-        '<h3 style="font-size:.95rem;margin:0 0 8px">' + (st==='resting' ? '今すぐ活動休止の設定を変更' : '今すぐ活動休止') + '</h3>' +
-        '<p class="small muted" style="margin:0 0 10px">保存した時点から休止中になります。</p>' +
+      '<div id="rest-form" style="margin-top:6px">' +
+        '<button class="adm-back" id="rest-cancel">' + icon('chevron-right') + '活動休止・休止予約</button>' +
+        '<div class="adm-page-head"><h2>' + icon('moon') + (st==='resting' ? '今すぐ活動休止の設定を変更' : '今すぐ活動休止') + '</h2><p class="adm-note">保存した時点から休止中になります。</p></div>' +
+        '<div class="adm-card">' +
         '<div class="field"><label>休止の理由</label><select id="rest-reason">' + REST_REASONS.map(r=>'<option '+(m.statusReason===r?'selected':'')+'>'+r+'</option>').join('') + '</select></div>' +
         '<div class="field"><label>理由の公開範囲</label><select id="rest-vis"><option value="all" '+(m.statusReasonVis!=='rep'?'selected':'')+'>全員に表示</option><option value="rep" '+(m.statusReasonVis==='rep'?'selected':'')+'>代表のみ</option></select></div>' +
         '<div class="field"><label>終了予定</label><div class="seg" id="rest-end-mode"><button data-em="dt" class="on">日時で指定</button><button data-em="days">おおよそ</button></div></div>' +
         '<div class="field" id="rest-until-wrap"><label>終了予定（空欄なら未定）</label><input type="datetime-local" id="rest-until" value="'+(m.statusUntil ? new Date(m.statusUntil - new Date().getTimezoneOffset()*60000).toISOString().slice(0,16) : '')+'"></div>' +
         '<div class="field hidden" id="rest-days-wrap"><label>何日以内に戻るか（おおよそ）</label><input type="number" id="rest-days" min="1" max="60" value="3"></div>' +
         '<button class="btn" id="rest-save">' + (st==='resting' ? '設定を変更する' : '休止を保存する') + '</button>' +
-        '<button class="btn ghost" id="rest-cancel" style="margin-top:8px">戻る（保存しない）</button>' +
-      '</div>' : '') +
+        '</div></div>' : '') +
     (restMode === 'reserve' ? (()=>{ const ed = (m.reservations||[]).find(r=>r.id===resvEditId);
-      return '<div id="res-form" style="margin-top:14px">' +
-        '<h3 style="font-size:.95rem;margin:0 0 8px">' + (ed ? '休止の予約を変更' : '活動休止を予約') + '</h3>' +
-        '<p class="small muted" style="margin:0 0 10px">開始日時までは活動中のままです。開始時刻になると自動で休止中になります。</p>' +
+      return '<div id="res-form" style="margin-top:6px">' +
+        '<button class="adm-back" id="res-cancel">' + icon('chevron-right') + '活動休止・休止予約</button>' +
+        '<div class="adm-page-head"><h2>' + icon('calendar') + (ed ? '休止の予約を変更' : '活動休止を予約') + '</h2><p class="adm-note">開始日時までは活動中のままです。開始時刻になると自動で休止中になります。</p></div>' +
+        '<div class="adm-card">' +
         '<div class="field"><label>開始日時</label><input type="datetime-local" id="res-start" value="'+(ed ? dtLocalVal(ed.startAt) : '')+'"></div>' +
         '<div class="field"><label>終了日時</label><input type="datetime-local" id="res-end" value="'+(ed ? dtLocalVal(ed.endAt) : '')+'"></div>' +
         '<div class="field"><label>理由</label><select id="res-reason">' + REST_REASONS.map(r=>'<option'+(ed && ed.reason===r ? ' selected' : '')+'>'+r+'</option>').join('') + '</select></div>' +
         '<div class="field"><label>理由の公開範囲</label><select id="res-vis"><option value="all"'+(!ed || ed.reasonVis!=='rep' ? ' selected' : '')+'>全員に表示</option><option value="rep"'+(ed && ed.reasonVis==='rep' ? ' selected' : '')+'>代表のみ</option></select></div>' +
         '<p class="err-msg" id="res-err"></p>' +
         '<button class="btn sub" id="res-add">' + (ed ? '予約を変更する' : '予約を追加する') + '</button>' +
-        '<button class="btn ghost" id="res-cancel" style="margin-top:8px">戻る（保存しない）</button>' +
-      '</div>'; })() : '') +
+        '</div></div>'; })() : '') +
     '</section>' +
     '<section class="blk"><h2>' + icon('bell') + '新着連絡</h2>' +
     (()=>{ const fresh = [
@@ -4017,7 +4027,7 @@ function renderMyPage(root){
       return mine.length ? mine.map(t => '<button class="list-row pressable" data-my-task="' + esc(t._id) + '"><span class="dot" style="background:' + deptColor(t.dept) + '"></span><span class="grow"><b>' + esc(t.title) + '</b><br><span class="small muted">' + esc(t.dept) + dueSegHtml(t) + '</span></span><span class="chip">' + esc(taskDispStatus(t)) + '</span></button>').join('') : '<p class="muted">担当中のタスクはありません。</p>'; })() +
     '</section>' +
     '<section class="blk"><h2>' + icon('arrow-left-right') + '担当切り替え</h2><p class="blk-note">タップすると、その担当のページへ移動します。</p>' +
-    ((m.affiliations||[]).map((a,i)=>{ const key = a.dept+'|'+(a.team||''); const curKey = localSettings().currentAffil || ((m.affiliations||[])[0] ? (m.affiliations[0].dept+'|'+(m.affiliations[0].team||'')) : ''); return '<button class="list-row pressable" data-affil-go="'+i+'"><span class="dot" style="background:'+deptColor(a.dept)+'"></span><span class="grow"><b>'+esc(a.dept)+'</b>'+(a.team?' <span class="muted small">'+esc(a.team)+'</span>':'')+'</span>'+(curKey===key?'<span class="chip">選択中</span>':'')+'</button>'; }).join('') || '<p class="muted">所属がありません。</p>') +
+    ((m.affiliations||[]).length ? '<div class="adm-list">' + (m.affiliations||[]).map((a,i)=>{ const key = a.dept+'|'+(a.team||''); const curKey = localSettings().currentAffil || ((m.affiliations||[])[0] ? (m.affiliations[0].dept+'|'+(m.affiliations[0].team||'')) : ''); return '<button class="adm-row" data-affil-go="'+i+'"><span class="adm-ic" style="background:'+deptColor(a.dept)+'">'+deptEmoji(a.dept)+'</span><span class="grow"><span class="adm-name">'+esc(a.dept)+'</span>'+(a.team?'<span class="adm-sub">'+esc(a.team)+'</span>':'')+'</span>'+(curKey===key?'<span class="chip">選択中</span>':'')+'<span class="adm-chev">'+icon('chevron-right')+'</span></button>'; }).join('') + '</div>' : '<p class="muted">所属がありません。</p>') +
     '</section>' +
     '<section class="blk"><h2>' + icon('smartphone') + '端末データの移行</h2><p class="blk-note">文字の大きさ・色・ダークモードなど、この端末にだけ保存されている設定をファイルに書き出して、別の端末で読み込めます。メンバー情報や連絡などのデータはクラウドにあるので、移行は不要です。</p>' +
     '<button class="btn sub" id="dev-export" style="margin-bottom:8px">設定をファイルに書き出す</button>' +
@@ -4207,7 +4217,7 @@ function emgHomeHtml(){
   if(!siteConfig.emergencyOn){
     return '<section class="blk"><h2 class="has-ic">' + icon('siren') + '緊急時の運営</h2><p class="blk-note">大きな災害が起きたときに、代表または総責任者が緊急モードを開始します。開始するとサイト全体が緊急用デザインに切り替わり、ホームに災害種別のタイムライン（時間ごとの「やるべきこと」）が出ます。</p>' +
       '<p class="muted small">現在、緊急モードはオフです。開始は画面上の緊急ボタンから行います（代表・総責任者のみ）。</p>' +
-      (me.role === 'representative' ? '<div style="margin-top:12px"><div class="field"><label>時間予測を編集する災害の種類</label><select id="emg-prep-type">' + EMG_TYPES.map(t => '<option value="' + t.id + '">' + esc(t.label) + '</option>').join('') + '</select></div><button class="btn sub" id="emg-prep-edit">時間予測を編集する</button></div>' : '') +
+      (me.role === 'representative' ? '<p class="muted small" style="margin-top:8px">時間予測（やるべきこと）の事前の編集は「代表専用設定」の「緊急時の時間予測」から行えます。</p>' : '') +
       '</section>';
   }
   if(emgType == null) emgType = siteConfig.emergencyType || 'safety';
@@ -4241,7 +4251,6 @@ function emgTimelineHtml(){
   return h;
 }
 function bindEmgHome(){
-  const pe = $('#emg-prep-edit'); if(pe) pe.onclick = () => openEmgPlanEditor($('#emg-prep-type').value);
   const ed = $('#emg-edit'); if(ed) ed.onclick = () => openEmgPlanEditor(emgType || siteConfig.emergencyType || 'safety');
   const drawTl = () => { const b = $('#emg-tl-body'); if(b){ b.innerHTML = emgTimelineHtml(); bindEmgHome(); } };
   document.querySelectorAll('[data-emgt]').forEach(b => { b.onclick = () => { emgType = b.dataset.emgt; drawTl(); }; });
@@ -4334,7 +4343,6 @@ function nextStageHint(list){
 }
 let faqCatF = '';
 let faqOpen = '';
-let faqReorder = false;
 function faqSorted(){
   const hasOrder = faqs.some(f => typeof f.sortOrder === 'number');
   if(hasOrder) return faqs.slice().sort((a, b) => ((typeof a.sortOrder === 'number' ? a.sortOrder : Number.MAX_SAFE_INTEGER) - (typeof b.sortOrder === 'number' ? b.sortOrder : Number.MAX_SAFE_INTEGER)) || (a.createdAt || 0) - (b.createdAt || 0));
@@ -4346,27 +4354,15 @@ async function saveFaqOrder(orderedIds){
   for(const f of changed) await fsUpdate('faqs/' + f._id, { sortOrder: f.sortOrder });
   if(changed.length) await audit('faq-reorder', 'FAQの順番を変更');
 }
-async function moveFaq(id, dir){
-  const sorted = faqSorted();
-  const f = sorted.find(x => x._id === id); if(!f) return;
-  const cat = f.category || 'その他';
-  const sameCat = sorted.filter(x => (x.category || 'その他') === cat);
-  const j = sameCat.findIndex(x => x._id === id) + dir;
-  if(j < 0 || j >= sameCat.length) return;
-  const other = sameCat[j];
-  const ids = sorted.map(x => x._id);
-  const a = ids.indexOf(id), b = ids.indexOf(other._id);
-  ids[a] = other._id; ids[b] = id;
-  try{ await saveFaqOrder(ids); drawFaqList(); }catch(e){ toast('保存に失敗しました'); }
-}
-async function moveFaqCat(cat, dir){
+function openFaqCatReorder(){
   const sorted = faqSorted();
   const cats = [...new Set(sorted.map(f => f.category || 'その他'))];
-  const i = cats.indexOf(cat), j = i + dir;
-  if(i < 0 || j < 0 || j >= cats.length) return;
-  const t = cats[i]; cats[i] = cats[j]; cats[j] = t;
-  const ids = cats.flatMap(c => sorted.filter(f => (f.category || 'その他') === c).map(f => f._id));
-  try{ await saveFaqOrder(ids); drawFaqList(); }catch(e){ toast('保存に失敗しました'); }
+  openSortModal('FAQの項目の並び替え', '右の☰をドラッグして並び替えます。上にある項目ほど先に表示されます。項目の中の質問の順番は変わりません。離した時点で保存されます。',
+    cats.map(c => ({ id: c, label: c, icon: 'circle-help', sub: sorted.filter(f => (f.category || 'その他') === c).length + '件' })),
+    async newCats => {
+      const ids = newCats.flatMap(c => sorted.filter(f => (f.category || 'その他') === c).map(f => f._id));
+      try{ await saveFaqOrder(ids); drawFaqList(); }catch(e){ toast('保存に失敗しました'); }
+    });
 }
 let faqQuery = '';
 let faqOpenCats = new Set();
@@ -4375,14 +4371,14 @@ function renderFaqPage(root){
   const isRep = me.role === 'representative';
   const cats = [...new Set(faqSorted().map(f => f.category || 'その他'))];
   root.innerHTML = '<section class="blk"><div class="sec-head-row"><h2 style="margin:0">' + icon('circle-help') + ' よくある質問（FAQ）</h2>' +
-    (isRep ? '<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small sub" id="faq-reorder">' + (faqReorder ? '並び替えを終わる' : '⇅ 並び替え') + '</button><button class="btn small sub" id="faq-new">＋ 追加</button></span>' : '') + '</div>' +
-    '<p class="blk-note">困ったときに見る場所です。項目（カテゴリ）を開いて、質問をタップすると説明が開きます。上の検索窓や項目チップでも絞り込めます。追加・編集・削除・並び替えは代表のみ可能です。並び替えでは、項目（カテゴリ）ごとと、項目の中の質問の順番を変えられます。</p>' +
+    (isRep ? '<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small sub" id="faq-reorder">⇅ 並び替え</button><button class="btn small sub" id="faq-new">＋ 追加</button></span>' : '') + '</div>' +
+    '<p class="blk-note">困ったときに見る場所です。項目（カテゴリ）を開いて、質問をタップすると説明が開きます。上の検索窓や項目チップでも絞り込めます。追加・編集・削除・並び替えは代表のみ可能です。並び替えでは、項目（カテゴリ）の順番を変えられます。</p>' +
     '<div class="search-row"><input type="text" id="faq-q" placeholder="質問・答えの言葉で検索" value="' + esc(faqQuery) + '"></div>' +
     (cats.length > 1 ? '<div class="dept-chips" style="margin-bottom:10px"><button data-faqcat="" class="' + (!faqCatF ? 'on' : '') + '"' + (!faqCatF ? ' style="background:var(--accent);border-color:var(--accent)"' : '') + '>すべて</button>' + cats.map(c => '<button data-faqcat="' + esc(c) + '" class="' + (faqCatF === c ? 'on' : '') + '"' + (faqCatF === c ? ' style="background:var(--accent);border-color:var(--accent)"' : '') + '>' + esc(c) + '</button>').join('') + '</div>' : '') +
     '<div id="faq-list"></div>' +
     '</section>';
   const nb = $('#faq-new'); if(nb) nb.onclick = () => openFaqForm(null);
-  const frb = $('#faq-reorder'); if(frb) frb.onclick = () => { faqReorder = !faqReorder; renderFaqPage(root); };
+  const frb = $('#faq-reorder'); if(frb) frb.onclick = () => openFaqCatReorder();
   const qi = $('#faq-q'); if(qi) qi.oninput = e => { faqQuery = e.target.value; drawFaqList(); };
   root.querySelectorAll('[data-faqcat]').forEach(b => { b.onclick = () => { faqCatF = b.dataset.faqcat; renderFaqPage(root); }; });
   drawFaqList();
@@ -4395,24 +4391,6 @@ function drawFaqList(){
   const cats = [...new Set(sorted.map(f => f.category || 'その他'))].filter(c => !faqCatF || c === faqCatF);
   if(!faqCatsInit && cats.length){ faqOpenCats.add(cats[0]); faqCatsInit = true; }
   const hit = f => !q || (f.title || '').includes(q) || (f.body || '').includes(q);
-  if(faqReorder && isRep){
-    const allCats = [...new Set(sorted.map(f => f.category || 'その他'))];
-    box.innerHTML = (sorted.length ? '<p class="small muted" style="margin:0 0 10px">↑↓で順番を変えられます。上のボタンは項目（カテゴリ）ごと、下のボタンは項目の中の質問の順番です。変えた順番は保存されます。</p>' : '<p class="muted">FAQはまだありません。</p>') +
-      allCats.map((c, ci) => {
-        const items = sorted.filter(f => (f.category || 'その他') === c);
-        return '<div class="faq-reorder-cat"><div class="faq-reorder-head"><span class="grow">' + esc(c) + '</span>' +
-          '<button class="btn small sub" data-faqcat-up="' + esc(c) + '"' + (ci === 0 ? ' disabled' : '') + '>↑</button>' +
-          '<button class="btn small sub" data-faqcat-down="' + esc(c) + '"' + (ci === allCats.length - 1 ? ' disabled' : '') + '>↓</button></div>' +
-          items.map((f, fi) => '<div class="faq-reorder-row"><span class="grow">' + esc(f.title) + '</span>' +
-            '<button class="btn small sub" data-faq-up="' + esc(f._id) + '"' + (fi === 0 ? ' disabled' : '') + '>↑</button>' +
-            '<button class="btn small sub" data-faq-down="' + esc(f._id) + '"' + (fi === items.length - 1 ? ' disabled' : '') + '>↓</button></div>').join('') + '</div>';
-      }).join('');
-    box.querySelectorAll('[data-faq-up]').forEach(b => { b.onclick = () => moveFaq(b.dataset.faqUp, -1); });
-    box.querySelectorAll('[data-faq-down]').forEach(b => { b.onclick = () => moveFaq(b.dataset.faqDown, 1); });
-    box.querySelectorAll('[data-faqcat-up]').forEach(b => { b.onclick = () => moveFaqCat(b.dataset.faqcatUp, -1); });
-    box.querySelectorAll('[data-faqcat-down]').forEach(b => { b.onclick = () => moveFaqCat(b.dataset.faqcatDown, 1); });
-    return;
-  }
   let anyShown = false;
   box.innerHTML = cats.map(c => {
     const items = sorted.filter(f => (f.category || 'その他') === c).filter(hit);
@@ -4471,7 +4449,6 @@ const DEFAULT_RULES = {
   ]
 };
 let rulesOpen = '';
-let rulesReorder = false;
 function adminRules(){
   const r = siteConfig.adminRules;
   if(r && Array.isArray(r.sections)) return { effective: r.effective || '', revised: r.revised || '', updatedAt: r.updatedAt || 0, sections: r.sections };
@@ -4496,16 +4473,14 @@ function renderRulesPage(root){
   const rules = adminRules();
   const secs = rules.sections;
   root.innerHTML = '<section class="blk"><div class="sec-head-row"><h2 style="margin:0">' + icon('scroll-text') + ' 管理運営ルール</h2>' +
-    (isRep && secs.length ? '<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small sub" id="rules-reorder">' + (rulesReorder ? '並び替えを終わる' : '⇅ 並び替え') + '</button><button class="btn small sub" id="rules-eff">施行日を変更</button><button class="btn small sub" id="rules-revised">最終改定日を変更</button><button class="btn small sub" id="rules-new">＋ 章を追加</button></span>' : '') +
+    (isRep && secs.length ? '<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small sub" id="rules-reorder">⇅ 並び替え</button><button class="btn small sub" id="rules-new">＋ 章を追加</button></span>' : '') +
     '</div>' +
     '<p class="blk-note" style="margin:8px 0">このルールは、災害ナビの管理人として活動する上での決まり（規約）です。全員が安心して活動できるよう、活動の前に一度目を通してください。</p>' +
-    '<p class="small muted" style="margin:4px 0 10px">' + (rules.effective ? '施行日：' + esc(fmtEffDate(rules.effective)) : '施行日：未設定') + ((rules.revised || rules.updatedAt) ? '／最終改定日：' + esc(rules.revised ? fmtEffDate(rules.revised) : fmtYMD(rules.updatedAt)) : '') + '</p>' +
+    '<p class="small muted" style="margin:4px 0 10px">' + (rules.effective ? '施行日：' + esc(fmtEffDate(rules.effective)) : '施行日：未設定') + ((rules.revised || rules.updatedAt) ? '／最終改定日：' + esc(rules.revised ? fmtEffDate(rules.revised) : fmtYMD(rules.updatedAt)) : '') + (isRep ? '<br>施行日・最終改定日の変更は「代表専用設定」の「管理運営ルールの日付」から行えます。' : '') + '</p>' +
     '<div id="rules-list"></div>' +
     '</section>';
   const nb = $('#rules-new'); if(nb) nb.onclick = () => openRuleSectionForm(null);
-  const eb = $('#rules-eff'); if(eb) eb.onclick = () => openRulesEffectiveForm();
-  const rvb = $('#rules-revised'); if(rvb) rvb.onclick = () => openRulesRevisedForm();
-  const rb = $('#rules-reorder'); if(rb) rb.onclick = () => { rulesReorder = !rulesReorder; renderRulesPage(root); };
+  const rb = $('#rules-reorder'); if(rb) rb.onclick = () => openRulesReorder();
   drawRulesList();
   helpify(root);
 }
@@ -4526,14 +4501,6 @@ function drawRulesList(){
     const nb2 = $('#rules-new2'); if(nb2) nb2.onclick = () => openRuleSectionForm(null);
     return;
   }
-  if(rulesReorder && isRep){
-    box.innerHTML = secs.map((s, i) => '<div class="list-row"><span class="grow"><b>' + esc(s.title) + '</b></span>' +
-      '<button class="btn small sub" data-rule-up="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
-      '<button class="btn small sub" data-rule-down="' + i + '"' + (i === secs.length - 1 ? ' disabled' : '') + '>↓</button></div>').join('');
-    box.querySelectorAll('[data-rule-up]').forEach(b => { b.onclick = () => moveRuleSection(+b.dataset.ruleUp, -1); });
-    box.querySelectorAll('[data-rule-down]').forEach(b => { b.onclick = () => moveRuleSection(+b.dataset.ruleDown, 1); });
-    return;
-  }
   box.innerHTML = secs.map(s => '<div class="faq-item' + (rulesOpen === s.id ? ' open' : '') + '"><button class="faq-head" data-rule="' + esc(s.id) + '" aria-expanded="' + (rulesOpen === s.id ? 'true' : 'false') + '"><span class="grow"><b>' + esc(s.title) + '</b></span><span class="faq-arrow">▼</span></button>' +
     (rulesOpen === s.id ? '<div class="faq-body">' + mtBodyHtml(s.body || '') + (isRep ? '<div style="margin-top:10px;display:flex;gap:8px"><button class="btn small sub" data-rule-edit="' + esc(s.id) + '">編集</button><button class="btn small danger" data-rule-del="' + esc(s.id) + '">削除</button></div>' : '') + '</div>' : '') + '</div>').join('');
   box.querySelectorAll('[data-rule]').forEach(b => { b.onclick = () => { rulesOpen = rulesOpen === b.dataset.rule ? '' : b.dataset.rule; drawRulesList(); }; });
@@ -4545,14 +4512,16 @@ function drawRulesList(){
     catch(e){ toast('削除に失敗しました'); }
   }; });
 }
-async function moveRuleSection(idx, dir){
-  const cur = adminRules();
-  const secs = cur.sections.slice();
-  const j = idx + dir;
-  if(j < 0 || j >= secs.length) return;
-  const t = secs[idx]; secs[idx] = secs[j]; secs[j] = t;
-  try{ await saveAdminRules({ effective: cur.effective, sections: secs }, '管理運営ルールの章を並び替え'); renderRulesPage($('#page-root')); }
-  catch(e){ toast('保存に失敗しました'); }
+function openRulesReorder(){
+  const secs = adminRules().sections;
+  openSortModal('章の並び替え', '右の☰をドラッグして並び替えます。上にある章ほど先に表示されます。離した時点で保存されます。',
+    secs.map(x => ({ id: x.id, label: x.title, icon: 'scroll-text' })),
+    async ids => {
+      const cur = adminRules();
+      const next = ids.map(id => cur.sections.find(x => x.id === id)).filter(Boolean);
+      try{ await saveAdminRules({ effective: cur.effective, sections: next }, '管理運営ルールの章を並び替え'); drawRulesList(); }
+      catch(e){ toast('保存に失敗しました'); }
+    });
 }
 function openRuleSectionForm(sec){
   const isNew = !sec;
@@ -4576,35 +4545,6 @@ function openRuleSectionForm(sec){
       if(isNew) rulesOpen = secs[secs.length - 1].id;
       closeModal(); renderRulesPage($('#page-root')); toast('保存しました');
     }catch(e){ $('#rs-err').textContent = '保存に失敗しました'; btn.disabled = false; }
-  };
-}
-function openRulesEffectiveForm(){
-  const cur = adminRules();
-  openModal('<h3>施行日を変更</h3>' +
-    '<div class="field"><label>施行日</label><input type="date" id="re-date" value="' + esc(cur.effective || '') + '"></div>' +
-    '<p class="err-msg" id="re-err"></p>' +
-    '<button class="btn" id="re-save">保存する</button>', {kb:true});
-  $('#re-save').onclick = async () => {
-    const v = $('#re-date').value;
-    if(!v){ $('#re-err').textContent = '施行日を選んでください'; return; }
-    const btn = $('#re-save'); btn.disabled = true;
-    try{ await saveAdminRules({ effective: v, sections: adminRules().sections }, '管理運営ルールの施行日を変更: ' + v); closeModal(); renderRulesPage($('#page-root')); toast('保存しました'); }
-    catch(e){ $('#re-err').textContent = '保存に失敗しました'; btn.disabled = false; }
-  };
-}
-function openRulesRevisedForm(){
-  const cur = adminRules();
-  const curVal = cur.revised || (cur.updatedAt ? new Date(cur.updatedAt - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) : '');
-  openModal('<h3>最終改定日を変更</h3>' +
-    '<p class="blk-note">表示される最終改定日を自由に決められます。章を編集しても、ここで決めた日付は変わりません。空欄にすると、保存した日が自動で表示されます。</p>' +
-    '<div class="field"><label>最終改定日</label><input type="date" id="rr-date" value="' + esc(curVal) + '"></div>' +
-    '<p class="err-msg" id="rr-err"></p>' +
-    '<button class="btn" id="rr-save">保存する</button>', {kb:true});
-  $('#rr-save').onclick = async () => {
-    const v = $('#rr-date').value;
-    const btn = $('#rr-save'); btn.disabled = true;
-    try{ const c = adminRules(); await saveAdminRules({ effective: c.effective, revised: v, sections: c.sections }, '管理運営ルールの最終改定日を変更: ' + (v || '自動')); closeModal(); renderRulesPage($('#page-root')); toast('保存しました'); }
-    catch(e){ $('#rr-err').textContent = '保存に失敗しました'; btn.disabled = false; }
   };
 }
 async function renderTicketsPage(root){
@@ -6353,6 +6293,8 @@ const ADM_GROUPS = [
   ['運営の設定', [
     ['surveys', 'clipboard-list', 'アンケート', '作成・編集・結果の閲覧'],
     ['activity', 'clock', '活動状況の設定', '状況確認中への切替時間'],
+    ['rulesdates', 'scroll-text', '管理運営ルールの日付', '施行日・最終改定日の変更'],
+    ['emgplan', 'timer', '緊急時の時間予測', '災害の種類ごとの「やるべきこと」の事前編集'],
     ['tktags', 'tag', '切符の対象者タグ', '切符を記録するときの対象者の特徴タグ']
   ]],
   ['データ', [
@@ -6401,6 +6343,18 @@ async function renderAdmin(root){
     html += '<div class="adm-page-head"><h2>' + icon('clock') + '活動状況の設定</h2><p class="adm-note">休止の終了予定を過ぎても本人が「再開／延長」を選ばない場合、何時間後に「状況確認中」へ切り替えるかを設定します。</p></div>' +
       '<div class="adm-card"><div class="field"><label>状況確認中への切替</label><select id="cfg-check-hours"><option value="24" ' + (siteConfig.checkTimeoutHours === 36 ? '' : 'selected') + '>24時間後</option><option value="36" ' + (siteConfig.checkTimeoutHours === 36 ? 'selected' : '') + '>36時間後</option></select></div>' +
       '<button class="btn sub" id="cfg-save">設定を保存する</button></div>';
+  }else if(admView === 'rulesdates'){
+    const rr = adminRules();
+    const revVal = rr.revised || (rr.updatedAt ? new Date(rr.updatedAt - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) : '');
+    html += '<div class="adm-page-head"><h2>' + icon('scroll-text') + '管理運営ルールの日付</h2><p class="adm-note">管理運営ルールに表示される施行日と最終改定日です。章を編集しても、ここで決めた日付は変わりません。最終改定日を空欄にすると、保存した日が自動で表示されます。</p></div>' +
+      '<div class="adm-card"><h3>施行日</h3><div class="field"><label>施行日</label><input type="date" id="adm-rules-eff" value="' + esc(rr.effective || '') + '"></div>' +
+      '<button class="btn sub" id="adm-rules-eff-save">施行日を保存する</button></div>' +
+      '<div class="adm-card"><h3>最終改定日</h3><div class="field"><label>最終改定日</label><input type="date" id="adm-rules-rev" value="' + esc(revVal) + '"></div>' +
+      '<button class="btn sub" id="adm-rules-rev-save">最終改定日を保存する</button></div>';
+  }else if(admView === 'emgplan'){
+    html += '<div class="adm-page-head"><h2>' + icon('timer') + '緊急時の時間予測</h2><p class="adm-note">緊急モードのときにホームへ出る、発災からの時間ごとの「やるべきこと」です。災害の種類を選んで編集します。緊急モード中はホームからもその場で編集できます。</p></div>' +
+      '<div class="adm-card"><div class="field"><label>時間予測を編集する災害の種類</label><select id="emg-prep-type">' + EMG_TYPES.map(t => '<option value="' + t.id + '">' + esc(t.label) + '</option>').join('') + '</select></div>' +
+      '<button class="btn sub" id="emg-prep-edit">時間予測を編集する</button></div>';
   }else if(admView === 'locks'){
     html += '<div class="adm-page-head"><h2>' + icon('lock') + '端末ロックの解除</h2><p class="adm-note">パスワードを間違えてロックされた端末は、ここから解除できます。</p></div><div class="adm-card"><div id="adm-locks"><p class="muted small">読み込み中…</p></div></div>';
   }else if(admView === 'tktags'){
@@ -6445,6 +6399,27 @@ async function renderAdmin(root){
         toast('保存しました');
       }catch(e){ toast('保存に失敗しました'); }
     };
+  }
+  if(admView === 'rulesdates'){
+    const es = $('#adm-rules-eff-save'); if(es) es.onclick = async () => {
+      const v = $('#adm-rules-eff').value;
+      if(!v){ toast('施行日を選んでください'); return; }
+      es.disabled = true;
+      try{ await saveAdminRules({ effective: v, sections: adminRules().sections }, '管理運営ルールの施行日を変更: ' + v); toast('保存しました'); }
+      catch(e){ toast('保存に失敗しました'); }
+      es.disabled = false;
+    };
+    const rs2 = $('#adm-rules-rev-save'); if(rs2) rs2.onclick = async () => {
+      const v = $('#adm-rules-rev').value;
+      rs2.disabled = true;
+      try{ const c = adminRules(); await saveAdminRules({ effective: c.effective, revised: v, sections: c.sections }, '管理運営ルールの最終改定日を変更: ' + (v || '自動')); toast('保存しました'); }
+      catch(e){ toast('保存に失敗しました'); }
+      rs2.disabled = false;
+    };
+  }
+  if(admView === 'emgplan'){
+    if(!emgPlansLoaded){ loadEmgPlans(); }
+    const pe = $('#emg-prep-edit'); if(pe) pe.onclick = async () => { if(!emgPlansLoaded) await loadEmgPlans(); openEmgPlanEditor($('#emg-prep-type').value); };
   }
   if(admView === 'locks'){
     try{
