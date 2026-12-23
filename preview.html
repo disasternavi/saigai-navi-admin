@@ -30,11 +30,12 @@
   --ok:#1E7C51;
   --fs:16px;
   --fw:400;
+  --ff:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{font-size:var(--fs)}
 html,body{overflow-x:clip}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg);font-weight:var(--fw);line-height:1.6}
+body{margin:0;font-family:var(--ff);color:var(--ink);background:var(--bg);font-weight:var(--fw);line-height:1.6}
 button{font-family:inherit;font-size:1rem;cursor:pointer;border:none;background:none;color:inherit}
 button:active,.pressable:active{transform:scale(.96)}
 input,select,textarea{font-family:inherit;font-size:16px;font-weight:var(--fw);color:var(--ink)}
@@ -350,6 +351,17 @@ body.emg .dept-card-btns .pill-btn{background:#26262f;color:#f2f2f5}
 .sv-opt-mark.check{border:2px solid var(--muted);border-radius:5px;width:20px;height:20px}
 .sv-opt-mark.rank{background:var(--accent-soft);color:var(--accent);border-radius:50%;font-size:.8rem}
 .org-avatars{display:flex;flex-wrap:wrap;gap:0;justify-content:center;padding:6px 0}
+.font-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px;border:1.5px solid var(--line);border-radius:14px;margin-bottom:8px;background:var(--card,#fff);color:var(--ink)}
+.font-opt.on{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent) inset}
+.font-opt .fo-name{font-weight:700;display:block;line-height:1.35}
+.font-opt .fo-sample{color:var(--muted);font-size:.85rem;display:block;line-height:1.4}
+.font-opt .fo-check{margin-left:auto;color:var(--accent);flex:none;visibility:hidden}
+.font-opt.on .fo-check{visibility:visible}
+#access-ban-overlay{position:fixed;inset:0;z-index:400;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+#access-ban-overlay .ban-box{max-width:420px;width:100%;background:var(--card,#fff);border:1.5px solid var(--line);border-radius:20px;padding:26px 22px;text-align:center}
+body.dark #access-ban-overlay .ban-box,body.emg #access-ban-overlay .ban-box{background:#1c1c22}
+.audit-row{width:100%;text-align:left;background:none;color:inherit;font:inherit;cursor:pointer}
+.sec-alert-row{border-left:4px solid var(--danger)}
 .org-ava{width:54px;height:54px;border-radius:50%;flex:none;margin-left:-38px}
 .org-ava:first-child{margin-left:0}
 .org-ava .avatar-sm{width:54px;height:54px;font-size:1.25rem;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.22);box-sizing:border-box}
@@ -430,7 +442,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .dash-bars{display:flex;align-items:flex-end;gap:2px;height:72px;margin-top:12px}
 .dash-bar{flex:1;background:var(--accent);border-radius:3px 3px 0 0;min-height:3px;opacity:.85}
 .badge-imp{display:inline-block;background:#fdeef1;color:var(--danger);border:1px solid #f3c3cd;border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:800}
-.dept-body .org-avatars{justify-content:flex-start}
+.dept-body .org-avatars{justify-content:center}
 .modal h3{margin:0 0 12px;font-size:1.05rem;padding-right:36px}
 .modal .x{position:absolute;top:12px;right:14px;font-size:1.3rem;width:36px;height:36px}
 .modal-wrap{position:relative}
@@ -776,7 +788,9 @@ const ICONS = {
   'message-circle': '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />',
   'arrow-left-right': '<path d="M8 3 4 7l4 4" /> <path d="M4 7h16" /> <path d="m16 21 4-4-4-4" /> <path d="M20 17H4" />',
   'zap': '<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" />',
-  'clock': '<circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" />'
+  'clock': '<circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" />',
+  'ban': '<circle cx="12" cy="12" r="10" /> <path d="m4.9 4.9 14.2 14.2" />',
+  'type': '<path d="M4 7V4h16v3" /> <path d="M9 20h6" /> <path d="M12 4v16" />'
 };
 const STATUS_ICONS = { active:['circle-dot','#0a8a4a'], resting:['circle-pause','#c77400'], resumed:['circle-play','#007FC4'], checking:['eye','#e06a1b'], out:['moon','#7d8794'], unset:['circle-dashed','#7d8794'] };
 function statusIcon(st){
@@ -794,7 +808,7 @@ setInterval(() => {
 }, 30000);
 function icon(name){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
 const APP_CHANGELOG = [
-  { v:'1.35.0', date:'2026-12-22', text:'台風ジェネレーターを追加／各ページをスライドタブに変更／切符を段階別タブに変更／自主退出を強制退会にする仕組みを追加／設定をページ形式に変更／ダッシュボードを追加／説明文を「？」に統一／ホーム・FAQ・ルール・休止・ヘッダー・担当スケジュールを変更／活動状況タブと時間ボタンの配置を変更／並び替えをドラッグ式に統一／休止と担当切り替えを設定の項目表示に変更／代表だけの設定を代表専用設定に集約' },
+  { v:'1.35.0', date:'2026-12-22', text:'台風ジェネレーターを追加／各ページをスライドタブに変更／切符を段階別タブに変更／設定をページ形式に変更／ダッシュボードを追加／説明文を「？」に統一／代表だけの設定を集約／相談の連絡制限と読み書き禁止を追加／編集履歴の詳細と怪しい行動の通知を追加／組織図のアイコン配置を変更／フォント選択とホーム画面の案内を追加' },
   { v:'1.34.0', date:'2026-12-21', text:'津波情報ジェネレーターを追加／津波課へ通知バナーを追加' },
   { v:'1.33.0', date:'2026-12-19', text:'火山情報ジェネレーターを追加／火山課へ通知バナーを追加' },
   { v:'1.32.0', date:'2026-12-18', text:'地震情報ジェネレーターを追加' },
@@ -1142,7 +1156,29 @@ async function validToken(){
   }
   return session.idToken;
 }
+/* 相談の連絡制限・読み書き禁止（代表専用設定。meta/config に保存） */
+function consultBlocks(){ return Array.isArray(siteConfig.consultBlocks) ? siteConfig.consultBlocks : []; }
+function isConsultBlocked(a, b){ if(!a || !b || a === b) return false; return consultBlocks().some(x => x && ((x.a === a && x.b === b) || (x.a === b && x.b === a))); }
+function accessBans(){ return (siteConfig.accessBans && typeof siteConfig.accessBans === 'object') ? siteConfig.accessBans : {}; }
+function accessBanFor(loginId){
+  const b = accessBans()[loginId];
+  if(!b || !b.until || b.until <= Date.now()) return null;
+  const m = members.find(x => x.loginId === loginId);
+  if(m && m.role === 'representative') return null; /* 代表は誤設定でも禁止されない */
+  return b;
+}
+function myAccessBan(){ return me ? accessBanFor(me.loginId) : null; }
+let banToastAt = 0;
 async function fsReq(method, path, body, useAuth=true){
+  const banFieldKeys = (body && body.fields) ? Object.keys(body.fields) : [];
+  const banExempt = banFieldKeys.length > 0 && banFieldKeys.every(k => ['reads','presenceAt','lastActiveAt'].includes(k));
+  if(method !== 'GET' && path !== ':runQuery' && !path.startsWith('deviceLocks/') && !banExempt && me && me.role !== 'representative'){
+    const ban = myAccessBan();
+    if(ban){
+      if(Date.now() - banToastAt > 60000){ banToastAt = Date.now(); toast('現在、書き込みが制限されています（' + fmtDT(ban.until) + 'まで）'); }
+      const e = new Error('現在この操作はできません（代表による制限中です）'); e.banned = true; throw e;
+    }
+  }
   const headers = {'Content-Type':'application/json'};
   if(useAuth){ const t = await validToken(); if(t) headers['Authorization'] = 'Bearer '+t; }
   const r = await fetch(FS_BASE()+'/'+path, {method, headers, body: body ? JSON.stringify(body) : undefined});
@@ -1221,14 +1257,32 @@ function startPresence(){
   presenceTimer = setInterval(beat, 180000);
   document.addEventListener('visibilitychange', () => { if(!document.hidden) beat(); });
 }
+let auditTimes = [], auditPostTimes = [], spamAlertAt = 0;
+const POST_ACTIONS = ['notice','opinion','opinion-comment','consult','report','dept-board','manual-notice'];
 async function audit(action, detail){
   if(!session) return;
   try{
     await fsCreate('auditLog', genId('log'), {
       at: Date.now(), actorLoginId: session.loginId, actorName: (me && me.name) || '',
-      action, detail: String(detail || '')
+      action, detail: String(detail || ''), device: deviceId(), page: currentPage || ''
     });
   }catch(e){ /* 履歴の失敗で本体を止めない */ }
+  /* 連投・短時間の操作集中を代表だけに知らせる（編集履歴に印を残す） */
+  if(action === 'security-alert') return;
+  const now = Date.now();
+  auditTimes = auditTimes.filter(t => now - t < 60000); auditTimes.push(now);
+  if(POST_ACTIONS.includes(action)){ auditPostTimes = auditPostTimes.filter(t => now - t < 60000); auditPostTimes.push(now); }
+  const burst = auditPostTimes.length >= 10 ? '投稿が1分間に' + auditPostTimes.length + '回ありました（連投の可能性）'
+    : auditTimes.length >= 30 ? '操作が1分間に' + auditTimes.length + '回ありました' : '';
+  if(burst && now - spamAlertAt > 10 * 60000){
+    spamAlertAt = now;
+    try{
+      await fsCreate('auditLog', genId('log'), {
+        at: Date.now(), actorLoginId: session.loginId, actorName: (me && me.name) || '',
+        action: 'security-alert', detail: burst, device: deviceId(), page: currentPage || ''
+      });
+    }catch(e){}
+  }
 }
 /* ================= アプリ状態 ================= */
 let me = null;            // 自分のメンバー情報
@@ -1398,6 +1452,7 @@ async function doLogin(lock){
   }catch(e){
     // 失敗カウントを加算
     lock.fails[loginId] = (lock.fails[loginId] || 0) + 1;
+    lock.lastFailAt = Date.now(); lock.lastFailLoginId = loginId;
     if(!lock.namesTried.includes(loginId)) lock.namesTried.push(loginId);
     lock.totalFails = Object.values(lock.fails).reduce((a,b)=>a+b, 0);
     if(lock.namesTried.length >= 3 && lock.totalFails >= 5) lock.lockedAll = true;
@@ -1647,7 +1702,7 @@ function notifData(){
 function notifCount(){
   if(!me) return 0;
   const d = notifData();
-  return d.imp.length + d.mentions.length + d.tasks.length + d.surveys.length + d.svClosed.length;
+  return d.imp.length + d.mentions.length + d.tasks.length + d.surveys.length + d.svClosed.length + secUnreadCount();
 }
 function updateBellBadge(){
   const bell = $('#hdr-bell'); if(!bell) return;
@@ -1676,7 +1731,13 @@ async function openNotifCenter(){
   const headOf = (cat, item) => cat === 'opinions' ? excerptText(item.body, 40) : cat === 'consults' ? excerptText(csLastText(item), 40) : (item.title || excerptText(item.body, 40));
   const rowHtml = (cat, item) => '<button class="list-row pressable" data-nt-open="' + cat + ':' + esc(item._id) + '"><span class="unread-dot"></span><span class="grow"><b>' + esc(headOf(cat, item)) + '</b>' + (item.important ? ' <span class="badge-imp">重要</span>' : '') + '<br><span class="small muted">' + esc(CT_LABELS[cat] || '') + '／' + esc(item.authorName || '') + '／' + esc(fmtDate(itemActivityAt(item))) + '</span></span></button>';
   let html = '<h3>' + icon('bell') + ' 通知センター</h3>';
-  if(!d.imp.length && !d.mentions.length && !d.tasks.length && !d.surveys.length && !d.svClosed.length){
+  const secList = (me && me.role === 'representative') ? secAlerts().slice(0, 10) : [];
+  if(secList.length){
+    html += '<h4 class="nt-h">' + icon('siren') + '代表だけへのお知らせ（怪しい行動）</h4>' +
+      secList.map(a => '<div class="list-row sec-alert-row"><span class="grow"><b>' + esc(a.title) + '</b><br><span class="small muted">' + esc(a.body) + '／' + esc(fmtDT(a.at)) + '</span></span></div>').join('');
+    const st2 = localSettings(); st2.secSeenAt = Date.now(); saveJSON('sn_local', st2);
+  }
+  if(!d.imp.length && !d.mentions.length && !d.tasks.length && !d.surveys.length && !d.svClosed.length && !secList.length){
     html += '<p class="muted">新しい通知はありません。</p>';
   }
   if(d.imp.length){
@@ -1746,6 +1807,108 @@ async function refreshAllData(){
   // 直列に待っていた読み込みを並列化（起動時の往復待ちを大幅に削減）
   await Promise.all([loadAll(), loadComms(), loadDeptData(), loadFaqs(), loadSurveys()]);
 }
+/* ===== 怪しい行動の代表だけへの通知 =====
+   連投（audit側で印付け）・いつもと違う端末からのログイン・パスワード間違えを、
+   代表が開いているときに確認してバナー＋通知センターで知らせる。 */
+let secAlertsCache = null;
+function secAlerts(){
+  if(secAlertsCache) return secAlertsCache;
+  const st = localSettings();
+  secAlertsCache = Array.isArray(st.secAlerts) ? st.secAlerts : [];
+  return secAlertsCache;
+}
+function secUnreadCount(){
+  if(!me || me.role !== 'representative') return 0;
+  const seen = localSettings().secSeenAt || 0;
+  return secAlerts().filter(a => (a.at || 0) > seen).length;
+}
+async function checkSecurityAlerts(){
+  if(!me || me.role !== 'representative' || !session) return;
+  const st = localSettings();
+  const since = st.secCheckAt || (Date.now() - 7 * 86400000);
+  const fresh = [];
+  try{
+    const logs = await fsQuerySince('auditLog', 'at', since, 300);
+    const known = st.secKnownDevices || {};
+    const asc = logs.slice().sort((a, b) => (a.at || 0) - (b.at || 0));
+    asc.forEach(l => {
+      if(l.action === 'security-alert' && (l.at || 0) > since){
+        fresh.push({ key: 'log:' + l._id, at: l.at, title: '怪しい行動の可能性', body: (l.actorName || '') + 'さん：' + (l.detail || '') });
+      }
+      if(l.action === 'login' && l.device && l.actorLoginId){
+        const list = known[l.actorLoginId] || [];
+        if(list.length && !list.includes(l.device) && (l.at || 0) > since){
+          fresh.push({ key: 'dev:' + l._id, at: l.at, title: 'いつもと違う端末からログイン', body: (l.actorName || '') + 'さんが、いつもと違う端末からログインしました' });
+        }
+        if(!list.includes(l.device)) known[l.actorLoginId] = list.concat([l.device]).slice(-5);
+      }
+    });
+    st.secKnownDevices = known;
+  }catch(e){ return; }
+  try{
+    const locks = await fsList('deviceLocks');
+    const seenLocks = st.secLockSeen || {};
+    locks.forEach(l => {
+      const bad = l.lockedAll || (l.totalFails || 0) >= 3;
+      if(bad && (l.updatedAt || 0) > (seenLocks[l._id] || 0)){
+        const who = l.lastFailLoginId ? ((members.find(m => m.loginId === l.lastFailLoginId) || {}).name || '') : '';
+        fresh.push({ key: 'lock:' + l._id + ':' + (l.updatedAt || 0), at: l.updatedAt || Date.now(),
+          title: l.lockedAll ? '端末がロックされました' : 'パスワードの間違えが続いています',
+          body: (who ? who + 'さんの名前で' : '') + 'パスワードの間違えが合計' + (l.totalFails || 0) + '回あります' + (l.lockedAll ? '（端末ロック中）' : '') });
+      }
+      seenLocks[l._id] = Math.max(seenLocks[l._id] || 0, l.updatedAt || 0);
+    });
+    st.secLockSeen = seenLocks;
+  }catch(e){}
+  st.secCheckAt = Date.now();
+  const have = new Set(secAlerts().map(a => a.key));
+  const added = fresh.filter(a => !have.has(a.key));
+  if(added.length){
+    secAlertsCache = secAlerts().concat(added).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 50);
+    st.secAlerts = secAlertsCache;
+  }
+  saveJSON('sn_local', st);
+  if(added.length){
+    updateBellBadge();
+    showTopBanner({ key: 'sec:' + added[0].key, icon: 'siren', title: '代表だけへのお知らせ',
+      body: added.length > 1 ? ('怪しい行動の可能性が' + added.length + '件あります') : (added[0].title + '：' + added[0].body),
+      onTap: () => openNotifCenter() });
+  }
+}
+/* 読み取り禁止中は中身を見せない画面 */
+function showAccessBanOverlay(ban){
+  let ov = document.getElementById('access-ban-overlay');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'access-ban-overlay'; document.body.appendChild(ov); }
+  ov.innerHTML = '<div class="ban-box"><h2 style="margin:0 0 10px">' + icon('ban') + ' 現在ご利用いただけません</h2>' +
+    '<p class="small">代表の設定により、' + fmtDT(ban.until) + 'までこのサイトの閲覧が制限されています。</p>' +
+    '<p class="small muted">心当たりがない場合は、代表に連絡してください。</p>' +
+    '<button class="btn sub" id="ban-logout" style="margin-top:14px">ログアウトする</button></div>';
+  const b = document.getElementById('ban-logout');
+  if(b) b.onclick = async () => { ov.remove(); await doLogout(); };
+}
+function hideAccessBanOverlay(){ const ov = document.getElementById('access-ban-overlay'); if(ov) ov.remove(); }
+/* 5分ごとに制限の変更と怪しい行動を確認する（設定1件の読み取り） */
+let accessWatchTimer = null, writeBanNotifiedUntil = 0;
+function startAccessWatch(){
+  if(accessWatchTimer) clearInterval(accessWatchTimer);
+  accessWatchTimer = setInterval(async () => {
+    if(!session || !me || document.hidden) return;
+    try{
+      const cfg = await fsGet('meta/config');
+      if(cfg) siteConfig = Object.assign(siteConfig, cfg);
+    }catch(e){ return; }
+    const ban = myAccessBan();
+    if(ban && ban.type === 'read'){ showAccessBanOverlay(ban); return; }
+    if(document.getElementById('access-ban-overlay')){
+      hideAccessBanOverlay(); toast('制限が解除されました'); enterApp(); return;
+    }
+    if(ban && ban.type === 'write' && writeBanNotifiedUntil !== ban.until){
+      writeBanNotifiedUntil = ban.until;
+      showTopBanner({ key: 'wban:' + ban.until, icon: 'ban', title: '書き込みが制限されています', body: fmtDT(ban.until) + 'まで投稿・編集はできません（閲覧はできます）' });
+    }
+    checkSecurityAlerts();
+  }, 5 * 60000);
+}
 async function enterApp(){
   showScreen('screen-app');
   commsTab = 'notices'; myFreshAll = false;
@@ -1756,7 +1919,9 @@ async function enterApp(){
     members = cache.members;
     if(cache.config) siteConfig = Object.assign(siteConfig, cache.config);
     me = members.find(m=>m.loginId === session.loginId) || me;
-    if(me){
+    const cacheBan = myAccessBan();
+    if(me && cacheBan && cacheBan.type === 'read'){ showAccessBanOverlay(cacheBan); }
+    else if(me){
       renderHeader(); renderNav();
       goPage('home');
       painted = true;
@@ -1764,6 +1929,13 @@ async function enterApp(){
   }
   await refreshAllData();
   me = members.find(m=>m.loginId === session.loginId) || me;
+  const banNow = myAccessBan();
+  if(banNow && banNow.type === 'read'){
+    showAccessBanOverlay(banNow);
+    startAccessWatch();
+    return;
+  }
+  hideAccessBanOverlay();
   normalizeDeptData();
   me = members.find(m=>m.loginId === session.loginId) || me;
   await persistDeptMigration();
@@ -1780,6 +1952,12 @@ async function enterApp(){
   goPage(painted ? currentPage : 'home');
   $('#footer-ver').textContent = 'Ver.'+APP_VERSION;
   svToastCheck();
+  if(banNow && banNow.type === 'write' && writeBanNotifiedUntil !== banNow.until){
+    writeBanNotifiedUntil = banNow.until;
+    showTopBanner({ key: 'wban:' + banNow.until, icon: 'ban', title: '書き込みが制限されています', body: fmtDT(banNow.until) + 'まで投稿・編集はできません（閲覧はできます）' });
+  }
+  startAccessWatch();
+  checkSecurityAlerts();
   startPresence();
   startQuakeWatch();
   startVolcanoWatch();
@@ -2454,12 +2632,19 @@ function renderRosterPage(root){
   const chiefs = members.filter(m=>m.role==='chief');
   const rep = members.find(m=>m.role==='representative');
   const avaSpan = (m)=> '<span class="org-ava">' + avaHtml(m) + '</span>';
+  /* 人数が少ないときは数ミリ重ねる程度、多いときはギュッと詰めて中央に収める */
+  const avaRow = (list)=>{
+    const n = list.length;
+    const step = n <= 1 ? 54 : Math.max(15, Math.min(47, (286 - 54) / (n - 1)));
+    const ml = Math.round(step - 54);
+    return '<div class="org-avatars">' + list.map((m, i) => '<span class="org-ava"' + (i ? ' style="margin-left:' + ml + 'px"' : '') + '>' + avaHtml(m) + '</span>').join('') + '</div>';
+  };
   let org = '<section class="blk"><h2>' + icon('network') + '組織図</h2><p class="blk-note">課の枠をタップすると、その課の詳細と所属者の詳細が見られます。</p>';
   if(rep){
-    org += '<div class="org-frame" data-org-frame="rep"><div class="org-avatars">' + avaSpan(rep) + '</div><p class="small muted" style="text-align:center;margin:0 0 4px">代表</p></div>';
+    org += '<div class="org-frame" data-org-frame="rep">' + avaRow([rep]) + '<p class="small muted" style="text-align:center;margin:0 0 4px">代表</p></div>';
   }
   if(chiefs.length){
-    org += '<div class="org-line"></div><div class="org-frame" data-org-frame="chiefs"><div class="org-avatars">' + chiefs.map(avaSpan).join('') + '</div><p class="small muted" style="text-align:center;margin:0 0 4px">総責任者</p></div>';
+    org += '<div class="org-line"></div><div class="org-frame" data-org-frame="chiefs">' + avaRow(chiefs) + '<p class="small muted" style="text-align:center;margin:0 0 4px">総責任者</p></div>';
   }
   org += '<div class="org-line"></div>';
   let groupOpen = false;
@@ -2469,7 +2654,7 @@ function renderRosterPage(root){
     const inDept = members.filter(m=>(m.affiliations||[]).some(a=>a.dept===d.name));
     org += '<div class="dept-box" data-dept-open="'+esc(d.name)+'"><div class="dept-head" style="background:'+d.color+'">'+deptIconHtml(d.name,'color:#fff')+' '+esc(deptLabel(d.name))+'（'+inDept.length+'人）</div><div class="dept-body">';
     if(!inDept.length) org += '<p class="small muted" style="margin:6px 0">所属者はまだいません</p>';
-    else org += '<div class="org-avatars" style="justify-content:flex-start">' + inDept.map(avaSpan).join('') + '</div>';
+    else org += avaRow(inDept);
     org += '</div></div>';
   }
   if(groupOpen) org += '</div>';
@@ -2550,7 +2735,10 @@ function showMemberDetail(loginId, opts){
     '<div class="kv"><span class="k">自己紹介</span><span class="v" style="white-space:pre-wrap">'+esc(m.intro || '')+'</span></div>' +
     (m.ageGroup ? '<div class="kv"><span class="k">年代</span><span class="v">' + esc(m.ageGroup) + '</span></div>' : '') +
     (m.prefecture ? '<div class="kv"><span class="k">出身地</span><span class="v">' + esc(m.prefecture) + '</span></div>' : '');
-  if(m.loginId !== me.loginId && m.role !== 'representative') html += '<button class="btn" id="md-consult" style="margin-top:14px">この人に相談・問い合わせする</button>';
+  if(m.loginId !== me.loginId && m.role !== 'representative'){
+    if(isConsultBlocked(me.loginId, m.loginId)) html += '<p class="small muted" style="margin-top:14px">今はこの相手への相談は受け付けていません。</p>';
+    else html += '<button class="btn" id="md-consult" style="margin-top:14px">この人に相談・問い合わせする</button>';
+  }
   if(me.role === 'representative') html += '<button class="btn sub" id="md-edit" style="margin-top:14px">代表として編集する</button>';
   openModal(html, (opts && opts.stack) ? { stack:true } : undefined);
   const cb2 = $('#md-consult'); if(cb2) cb2.onclick = () => openConsultForm(m.loginId);
@@ -6249,12 +6437,38 @@ async function drawDashboard(){
   helpify(body);
   const ab = $('#dash-audit-btn'); if(ab) ab.onclick = () => openAuditModal();
 }
+let lastAuditLogs = [];
 function auditListHtml(logs){
   const arr = (logs || []).slice().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,100);
-  return arr.map(l =>
-    '<div class="list-row"><span class="grow"><b>' + esc(l.actorName || '') + '</b> <span class="small">' + esc(l.action || '') + '</span><br>' +
-    '<span class="small muted">' + esc(fmtDT(l.at)) + '／' + esc(l.detail || '') + '</span></span></div>').join('')
+  lastAuditLogs = arr;
+  return arr.map((l, i) =>
+    '<button class="list-row audit-row pressable" data-audit-idx="' + i + '"><span class="grow"><b>' + esc(l.actorName || '') + '</b> <span class="small">' + esc(l.action || '') + '</span>' +
+    (l.action === 'security-alert' ? ' <span class="badge-imp">代表だけへのお知らせ</span>' : '') + '<br>' +
+    '<span class="small muted">' + esc(fmtDT(l.at)) + '／' + esc(l.detail || '') + '</span></span><span class="arrow">›</span></button>').join('')
     || '<p class="muted small">履歴はまだありません。</p>';
+}
+function bindAuditRows(box){
+  if(!box) return;
+  box.querySelectorAll('[data-audit-idx]').forEach(b => { b.onclick = () => openAuditDetail(lastAuditLogs[parseInt(b.dataset.auditIdx, 10)]); });
+}
+function openAuditDetail(l){
+  if(!l) return;
+  const d = new Date(l.at || 0);
+  const sec = d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
+    String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
+  const actor = members.find(m => m.loginId === l.actorLoginId);
+  const kv = (k, v) => '<div class="kv"><span class="k">' + esc(k) + '</span><span class="v" style="white-space:pre-wrap;word-break:break-all">' + esc(v || '（記録なし）') + '</span></div>';
+  openModal('<h3>' + icon('history') + ' 編集履歴の詳細</h3>' +
+    kv('誰が', (l.actorName || '') + (actor ? '（' + (ROLES[actor.role] || actor.role) + '／' + affilText(actor) + '）' : '')) +
+    kv('いつ', sec) +
+    kv('何を', l.action || '') +
+    kv('内容', l.detail || '') +
+    kv('画面', l.page || '') +
+    kv('端末', l.device || '') +
+    kv('記録ID', l._id || '') +
+    '<p class="blk-note">この記録は削除・変更できません。端末の記録は、同じ人のいつもの端末かどうかを見分けるためのものです。</p>' +
+    '<button class="btn" id="audit-detail-close" style="margin-top:10px">閉じる</button>', { stack: true });
+  const cb = $('#audit-detail-close'); if(cb) cb.onclick = closeModal;
 }
 async function openAuditModal(){
   openModal('<h3>' + icon('history') + ' 操作の履歴（編集履歴）</h3>' +
@@ -6266,7 +6480,7 @@ async function openAuditModal(){
   if(!logs || logs.length < 100){
     try{ logs = await fsQuerySince('auditLog', 'at', 0, 100); }catch(e){ logs = logs || []; }
   }
-  const box = $('#dash-audit-list'); if(box) box.innerHTML = auditListHtml(logs);
+  const box = $('#dash-audit-list'); if(box){ box.innerHTML = auditListHtml(logs); bindAuditRows(box); }
 }
 /* 更新ボタン：オンラインの人だけ読み直す（全データは読まない） */
 async function refreshDashOnline(){
@@ -6288,7 +6502,9 @@ const ADM_GROUPS = [
   ]],
   ['メンバー', [
     ['members', 'users', 'メンバー管理', 'アカウント発行・プロフィール・権限'],
-    ['locks', 'lock', '端末ロックの解除', 'パスワードを間違えてロックされた端末']
+    ['locks', 'lock', '端末ロックの解除', 'パスワードを間違えてロックされた端末'],
+    ['contactlimit', 'message-circle', '相談の連絡制限', '特定の2人が相談・問い合わせで連絡できないようにする'],
+    ['accessban', 'ban', '読み書きの禁止', '特定の人の閲覧・書き込みを日数で止める']
   ]],
   ['運営の設定', [
     ['surveys', 'clipboard-list', 'アンケート', '作成・編集・結果の閲覧'],
@@ -6364,6 +6580,40 @@ async function renderAdmin(root){
       '<button class="btn sub" id="adm-tktag-add">タグを追加する</button></div>';
   }else if(admView === 'audit'){
     html += '<div class="adm-page-head"><h2>' + icon('history') + '編集履歴</h2><p class="adm-note">誰が・いつ・何をしたかの記録です。削除・変更はできません。最新の100件を表示します。</p></div><div class="adm-card"><div id="adm-audit"><p class="muted small">読み込み中…</p></div></div>';
+  }else if(admView === 'contactlimit'){
+    const opts = members.map(m => '<option value="' + esc(m.loginId) + '">' + esc(m.name) + '（' + esc(ROLES[m.role] || m.role) + '）</option>').join('');
+    const blocks = consultBlocks();
+    html += '<div class="adm-page-head"><h2>' + icon('message-circle') + '相談の連絡制限</h2><p class="adm-note">ここで組み合わせた2人は、相談・問い合わせで連絡できなくなります。相手の画面では「今はこの相手への相談は受け付けていません」とだけ表示され、理由や設定したことは分かりません。既に始まっているやり取りへの返信も止まります（記録は消えません）。</p></div>' +
+      '<div class="adm-card"><h3>連絡できない組み合わせを追加する</h3>' +
+      '<div class="field"><label>1人目</label><select id="cl-a">' + opts + '</select></div>' +
+      '<div class="field"><label>2人目</label><select id="cl-b">' + opts + '</select></div>' +
+      '<button class="btn sub" id="cl-add">この2人を連絡できないようにする</button></div>' +
+      '<div class="adm-card"><h3>設定中の組み合わせ</h3>' +
+      (blocks.length ? blocks.map((x, i) => {
+        const na = (members.find(m => m.loginId === x.a) || {}).name || x.a;
+        const nb = (members.find(m => m.loginId === x.b) || {}).name || x.b;
+        return '<div class="list-row"><span class="grow"><b>' + esc(na) + '</b> と <b>' + esc(nb) + '</b><br><span class="small muted">' + esc(fmtDT(x.at)) + 'に設定</span></span>' +
+          '<button class="btn small ghost" data-cl-del="' + i + '">解除する</button></div>';
+      }).join('') : '<p class="muted small">設定中の組み合わせはありません。</p>') + '</div>';
+  }else if(admView === 'accessban'){
+    const targets = members.filter(m => m.role !== 'representative' && m.loginId !== me.loginId);
+    const bans = accessBans();
+    const active = Object.keys(bans).filter(id => accessBanFor(id));
+    html += '<div class="adm-page-head"><h2>' + icon('ban') + '読み書きの禁止</h2><p class="adm-note">特定の人のサイト利用を日数で止めます。「閲覧も禁止」は中身が見えなくなり、「書き込みだけ禁止」は見られますが投稿・編集ができません。期間が過ぎると自動で解除されます。代表は対象にできません。</p></div>' +
+      '<div class="adm-card"><h3>禁止を設定する</h3>' +
+      '<div class="field"><label>対象のメンバー</label><select id="ab-target">' + targets.map(m => '<option value="' + esc(m.loginId) + '">' + esc(m.name) + '（' + esc(ROLES[m.role] || m.role) + '）</option>').join('') + '</select></div>' +
+      '<div class="field"><label>止める範囲</label><select id="ab-type"><option value="write">書き込みだけ禁止（閲覧はできる）</option><option value="read">閲覧も禁止（中身が見えない）</option></select></div>' +
+      '<div class="field"><label>期間</label><select id="ab-days"><option value="1">1日</option><option value="2">2日</option><option value="3">3日</option><option value="7">7日</option></select></div>' +
+      '<div class="field"><label>理由（任意・代表だけが見られます）</label><input type="text" id="ab-reason" placeholder="例：連投のため"></div>' +
+      '<button class="btn sub" id="ab-add">禁止を設定する</button></div>' +
+      '<div class="adm-card"><h3>禁止中のメンバー</h3>' +
+      (active.length ? active.map(id => {
+        const b = bans[id];
+        const nm = (members.find(m => m.loginId === id) || {}).name || id;
+        return '<div class="list-row"><span class="grow"><b>' + esc(nm) + '</b> <span class="chip">' + (b.type === 'read' ? '閲覧も禁止' : '書き込みだけ禁止') + '</span><br>' +
+          '<span class="small muted">' + esc(fmtDT(b.until)) + 'まで' + (b.reason ? '／理由：' + esc(b.reason) : '') + '</span></span>' +
+          '<button class="btn small ghost" data-ab-del="' + esc(id) + '">解除する</button></div>';
+      }).join('') : '<p class="muted small">禁止中のメンバーはいません。</p>') + '</div>';
   }else if(admView === 'data'){
     html += '<div class="adm-page-head"><h2>' + icon('database') + 'データ管理</h2><p class="adm-note">サイト全体のデータを1つのファイルに書き出すバックアップと、そのファイルからの復元ができます。復元すると、現在のデータがファイルの内容で上書きされます。メンバーのパスワード自体はファイルに含まれません（ログインは今のアカウントのまま使えて、データだけが戻ります）。</p></div>' +
       '<div class="adm-card"><h3>バックアップ</h3><button class="btn" id="adm-export">全データを書き出す（バックアップ）</button></div>' +
@@ -6456,8 +6706,75 @@ async function renderAdmin(root){
     try{
       const logs = await fsQuerySince('auditLog', 'at', 0, 100);
       const box = $('#adm-audit'); if(!box) return;
-      box.innerHTML = auditListHtml(logs);
+      box.innerHTML = auditListHtml(logs); bindAuditRows(box);
     }catch(e){ const box = $('#adm-audit'); if(box) box.innerHTML = '<p class="muted small">読み込めませんでした。</p>'; }
+  }
+  if(admView === 'contactlimit'){
+    const addBtn = $('#cl-add');
+    if(addBtn) addBtn.onclick = async () => {
+      const a = $('#cl-a').value, b = $('#cl-b').value;
+      if(!a || !b || a === b){ toast('違う2人を選んでください'); return; }
+      if(isConsultBlocked(a, b)){ toast('この2人は既に設定されています'); return; }
+      const na = (members.find(m => m.loginId === a) || {}).name || a;
+      const nb = (members.find(m => m.loginId === b) || {}).name || b;
+      if(!(await askConfirm(na + 'さんと' + nb + 'さんが、相談・問い合わせで連絡できないようにしますか？'))) return;
+      const next = consultBlocks().concat([{ a, b, at: Date.now(), by: me.loginId }]);
+      try{
+        await fsUpdate('meta/config', { consultBlocks: next });
+        siteConfig.consultBlocks = next;
+        await audit('相談の連絡制限を設定', na + ' と ' + nb);
+        toast('設定しました'); renderAdmin($('#page-root'));
+      }catch(e){ toast('設定に失敗しました'); }
+    };
+    document.querySelectorAll('[data-cl-del]').forEach(btn => { btn.onclick = async () => {
+      const x = consultBlocks()[parseInt(btn.dataset.clDel, 10)]; if(!x) return;
+      const na = (members.find(m => m.loginId === x.a) || {}).name || x.a;
+      const nb = (members.find(m => m.loginId === x.b) || {}).name || x.b;
+      if(!(await askConfirm(na + 'さんと' + nb + 'さんの連絡制限を解除しますか？'))) return;
+      const next = consultBlocks().filter(y => y !== x);
+      try{
+        await fsUpdate('meta/config', { consultBlocks: next });
+        siteConfig.consultBlocks = next;
+        await audit('相談の連絡制限を解除', na + ' と ' + nb);
+        toast('解除しました'); renderAdmin($('#page-root'));
+      }catch(e){ toast('解除に失敗しました'); }
+    }; });
+  }
+  if(admView === 'accessban'){
+    const addBtn = $('#ab-add');
+    if(addBtn) addBtn.onclick = async () => {
+      const target = $('#ab-target').value;
+      const type = $('#ab-type').value;
+      const days = parseInt($('#ab-days').value, 10) || 1;
+      const reason = $('#ab-reason').value.trim();
+      const tm = members.find(m => m.loginId === target);
+      if(!tm){ toast('対象を選んでください'); return; }
+      if(tm.role === 'representative' || target === me.loginId){ toast('代表は対象にできません'); return; }
+      const until = Date.now() + days * 86400000;
+      const label = type === 'read' ? '閲覧も禁止' : '書き込みだけ禁止';
+      if(!(await askConfirm(tm.name + 'さんを' + days + '日間「' + label + '」にしますか？（' + fmtDT(until) + 'まで）'))) return;
+      const next = Object.assign({}, accessBans());
+      next[target] = { type, days, until, at: Date.now(), by: me.loginId, reason };
+      try{
+        await fsUpdate('meta/config', { accessBans: next });
+        siteConfig.accessBans = next;
+        await audit('読み書き禁止を設定', tm.name + '／' + label + '／' + days + '日' + (reason ? '／理由：' + reason : ''));
+        toast('設定しました'); renderAdmin($('#page-root'));
+      }catch(e){ toast('設定に失敗しました'); }
+    };
+    document.querySelectorAll('[data-ab-del]').forEach(btn => { btn.onclick = async () => {
+      const id = btn.dataset.abDel;
+      const nm = (members.find(m => m.loginId === id) || {}).name || id;
+      if(!(await askConfirm(nm + 'さんの禁止を解除しますか？'))) return;
+      const next = Object.assign({}, accessBans());
+      delete next[id];
+      try{
+        await fsUpdate('meta/config', { accessBans: next });
+        siteConfig.accessBans = next;
+        await audit('読み書き禁止を解除', nm);
+        toast('解除しました'); renderAdmin($('#page-root'));
+      }catch(e){ toast('解除に失敗しました'); }
+    }; });
   }
   if(admView === 'data'){
     $('#adm-export').onclick = async ()=>{
@@ -7101,6 +7418,11 @@ function drawConsults(body){
     '<h4 class="nt-h">' + icon('users') + '連絡できるメンバー</h4>' +
     (others.length ? others.map(m => {
       const open = findOpenConsultWith(m.loginId);
+      if(isConsultBlocked(me.loginId, m.loginId)){
+        return '<div class="cs-card" aria-disabled="true" style="opacity:.55">' + avaHtml(m) +
+          '<span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + '<br>' +
+          '<span class="small muted">今はこの相手への相談は受け付けていません</span></span></div>';
+      }
       return '<button class="cs-card" data-cs-pick="' + esc(m.loginId) + '">' + avaHtml(m) +
         '<span class="grow"><b>' + esc(m.name) + '</b> ' + roleChip(m) + (open && isUnreadItem(open) ? ' <span class="unread-dot"></span>' : '') + '<br>' +
         (open ? '<span class="cs-prev">' + esc(csLastText(open)) + '</span>'
@@ -7121,11 +7443,13 @@ function drawConsults(body){
 }
 function openConsultPicker(){ commsTab = 'consults'; goPage('comms'); }
 function startConsultWith(loginId){
+  if(isConsultBlocked(me.loginId, loginId)){ toast('今はこの相手への相談は受け付けていません'); return; }
   const open = findOpenConsultWith(loginId);
   if(open){ openConsult(open._id); return; }
   openConsultForm(loginId);
 }
 function openConsultForm(presetId){
+  if(presetId && isConsultBlocked(me.loginId, presetId)){ toast('今はこの相手への相談は受け付けていません'); return; }
   if(!presetId){ openConsultPicker(); return; }
   const partner = members.find(m => m.loginId === presetId);
   if(!partner){ openConsultPicker(); return; }
@@ -7198,7 +7522,14 @@ async function openConsult(id){
     '<button class="btn sub" id="cs-cmt-save">返信する</button>' +
     '<hr class="hr"><button class="btn" id="cs-status" style="background:#111;border-color:#111">' + ((c.status === '完了') ? '対応中に戻す' : '対応完了にする') + '</button>';
   openModal(html, {full:true});
+  const csBlocked = (c.toIds || []).concat([c.authorId]).some(id => id !== me.loginId && isConsultBlocked(me.loginId, id));
+  if(csBlocked){
+    const ta = $('#cs-cmt'), sb = $('#cs-cmt-save');
+    if(ta){ ta.disabled = true; ta.placeholder = '今はこの相手への相談は受け付けていません'; }
+    if(sb) sb.disabled = true;
+  }
   $('#cs-cmt-save').onclick = async () => {
+    if(csBlocked){ toast('今はこの相手への相談は受け付けていません'); return; }
     const t = $('#cs-cmt').value.trim(); if(!t) return;
     const comments = [...(c.comments || []), { byId: me.loginId, byName: me.name, text: t, at: Date.now() }];
     try{ await fsUpdate('consults/' + id, { comments, updatedAt: Date.now() }); c.comments = comments; c.updatedAt = Date.now(); openConsult(id); drawCommsBody(); }catch(e){ toast('送信に失敗しました'); }
@@ -7352,9 +7683,11 @@ function tourSteps(){
     { page:'faq', sel:'#page-root .sec-head-row', title:'よくある質問（FAQ）',
       body:'困ったときにまず見る場所です。検索窓に言葉を入れるか、分類のボタンで絞り込めます。質問をタップすると答えが開きます。\n操作方法で分からないことがあれば、まずここを探してみてください。' },
     { page:'home', sel:'#hdr-menu', title:'一般設定：見た目の調整',
-      body:'☰メニューの一番下にある「一般設定」では、ダークモード（暗い画面）や、文字の大きさと太さ、ボタンなどの色を自分の好みに変えられます。\n設定はこの端末にだけ保存されます。' },
+      body:'☰メニューの一番下にある「一般設定」では、ダークモード（暗い画面）や、文字の大きさ・太さ・フォント、ボタンなどの色を自分の好みに変えられます。\n設定はこの端末にだけ保存されます。' },
     { page:'home', sel:'#hdr-menu', title:'一般設定：更新の記録とガイド',
       body:'これまでの更新内容（バージョン履歴）も一般設定で見られます。\nそして、この使い方ガイドの再生ボタンも一般設定の中にあります。' },
+    { page:'home', sel:'#hdr-menu', title:'ホーム画面に置く方法',
+      body:'スマホのホーム画面にこのサイトを置くと、アプリのようにアイコンからすぐ開けます。\n手順は一般設定の「ホーム画面に置く方法」に、iPhoneとAndroidの両方を書いてあります。' },
     { page:'home', sel:'', title:'ガイドはここまでです',
       body:'このサイトは「誰が何をしたか」が追えることを大事にしています。編集できる人を絞ったり、編集履歴を残したりするのは、不正や誤操作を防いで、みんなが安心して使えるようにするためです。\n分からないことはFAQを見るか、相談・問い合わせで聞いてください。' }
   );
@@ -7595,8 +7928,40 @@ function importDeviceData(file){
   };
   reader.readAsText(file);
 }
+/* 無料フォント（Google Fonts）。ファイルには埋め込まず、選んだものだけを読み込むので
+   サイトの容量は増えない。読み込めないときは端末標準の文字で表示される。
+   ジェネレーター画像の文字（M PLUS 1p）には影響しない。 */
+const FONT_OPTIONS = [
+  { id:'standard', name:'端末標準', sample:'いつもの文字です', family:'', css:'' },
+  { id:'mplus', name:'M PLUS 1p', sample:'すっきりしたゴシック体', family:"'M PLUS 1p'", css:'M+PLUS+1p:wght@400;700' },
+  { id:'notosans', name:'Noto Sans JP', sample:'読みやすい標準ゴシック', family:"'Noto Sans JP'", css:'Noto+Sans+JP:wght@400;700' },
+  { id:'biz', name:'BIZ UDGothic', sample:'見分けやすさを考えた文字', family:"'BIZ UDGothic'", css:'BIZ+UDGothic:wght@400;700' },
+  { id:'zenkaku', name:'Zen Kaku Gothic New', sample:'やわらかいゴシック体', family:"'Zen Kaku Gothic New'", css:'Zen+Kaku+Gothic+New:wght@400;700' },
+  { id:'rounded', name:'M PLUS Rounded 1c', sample:'丸みのある文字です', family:"'M PLUS Rounded 1c'", css:'M+PLUS+Rounded+1c:wght@400;700' },
+  { id:'zenmaru', name:'Zen Maru Gothic', sample:'まるい丸ゴシック体', family:"'Zen Maru Gothic'", css:'Zen+Maru+Gothic:wght@400;700' },
+  { id:'notoserif', name:'Noto Serif JP', sample:'明朝体の文字です', family:"'Noto Serif JP'", css:'Noto+Serif+JP:wght@400;700' },
+  { id:'shippori', name:'Shippori Mincho', sample:'しっぽり明朝の文字', family:"'Shippori Mincho'", css:'Shippori+Mincho:wght@400;700' },
+  { id:'kaisei', name:'Kaisei Decol', sample:'飾りのある明朝体', family:"'Kaisei Decol'", css:'Kaisei+Decol:wght@400;700' }
+];
+const FONT_FALLBACK = '-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif';
+const loadedFonts = new Set();
+function loadFontCss(opt){
+  if(!opt || !opt.css || loadedFonts.has(opt.id)) return;
+  loadedFonts.add(opt.id);
+  const l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=' + opt.css + '&display=swap';
+  document.head.appendChild(l);
+}
+function fontOptionOf(id){ return FONT_OPTIONS.find(o => o.id === id) || FONT_OPTIONS[0]; }
+function applyFontSetting(s){
+  const opt = fontOptionOf(s.fontFamily);
+  loadFontCss(opt);
+  document.documentElement.style.setProperty('--ff', opt.family ? opt.family + ',' + FONT_FALLBACK : FONT_FALLBACK);
+}
 function applyLocalSettings(){
   const s = localSettings();
+  applyFontSetting(s);
   document.documentElement.style.setProperty('--fs', Math.min(20, Math.max(10, s.fontSize || 16)) + 'px');
   document.documentElement.style.setProperty('--fw', s.fontWeight);
   document.documentElement.style.setProperty('--accent', s.accent);
@@ -7608,10 +7973,11 @@ let setView = null; /* 一般設定のサブページ（null=一覧） */
 let setListScroll = 0; /* 一覧のスクロール位置（戻るときに復元） */
 const SET_GROUPS = [
   ['見た目', [
-    ['appearance', 'eye', '画面の見た目', 'ライト／ダーク・文字の大きさと太さ・アクセントカラー']
+    ['appearance', 'eye', '画面の見た目', 'ライト／ダーク・文字の大きさ・太さ・フォント・アクセントカラー']
   ]],
   ['使い方と情報', [
     ['tour', 'book-open', '使い方ガイド', '機能紹介をもう一度見る'],
+    ['homeapp', 'smartphone', 'ホーム画面に置く方法', 'スマホのホーム画面からすぐ開けるようにする'],
     ['history', 'history', 'バージョン履歴', 'Ver.' + APP_VERSION + ' までの変更']
   ]]
 ];
@@ -7644,7 +8010,28 @@ function renderSettingsPage(root){
       '<div class="adm-card"><div class="field"><label>文字の大きさ： <b id="set-fs-val">' + s.fontSize + 'px</b></label><input type="range" id="set-fs-range" min="10" max="20" step="1" value="' + s.fontSize + '"><div style="display:flex;justify-content:space-between" class="small muted"><span>小さい</span><span>大きい</span></div></div></div>' +
       '<div class="adm-card"><div class="field"><label>文字の太さ</label><div class="seg" id="set-fw">' +
         '<button data-v="400" class="' + (s.fontWeight===400?'on':'') + '">標準</button><button data-v="700" class="' + (s.fontWeight===700?'on':'') + '">太字</button></div></div></div>' +
+      '<div class="adm-card"><div class="field"><label>文字のフォント</label>' +
+        FONT_OPTIONS.map(o => '<button class="font-opt' + ((s.fontFamily || 'standard') === o.id ? ' on' : '') + '" data-font-opt="' + o.id + '">' +
+          '<span><span class="fo-name"' + (o.family ? ' style="font-family:' + o.family + ',' + FONT_FALLBACK + '"' : '') + '>' + esc(o.name) + '</span>' +
+          '<span class="fo-sample"' + (o.family ? ' style="font-family:' + o.family + ',' + FONT_FALLBACK + '"' : '') + '>' + esc(o.sample) + ' 123</span></span>' +
+          '<span class="fo-check">' + icon('check') + '</span></button>').join('') +
+        '<p class="blk-note">フォントは無料のものだけを使い、選んだものだけを読み込みます。文字の太さ（標準／太字）もそのまま使えます。災害情報ジェネレーターの画像の文字は変わりません。</p></div></div>' +
       '<div class="adm-card"><div class="field"><label>アクセントカラー</label><div style="display:flex;align-items:center;gap:10px"><input type="color" id="set-ac-input" value="' + esc(s.accent) + '"><span class="small" id="set-ac-val">' + esc(s.accent) + '</span></div><p class="blk-note">タップして色を選ぶと、その場で画面に反映されます</p></div></div>';
+  }else if(setView === 'homeapp'){
+    html += '<div class="adm-page-head"><h2>' + icon('smartphone') + 'ホーム画面に置く方法</h2><p class="adm-note">ホーム画面に置くと、アプリのようにアイコンからすぐ開けます。いつも使うアドレスでこのサイトを開いてから、下の手順を行ってください。</p></div>' +
+      '<div class="adm-card"><h3>iPhone（Safari）の場合</h3>' +
+      '<p class="small" style="margin:4px 0">1. Safariでこのサイトを開く</p>' +
+      '<p class="small" style="margin:4px 0">2. 画面下の共有ボタン（四角から矢印が出たマーク）を押す</p>' +
+      '<p class="small" style="margin:4px 0">3. 「ホーム画面に追加」を選ぶ</p>' +
+      '<p class="small" style="margin:4px 0">4. 名前を確認して「追加」を押す</p>' +
+      '<p class="blk-note">Safari以外のブラウザでは「ホーム画面に追加」が出ないことがあります。その場合はSafariで開き直してください。</p></div>' +
+      '<div class="adm-card"><h3>Android（Chrome）の場合</h3>' +
+      '<p class="small" style="margin:4px 0">1. Chromeでこのサイトを開く</p>' +
+      '<p class="small" style="margin:4px 0">2. 右上の「︙」メニューを押す</p>' +
+      '<p class="small" style="margin:4px 0">3. 「ホーム画面に追加」または「アプリをインストール」を選ぶ</p>' +
+      '<p class="small" style="margin:4px 0">4. 名前を確認して「追加」を押す</p></div>' +
+      '<div class="adm-card"><h3>置いたあと</h3>' +
+      '<p class="small" style="margin:4px 0">ホーム画面のアイコンから開くと、アドレスバーなしのアプリのような画面になります。ログインは今まで通り名前とパスワードで行います。</p></div>';
   }else if(setView === 'history'){
     const latest = APP_CHANGELOG[0], rest = APP_CHANGELOG.slice(1);
     html += '<div class="adm-page-head"><h2>' + icon('history') + 'バージョン履歴</h2>' +
@@ -7659,6 +8046,11 @@ function renderSettingsPage(root){
   const range = $('#set-fs-range');
   if(range) range.addEventListener('input', e => { const v = parseInt(e.target.value, 10); $('#set-fs-val').textContent = v + 'px'; upd(c => c.fontSize = v); });
   document.querySelectorAll('#set-fw button').forEach(b => { b.onclick = () => { upd(c => c.fontWeight = parseInt(b.dataset.v, 10)); document.querySelectorAll('#set-fw button').forEach(x => x.classList.toggle('on', x === b)); }; });
+  if(setView === 'appearance') FONT_OPTIONS.forEach(loadFontCss); /* 見本表示のため */
+  document.querySelectorAll('[data-font-opt]').forEach(b => { b.onclick = () => {
+    upd(c => c.fontFamily = b.dataset.fontOpt);
+    document.querySelectorAll('[data-font-opt]').forEach(x => x.classList.toggle('on', x === b));
+  }; });
   document.querySelectorAll('#set-theme button').forEach(b => { b.onclick = () => { upd(c => c.theme = b.dataset.th); document.querySelectorAll('#set-theme button').forEach(x => x.classList.toggle('on', x === b)); renderNav(); }; });
   const ac = $('#set-ac-input');
   if(ac){ const applyAccent = e => { upd(c => c.accent = e.target.value); const lbl = $('#set-ac-val'); if(lbl) lbl.textContent = e.target.value; };
