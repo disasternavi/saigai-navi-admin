@@ -808,7 +808,7 @@ setInterval(() => {
 }, 30000);
 function icon(name){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
 const APP_CHANGELOG = [
-  { v:'1.35.0', date:'2026-12-22', text:'台風ジェネレーターを追加／各ページをスライドタブに変更／切符を段階別タブに変更／設定をページ形式に変更／ダッシュボードを追加／説明文を「？」に統一／代表だけの設定を集約／相談の連絡制限と読み書き禁止を追加／編集履歴の詳細と怪しい行動の通知を追加／組織図のアイコン配置を変更／フォント選択とホーム画面の案内を追加' },
+  { v:'1.35.0', date:'2026-12-22', text:'台風ジェネレーターを追加／各ページをスライドタブに変更／切符を段階別タブに変更／設定をページ形式に変更／ダッシュボードを追加／説明文を「？」に統一／代表だけの設定を集約／相談の連絡制限と読み書き禁止を追加／編集履歴の詳細と怪しい行動の通知を追加／組織図のアイコン配置を変更／フォント選択とホーム画面の案内を追加／保存中の自動更新で手直しが消える不具合を修正' },
   { v:'1.34.0', date:'2026-12-21', text:'津波情報ジェネレーターを追加／津波課へ通知バナーを追加' },
   { v:'1.33.0', date:'2026-12-19', text:'火山情報ジェネレーターを追加／火山課へ通知バナーを追加' },
   { v:'1.32.0', date:'2026-12-18', text:'地震情報ジェネレーターを追加' },
@@ -7687,7 +7687,7 @@ function tourSteps(){
     { page:'home', sel:'#hdr-menu', title:'一般設定：更新の記録とガイド',
       body:'これまでの更新内容（バージョン履歴）も一般設定で見られます。\nそして、この使い方ガイドの再生ボタンも一般設定の中にあります。' },
     { page:'home', sel:'#hdr-menu', title:'ホーム画面に置く方法',
-      body:'スマホのホーム画面にこのサイトを置くと、アプリのようにアイコンからすぐ開けます。\n手順は一般設定の「ホーム画面に置く方法」に、iPhoneとAndroidの両方を書いてあります。' },
+      body:'スマホのホーム画面にこのサイトを置くと、アプリのようにアイコンからすぐ開けます。\n手順は一般設定の「ホーム画面に置く方法」に、iPhone・Androidの各ブラウザ・パソコンの分を書いてあります。' },
     { page:'home', sel:'', title:'ガイドはここまでです',
       body:'このサイトは「誰が何をしたか」が追えることを大事にしています。編集できる人を絞ったり、編集履歴を残したりするのは、不正や誤操作を防いで、みんなが安心して使えるようにするためです。\n分からないことはFAQを見るか、相談・問い合わせで聞いてください。' }
   );
@@ -7977,7 +7977,7 @@ const SET_GROUPS = [
   ]],
   ['使い方と情報', [
     ['tour', 'book-open', '使い方ガイド', '機能紹介をもう一度見る'],
-    ['homeapp', 'smartphone', 'ホーム画面に置く方法', 'スマホのホーム画面からすぐ開けるようにする'],
+    ['homeapp', 'smartphone', 'ホーム画面に置く方法', 'スマホ・パソコンの画面からすぐ開けるようにする'],
     ['history', 'history', 'バージョン履歴', 'Ver.' + APP_VERSION + ' までの変更']
   ]]
 ];
@@ -8018,7 +8018,12 @@ function renderSettingsPage(root){
         '<p class="blk-note">フォントは無料のものだけを使い、選んだものだけを読み込みます。文字の太さ（標準／太字）もそのまま使えます。災害情報ジェネレーターの画像の文字は変わりません。</p></div></div>' +
       '<div class="adm-card"><div class="field"><label>アクセントカラー</label><div style="display:flex;align-items:center;gap:10px"><input type="color" id="set-ac-input" value="' + esc(s.accent) + '"><span class="small" id="set-ac-val">' + esc(s.accent) + '</span></div><p class="blk-note">タップして色を選ぶと、その場で画面に反映されます</p></div></div>';
   }else if(setView === 'homeapp'){
-    html += '<div class="adm-page-head"><h2>' + icon('smartphone') + 'ホーム画面に置く方法</h2><p class="adm-note">ホーム画面に置くと、アプリのようにアイコンからすぐ開けます。いつも使うアドレスでこのサイトを開いてから、下の手順を行ってください。</p></div>' +
+    html += '<div class="adm-page-head"><h2>' + icon('smartphone') + 'ホーム画面に置く方法</h2><p class="adm-note">ホーム画面に置くと、アプリのようにアイコンからすぐ開けます。いつも使うアドレスでこのサイトを開いてから、下の手順を行ってください。使っているブラウザの所を見てください。</p></div>' +
+      '<div class="adm-card"><h3>置くメリット</h3>' +
+      '<p class="small" style="margin:4px 0">アイコンを1回押すだけで開けます。アドレスを打ったり、検索したりする必要がありません</p>' +
+      '<p class="small" style="margin:4px 0">災害のときなど、急いで開きたいときにすぐ開けます</p>' +
+      '<p class="small" style="margin:4px 0">アドレスバーがなくなり、アプリのような画面で広く使えます</p>' +
+      '<p class="small" style="margin:4px 0">いつものアイコンから開くので、違うサイトを開いてしまう間違いを防げます</p></div>' +
       '<div class="adm-card"><h3>iPhone（Safari）の場合</h3>' +
       '<p class="small" style="margin:4px 0">1. Safariでこのサイトを開く</p>' +
       '<p class="small" style="margin:4px 0">2. 画面下の共有ボタン（四角から矢印が出たマーク）を押す</p>' +
@@ -8029,16 +8034,66 @@ function renderSettingsPage(root){
       '<p class="small" style="margin:4px 0">1. Chromeでこのサイトを開く</p>' +
       '<p class="small" style="margin:4px 0">2. 右上の「︙」メニューを押す</p>' +
       '<p class="small" style="margin:4px 0">3. 「ホーム画面に追加」または「アプリをインストール」を選ぶ</p>' +
+      '<p class="small" style="margin:4px 0">4. 名前を確認して「追加」または「インストール」を押す</p></div>' +
+      '<div class="adm-card"><h3>Android（Samsung Internet）の場合</h3>' +
+      '<p class="small" style="margin:4px 0">1. Samsung Internetでこのサイトを開く</p>' +
+      '<p class="small" style="margin:4px 0">2. 画面下の「≡」メニューを押す</p>' +
+      '<p class="small" style="margin:4px 0">3. 「ページを追加」を選ぶ</p>' +
+      '<p class="small" style="margin:4px 0">4. 「ホーム画面」を選んで「追加」を押す</p>' +
+      '<p class="blk-note">Galaxyのスマホに最初から入っているブラウザです。表示の言葉は版によって少し違うことがあります。</p></div>' +
+      '<div class="adm-card"><h3>Android（Firefox）の場合</h3>' +
+      '<p class="small" style="margin:4px 0">1. Firefoxでこのサイトを開く</p>' +
+      '<p class="small" style="margin:4px 0">2. 「︙」メニューを押す</p>' +
+      '<p class="small" style="margin:4px 0">3. 「ホーム画面に追加」を選ぶ</p>' +
       '<p class="small" style="margin:4px 0">4. 名前を確認して「追加」を押す</p></div>' +
+      '<div class="adm-card"><h3>Android（Edge）の場合</h3>' +
+      '<p class="small" style="margin:4px 0">1. Edgeでこのサイトを開く</p>' +
+      '<p class="small" style="margin:4px 0">2. 画面下の「…」メニューを押す</p>' +
+      '<p class="small" style="margin:4px 0">3. 「ホーム画面に追加」を選ぶ</p>' +
+      '<p class="small" style="margin:4px 0">4. 名前を確認して「追加」を押す</p>' +
+      '<p class="blk-note">表示の言葉は版によって少し違うことがあります。「アプリとして追加」と出ることもあります。</p></div>' +
+      '<div class="adm-card"><h3>パソコン（Chrome）の場合</h3>' +
+      '<p class="small" style="margin:4px 0">1. Chromeでこのサイトを開く</p>' +
+      '<p class="small" style="margin:4px 0">2. アドレスバーの右側にインストールのマークが出たら、それを押す</p>' +
+      '<p class="small" style="margin:4px 0">3. 出ないときは右上の「︙」メニューから「保存して共有」→「アプリとしてインストール」を選ぶ</p>' +
+      '<p class="small" style="margin:4px 0">4. 「インストール」を押すと、デスクトップやタスクバーにアイコンができます</p>' +
+      '<p class="small" style="margin:4px 0">ショートカットだけ作りたいときは、「︙」メニュー→「保存して共有」→「ショートカットを作成」を選びます</p>' +
+      '<p class="blk-note">表示の言葉は版によって少し違うことがあります。</p></div>' +
+      '<div class="adm-card"><h3>パソコン（Edge）の場合</h3>' +
+      '<p class="small" style="margin:4px 0">1. Edgeでこのサイトを開く</p>' +
+      '<p class="small" style="margin:4px 0">2. 右上の「…」メニューを押す</p>' +
+      '<p class="small" style="margin:4px 0">3. 「アプリ」→「このサイトをアプリとしてインストール」を選ぶ</p>' +
+      '<p class="small" style="margin:4px 0">4. 「インストール」を押すと、デスクトップやタスクバーにアイコンができます</p>' +
+      '<p class="small" style="margin:4px 0">ショートカットだけ作りたいときは、アドレスバーの左の鍵マークをデスクトップへ引っ張ります</p>' +
+      '<p class="blk-note">表示の言葉は版によって少し違うことがあります。</p></div>' +
       '<div class="adm-card"><h3>置いたあと</h3>' +
-      '<p class="small" style="margin:4px 0">ホーム画面のアイコンから開くと、アドレスバーなしのアプリのような画面になります。ログインは今まで通り名前とパスワードで行います。</p></div>';
+      '<p class="small" style="margin:4px 0">ホーム画面やデスクトップのアイコンから開くと、アドレスバーなしのアプリのような画面になります</p>' +
+      '<p class="small" style="margin:4px 0">ログインは今まで通り名前とパスワードで行います</p>' +
+      '<p class="small" style="margin:4px 0">アイコンを消しても、このサイトのデータは消えません。ブラウザで開けば今まで通り使えます</p></div>';
   }else if(setView === 'history'){
-    const latest = APP_CHANGELOG[0], rest = APP_CHANGELOG.slice(1);
+    /* 月ごとにカードを並べ、月を押すとその月のバージョン別履歴が開く（最新の月だけ最初から開く） */
+    const months = [];
+    APP_CHANGELOG.forEach(c => {
+      const key = String(c.date || '').slice(0, 7);
+      let g = months.find(m => m.key === key);
+      if(!g){ g = { key, items: [] }; months.push(g); }
+      g.items.push(c);
+    });
     html += '<div class="adm-page-head"><h2>' + icon('history') + 'バージョン履歴</h2>' +
-      '<p class="adm-note" data-keep-note>今のバージョンは Ver.' + APP_VERSION + ' です。</p></div><div class="adm-card">' +
-      '<p class="small" style="margin:4px 0"><b>Ver.' + esc(latest.v) + '</b>（' + esc(latest.date) + '）' + esc(latest.text) + '</p>' +
-      (rest.length ? '<div id="set-hist" class="hidden">' + rest.map(c => '<p class="small" style="margin:4px 0"><b>Ver.' + esc(c.v) + '</b>（' + esc(c.date) + '）' + esc(c.text) + '</p>').join('') + '</div><button class="btn small ghost" id="set-hist-btn">もっと見る</button>' : '') +
-      '</div>';
+      '<p class="adm-note" data-keep-note>今のバージョンは Ver.' + APP_VERSION + ' です。月を押すと、その月のバージョン別履歴が見られます。</p></div>' +
+      months.map((g, gi) => {
+        const y = g.key.slice(0, 4), mo = parseInt(g.key.slice(5, 7), 10);
+        const label = (y && mo) ? y + '年' + mo + '月' : 'その他';
+        return '<div class="adm-card" style="padding:0;overflow:hidden">' +
+          '<button class="adm-row" data-hist-month="' + esc(g.key) + '" aria-expanded="' + (gi === 0) + '">' +
+          '<span class="adm-ic">' + icon('calendar') + '</span>' +
+          '<span class="grow"><span class="adm-name">' + label + '</span>' +
+          '<span class="adm-sub">' + g.items.length + '件のバージョン</span></span>' +
+          '<span class="adm-chev" data-hist-chev style="transition:transform .25s' + (gi === 0 ? ';transform:rotate(90deg)' : '') + '">' + icon('chevron-right') + '</span></button>' +
+          '<div data-hist-body="' + esc(g.key) + '"' + (gi === 0 ? '' : ' class="hidden"') + ' style="padding:4px 18px 14px">' +
+          g.items.map(c => '<p class="small" style="margin:6px 0"><b>Ver.' + esc(c.v) + '</b>（' + esc(c.date) + '）' + esc(c.text) + '</p>').join('') +
+          '</div></div>';
+      }).join('');
   }
   root.innerHTML = html;
   $('#set-back').onclick = () => { setView = null; renderSettingsPage($('#page-root')); window.scrollTo(0, setListScroll); requestAnimationFrame(() => window.scrollTo(0, setListScroll)); };
@@ -8055,8 +8110,14 @@ function renderSettingsPage(root){
   const ac = $('#set-ac-input');
   if(ac){ const applyAccent = e => { upd(c => c.accent = e.target.value); const lbl = $('#set-ac-val'); if(lbl) lbl.textContent = e.target.value; };
     ac.addEventListener('input', applyAccent); ac.addEventListener('change', applyAccent); }
-  const hb = $('#set-hist-btn');
-  if(hb) hb.onclick = () => { const h = $('#set-hist'); const open = h.classList.toggle('hidden') === false; hb.textContent = open ? '閉じる' : 'もっと見る'; };
+  document.querySelectorAll('[data-hist-month]').forEach(b => { b.onclick = () => {
+    const body = document.querySelector('[data-hist-body="' + b.dataset.histMonth + '"]');
+    if(!body) return;
+    const open = body.classList.toggle('hidden') === false;
+    b.setAttribute('aria-expanded', open);
+    const chev = b.querySelector('[data-hist-chev]');
+    if(chev) chev.style.transform = open ? 'rotate(90deg)' : '';
+  }; });
   helpify(root);
 }
 
@@ -8706,7 +8767,7 @@ if(autoAgeMin==null||autoAgeMin<=60)return false;
 const label=autoAgeMin>=1440?("約"+Math.round(autoAgeMin/144)/10+"日前"):("約"+Math.round(autoAgeMin/60*10)/10+"時間前");
 return !confirm("これは"+autoIssueTime+"の発表です（"+label+"）。新しい地震ではありません。本当にこの画像を保存しますか？");
 }
-let saving=false;
+let saving=false,pendingFetch=null; /* 保存中に来た自動更新は、保存が終わってから反映する（手直しを消さない） */
 $("saveBtn").addEventListener("click",async()=>{
 if(saving)return;
 if(unplacedGuard())return;
@@ -8725,7 +8786,7 @@ const a=document.createElement("a");
 a.href=URL.createObjectURL(blob);a.download=fileName();a.click();
 setTimeout(()=>URL.revokeObjectURL(a.href),4000);setStatus("画像を保存しました。");
 }catch(e){setStatus("画像を作れませんでした。もう一度押してみてください。");}
-finally{saving=false;}
+finally{saving=false;if(pendingFetch!==null){const pf=pendingFetch;pendingFetch=null;fetchLatestQuake(pf);}}
 });
 
 draw();
@@ -8736,6 +8797,7 @@ setStatus("最新の発表を読み込んでいます…");
 const SCALE_LABEL={10:"1",20:"2",30:"3",40:"4",45:"5弱",50:"5強",55:"6弱",60:"6強",70:"7"};
 let quakeList=[];let viewingLatest=true;let viewingKey="";let appliedSig="";let appliedKey="";let lastAuto={};
 async function fetchLatestQuake(force){
+if(saving){pendingFetch=!!pendingFetch||!!force;return true;}
 const th=10;
 try{
 const [r1,r2,r3]=await Promise.all([
@@ -8818,6 +8880,7 @@ if(q){reportLabel=q._reportLabel||"";
   const tl=$("reportTimeline");
   if(q._reports&&q._reports.length){tl.style.display="flex";tl.innerHTML=q._reports.map((r,i)=>'<span style="flex:none;padding:4px 9px;border-radius:999px;font-weight:'+(i===q._reports.length-1?"900":"600")+';background:'+(i===q._reports.length-1?"var(--blue)":"var(--ghost)")+';color:'+(i===q._reports.length-1?"#fff":"var(--muted)")+'">'+r.label+(r.time?" "+r.time:"")+'</span>'+(i<q._reports.length-1?'<span style="flex:none;color:var(--muted)">→</span>':"")).join("")+'<span style="flex:none;color:var(--muted);font-weight:700">現在</span>';requestAnimationFrame(()=>{tl.scrollLeft=tl.scrollWidth;});}
   else{tl.style.display="none";tl.innerHTML="";}}
+if(saving){pendingFetch=!!pendingFetch||!!force;return true;}
 if(q&&!force&&autoLoaded&&q._sig===appliedSig)return true; // 同じ発表なら手直し・ドラッグ位置を保つ
 if(!q){autoLoaded=false;autoAgeMin=null;autoIssueTime="";$("autoStatus").textContent="直近の発表はありませんでした。";return false;}
 const eq=q.earthquake,h=eq.hypocenter;
@@ -8880,6 +8943,7 @@ $("autoStatus").textContent=(stale?"⚠ 新しい地震ではありません。"
 $("autoStatus").style.color=stale?"#e60012":"";$("autoStatus").style.fontWeight=stale?"700":"";
 setStatus("自動取得した内容です。直したいところは手で直せます。");return true;
 }catch(e){
+if(saving){pendingFetch=!!pendingFetch||!!force;return true;}
 $("autoStatus").textContent="自動取得できませんでした（通信エラー）。「最新の発表を取り直す」を押してみてください。";
 setStatus("自動取得できませんでした。「最新の発表を取り直す」を押してみてください。");return false;
 }
@@ -9333,7 +9397,14 @@ document.querySelectorAll("[data-dpi]").forEach(b=>b.addEventListener("click",()
   exportDpi=parseInt(b.dataset.dpi,10);
   document.querySelectorAll("[data-dpi]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
 }));
-let saving=false;
+let saving=false,pendingVolFetch=null,pendingVolAsh=false,pendingVolForeign=false,pendingVolApply=null,pendingVolNotify=null; /* 保存中に来た自動更新・通知選択は、保存が終わってから反映する（手直しを消さない） */
+function flushVolPending(){
+  if(pendingVolFetch!==null){const pf=pendingVolFetch;pendingVolFetch=null;fetchData(pf);}
+  if(pendingVolAsh){pendingVolAsh=false;fetchAsh();}
+  if(pendingVolForeign){pendingVolForeign=false;fetchForeign();}
+  if(pendingVolApply){const pa=pendingVolApply;pendingVolApply=null;if(pa.foreign)applyForeign(pa.v);else applyVolcano(pa.v,pa.manual);}
+  if(pendingVolNotify){const pt=pendingVolNotify;pendingVolNotify=null;selectFromNotify(pt);}
+}
 $("saveBtn").addEventListener("click",async()=>{
   if(saving)return;
   if(!foreign()&&(!$("level").value||!$("time").value.trim())){$("status").textContent="噴火警戒レベルと発表時刻を確認して入れてから保存してください。";return;}
@@ -9352,7 +9423,7 @@ $("saveBtn").addEventListener("click",async()=>{
     }
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);$("status").textContent="端末に保存しました。";
-  }finally{saving=false;exportScale=1;}
+  }finally{saving=false;exportScale=1;flushVolPending();}
 });
 // データ取得
 let volcanoes=[],appliedKey="",fetchSeq=0,ashSeq=0,foreignSeq=0;
@@ -9361,6 +9432,7 @@ function fmtTime(iso){
   return (d.getMonth()+1)+"月"+d.getDate()+"日 "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+"発表";
 }
 async function fetchData(force){
+  if(saving){pendingVolFetch=!!pendingVolFetch||!!force;return true;}
   const seq=++fetchSeq;
   try{
     const[wr,vr,er]=await Promise.all([
@@ -9416,6 +9488,7 @@ async function fetchData(force){
       if(idx>=0)list.splice(idx,1);
     }
     list.unshift(...eruptions);
+    if(saving){pendingVolFetch=!!pendingVolFetch||!!force;return true;}
     volcanoes=list;
     const box=$("history");
     box.innerHTML=list.map((v,i)=>{
@@ -9436,12 +9509,14 @@ async function fetchData(force){
       :"最新の発表を表示しています（"+list.length+"火山）。";
     return true;
   }catch(e){
+    if(saving){pendingVolFetch=!!pendingVolFetch||!!force;return true;}
     $("status").textContent="通信エラーです。再取得ボタンを押してください。";
     return false;
   }
 }
 function applyVolcano(v,manual){
   if(!v)return;
+  if(saving){pendingVolApply={v,manual};return;}
   appliedKey=v.code+v.level+v.time+(v.eruption?"E":"");currentCode=v.code;if(manual)manualHold=true;creditText=domesticCredit;refreshAshPeriods(true);
   $("mode").value="domestic";$("level").value=v.level;$("name").value=v.name;
   $("place").value=v.pref;$("timeKind").value=v.timeKind||"発表時刻";$("time").value=fmtTime(v.time).replace(/発表$/,"");
@@ -9477,6 +9552,7 @@ function refreshAshPeriods(reset){
   sel.value=keep?keep.value:"auto"; // 番号ではなく時間帯そのもので引き継ぐ
 }
 async function fetchAsh(){
+  if(saving){pendingVolAsh=true;return;}
   const seq=++ashSeq;
   try{
     const feed=await (await fetchTO("https://www.data.jma.go.jp/developer/xml/feed/eqvol.xml")).text();
@@ -9513,6 +9589,7 @@ async function fetchAsh(){
       }catch(e){}
     }));
     if(seq!==ashSeq)return;
+    if(saving){pendingVolAsh=true;return;}
     ashByCode=byCode;refreshAshPeriods();draw();
     const rec=ashByCode[currentCode];
     if(rec&&!$("status").textContent.includes("降灰予報"))$("status").textContent+=" 降灰予報（"+rec.kind+"）を表示中。";
@@ -9606,6 +9683,7 @@ function countryJP(place){
 
 // 遠地噴火（東京VAAC＋NASA EONET/Smithsonian GVP、無料・キー不要・CORS可）
 function applyForeign(v){
+  if(saving){pendingVolApply={v,foreign:true};return;}
   manualHold=true;foreignCredit=v.credit;foreignCreditFor=v.name;currentCode="";refreshAshPeriods(true);$("timeKind").value="発生時刻";
   $("mode").value="foreign";$("name").value=v.name;$("place").value=v.place;$("scale").value=v.scale||"";
   $("time").value=String(v.time).replace(/発表$/,"");$("lat").value=v.lat;$("lon").value=v.lon;
@@ -9614,6 +9692,7 @@ function applyForeign(v){
   $("status").textContent=v.source+"の発表を表示しています。";
 }
 async function fetchForeign(){
+  if(saving){pendingVolForeign=true;return;}
   const seq=++foreignSeq;
   const items=[];
   try{ // 東京VAAC（気象庁）アジア・太平洋、数時間以内
@@ -9662,6 +9741,7 @@ async function fetchForeign(){
     }
   }catch(e){}
   if(seq!==foreignSeq)return;
+  if(saving){pendingVolForeign=true;return;}
   items.sort((a,b)=>b.sort-a.sort);foreignList=items;
   const box=$("foreignHistory");
   box.innerHTML=items.map((v,i)=>
@@ -9676,6 +9756,7 @@ async function fetchForeign(){
 let notifyFetchAt=0;
 function selectFromNotify(t){
   if(!t)return false;
+  if(saving){pendingVolNotify=t;return true;}
   const refetch=fn=>{ const now=Date.now(); if(now-notifyFetchAt>5000){notifyFetchAt=now;fn();} };
   if(t.kind==="foreign"){
     const v=foreignList.find(x=>x.name===t.name)||foreignList.find(x=>x.name===volcanoJP(t.rawName||""));
@@ -10488,7 +10569,7 @@ async function deliverFiles(files,btn,includeMain,sig,note){
 async function saveImages(includeMain,btn){
  if(saving)return;
  const sig=saveSignature(includeMain);
- if(pendingShare&&pendingShare.includeMain===includeMain&&pendingShare.sig===sig){
+ if(pendingShare&&pendingShare.includeMain===includeMain&&(pendingShare.sig===sig||pendingShare.keep)){
   /* 作成済みをそのまま渡す（描画し直さないので押した直後に共有シートが開く） */
   saving=true;bulkOrigPage=pageIdx;
   setSaveBusy(btn,true,"保存画面を開いています…");
@@ -10679,9 +10760,9 @@ function buildState(main,detail){
    if(!rec.height&&heightByArea[areaCode])rec.height=heightByArea[areaCode];
    return rec;
  };
- const allowed=new Set(areas.filter(a=>a.level!=="none").map(a=>a.code));
+ const allowed=new Set(areas.filter(a=>a.level!=="none").map(a=>a.code)); /* 全区解除でも解除前の観測点を残さないため、下の判定はareasの有無で見る */
  const detailItems=(detail&&detail.items)||[];
- for(const it of detailItems){if(allowed.size&&!allowed.has(it.code))continue;
+ for(const it of detailItems){if(areas.length&&!allowed.has(it.code))continue;
   for(const st of it.stations||[]){
    const rec=getSt(st,it.code);
    if(st.arrival)rec.arrival=fmtHM(st.arrival);
@@ -10690,7 +10771,7 @@ function buildState(main,detail){
    else if(st.arrival)rec.status="予想";
   }
  }
- for(const it of (detail&&detail.obs)||[]){if(allowed.size&&!allowed.has(it.code))continue;
+ for(const it of (detail&&detail.obs)||[]){if(areas.length&&!allowed.has(it.code))continue;
   for(const st of it.stations||[]){
    const rec=getSt(st,it.code);
    const conds=[st.firstCondition,st.maxCondition,st.maxHeightCondition].filter(Boolean).join("　");
@@ -10729,7 +10810,8 @@ function syncFields(){
 function applyState(st,manual){
  if(!st)return;
  if(saving){pendingApply={st,manual,seq:++pendingSeq};return;} /* 保存中は画像の集合が混ざるので終わってから反映 */
- pendingShare=null;setSaveBusy(null,false);
+ if(pendingShare)pendingShare.keep=true; /* 一気保存の残りは、新しい発表が来ても消さず作成済みのまま渡す */
+ setSaveBusy(null,false);
  state=st;appliedKey=st.key||appliedKey;
  if(manual)manualHold=true;
  pageIdx=-1;syncFields();rebuildPageChips();fitViewToAreas();draw();
@@ -11582,7 +11664,11 @@ for(const id of["kind","head","sub","time","location","scale","intensity","cours
 }
 $("helpBtn").addEventListener("click",()=>{const texts=[$("help").textContent].concat([...document.querySelectorAll("[data-help-note]")].map(e=>e.textContent));const bg=document.createElement("div");bg.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px";bg.innerHTML='<div role="dialog" aria-label="説明" style="background:var(--card,#fff);color:var(--ink,#17202b);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:80vh;overflow:auto"><h3 style="margin:0 0 10px">説明</h3>'+texts.map(t=>'<p style="white-space:pre-wrap;line-height:1.6">'+t.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</p>').join("")+'<button type="button" style="width:100%;padding:12px;border:0;border-radius:12px;background:var(--blue,#2563eb);color:#fff;font-weight:800;cursor:pointer">閉じる</button></div>';bg.addEventListener("click",e=>{if(e.target===bg||e.target.tagName==="BUTTON")bg.remove();});document.body.appendChild(bg);});
 /* 地図の移動・拡大 */
-let panning=null;const pointers=new Map();let pinch=null,saving=false,pendingShare=null;
+let panning=null;const pointers=new Map();let pinch=null,saving=false,pendingShare=null,pendingTyFetch=null,pendingTyNotify=null; /* 保存中に来た自動更新・通知選択は、保存が終わってから反映する（手直しを消さない） */
+function flushTyPending(){
+ if(pendingTyFetch!==null){const pf=pendingTyFetch;pendingTyFetch=null;fetchData(pf);}
+ if(pendingTyNotify){const pt=pendingTyNotify;pendingTyNotify=null;selectFromNotify(pt);}
+}
 function canvasPos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*720/r.height];}
 function clampView(){viewSpan=Math.max(9,Math.min(52,viewSpan));viewLat=Math.max(-8,Math.min(58,viewLat));viewLon=Math.max(92,Math.min(178,viewLon));$("zoom").value=63-viewSpan; /* 右ほど拡大 */}
 function anchorView(cx,cy,anchorLat,anchorLon){
@@ -11631,10 +11717,10 @@ async function saveImage(){
  if(saving)return;
  const sig=JSON.stringify([viewMode,scopeMode,selectedId,exportDpi,viewLat,viewLon,viewSpan,appliedKey,storms.map(s=>s.id+(s.analysis?s.analysis.time:"")).join("|"),
   ["kind","head","sub","time","location","scale","intensity","course","speed","pressure","wind","gust"].map(id=>$(id).value)]);
- if(pendingShare&&pendingShare.sig===sig){
+ if(pendingShare&&(pendingShare.sig===sig||pendingShare.keep)){
   saving=true;$("saveBtn").disabled=true;
   try{await deliver(pendingShare.file);}catch(e){pendingShare=null;$("status").textContent="保存できませんでした。もう一度お試しください。";}
-  finally{saving=false;$("saveBtn").disabled=false;$("saveBtn").textContent=pendingShare?"もう一度押して保存":"端末に保存";}
+  finally{saving=false;$("saveBtn").disabled=false;$("saveBtn").textContent=pendingShare?"もう一度押して保存":"端末に保存";flushTyPending();}
   return;
  }
  pendingShare=null;saving=true;$("saveBtn").disabled=true;$("saveBtn").textContent="画像を作成しています…";
@@ -11653,6 +11739,7 @@ async function saveImage(){
   exportScale=1;cv.width=1280;cv.height=720;ctx.setTransform(1,0,0,1,0,0);draw();
   saving=false;$("saveBtn").disabled=false;
   $("saveBtn").textContent=pendingShare?"もう一度押して保存":"端末に保存";
+  flushTyPending();
  }
 }
 async function deliver(file){
@@ -11737,6 +11824,7 @@ async function fetchData(manual){
  const btn=$("fetchBtn"),note=$("fetchNote");
  if(manual){btn.classList.add("fetching");btn.classList.remove("done","failed");
   note.style.display="block";note.style.color="";note.textContent="最新の発表を取り直しています…";}
+ if(saving){pendingTyFetch=!!pendingTyFetch||!!manual;return;}
  try{
   const res=await fetchTO("https://www.jma.go.jp/bosai/typhoon/data/targetTc.json");
   if(!res.ok)throw new Error("http");
@@ -11754,6 +11842,7 @@ async function fetchData(manual){
    const s=parseStorm(it.tropicalCyclone,sp,fo);
    if(s.analysis&&s.analysis.lat!=null)loaded.push(s);
   }
+  if(saving){pendingTyFetch=!!pendingTyFetch||!!manual;return;}
   const wasSample=isSample;
   if(loaded.length){storms=loaded;isSample=false;}
   else{storms=sampleStorms();isSample=true;}
@@ -11761,6 +11850,7 @@ async function fetchData(manual){
   const key=storms.map(s=>s.id+s.issue).join("|");
   if(manual){manualHold=false;$("kind").value="auto";syncFields(selectedStorm());}
   else if(!manualHold||wasSample!==isSample){$("kind").value="auto";syncFields(selectedStorm());}
+  if(pendingShare&&(key!==appliedKey||wasSample!==isSample))pendingShare.keep=true; /* 作成済みの保存分は自動更新で消さない */
   appliedKey=key;
   rebuildChips();draw();
   const now=new Date();
@@ -11773,6 +11863,7 @@ async function fetchData(manual){
    setTimeout(()=>{btn.classList.remove("done");note.style.display="none";},4000);}
  }catch(e){
   if(seq!==fetchSeq)return;
+  if(saving){pendingTyFetch=!!pendingTyFetch||!!manual;return;}
   if(!storms.length){storms=sampleStorms();isSample=true;selectedId=storms[0].id;syncFields(selectedStorm());rebuildChips();draw();}
   $("status").textContent=isSample
    ?"通信エラーです。現在はデザイン確認用の見本を表示しています（実況ではありません）。再取得ボタンを押してください。"
@@ -11784,6 +11875,7 @@ async function fetchData(manual){
 $("fetchBtn").addEventListener("click",()=>fetchData(true));
 function selectFromNotify(target){
  if(!target)return false;
+ if(saving){pendingTyNotify=target;return true;}
  if(target.id&&storms.some(s=>s.id===target.id)){
   selectedId=target.id;scopeMode="single";manualHold=false;$("kind").value="auto";
   syncScopeButtons();syncFields(selectedStorm());rebuildChips();draw();return true;
