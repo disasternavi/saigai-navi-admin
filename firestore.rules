@@ -1,0 +1,213 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function bootOpen() {
+      return request.auth != null && !exists(/databases/$(database)/documents/meta/bootstrap);
+    }
+    function myLoginId() {
+      return get(/databases/$(database)/documents/authMap/$(request.auth.uid)).data.loginId;
+    }
+    function myMember() {
+      return get(/databases/$(database)/documents/members/$(myLoginId())).data;
+    }
+    function hasMap() {
+      return exists(/databases/$(database)/documents/authMap/$(request.auth.uid));
+    }
+    function isRep() {
+      return signedIn() && hasMap() && myMember().role == 'representative';
+    }
+    function isChief() {
+      return signedIn() && hasMap() && myMember().role == 'chief';
+    }
+    // 本人分だけ置く privateBlocks（相談の連絡制限・読み書き禁止）。
+    // 全体の一覧と禁止理由は meta/adminGate（代表だけ）に置く。
+    function hasPrivate() {
+      return signedIn() && hasMap() &&
+        exists(/databases/$(database)/documents/privateBlocks/$(myLoginId()));
+    }
+    function myPrivate() {
+      return get(/databases/$(database)/documents/privateBlocks/$(myLoginId())).data;
+    }
+    function activeBanType() {
+      let p = hasPrivate() ? myPrivate() : {};
+      let b = ('accessBan' in p && p.accessBan != null) ? p.accessBan : {};
+      return ('until' in b && 'type' in b && b.until > request.time.toMillis())
+        ? b.type : '';
+    }
+    // 無効化されたメンバーも閲覧・書き込み禁止と同じ扱いにする
+    function readBanned() {
+      return signedIn() && hasMap() && myMember().role != 'representative' &&
+        (myMember().get('active', true) == false || activeBanType() == 'read');
+    }
+    function writeBanned() {
+      return signedIn() && hasMap() && myMember().role != 'representative' &&
+        (myMember().get('active', true) == false || activeBanType() in ['read', 'write']);
+    }
+    function canRead() { return signedIn() && hasMap() && !readBanned(); }
+    function consultBlockedWith(ids) {
+      return hasPrivate() && 'consultBlockedWith' in myPrivate() &&
+        myPrivate().consultBlockedWith.hasAny(ids);
+    }
+    function consultBlockedId(id) {
+      return hasPrivate() && 'consultBlockedWith' in myPrivate() &&
+        id in myPrivate().consultBlockedWith;
+    }
+    match /meta/roster {
+      allow read: if true;
+      allow write: if bootOpen() || isRep();
+    }
+    match /meta/bootstrap {
+      allow read: if signedIn() && hasMap();
+      allow create: if bootOpen();
+      allow update, delete: if false;
+    }
+    match /meta/config {
+      allow read: if signedIn() && hasMap();
+      // 相談の連絡制限・読み書き禁止などは代表だけが変更できる。
+      // 総責任者は緊急モードの開始・終了に関する項目だけ変更できる。
+      allow create: if bootOpen() || isRep();
+      allow update: if bootOpen() || isRep() ||
+        (isChief() && !writeBanned() && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['emergencyOn','emergencyType','emergencyStartedAt','emergencyBy']));
+      allow delete: if isRep();
+    }
+    match /meta/adminGate {
+      allow read, write: if bootOpen() || isRep();
+    }
+    match /privateBlocks/{loginId} {
+      allow read: if isRep() || (signedIn() && hasMap() && myLoginId() == loginId);
+      allow create, update, delete: if isRep();
+    }
+    match /authMap/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isRep());
+      allow create: if bootOpen() || isRep();
+      allow update, delete: if isRep();
+    }
+    match /members/{loginId} {
+      // 本人の文書だけは禁止中も読める（ログイン・役割確認のため）
+      allow read: if signedIn() && hasMap() && (!readBanned() || myLoginId() == loginId);
+      allow create: if bootOpen() || isRep();
+      allow delete: if isRep();
+      allow update: if bootOpen() || isRep() ||
+        (signedIn() && hasMap() && myLoginId() == loginId &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status','statusReason','statusReasonVis','statusUntil','statusNote','lastActiveAt','updatedAt','intro','resumedAt','reservations','ageGroup','prefecture','presenceAt']) &&
+          (!writeBanned() || request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['presenceAt','lastActiveAt','updatedAt'])));
+    }
+    match /deviceLocks/{deviceId} {
+      allow read, create, update: if true;
+      allow delete: if isRep();
+    }
+    match /auditLog/{id} {
+      allow create: if signedIn() && hasMap() && !writeBanned();
+      allow read: if isRep();
+      // バックアップ復元で同じ内容を上書きする場合だけ許可（履歴の書き換えは不可）
+      allow update: if isRep() && request.resource.data == resource.data;
+      allow delete: if false;
+    }
+    match /reports/{id} {
+      allow create: if signedIn() && hasMap() && !writeBanned();
+      allow read, update: if isRep();
+      allow delete: if false;
+    }
+    match /notices/{id} {
+      allow read: if canRead();
+      allow create: if signedIn() && hasMap() && !writeBanned() && request.resource.data.authorId == myLoginId();
+      allow update: if signedIn() && hasMap() && !writeBanned() && myLoginId() in resource.data.visibleTo &&
+        (isRep() || resource.data.authorId == myLoginId() ||
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reads','comments','updatedAt']));
+      allow delete: if isRep() || (signedIn() && hasMap() && !writeBanned() && resource.data.authorId == myLoginId());
+    }
+    match /opinions/{id} {
+      allow read: if canRead();
+      allow create: if signedIn() && hasMap() && !writeBanned() && request.resource.data.authorId == myLoginId();
+      allow update: if signedIn() && hasMap() && !writeBanned() && myLoginId() in resource.data.visibleTo &&
+        (isRep() || resource.data.authorId == myLoginId() ||
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reads','comments','likes','views','updatedAt']));
+      allow delete: if isRep() || (signedIn() && hasMap() && !writeBanned() && resource.data.authorId == myLoginId());
+    }
+    match /consults/{id} {
+      allow read: if canRead();
+      allow create: if signedIn() && hasMap() && !writeBanned() &&
+        request.resource.data.authorId == myLoginId() &&
+        request.resource.data.toIds.size() > 0 &&
+        !consultBlockedWith(request.resource.data.toIds);
+      allow update: if isRep() || (signedIn() && hasMap() && !writeBanned() &&
+        myLoginId() in resource.data.visibleTo &&
+        !consultBlockedWith(resource.data.toIds) &&
+        !consultBlockedId(resource.data.authorId) &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['reads','comments','status','updatedAt']));
+      allow delete: if isRep() || (signedIn() && hasMap() && !writeBanned() &&
+        resource.data.authorId == myLoginId() &&
+        !consultBlockedWith(resource.data.toIds));
+    }
+    match /manuals/{id} {
+      allow read: if canRead();
+      allow create: if signedIn() && hasMap() && !writeBanned() && request.resource.data.authorId == myLoginId();
+      allow update: if signedIn() && hasMap() && !writeBanned();
+      allow delete: if isRep() || (signedIn() && hasMap() && !writeBanned() && resource.data.authorId == myLoginId());
+    }
+    match /templates/{id} {
+      allow read: if canRead();
+      allow create: if signedIn() && hasMap() && !writeBanned() && request.resource.data.authorId == myLoginId();
+      allow update: if signedIn() && hasMap() && !writeBanned();
+      allow delete: if isRep() || (signedIn() && hasMap() && !writeBanned() && resource.data.authorId == myLoginId());
+    }
+    match /faqs/{id} {
+      allow read: if canRead();
+      allow create, update, delete: if isRep();
+    }
+    match /emergencyPlans/{id} {
+      allow read: if canRead();
+      allow write: if isRep();
+    }
+    match /tickets/{id} {
+      allow read: if canRead();
+      allow create: if signedIn() && hasMap() && !writeBanned() && request.resource.data.authorId == myLoginId();
+      allow update: if signedIn() && hasMap() && !writeBanned();
+      allow delete: if isRep();
+    }
+    match /surveys/{id} {
+      allow read: if canRead();
+      allow create, update, delete: if isRep();
+    }
+    match /surveyAnswers/{id} {
+      allow read: if isRep() || (canRead() && hasMap() && resource.data.authorId == myLoginId());
+      allow create: if signedIn() && hasMap() && !writeBanned() && request.resource.data.authorId == myLoginId();
+      allow update: if isRep() || (signedIn() && hasMap() && !writeBanned() && resource.data.authorId == myLoginId() && request.resource.data.authorId == resource.data.authorId);
+      allow delete: if isRep() || (signedIn() && hasMap() && !writeBanned() && resource.data.authorId == myLoginId());
+    }
+    match /deptPages/{id} {
+      allow read: if canRead();
+      allow create, update: if signedIn() && hasMap() && !writeBanned();
+      allow delete: if isRep();
+    }
+    match /deptSchedules/{id} {
+      allow read: if canRead();
+      allow create: if signedIn() && hasMap() && !writeBanned() && request.resource.data.authorId == myLoginId();
+      allow update: if signedIn() && hasMap() && !writeBanned();
+      allow delete: if isRep() || (signedIn() && hasMap() && !writeBanned() && resource.data.authorId == myLoginId());
+    }
+    match /deptTasks/{id} {
+      allow read: if canRead();
+      allow create: if signedIn() && hasMap() && !writeBanned() && request.resource.data.authorId == myLoginId();
+      allow update: if signedIn() && hasMap() && !writeBanned();
+      allow delete: if isRep() || (signedIn() && hasMap() && !writeBanned() && resource.data.authorId == myLoginId());
+    }
+    match /deptHandovers/{id} {
+      allow read: if canRead();
+      allow create: if signedIn() && hasMap() && !writeBanned() && request.resource.data.authorId == myLoginId();
+      allow update: if signedIn() && hasMap() && !writeBanned();
+      allow delete: if isRep() || (signedIn() && hasMap() && !writeBanned() && resource.data.authorId == myLoginId());
+    }
+    match /deptBoards/{id} {
+      allow read: if canRead();
+      allow create: if signedIn() && hasMap() && !writeBanned() && request.resource.data.authorId == myLoginId();
+      allow update: if signedIn() && hasMap() && !writeBanned();
+      allow delete: if isRep() || (signedIn() && hasMap() && !writeBanned() && resource.data.authorId == myLoginId());
+    }
+  }
+}
