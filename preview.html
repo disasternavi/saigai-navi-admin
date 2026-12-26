@@ -3535,7 +3535,7 @@ function saveTyGenState(){
     ['kind','head','sub','time','location','scale','intensity','course','speed','pressure','wind','gust']
       .forEach(id=>{ const el=d.getElementById(id); if(el) fields[id]=el.value; });
     tyGenSaved = { fields,
-      mode: tyGenFrame.contentWindow.eval('[viewMode,scopeMode,selectedId]'),
+      mode: tyGenFrame.contentWindow.eval('[viewMode,scopeMode,selectedId,userPickedId]'),
       view: tyGenFrame.contentWindow.eval('[viewLat,viewLon,viewSpan]') };
   }catch(e){}
 }
@@ -3546,7 +3546,7 @@ function restoreTyGenState(){
     const sv = tyGenSaved; tyGenSaved = null;
     Object.entries(sv.fields).forEach(([id,v])=>{ const el=d.getElementById(id); if(el) el.value=v; });
     w.eval('manualHold=true;["kind","head","sub","time","location","scale","intensity","course","speed","pressure","wind","gust"].forEach(id=>dirtyFields.add(id));viewMode=' + JSON.stringify(sv.mode[0]) + ';scopeMode=' + JSON.stringify(sv.mode[1])
-      + ';selectedId=' + JSON.stringify(sv.mode[2])
+      + ';selectedId=' + JSON.stringify(sv.mode[2]) + ';userPickedId=' + JSON.stringify(sv.mode[3] || '')
       + ';viewLat=' + sv.view[0] + ';viewLon=' + sv.view[1] + ';viewSpan=' + sv.view[2]
       + ';syncScopeButtons();rebuildChips();clampView();draw();');
   }catch(e){}
@@ -4703,6 +4703,22 @@ let faqCatsInit = false;
    見送りは端末内記録。JSONが無い・読めないときは何も出さない（静的ファイルなのでFirestore読み取りは増えない）。 */
 let faqAiProposals = null;
 let faqAiLoading = false;
+let faqAiLoadedAt = 0;
+const faqAiEdits = {}; /* proposalId -> {category,title,body} その場で直した内容（見送り・追加・絞り込みで消さない） */
+let faqAiOrderBump = 0;
+function harvestFaqAiEdits(){
+  const box = $('#faq-ai-box'); if(!box) return;
+  box.querySelectorAll('[data-faq-ai-item]').forEach(item => {
+    const pid = item.dataset.faqAiPid; if(!pid) return;
+    const f = n => item.querySelector('[data-faq-ai-field="' + n + '"]');
+    if(f('category') && f('title') && f('body'))
+      faqAiEdits[pid] = { category: f('category').value, title: f('title').value, body: f('body').value };
+  });
+}
+function faqAiDocId(pid){
+  const safe = String(pid).replace(/[^A-Za-z0-9_-]/g, '_');
+  return 'faq_ai_' + (safe && safe === String(pid) ? safe : (safe || 'x') + '_' + hashPass(String(pid)).slice(0, 8));
+}
 function faqAiDismissedIds(){
   const v = loadJSON('sn_faq_ai_dismissed', []);
   return Array.isArray(v) ? v.filter(x => typeof x === 'string') : [];
@@ -4718,7 +4734,8 @@ function faqAiVisible(){
     !dismissed.has(p.id) && !takenIds.has(p.id) && !takenTitles.has(p.title.trim()));
 }
 async function loadFaqAiProposals(){
-  if(me.role !== 'representative' || faqAiLoading || Array.isArray(faqAiProposals)) return;
+  if(me.role !== 'representative' || faqAiLoading) return;
+  if(Array.isArray(faqAiProposals) && Date.now() - faqAiLoadedAt < 60000) return; /* 新しい提案も開き直せば出る */
   faqAiLoading = true;
   try{
     const r = await fetch('faq-ai-proposals.json', { cache:'no-cache' });
@@ -4726,28 +4743,34 @@ async function loadFaqAiProposals(){
     const j = await r.json();
     const list = Array.isArray(j) ? j : (j && Array.isArray(j.proposals) ? j.proposals : null);
     if(!list) throw new Error('bad format');
-    faqAiProposals = list.slice(0, 100).map(p => ({
-      id: String(p.id || ''), category: String(p.category || 'その他').trim() || 'その他',
-      title: String(p.title || ''), body: String(p.body || '')
-    }));
+    const seenPid = new Set();
+    faqAiProposals = list.slice(0, 100)
+      .filter(p => p && typeof p === 'object' && !Array.isArray(p))
+      .map(p => ({
+        id: String(p.id || ''), category: String(p.category || 'その他').trim() || 'その他',
+        title: String(p.title || ''), body: String(p.body || '')
+      }))
+      .filter(p => p.id && !seenPid.has(p.id) && seenPid.add(p.id));
+    faqAiLoadedAt = Date.now();
   }catch(e){ faqAiProposals = null; /* 無い・読めないときは静かに何も出さない。次に開いたとき再試行 */ }
   faqAiLoading = false;
   drawFaqAiBox();
 }
 function drawFaqAiBox(){
   const box = $('#faq-ai-box'); if(!box) return;
+  harvestFaqAiEdits();
   if(me.role !== 'representative'){ box.innerHTML = ''; return; }
   const list = faqAiVisible();
   if(!list.length){ box.innerHTML = ''; return; }
   box.innerHTML = '<div class="faq-ai-box"><div class="faq-ai-head"><b data-help-head>AIからのFAQ提案</b>' +
     '<span class="faq-cnt">' + list.length + '件</span></div>' +
     '<p class="blk-note">AIが用意した候補です。項目・題名・説明をその場で直してから追加できます。追加したものだけがFAQに入り、直しても小さく「by AI」と表示されます。見送ったものはこの端末では出なくなります。追加したあとの編集・削除は通常のFAQと同じで、編集しても「by AI」は残ります。</p>' +
-    list.map((p, i) => '<div class="faq-ai-item" data-faq-ai-item="' + i + '">' +
-      '<label class="faq-ai-field"><span>項目（カテゴリ）</span><input type="text" data-faq-ai-field="category" list="faq-ai-cat-list" value="' + esc(p.category) + '"></label>' +
-      '<label class="faq-ai-field"><span>題名（短く探しやすく）<span class="faq-byai">by AI</span></span><input type="text" data-faq-ai-field="title" value="' + esc(p.title) + '"></label>' +
-      '<label class="faq-ai-field"><span>説明（答え）</span><textarea data-faq-ai-field="body" rows="4">' + esc(p.body) + '</textarea></label>' +
+    list.map((p, i) => { const ed = faqAiEdits[p.id] || p; return '<div class="faq-ai-item" data-faq-ai-item="' + i + '" data-faq-ai-pid="' + esc(p.id) + '">' +
+      '<label class="faq-ai-field"><span>項目（カテゴリ）</span><input type="text" data-faq-ai-field="category" list="faq-ai-cat-list" value="' + esc(ed.category) + '"></label>' +
+      '<label class="faq-ai-field"><span>題名（短く探しやすく）<span class="faq-byai">by AI</span></span><input type="text" data-faq-ai-field="title" value="' + esc(ed.title) + '"></label>' +
+      '<label class="faq-ai-field"><span>説明（答え）</span><textarea data-faq-ai-field="body" rows="4">' + esc(ed.body) + '</textarea></label>' +
       '<div class="faq-ai-btns"><button class="btn small" data-faq-ai-add="' + i + '">この内容で追加する</button>' +
-      '<button class="btn small sub" data-faq-ai-dismiss="' + i + '">見送る</button></div></div>').join('') +
+      '<button class="btn small sub" data-faq-ai-dismiss="' + i + '">見送る</button></div></div>'; }).join('') +
     '<datalist id="faq-ai-cat-list">' + [...new Set(faqs.map(f => f.category || '').concat(list.map(p => p.category)).filter(Boolean))].map(c => '<option value="' + esc(c) + '">').join('') + '</datalist>' +
     '</div>';
   box.querySelectorAll('[data-faq-ai-dismiss]').forEach(b => { b.onclick = () => {
@@ -4755,6 +4778,7 @@ function drawFaqAiBox(){
     const ids = faqAiDismissedIds();
     if(!ids.includes(p.id)) ids.push(p.id);
     saveJSON('sn_faq_ai_dismissed', ids.slice(-500));
+    delete faqAiEdits[p.id];
     drawFaqAiBox(); toast('見送りました');
   }; });
   box.querySelectorAll('[data-faq-ai-add]').forEach(b => { b.onclick = async () => {
@@ -4765,23 +4789,43 @@ function drawFaqAiBox(){
     const title = field('title') ? field('title').value.trim() : '';
     const body = field('body') ? field('body').value : '';
     if(!title){ toast('題名を入力してください'); if(field('title')) field('title').focus(); return; }
+    if(!body.trim()){ toast('説明を入力してください'); if(field('body')) field('body').focus(); return; }
     if(faqs.some(f => String(f.title || '').trim() === title)){ toast('同じ題名のFAQがすでにあるため追加しませんでした'); return; }
-    b.disabled = true;
+    faqAiEdits[p.id] = { category: field('category') ? field('category').value : category, title: field('title') ? field('title').value : title, body };
+    const itemBtns = item ? item.querySelectorAll('button') : [b];
+    itemBtns.forEach(x => { x.disabled = true; }); /* 追加中は見送り等で状態をねじらない */
     try{
-      const id = genId('faq');
+      /* 提案ごとに決まった文書IDにし、別タブ・別端末と重なっても二重追加にならない */
+      const id = faqAiDocId(p.id);
       const data = { category, title, body, authorId: me.loginId, createdAt: Date.now(), byAI: true, aiProposalId: p.id };
       const ords = faqs.map(x => x.sortOrder).filter(v => typeof v === 'number');
-      if(ords.length) data.sortOrder = Math.max(...ords) + 10;
+      if(ords.length) data.sortOrder = Math.max(...ords) + 10 + faqAiOrderBump;
+      faqAiOrderBump += 10;
       await fsCreate('faqs', id, data);
       faqs.push(Object.assign({ _id: id }, data));
       await audit('faq-add', 'FAQを追加（AI提案）: ' + data.title);
+      delete faqAiEdits[p.id];
       faqOpenCats.add(data.category);
       renderFaqPage($('#page-root'));
       toast('FAQに追加しました');
-    }catch(e){ b.disabled = false; toast('追加に失敗しました'); }
+    }catch(e){
+      /* 別画面で追加済みなら、それを取り込んで提案を消す */
+      let already = null;
+      try{ already = await fsGet('faqs/' + faqAiDocId(p.id)); }catch(e2){}
+      if(already && already.aiProposalId === p.id){
+        if(!faqs.some(f => f._id === already._id)) faqs.push(already);
+        delete faqAiEdits[p.id];
+        renderFaqPage($('#page-root'));
+        toast('同じ題名のFAQがすでにあるため追加しませんでした');
+        return;
+      }
+      itemBtns.forEach(x => { x.disabled = false; });
+      toast('追加に失敗しました');
+    }
   }; });
 }
 function renderFaqPage(root){
+  harvestFaqAiEdits();
   const isRep = me.role === 'representative';
   const cats = [...new Set(faqSorted().map(f => f.category || 'その他'))];
   root.innerHTML = '<section class="blk"><div class="sec-head-row"><h2 style="margin:0">' + icon('circle-help') + ' よくある質問（FAQ）</h2>' +
@@ -11318,7 +11362,15 @@ let viewLat=27,viewLon=133,viewSpan=42,exportScale=1,exportDpi=150;
 let manualHold=false,viewMode="forecast",scopeMode="single",selectedId="";
 const dirtyFields=new Set(); /* 手で直した欄だけを手直しとして扱う（自動で入れた値を手直しと誤認しない） */
 let storms=[],isSample=false,appliedKey="";
-let userPickedId=""; /* 履歴から自分で選んだもの。消滅分は選んだときだけメインに出す（自動では出さない） */
+let userPickedId=""; /* 履歴から自分で選んだ消滅分。消滅分は選んだときだけメインに出す（自動では出さない）。
+   現在あるものをタブで選んだ場合はここに入れない（消滅したら継続中／空表示へ移るため） */
+const TY_FIELD_IDS=["kind","head","sub","time","location","scale","intensity","course","speed","pressure","wind","gust"];
+let tyEditStash={}; /* id -> {fields,dirty} 自動切替で離れた台風の手直し */
+function stashTyEdits(id){
+ if(!id||!manualHold)return;
+ const fields={};for(const f of TY_FIELD_IDS)fields[f]=$(f).value;
+ tyEditStash[id]={fields,dirty:[...dirtyFields]};
+}
 let tyState="loading"; /* loading=確認中 / empty=台風なし / error=取得失敗 / data=表示中 */
 const TY_SAMPLE_MODE=/[?&]sample=1(?:&|$)/.test(location.search); /* デザイン確認用（通常表示では見本を出さない） */
 function syncTyEmpty(){
@@ -11848,8 +11900,8 @@ function draw(){
  if(!shownStorms().length)return; /* メインに出すものが無いときは空表示のみ（見本・消滅分は自動で出さない） */
  const list=shownStorms();
  const main=selectedStorm();
- const dissipated=scopeMode==="single"&&list[0]&&["L","TDEND","END"].includes(stormKind(list[0]));
- if(scopeMode==="all"){
+ const dissipated=list[0]&&(scopeMode==="single"||(scopeMode==="all"&&list.length===1&&list[0]._retained))&&["L","TDEND","END"].includes(stormKind(list[0]));
+ if(scopeMode==="all"&&!dissipated){
   const placed=[];
   const boxes=list.map(s=>placeMultiBox(s,placed));
   for(const s of list)drawStormAreas(s);
@@ -11901,6 +11953,8 @@ function draw(){
 function syncFields(s){
  dirtyFields.clear();
  if(!s){for(const id of["head","sub","time","location","scale","intensity","course","speed","pressure","wind","gust"])$(id).value="";$("kind").value="auto";return;}
+ const stash=tyEditStash[s.id];
+ if(stash){delete tyEditStash[s.id];for(const f of TY_FIELD_IDS)$(f).value=stash.fields[f]||"";for(const f of stash.dirty)dirtyFields.add(f);manualHold=true;return;}
  $("head").value="";$("sub").value="";
  const a=s.analysis||{};
  $("head").value=headText(s);$("sub").value=subText(s);
@@ -11921,7 +11975,7 @@ function rebuildChips(){
   const b=document.createElement("button");b.type="button";b.className="stormTab";b.setAttribute("role","tab");
   b.textContent=headText(s)+(isDissipated(s)?"（消滅）":"");b.title=b.textContent+(s.name?"（"+s.name+"）":"");
   b.setAttribute("aria-pressed",s.id===selectedId&&scopeMode==="single"?"true":"false");
-  b.onclick=()=>{if(saving)return;selectedId=s.id;userPickedId=s.id;scopeMode="single";manualHold=false;if(pendingShare)pendingShare.keep=false;$("kind").value="auto";
+  b.onclick=()=>{if(saving)return;if(selectedId!==s.id)stashTyEdits(selectedId);selectedId=s.id;userPickedId="";scopeMode="single";manualHold=false;if(pendingShare)pendingShare.keep=false;$("kind").value="auto";
    syncScopeButtons();syncFields(s);rebuildChips();draw();setPickStatus(s);};
   box.appendChild(b);
   if(scopeMode==="single"&&s.id===selectedId)requestAnimationFrame(()=>b.scrollIntoView({block:"nearest",inline:"nearest"}));
@@ -11930,7 +11984,7 @@ function rebuildChips(){
  for(const s of storms){
   const b=document.createElement("button");b.type="button";b.className="chip";b.style.textAlign="left";
   b.textContent=headText(s)+(isDissipated(s)?"（消滅）":"")+(s.name?" "+s.name:"")+"／"+(s.analysis?s.analysis.location||"":"")+" "+fmtDayTime(s.analysis?s.analysis.time:"");
-  b.onclick=()=>{if(saving)return;selectedId=s.id;userPickedId=s.id;scopeMode="single";manualHold=false;if(pendingShare)pendingShare.keep=false;$("kind").value="auto";
+  b.onclick=()=>{if(saving)return;if(selectedId!==s.id)stashTyEdits(selectedId);selectedId=s.id;userPickedId=s._retained?s.id:"";scopeMode="single";manualHold=false;if(pendingShare)pendingShare.keep=false;$("kind").value="auto";
    syncScopeButtons();syncFields(s);rebuildChips();draw();setPickStatus(s);};
   hist.appendChild(b);
  }
@@ -12000,7 +12054,7 @@ document.querySelectorAll("[data-dpi]").forEach(b=>b.addEventListener("click",()
 }));
 async function saveImage(){
  if(saving||!mainStorm())return; /* メインに表示が無いときは保存できない */
- const sig=JSON.stringify([viewMode,scopeMode,selectedId,exportDpi,viewLat,viewLon,viewSpan,appliedKey,storms.map(s=>s.id+(s.analysis?s.analysis.time:"")).join("|"),
+ const sig=JSON.stringify([viewMode,scopeMode,selectedId,exportDpi,viewLat,viewLon,viewSpan,appliedKey,storms.map(s=>s.id+(s.analysis?s.analysis.time:"")+(s._retained?"|diss":"")).join("|"),
   ["kind","head","sub","time","location","scale","intensity","course","speed","pressure","wind","gust"].map(id=>$(id).value)]);
  if(pendingShare&&(pendingShare.sig===sig||pendingShare.keep)){
   saving=true;$("saveBtn").disabled=true;
@@ -12110,18 +12164,45 @@ function parseStorm(id,spec,fore){
 const TY_RETAIN_MS=5*24*3600*1000;
 const TY_CACHE_KEY="sn_ty_retained_v1";
 let tyMemCache=null;
-function tyCacheLoad(){
- let raw=tyMemCache;
- try{const v=localStorage.getItem(TY_CACHE_KEY);if(v!=null)raw=v;}catch(e){}
- if(!raw)return {live:[],retained:[]};
+function tySanitizeStorm(s){
+ if(!s||typeof s!=="object"||typeof s.id!=="string"||!s.id||!s.analysis||typeof s.analysis!=="object")return null;
+ const a=s.analysis;
+ if(typeof a.lat!=="number"||!isFinite(a.lat)||typeof a.lon!=="number"||!isFinite(a.lon))return null;
+ const str=v=>typeof v==="string"?v:(v==null?"":String(v));
+ const num=v=>typeof v==="number"&&isFinite(v)?v:null;
+ const areas=v=>Array.isArray(v)?v.filter(g=>g&&typeof g==="object").map(g=>({area:str(g.area),rangeKm:num(g.rangeKm)||0})):[];
+ const pts=v=>Array.isArray(v)?v.filter(p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])).map(p=>[p[0],p[1]]):[];
+ const fc=f=>({hours:num(f.hours),time:str(f.time),lat:f.lat,lon:f.lon,category:str(f.category),intensity:str(f.intensity),scale:str(f.scale),
+  location:str(f.location),course:str(f.course),speedKmh:num(f.speedKmh),pressure:str(f.pressure),wind:str(f.wind),gust:str(f.gust),
+  probKm:num(f.probKm),stormKm:num(f.stormKm),gale:areas(f.gale),storm:areas(f.storm)});
+ return {id:s.id,number:str(s.number),name:str(s.name),category:str(s.category),issue:str(s.issue),
+  analysis:{time:str(a.time),lat:a.lat,lon:a.lon,location:str(a.location),course:str(a.course),speedKmh:num(a.speedKmh),
+   pressure:str(a.pressure),wind:str(a.wind),gust:str(a.gust),scale:str(a.scale),intensity:str(a.intensity),gale:areas(a.gale),storm:areas(a.storm)},
+  forecasts:Array.isArray(s.forecasts)?s.forecasts.filter(f=>f&&typeof f==="object"&&isFinite(f.lat)&&isFinite(f.lon)).map(fc):[],
+  track:{pre:pts(s.track&&s.track.pre),ty:pts(s.track&&s.track.ty)},galeRadiusKm:num(s.galeRadiusKm)||0,
+  _retained:!!s._retained,_dissKind:["L","TDEND","END"].includes(s._dissKind)?s._dissKind:"",
+  _dissipatedAt:num(s._dissipatedAt)||0,_live:!!s._live,_lastSeenAt:num(s._lastSeenAt)||0};
+}
+function tyCacheParse(raw){
+ if(!raw)return null;
  try{
   const j=typeof raw==="string"?JSON.parse(raw):raw;
-  const okStorm=s=>s&&typeof s.id==="string"&&s.id&&s.analysis&&typeof s.analysis.lat==="number"&&typeof s.analysis.lon==="number";
-  return {
-   live:Array.isArray(j.live)?j.live.filter(okStorm).slice(0,8):[],
-   retained:Array.isArray(j.retained)?j.retained.filter(r=>r&&okStorm(r.storm)&&typeof r.dissipatedAt==="number").slice(0,8):[]
-  };
- }catch(e){return {live:[],retained:[]};}
+  if(!j||typeof j!=="object")return null;
+  return {savedAt:typeof j.savedAt==="number"&&isFinite(j.savedAt)?j.savedAt:0,
+   live:(Array.isArray(j.live)?j.live:[]).map(tySanitizeStorm).filter(Boolean).slice(0,8),
+   retained:(Array.isArray(j.retained)?j.retained:[])
+    .filter(r=>r&&typeof r==="object"&&typeof r.dissipatedAt==="number"&&isFinite(r.dissipatedAt))
+    .map(r=>{const st=tySanitizeStorm(r.storm);return st?{storm:st,dissipatedAt:r.dissipatedAt}:null;})
+    .filter(Boolean).slice(0,8)};
+ }catch(e){return null;}
+}
+function tyCacheLoad(){
+ let stored=null;
+ try{stored=localStorage.getItem(TY_CACHE_KEY);}catch(e){}
+ const a=tyCacheParse(stored),b=tyCacheParse(tyMemCache);
+ /* 保存に失敗した端末では古い記録が残るため、時刻の新しい方を使う */
+ if(a&&b)return b.savedAt>a.savedAt?b:a;
+ return a||b||{savedAt:0,live:[],retained:[]};
 }
 function tyCacheSave(live,retained){
  const v=JSON.stringify({savedAt:Date.now(),live:live.slice(0,8),retained:retained.slice(0,8)});
@@ -12137,7 +12218,7 @@ function dissipationKind(s){
 }
 function retainedEntry(storm,kind,dissipatedAt,nowMs){
  let at=typeof dissipatedAt==="number"&&isFinite(dissipatedAt)?dissipatedAt:nowMs;
- if(at>nowMs+6*3600*1000)at=nowMs;
+ if(at>nowMs)at=nowMs; /* 未来の消滅時刻にはしない */
  if(nowMs-at>TY_RETAIN_MS)return null;
  const s=Object.assign({},storm,{_retained:true,_dissKind:kind,_dissipatedAt:at,_live:false,forecasts:[]});
  return {storm:s,dissipatedAt:at};
@@ -12145,6 +12226,8 @@ function retainedEntry(storm,kind,dissipatedAt,nowMs){
 /* 最新の一覧(loaded)と端末内の記録を合わせ、表示する一覧を作る。同じidは最新を優先し重複させない。 */
 function mergeStorms(loaded,nowMs){
  const cache=tyCacheLoad();
+ const seenIds=new Set();
+ loaded=loaded.filter(s=>s&&s.id&&!seenIds.has(s.id)&&seenIds.add(s.id)); /* 同じ台風を重複させない */
  const loadedIds=new Set(loaded.map(s=>s.id));
  const live=loaded.map(s=>{
   const dk=dissipationKind(s);
@@ -12152,9 +12235,10 @@ function mergeStorms(loaded,nowMs){
    const at=Date.parse((s.analysis&&s.analysis.time)||s.issue||"")||nowMs;
    const e=retainedEntry(s,dk,at,nowMs);
    if(e){e.storm._live=true;e.storm._lastSeenAt=nowMs;return e.storm;}
+   return null; /* 消滅から約5日過ぎたものは、一覧に残っていてもメインに戻さない */
   }
   return Object.assign({},s,{_retained:false,_dissKind:"",_dissipatedAt:0,_live:true,_lastSeenAt:nowMs});
- });
+ }).filter(Boolean);
  const retainedById=new Map();
  for(const r of cache.retained){
   if(loadedIds.has(r.storm.id))continue;
@@ -12171,7 +12255,10 @@ function mergeStorms(loaded,nowMs){
    if(e)retainedById.set(e.storm.id,e);
   }else{
    const dk=dissipationKind(prev);
-   const at=dk?(Date.parse((prev.analysis&&prev.analysis.time)||prev.issue||"")||prev._lastSeenAt||nowMs):(prev._lastSeenAt||nowMs);
+   /* 消滅時刻は「最後に確認した時刻」を基準にする。久しぶりに開いたときに
+      今日消滅した扱いで約5日復活させない（古い記録は保存時刻・実況時刻で代用） */
+   const at=dk?(Date.parse((prev.analysis&&prev.analysis.time)||prev.issue||"")||prev._dissipatedAt||prev._lastSeenAt||cache.savedAt||nowMs)
+             :(prev._lastSeenAt||cache.savedAt||Date.parse((prev.analysis&&prev.analysis.time)||prev.issue||"")||nowMs);
    const e=retainedEntry(prev,dk||"END",at,nowMs);
    if(e)retainedById.set(e.storm.id,e);
   }
@@ -12180,7 +12267,7 @@ function mergeStorms(loaded,nowMs){
  const active=live.filter(s=>!s._retained);
  const liveDiss=live.filter(s=>s._retained);
  const merged=[...active,...liveDiss,...retained.map(r=>r.storm)];
- tyCacheSave(loaded,[
+ tyCacheSave(live,[ /* 最後に確認した時刻(_lastSeenAt)ごと保存する */
   ...liveDiss.map(s=>({storm:s,dissipatedAt:s._dissipatedAt})),
   ...retained
  ]);
@@ -12188,9 +12275,12 @@ function mergeStorms(loaded,nowMs){
 }
 function retainedFromCache(nowMs){
  const cache=tyCacheLoad();
- return cache.retained
-  .map(r=>retainedEntry(r.storm,r.storm._dissKind||dissipationKind(r.storm)||"END",r.dissipatedAt,nowMs))
-  .filter(Boolean).sort((a,b)=>b.dissipatedAt-a.dissipatedAt).map(r=>r.storm);
+ const byId=new Map();
+ for(const r of cache.retained){
+  const e=retainedEntry(r.storm,r.storm._dissKind||dissipationKind(r.storm)||"END",r.dissipatedAt,nowMs);
+  if(e&&!byId.has(e.storm.id))byId.set(e.storm.id,e);
+ }
+ return [...byId.values()].sort((a,b)=>b.dissipatedAt-a.dissipatedAt).slice(0,6).map(r=>r.storm);
 }
 let fetchSeq=0;
 async function fetchData(manual){
@@ -12205,38 +12295,69 @@ async function fetchData(manual){
   if(!res.ok)throw new Error("http");
   const list=await res.json();
   if(seq!==fetchSeq)return;
-  const items=Array.isArray(list)?list:[];
+  if(!Array.isArray(list))throw new Error("bad list"); /* 想定外の形を「台風なし」と誤認しない */
+  const items=list;
   const loaded=[];
+  let partial=false; /* 一部だけ取れなかった（一覧にあるのに詳細が取れない等） */
+  const prevById=new Map();
+  for(const s of tyCacheLoad().live)prevById.set(s.id,s);
+  for(const s of storms)prevById.set(s.id,s);
+  const seenItemIds=new Set();
   for(const it of items){
-   if(!it||!it.tropicalCyclone)continue;
-   const base="https://www.jma.go.jp/bosai/typhoon/data/"+encodeURIComponent(it.tropicalCyclone)+"/";
+   if(!it||!it.tropicalCyclone){partial=true;continue;}
+   const itemId=String(it.tropicalCyclone);
+   if(seenItemIds.has(itemId))continue;
+   seenItemIds.add(itemId);
+   const base="https://www.jma.go.jp/bosai/typhoon/data/"+encodeURIComponent(itemId)+"/";
    const[sp,fo]=await Promise.all([
     fetchTO(base+"specifications.json").then(r=>r.ok?r.json():null).catch(()=>null),
     fetchTO(base+"forecast.json").then(r=>r.ok?r.json():null).catch(()=>null)]);
    if(seq!==fetchSeq)return;
-   const s=parseStorm(it.tropicalCyclone,sp,fo);
-   if(s.analysis&&s.analysis.lat!=null)loaded.push(s);
+   const s=parseStorm(itemId,sp,fo);
+   if(s.analysis&&s.analysis.lat!=null){
+    if(!fo){ /* 進路だけ取れなかったときは前回の進路で補う */
+     const prev=prevById.get(itemId);
+     if(prev&&prev.track&&(prev.track.ty.length||prev.track.pre.length)){s.track=prev.track;s.galeRadiusKm=prev.galeRadiusKm;}
+     else partial=true;
+    }
+    loaded.push(s);
+   }else{
+    /* 一覧にあるのに詳細が取れないものは消滅ではない。前回の表示を引き継ぐ */
+    const prev=prevById.get(itemId);
+    if(prev)loaded.push(prev);
+    partial=true;
+   }
   }
+  if(partial&&items.length&&!loaded.length)throw new Error("partial"); /* 何も取れていないのに「ありません」と言わない */
   if(saving){pendingTyFetch=!!pendingTyFetch||!!manual;return;}
   const wasMainEmpty=!mainStorm();
   const prevSelected=selectedId;
   storms=mergeStorms(loaded,Date.now());
   isSample=false;
   tyState=storms.length?"data":"empty";
-  if(manual)userPickedId=""; /* 取り直したらメインは現在あるもの（無ければ空表示）に戻す */
-  if(userPickedId&&storms.some(s=>s.id===userPickedId)){
-   selectedId=userPickedId; /* 履歴から選んで見ているものは自動更新で奪わない */
+  if(manual){userPickedId="";delete tyEditStash[prevSelected];} /* 取り直したらメインは現在あるもの（無ければ空表示）に戻す */
+  const curStorm=storms.find(s=>s.id===selectedId);
+  if(curStorm&&!curStorm._retained){
+   userPickedId=""; /* 表示中の現在あるものは、新規が一覧の先頭に来ても切り替えない */
+  }else if(curStorm&&curStorm._retained&&userPickedId===curStorm.id){
+   /* 履歴から選んで見ている消滅分は自動更新で奪わない */
   }else{
    userPickedId="";
    const firstActive=storms.find(s=>!s._retained);
    selectedId=firstActive?firstActive.id:""; /* 消滅分だけのときはメインは空表示。履歴から選べば見られる */
-   if(selectedId!==prevSelected)manualHold=false;
   }
+  if(selectedId!==prevSelected){
+   if(manualHold&&prevSelected&&!manual)stashTyEdits(prevSelected); /* 消滅で離れた手直しは履歴から選び直せば戻る */
+   manualHold=false;
+   pendingShare=null; /* 別の台風の作成済み画像を保存ボタンで出さない */
+   const sb2=$("saveBtn");if(sb2&&!saving)sb2.textContent="端末に保存";
+  }
+  for(const id of Object.keys(tyEditStash))if(!storms.some(s=>s.id===id))delete tyEditStash[id];
   if(!storms.length){pendingShare=null;manualHold=false;}
   const key=storms.map(s=>s.id+s.issue+(s._retained?"|diss"+s._dissipatedAt:"")).join("|");
   if(manual){manualHold=false;$("kind").value="auto";syncFields(selectedStorm());}
   else if(!manualHold||wasMainEmpty!==!mainStorm()){$("kind").value="auto";syncFields(selectedStorm());}
-  if(pendingShare&&(key!==appliedKey||wasMainEmpty!==!mainStorm()))pendingShare.keep=true; /* 作成済みの保存分は自動更新で消さない */
+  if(pendingShare&&selectedId===prevSelected&&(key!==appliedKey||wasMainEmpty!==!mainStorm()))pendingShare.keep=true; /* 作成済みの保存分は自動更新で消さない */
   appliedKey=key;
   rebuildChips();draw();
   const now=new Date();
@@ -12252,17 +12373,22 @@ async function fetchData(manual){
     :"気象庁の発表を表示しています（"+now.getHours()+":"+String(now.getMinutes()).padStart(2,"0")+"確認）。"
      +(hasDiss?"消滅したものは下の「表示する台風・熱帯低気圧」に約5日間残ります。":"")
      +(manualHold?"手直しした内容はそのままです。":"");
-  if(manual){btn.classList.remove("fetching");btn.classList.add("done");
+  if(partial)$("status").textContent+="通信エラーです。再取得ボタンを押してください。";
+  if(manual&&partial){btn.classList.remove("fetching");btn.classList.add("failed");
+   note.style.color="#e60012";note.textContent="取り直せませんでした。通信を確認してもう一度押してください。";}
+  else if(manual){btn.classList.remove("fetching");btn.classList.add("done");
    note.textContent="✓ 取り直しました（"+now.getHours()+":"+String(now.getMinutes()).padStart(2,"0")+"）";
    setTimeout(()=>{btn.classList.remove("done");note.style.display="none";},4000);}
  }catch(e){
   if(seq!==fetchSeq)return;
   if(saving){pendingTyFetch=!!pendingTyFetch||!!manual;return;}
+  tyState="error";
   if(!storms.length){
    const kept=retainedFromCache(Date.now());
-   storms=kept;isSample=false;tyState="error";selectedId="";userPickedId="";
-   syncFields(null);rebuildChips();draw();
+   storms=kept;isSample=false;selectedId="";userPickedId="";
+   syncFields(null);
   }
+  rebuildChips();draw(); /* 空表示の題名も「取得できませんでした」に合わせる */
   $("status").textContent=!storms.length
    ?"通信エラーです。台風・熱帯低気圧の情報を取得できませんでした。再取得ボタンを押してください。"
    :!mainStorm()
@@ -12278,15 +12404,17 @@ $("fetchBtn").addEventListener("click",()=>fetchData(true));
 function selectFromNotify(target){
  if(!target)return false;
  if(saving){pendingTyNotify=target;return true;}
- if(target.id&&storms.some(s=>s.id===target.id)){
-  selectedId=target.id;userPickedId=target.id;scopeMode="single";manualHold=false;$("kind").value="auto";
+ const targetStorm=target.id?storms.find(s=>s.id===target.id):null;
+ if(targetStorm){
+  if(selectedId!==target.id)stashTyEdits(selectedId);
+  selectedId=target.id;userPickedId=targetStorm._retained?target.id:"";scopeMode="single";manualHold=false;$("kind").value="auto";
   syncScopeButtons();syncFields(selectedStorm());rebuildChips();draw();return true;
  }
  fetchData(false);
  return false;
 }
 if(TY_SAMPLE_MODE){storms=sampleStorms();isSample=true;tyState="data";selectedId=storms[0].id;}
-else{storms=[];isSample=false;tyState="loading";selectedId="";}
+else{storms=retainedFromCache(Date.now());isSample=false;tyState="loading";selectedId="";} /* 読み込み中でも履歴の消滅分は選べる。メインは空表示のまま */
 syncScopeButtons();syncFields(selectedStorm());rebuildChips();draw();
 fetchData(false);
 setInterval(()=>{fetchData(false);},60000);
