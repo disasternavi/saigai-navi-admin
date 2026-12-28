@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>試作 A案：報道・警報系｜災害ナビ管理運営サイト</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);overscroll-behavior-y:none;transition:background .3s ease,color .3s ease}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:active,.pressable:active{transform:scale(.97)}
+button,.pressable{transition:transform .15s cubic-bezier(.2,.8,.2,1),background .2s ease,color .2s ease,border-color .2s ease,opacity .2s ease}
+input{font-size:16px;font-family:inherit}
+.ic{display:inline-flex;flex:none}.ic svg{width:22px;height:22px;display:block}
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:var(--header-bg);border-bottom:var(--header-border);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+header h1{flex:1;text-align:center;font-size:19px;margin:0;font-weight:800;letter-spacing:var(--title-ls,0)}
+.icon-btn{position:relative;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:var(--iconbtn-radius,10px)}
+.icon-btn .nbadge{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#e02424;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.icon-btn.emergency{color:#ff4040}
+.proto-tag{text-align:center;font-size:12px;font-weight:800;letter-spacing:.1em;padding:5px 8px;background:var(--proto-bg);color:var(--proto-fg)}
+.leak{display:flex;gap:8px;align-items:flex-start;padding:10px 14px;font-size:12px;line-height:1.55;background:var(--leak-bg);color:var(--leak-fg);overflow:hidden;max-height:120px;transition:max-height .3s ease,padding .3s ease,opacity .3s ease}
+.leak.hide{max-height:0;padding-top:0;padding-bottom:0;opacity:0}
+.leak button{margin-left:auto;flex:none;width:26px;height:26px;display:flex;align-items:center;justify-content:center}
+.leak .ic svg{width:16px;height:16px}
+main{padding:4px 14px 110px;max-width:560px;margin:0 auto}
+.sec{margin:22px 2px 10px;font-size:var(--sec-size,16px);font-weight:800;display:flex;align-items:center;gap:8px;letter-spacing:var(--sec-ls,0);color:var(--sec-fg,var(--text))}
+.sec .now{margin-left:auto;font-size:13px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.sec .now b{font-size:19px;color:var(--text)}
+.card{background:var(--card-bg);border:var(--card-border);border-radius:var(--card-radius);box-shadow:var(--card-shadow);padding:6px 14px;backdrop-filter:var(--card-blur,none);-webkit-backdrop-filter:var(--card-blur,none)}
+.act-row{display:flex;align-items:center;gap:9px;padding:9px 0}
+.act-row+.act-row{border-top:1px solid var(--divider)}
+.act-name{width:76px;font-size:14px;font-weight:700;flex:none}
+.pill{flex:none;font-size:11px;font-weight:800;padding:3px 9px;border-radius:var(--pill-radius,999px);background:var(--accent);color:#fff;white-space:nowrap}
+.pill.off{background:var(--pill-off-bg);color:var(--pill-off-fg)}
+.act-bar{flex:1;height:var(--bar-h,14px);border-radius:var(--bar-radius,7px);background:var(--bar-bg);position:relative;overflow:hidden}
+.act-bar i{position:absolute;top:0;bottom:0;background:var(--accent);border-radius:var(--bar-radius,7px)}
+.act-bar i.dim{opacity:.35}
+.act-now{position:absolute;top:0;bottom:0;width:2px;background:#ff2b2b;z-index:2}
+.act-axis{display:flex;justify-content:space-between;margin:2px 0 6px calc(76px + 9px + 52px + 9px);font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 2px}
+.row+.row{border-top:1px solid var(--divider)}
+.row .grow{flex:1;min-width:0}
+.row .t{font-size:15px;font-weight:700}
+.row .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.row .chev{color:var(--muted)}.row .chev svg{width:18px;height:18px}
+.chip{flex:none;font-size:11px;font-weight:800;color:#fff;padding:3px 9px;border-radius:var(--pill-radius,999px)}
+.chip.eq{background:#BC1A33}.chip.ts{background:#7B46AC}
+.due{flex:none;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:var(--pill-radius,999px);background:var(--due-bg);color:var(--due-fg);font-variant-numeric:tabular-nums}
+.due b{font-size:15px}
+.due.today{background:#e02424;color:#fff}
+.check{flex:none;width:26px;height:26px;border-radius:var(--check-radius,50%);border:2px solid var(--check-border);display:flex;align-items:center;justify-content:center;color:transparent;transition:all .2s ease}
+.check svg{width:15px;height:15px}
+.task.done .check{background:var(--accent);border-color:var(--accent);color:#fff}
+.task.done .t{color:var(--muted);text-decoration:line-through}
+.overdue{flex:none;font-size:11px;font-weight:800;color:#fff;background:#e02424;padding:3px 9px;border-radius:var(--pill-radius,999px)}
+.dept-tabs{display:flex;gap:7px;padding:2px 0 10px;overflow-x:auto;scrollbar-width:none}
+.dept-tabs::-webkit-scrollbar{display:none}
+.dept-tab{flex:none;display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:var(--tab-radius,999px);border:1.5px solid var(--tab-border);color:var(--muted);font-size:14px;background:var(--tab-bg,transparent)}
+.dept-tab .ic svg{width:18px;height:18px}
+.dept-tab .tab-name{display:none;font-weight:800}
+.dept-tab.active{background:#BC1A33;border-color:#BC1A33;color:#fff;box-shadow:var(--tab-shadow,none)}
+.dept-tab.active .tab-name{display:inline;animation:tabIn .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes tabIn{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+.pane{display:none}.pane.active{display:block;animation:paneIn .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes paneIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.gen-box{height:150px;border-radius:calc(var(--card-radius) - 4px);background:linear-gradient(135deg,#123a9e,#000d52);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:10px 0}
+.gen-box .g1{font-size:24px;font-weight:900;letter-spacing:.14em}
+.gen-box .g2{font-size:12px;opacity:.75}
+.set-ic{flex:none;width:38px;height:38px;border-radius:var(--setic-radius,11px);display:flex;align-items:center;justify-content:center;background:var(--setic-bg);color:var(--setic-fg)}
+.set-ic svg{width:20px;height:20px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;padding:14px;border-radius:var(--btn-radius,14px);font-size:15px;font-weight:800;margin:10px 0}
+.btn.primary{background:var(--accent);color:#fff;box-shadow:var(--btn-shadow,none)}
+.btn.ghost{border:1.5px solid var(--ghost-border);color:var(--text);background:var(--ghost-bg,transparent)}
+.btn.danger{background:#c81e1e;color:#fff}
+.field{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid var(--divider)}
+.field label{font-size:14px;font-weight:700;width:110px;flex:none}
+.field input[type=text]{flex:1;min-width:0;padding:11px 13px;border-radius:var(--input-radius,12px);border:1.5px solid var(--input-border);background:var(--input-bg);color:var(--text);outline:none;transition:border-color .2s ease}
+.field input[type=text]:focus{border-color:var(--accent)}
+.switch{margin-left:auto;flex:none;width:52px;height:31px;border-radius:999px;background:var(--switch-off);position:relative;transition:background .25s ease}
+.switch::after{content:"";position:absolute;top:2.5px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.switch.on{background:var(--accent)}
+.switch.on::after{transform:translateX(20px)}
+.badge-demo{margin-left:auto;display:flex;gap:7px}
+.badge-demo span{font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:var(--pill-radius,999px);background:#e02424;color:#fff}
+.badge-demo span.gray{background:var(--due-bg);color:var(--due-fg)}
+.fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 22px);z-index:40;width:60px;height:60px;border-radius:var(--fab-radius,50%);background:var(--fab-bg,var(--accent));color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:var(--fab-shadow,0 8px 24px rgba(0,0,0,.35))}
+.fab svg{width:27px;height:27px}
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .28s ease}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;left:0;z-index:60;width:min(300px,84vw);background:var(--drawer-bg);color:var(--text);transform:translateX(-105%);transition:transform .34s cubic-bezier(.32,.72,.24,1);padding:calc(env(safe-area-inset-top) + 18px) 16px 20px;overflow-y:auto;box-shadow:8px 0 32px rgba(0,0,0,.3)}
+.drawer.open{transform:none}
+.drawer .me{display:flex;align-items:center;gap:12px;padding:4px 4px 16px;border-bottom:1px solid var(--divider)}
+.avatar{width:50px;height:50px;border-radius:var(--avatar-radius,50%);background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:21px;flex:none}
+.drawer .me .n{font-weight:800;font-size:16px}.drawer .me .r{font-size:12.5px;color:var(--muted)}
+.menu-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 6px;font-size:15px;font-weight:700;border-radius:10px}
+.menu-item .ic{color:var(--accent)}
+.menu-sec{margin:18px 6px 6px;font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--muted)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--sheet-bg);color:var(--text);border-radius:var(--sheet-radius,22px) var(--sheet-radius,22px) 0 0;transform:translateY(105%);transition:transform .36s cubic-bezier(.32,.72,.24,1);padding:12px 18px calc(env(safe-area-inset-bottom) + 18px);max-width:560px;margin:0 auto;box-shadow:0 -12px 40px rgba(0,0,0,.35)}
+.sheet.open{transform:none}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--divider);margin:2px auto 14px}
+.sheet h2{margin:0 0 8px;font-size:17px;font-weight:900}
+.sheet .qa{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:15px 6px;font-size:15.5px;font-weight:700}
+.sheet .qa+.qa{border-top:1px solid var(--divider)}
+.sheet .qa .ic{color:var(--accent)}
+.sheet .cancel{width:100%;padding:14px;margin-top:10px;border-radius:var(--btn-radius,14px);background:var(--due-bg);color:#e02424;font-weight:800;font-size:15px}
+.subpage{position:fixed;inset:0;z-index:65;background:var(--bg);color:var(--text);transform:translateX(100%);transition:transform .36s cubic-bezier(.32,.72,.24,1);overflow-y:auto}
+.subpage.open{transform:none}
+.subpage .sp-head{position:sticky;top:0;display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:var(--header-bg);border-bottom:var(--header-border);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.subpage .sp-head h2{flex:1;text-align:center;font-size:17px;margin:0;font-weight:800}
+.back-btn{display:flex;align-items:center;gap:1px;font-weight:700;color:var(--accent);padding:8px 6px;font-size:15px}
+.radio-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 2px;font-size:15px;font-weight:700}
+.radio-row+.radio-row{border-top:1px solid var(--divider)}
+.radio-dot{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--check-border);display:flex;align-items:center;justify-content:center}
+.radio-row.sel .radio-dot{border-color:var(--accent)}
+.radio-row.sel .radio-dot::after{content:"";width:13px;height:13px;border-radius:50%;background:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);height:36px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:80;transform:translate(-50%,16px);background:rgba(18,18,22,.92);color:#fff;font-size:14px;font-weight:700;padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (hover:hover){.row:hover,.menu-item:hover,.sheet .qa:hover{background:var(--hover-bg,transparent)}}
+
+/* A案 報道・警報系: ダーク主役 */
+:root{--accent:#d9232e;--proto-bg:#d9232e;--proto-fg:#fff;--title-ls:.22em;--sec-ls:.14em;--sec-size:15px;
+--card-radius:6px;--pill-radius:3px;--bar-h:16px;--bar-radius:2px;--check-radius:4px;--tab-radius:4px;
+--btn-radius:4px;--input-radius:4px;--setic-radius:4px;--fab-radius:10px;--avatar-radius:6px;--sheet-radius:10px;--iconbtn-radius:4px}
+html[data-theme=dark]{--bg:#060a13;--text:#f2f5fa;--muted:#8fa0b8;--header-bg:rgba(4,7,13,.94);--header-border:3px solid #d9232e;
+--card-bg:#0c1424;--card-border:1px solid #1d2c47;--card-shadow:none;--divider:#1a2942;--bar-bg:#16233a;
+--pill-off-bg:#2a3a55;--pill-off-fg:#aebdd2;--due-bg:#1c2b45;--due-fg:#cfe0f5;--tab-border:#2a3d5e;--tab-bg:#0c1424;
+--check-border:#41597d;--setic-bg:#16233a;--setic-fg:#ff5a63;--ghost-border:#41597d;--input-bg:#081020;--input-border:#2a3d5e;
+--switch-off:#2a3a55;--drawer-bg:#080e1a;--sheet-bg:#0c1424;--leak-bg:#2b2103;--leak-fg:#ffd34d;--hover-bg:rgba(255,255,255,.04)}
+html[data-theme=light]{--bg:#eef1f6;--text:#0a1424;--muted:#5a6b82;--header-bg:rgba(255,255,255,.94);--header-border:3px solid #d9232e;
+--card-bg:#fff;--card-border:1px solid #c9d4e4;--card-shadow:0 1px 3px rgba(10,20,40,.08);--divider:#dde4ee;--bar-bg:#dde4ee;
+--pill-off-bg:#8fa0b8;--pill-off-fg:#fff;--due-bg:#dbe4f0;--due-fg:#22344f;--tab-border:#b9c7da;--tab-bg:#fff;
+--check-border:#93a7c0;--setic-bg:#fde8e9;--setic-fg:#c81e1e;--ghost-border:#93a7c0;--input-bg:#fff;--input-border:#b9c7da;
+--switch-off:#c3cede;--drawer-bg:#fff;--sheet-bg:#fff;--leak-bg:#fff3cd;--leak-fg:#664d03;--hover-bg:rgba(10,20,40,.04)}
+.sec::before{content:"";width:5px;height:19px;background:#d9232e;flex:none}
+header h1{padding-left:.22em}
+.act-bar{background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/6 - 1px),rgba(128,150,180,.35) calc(100%/6 - 1px),rgba(128,150,180,.35) calc(100%/6))}
+.due b,.sec .now b{font-size:17px}
+</style>
+</head>
+<body>
+<header>
+  <button class="icon-btn" id="menu-btn" aria-label="メニュー"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span></button>
+  <h1>災害ナビ</h1>
+  <button class="icon-btn" aria-label="通知"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="nbadge">3</span></button>
+  <button class="icon-btn emergency" aria-label="緊急"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg></span></button>
+</header>
+<div class="proto-tag">試作：A案：報道・警報系</div>
+<div class="leak" id="leak"><span>このサイト内を撮影・スクリーンショット・文字コピー・写真、またURLを第三者に提供することを一切禁止にします。</span>
+<button id="leak-close" aria-label="閉じる"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span></button></div>
+<main>
+  <h2 class="sec">活動状況<span class="now">現在 <b>19:07</b></span></h2>
+  <section class="card">
+    <div class="act-row"><div class="act-name">ナビ代表</div><span class="pill">活動中</span><div class="act-bar"><i style="left:8%;width:62%"></i><span class="act-now" style="left:70%"></span></div></div>
+    <div class="act-row"><div class="act-name">地震 太郎</div><span class="pill">活動中</span><div class="act-bar"><i style="left:20%;width:50%"></i><span class="act-now" style="left:70%"></span></div></div>
+    <div class="act-row"><div class="act-name">津波 花子</div><span class="pill off">未記載</span><div class="act-bar"><span class="act-now" style="left:70%"></span></div></div>
+    <div class="act-row"><div class="act-name">台風 次郎</div><span class="pill off">時間外</span><div class="act-bar"><i class="dim" style="left:0;width:30%"></i><span class="act-now" style="left:70%"></span></div></div>
+    <div class="act-axis"><span>0</span><span>6</span><span>12</span><span>18</span><span>24時</span></div>
+  </section>
+
+  <h2 class="sec">担当スケジュール</h2>
+  <section class="card">
+    <button class="row"><span class="grow"><span class="t">定例ミーティング</span><div class="s">議題の確認と担当決め</div></span><span class="chip eq">地震課</span><span class="due">あと<b>2</b>日</span><span class="ic chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+    <button class="row"><span class="grow"><span class="t">津波訓練の準備</span><div class="s">資料の最終確認</div></span><span class="chip ts">津波課</span><span class="due today">今日</span><span class="ic chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+  </section>
+
+  <h2 class="sec">担当タスク</h2>
+  <section class="card">
+    <button class="row task"><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="grow t">マニュアルの見直し</span><span class="overdue">期限切れ</span></button>
+    <button class="row task done"><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="grow t">テンプレートの更新</span></button>
+    <button class="row task"><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="grow t">アンケート結果のまとめ</span></button>
+  </section>
+
+  <h2 class="sec" id="dept">地震課</h2>
+  <div class="dept-tabs" role="tablist">
+    <button class="dept-tab active" data-pane="pane-schedule"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span class="tab-name">スケジュール</span></button>
+    <button class="dept-tab" data-pane="pane-task"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/></svg></span><span class="tab-name">タスク</span></button>
+    <button class="dept-tab" data-pane="pane-gen"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span><span class="tab-name">ジェネレーター</span></button>
+    <button class="dept-tab" data-pane="pane-manual"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><span class="tab-name">マニュアル・テンプレート</span></button>
+  </div>
+  <div class="pane active" id="pane-schedule"><section class="card">
+    <div class="row"><span class="grow t">地震課 定例会</span><span class="due">あと<b>2</b>日</span></div>
+    <div class="row"><span class="grow t">震度観測の点検</span><span class="due">あと<b>5</b>日</span></div>
+  </section></div>
+  <div class="pane" id="pane-task"><section class="card">
+    <div class="row"><span class="grow t">地震情報テンプレート更新</span></div>
+    <div class="row"><span class="grow t">担当表の作成</span></div>
+  </section></div>
+  <div class="pane" id="pane-gen"><section class="card">
+    <p style="margin:12px 0 0;font-size:14px">地震情報ジェネレーター（試作では画像の代わりに枠だけ）</p>
+    <div class="gen-box"><div class="g1">地震情報</div><div class="g2">M 5.0 ／ 最大震度 4</div></div>
+    <button class="btn primary" style="margin-bottom:14px">画像を確認して保存する</button>
+  </section></div>
+  <div class="pane" id="pane-manual"><section class="card">
+    <button class="row"><span class="grow t">地震発生時の対応マニュアル</span><span class="ic chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+    <button class="row"><span class="grow t">地震情報テンプレート</span><span class="ic chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+  </section></div>
+
+  <h2 class="sec">一般設定</h2>
+  <section class="card">
+    <button class="row set-row"><span class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="grow"><span class="t">見た目</span><div class="s">明るさ・文字の大きさ・色</div></span><span class="ic chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+    <button class="row set-row"><span class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg></span><span class="grow"><span class="t">フォント</span><div class="s">文字の種類を選ぶ</div></span><span class="ic chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+    <button class="row set-row"><span class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span><span class="grow"><span class="t">使い方ガイド</span><div class="s">機能紹介をもう一度見る</div></span><span class="ic chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+  </section>
+
+  <h2 class="sec">ボタン・入力欄の見本</h2>
+  <section class="card" style="padding-top:8px;padding-bottom:14px">
+    <button class="btn primary">主ボタン（保存する）</button>
+    <button class="btn ghost">副ボタン（キャンセル）</button>
+    <button class="btn danger" id="danger-btn">危険ボタン（削除する）</button>
+    <div class="field"><label for="name-input">名前</label><input type="text" id="name-input" placeholder="入力してください"></div>
+    <div class="field"><label>通知を受け取る</label><button class="switch on" id="switch" aria-label="通知を受け取る"></button></div>
+    <div class="field"><label>バッジ</label><span class="badge-demo"><span>未読 3</span><span class="gray">あと2日</span></span></div>
+    <button class="btn ghost" id="dark-toggle">ライト／ダーク切替</button>
+  </section>
+</main>
+
+<button class="fab" id="fab" aria-label="クイックアクション"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<div class="scrim" id="scrim"></div>
+
+<nav class="drawer" id="drawer" aria-label="メニュー">
+  <div class="me"><div class="avatar">ナ</div><div><div class="n">ナビ代表</div><div class="r">代表</div></div></div>
+  <button class="menu-item"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span>ホーム</button>
+  <button class="menu-item"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg></span>切符記録</button>
+  <button class="menu-item"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 21h14M12 6l-5 0 5 0 5 0"/><path d="m7 6-2.5 6a3.5 3.5 0 0 0 5 0L7 6ZM17 6l-2.5 6a3.5 3.5 0 0 0 5 0L17 6Z"/></svg></span>管理運営ルール</button>
+  <button class="menu-item"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span>FAQ</button>
+  <div class="menu-sec">担当課</div>
+  <button class="menu-item"><span class="chip eq">地震課</span></button>
+  <button class="menu-item"><span class="chip ts">津波課</span></button>
+  <button class="menu-item"><span class="chip" style="background:#1C529D">大雨課</span></button>
+  <div class="menu-sec">表示</div>
+  <button class="btn ghost" id="dark-toggle-menu">ライト／ダーク切替</button>
+</nav>
+
+<div class="sheet" id="sheet" role="dialog" aria-label="クイックアクション">
+  <div class="grab"></div>
+  <h2>クイックアクション</h2>
+  <button class="qa" data-msg="スケジュール登録（試作）"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>スケジュールを登録</button>
+  <button class="qa" data-msg="タスク登録（試作）"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/></svg></span>タスクを登録</button>
+  <button class="qa" data-msg="テンプレートコピー（試作）"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>テンプレートをコピー</button>
+  <button class="cancel" id="sheet-cancel">キャンセル</button>
+</div>
+
+<div class="subpage" id="subpage">
+  <div class="sp-head">
+    <button class="back-btn" id="sub-back"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span>戻る</button>
+    <h2>見た目</h2><span style="width:64px"></span>
+  </div>
+  <main>
+    <h2 class="sec">明るさ</h2>
+    <section class="card">
+      <button class="radio-row" data-theme="light"><span class="radio-dot"></span>ライト</button>
+      <button class="radio-row" data-theme="dark"><span class="radio-dot"></span>ダーク</button>
+    </section>
+    <h2 class="sec">文字の大きさ</h2>
+    <section class="card" style="padding-top:10px;padding-bottom:10px">
+      <input type="range" min="10" max="20" step="1" value="14" aria-label="文字の大きさ">
+    </section>
+    <button class="btn primary" id="sub-save" style="margin-top:22px">保存して戻る</button>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const scrim=$('#scrim'), drawer=$('#drawer'), sheet=$('#sheet'), sub=$('#subpage');
+function openDrawer(){drawer.classList.add('open');scrim.classList.add('open')}
+function closeAll(){drawer.classList.remove('open');sheet.classList.remove('open');scrim.classList.remove('open')}
+$('#menu-btn').addEventListener('click',openDrawer);
+scrim.addEventListener('click',closeAll);
+$('#leak-close').addEventListener('click',()=>$('#leak').classList.add('hide'));
+$$('.dept-tab').forEach(t=>t.addEventListener('click',()=>{
+  $$('.dept-tab').forEach(x=>x.classList.remove('active'));
+  $$('.pane').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');document.getElementById(t.dataset.pane).classList.add('active');
+  t.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+}));
+$$('.task').forEach(r=>r.addEventListener('click',()=>r.classList.toggle('done')));
+$$('.set-row').forEach(r=>r.addEventListener('click',()=>{sub.classList.add('open');document.body.style.overflow='hidden'}));
+$('#sub-back').addEventListener('click',()=>{sub.classList.remove('open');document.body.style.overflow=''});
+$('#sub-save').addEventListener('click',()=>{sub.classList.remove('open');document.body.style.overflow='';toast('保存しました（試作）')});
+$$('.radio-row').forEach(r=>r.addEventListener('click',()=>{
+  $$('.radio-row').forEach(x=>x.classList.remove('sel'));r.classList.add('sel');
+  setTheme(r.dataset.theme);
+}));
+function setTheme(t){document.documentElement.dataset.theme=t;
+  $$('.radio-row').forEach(x=>x.classList.toggle('sel',x.dataset.theme===t));}
+function toggleTheme(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')}
+$('#dark-toggle').addEventListener('click',toggleTheme);
+$('#dark-toggle-menu').addEventListener('click',toggleTheme);
+$('#fab').addEventListener('click',()=>{sheet.classList.add('open');scrim.classList.add('open')});
+$('#sheet-cancel').addEventListener('click',closeAll);
+$$('.qa').forEach(b=>b.addEventListener('click',()=>{closeAll();toast(b.dataset.msg)}));
+$('#danger-btn').addEventListener('click',()=>toast('削除の確認（試作）'));
+$('#switch').addEventListener('click',e=>e.currentTarget.classList.toggle('on'));
+$$('.menu-item').forEach(b=>b.addEventListener('click',closeAll));
+let toastTimer;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1900)}
+
+setTheme('dark');
+</script>
+</body>
+</html>
