@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>試作：Material Design 3（Beer CSS）｜災害ナビ管理運営サイト</title>
+<link href="https://unpkg.com/beercss@5.0.4/dist/cdn/beer.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+<script type="module" src="https://unpkg.com/beercss@5.0.4/dist/cdn/beer.min.js"></script>
+<script type="module" src="https://unpkg.com/material-dynamic-colors@1.1.4/dist/cdn/material-dynamic-colors.min.js"></script>
+<style>
+  input,select,textarea{ font-size:16px !important; }
+  .proto-tag{ text-align:center; font-size:12px; font-weight:700; letter-spacing:.08em; padding:5px 0; background:#BC1A33; color:#fff; }
+  .leak-banner{ display:flex; gap:8px; align-items:flex-start; padding:10px 14px; font-size:12px; line-height:1.5; background:#fff3cd; color:#664d03; }
+  body.dark .leak-banner{ background:#3a2f10; color:#ffda6a; }
+  .leak-banner button{ margin-left:auto; border:0; background:none; font-size:16px; color:inherit; }
+  .act-row{ display:flex; align-items:center; gap:10px; padding:8px 0; }
+  .act-name{ width:84px; font-size:14px; font-weight:600; }
+  .act-state{ font-size:11px; padding:3px 10px; border-radius:999px; background:var(--primary); color:var(--on-primary); white-space:nowrap; font-weight:700; }
+  .act-state.off{ background:var(--surface-variant); color:var(--on-surface-variant); }
+  .act-bar{ flex:1; height:14px; border-radius:7px; background:var(--surface-variant); position:relative; overflow:hidden; }
+  .act-bar i{ position:absolute; top:0; bottom:0; border-radius:7px; background:var(--primary); opacity:.85; }
+  .act-now{ position:absolute; top:0; bottom:0; width:2px; background:#ff3b30; }
+  .dept-chip{ font-size:11px; font-weight:700; color:#fff; padding:3px 10px; border-radius:999px; white-space:nowrap; }
+  .dept-tabs{ display:flex; gap:6px; padding:4px 0 10px; overflow-x:auto; scrollbar-width:none; }
+  .dept-tabs::-webkit-scrollbar{ display:none; }
+  .dept-tab{ flex:0 0 auto; display:flex; align-items:center; gap:6px; padding:9px 14px; border-radius:999px; border:1px solid var(--outline); background:transparent; color:inherit; font-size:14px; transition:all .25s ease; }
+  .dept-tab .tab-name{ display:none; font-weight:700; }
+  .dept-tab.active{ background:#BC1A33; border-color:#BC1A33; color:#fff; }
+  .dept-tab.active .tab-name{ display:inline; }
+  .dept-pane{ display:none; }
+  .dept-pane.active{ display:block; animation:fadeSlide .3s ease; }
+  @keyframes fadeSlide{ from{opacity:0; transform:translateX(14px);} to{opacity:1; transform:none;} }
+  .section-title{ font-size:20px; font-weight:800; margin:22px 0 10px; }
+  .avatar{ width:48px; height:48px; border-radius:50%; background:#BC1A33; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:20px; }
+  .gen-frame{ height:140px; border-radius:16px; background:linear-gradient(135deg,#001a8f,#000d52); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:20px; }
+  .subpage{ position:fixed; inset:0; z-index:60; transform:translateX(100%); transition:transform .35s cubic-bezier(.32,.72,0,1); background:var(--surface); color:var(--on-surface); overflow-y:auto; padding-bottom:32px; }
+  .subpage.open{ transform:none; box-shadow:-8px 0 24px rgba(0,0,0,.18); }
+  .fab{ position:fixed; right:18px; bottom:22px; z-index:50; width:60px; height:60px; border-radius:18px; border:0; background:var(--primary); color:var(--on-primary); font-size:30px; box-shadow:0 6px 18px rgba(0,0,0,.28); }
+  .bell-wrap{ position:relative; }
+  .bell-badge{ position:absolute; top:-4px; right:-6px; background:#d92b2b; color:#fff; font-size:11px; font-weight:700; min-width:18px; height:18px; border-radius:999px; display:flex; align-items:center; justify-content:center; padding:0 4px; }
+</style>
+</head>
+<body class="light">
+  <!-- 左ドロワー -->
+  <dialog id="drawer" class="left no-padding" style="width:300px;max-width:85vw">
+    <div style="padding:18px 16px 8px;display:flex;align-items:center;gap:12px">
+      <div class="avatar">ナ</div>
+      <div><div style="font-weight:800">ナビ代表</div><div class="small-text">代表</div></div>
+    </div>
+    <ul class="list no-space">
+      <li class="wave drawer-link"><i>home</i><div class="max">ホーム</div></li>
+      <li class="wave drawer-link"><i>confirmation_number</i><div class="max">切符記録</div></li>
+      <li class="wave drawer-link"><i>gavel</i><div class="max">管理運営ルール</div></li>
+      <li class="wave drawer-link"><i>help</i><div class="max">FAQ</div></li>
+    </ul>
+    <div style="padding:14px 16px 4px;font-weight:800">担当課</div>
+    <ul class="list no-space">
+      <li class="wave drawer-link"><span class="dept-chip" style="background:#BC1A33">地震課</span></li>
+      <li class="wave drawer-link"><span class="dept-chip" style="background:#7B46AC">津波課</span></li>
+      <li class="wave drawer-link"><span class="dept-chip" style="background:#1C529D">大雨課</span></li>
+    </ul>
+    <div style="padding:16px">
+      <button class="border round responsive" id="dark-toggle-menu">ライト／ダーク切替</button>
+    </div>
+  </dialog>
+  <div class="overlay" id="drawer-overlay"></div>
+
+  <header class="fixed primary">
+    <nav>
+      <button class="circle transparent" id="menu-btn" aria-label="メニュー"><i>menu</i></button>
+      <h6 class="max center-align">災害ナビ</h6>
+      <button class="circle transparent bell-wrap" aria-label="通知"><i>notifications</i><span class="bell-badge">3</span></button>
+      <button class="circle transparent" aria-label="緊急"><i>warning</i></button>
+    </nav>
+  </header>
+
+  <main class="responsive">
+    <div class="proto-tag" style="margin:0 -16px">試作：Material Design 3（Beer CSS）</div>
+    <div class="leak-banner" id="leak-banner" style="margin:0 -16px">
+      <span>このサイト内を撮影・スクリーンショット・文字コピー・写真、またURLを第三者に提供することを一切禁止にします。</span>
+      <button id="leak-close" aria-label="閉じる">×</button>
+    </div>
+
+    <div class="section-title">活動状況</div>
+    <article class="round large-elevate">
+      <div class="act-row"><div class="act-name">ナビ代表</div><span class="act-state">活動中</span><div class="act-bar"><i style="left:8%;width:62%"></i><span class="act-now" style="left:70%"></span></div></div>
+      <div class="act-row"><div class="act-name">地震 太郎</div><span class="act-state">活動中</span><div class="act-bar"><i style="left:20%;width:50%"></i><span class="act-now" style="left:70%"></span></div></div>
+      <div class="act-row"><div class="act-name">津波 花子</div><span class="act-state off">未記載</span><div class="act-bar"><span class="act-now" style="left:70%"></span></div></div>
+      <div class="act-row"><div class="act-name">台風 次郎</div><span class="act-state off">時間外</span><div class="act-bar"><i style="left:0;width:30%;opacity:.35"></i><span class="act-now" style="left:70%"></span></div></div>
+    </article>
+
+    <div class="section-title">担当スケジュール</div>
+    <article class="round no-padding">
+      <ul class="list no-space">
+        <li class="wave">
+          <div class="max"><div>定例ミーティング</div><div class="small-text">議題の確認と担当決め</div></div>
+          <span class="dept-chip" style="background:#BC1A33">地震課</span>
+          <span class="chip small">あと2日</span>
+          <i>chevron_right</i>
+        </li>
+        <li class="wave">
+          <div class="max"><div>津波訓練の準備</div><div class="small-text">資料の最終確認</div></div>
+          <span class="dept-chip" style="background:#7B46AC">津波課</span>
+          <span class="chip small">今日</span>
+          <i>chevron_right</i>
+        </li>
+      </ul>
+    </article>
+
+    <div class="section-title">担当タスク</div>
+    <article class="round no-padding">
+      <ul class="list no-space">
+        <li>
+          <label class="checkbox"><input type="checkbox"><span></span></label>
+          <div class="max">マニュアルの見直し</div>
+          <span class="chip small error">期限切れ</span>
+        </li>
+        <li>
+          <label class="checkbox"><input type="checkbox" checked><span></span></label>
+          <div class="max">テンプレートの更新</div>
+        </li>
+        <li>
+          <label class="checkbox"><input type="checkbox"><span></span></label>
+          <div class="max">アンケート結果のまとめ</div>
+        </li>
+      </ul>
+    </article>
+
+    <div class="section-title">地震課</div>
+    <div class="dept-tabs" role="tablist">
+      <button class="dept-tab active" data-pane="pane-schedule"><i>calendar_month</i><span class="tab-name">スケジュール</span></button>
+      <button class="dept-tab" data-pane="pane-task"><i>checklist</i><span class="tab-name">タスク</span></button>
+      <button class="dept-tab" data-pane="pane-gen"><i>image</i><span class="tab-name">ジェネレーター</span></button>
+      <button class="dept-tab" data-pane="pane-manual"><i>menu_book</i><span class="tab-name">マニュアル・テンプレート</span></button>
+    </div>
+    <div class="dept-pane active" id="pane-schedule">
+      <article class="round no-padding"><ul class="list no-space">
+        <li><div class="max">地震課 定例会</div><span class="small-text">あと2日</span></li>
+        <li><div class="max">震度観測の点検</div><span class="small-text">あと5日</span></li>
+      </ul></article>
+    </div>
+    <div class="dept-pane" id="pane-task">
+      <article class="round no-padding"><ul class="list no-space">
+        <li><div class="max">地震情報テンプレート更新</div></li>
+        <li><div class="max">担当表の作成</div></li>
+      </ul></article>
+    </div>
+    <div class="dept-pane" id="pane-gen">
+      <article class="round">
+        <p style="margin-top:0">地震情報ジェネレーター（試作では画像の代わりに枠だけ）</p>
+        <div class="gen-frame">地震情報</div>
+        <button class="round responsive" style="margin-top:14px">画像を確認して保存する</button>
+      </article>
+    </div>
+    <div class="dept-pane" id="pane-manual">
+      <article class="round no-padding"><ul class="list no-space">
+        <li class="wave"><div class="max">地震発生時の対応マニュアル</div><i>chevron_right</i></li>
+        <li class="wave"><div class="max">地震情報テンプレート</div><i>chevron_right</i></li>
+      </ul></article>
+    </div>
+
+    <div class="section-title">一般設定</div>
+    <article class="round no-padding">
+      <ul class="list no-space">
+        <li class="wave settings-link"><i>light_mode</i><div class="max"><div>見た目</div><div class="small-text">明るさ・文字の大きさ・色</div></div><i>chevron_right</i></li>
+        <li class="wave settings-link"><i>text_fields</i><div class="max"><div>フォント</div><div class="small-text">文字の種類を選ぶ</div></div><i>chevron_right</i></li>
+        <li class="wave settings-link"><i>help</i><div class="max"><div>使い方ガイド</div><div class="small-text">機能紹介をもう一度見る</div></div><i>chevron_right</i></li>
+      </ul>
+    </article>
+
+    <div class="section-title">ボタン・入力欄の見本</div>
+    <article class="round">
+      <button class="round responsive">主ボタン（保存する）</button>
+      <button class="border round responsive" style="margin-top:10px">副ボタン（キャンセル）</button>
+      <button class="error round responsive" id="danger-btn" style="margin-top:10px">危険ボタン（削除する）</button>
+      <div class="field label border round" style="margin-top:16px">
+        <input type="text" placeholder=" ">
+        <label>名前</label>
+      </div>
+      <nav style="margin-top:8px">
+        <div class="max">通知を受け取る</div>
+        <label class="switch"><input type="checkbox" checked><span></span></label>
+      </nav>
+      <nav style="margin-top:8px">
+        <div class="max">バッジ</div>
+        <span class="chip small error">未読 3</span>
+        <span class="chip small">あと2日</span>
+      </nav>
+      <button class="border round responsive" id="dark-toggle" style="margin-top:14px">ライト／ダーク切替</button>
+    </article>
+    <div style="height:56px"></div>
+  </main>
+
+  <button class="fab" id="quick-fab" aria-label="クイックアクション">＋</button>
+
+  <!-- クイックアクション（下から出るシート） -->
+  <dialog id="quick-dialog" class="bottom no-padding">
+    <div style="padding:16px 16px 4px;font-weight:800;font-size:18px">クイックアクション</div>
+    <ul class="list no-space">
+      <li class="wave quick-item"><i>calendar_month</i><div class="max">スケジュールを登録</div></li>
+      <li class="wave quick-item"><i>checklist</i><div class="max">タスクを登録</div></li>
+      <li class="wave quick-item"><i>content_copy</i><div class="max">テンプレートをコピー</div></li>
+    </ul>
+    <div style="padding:12px 16px 20px">
+      <button class="border round responsive" id="quick-close">キャンセル</button>
+    </div>
+  </dialog>
+  <div class="overlay" id="quick-overlay"></div>
+
+  <!-- 削除確認 -->
+  <dialog id="danger-dialog" class="round">
+    <h5>確認</h5>
+    <p>本当に削除しますか？（試作）</p>
+    <nav class="right-align">
+      <button class="border round" data-close="danger-dialog">キャンセル</button>
+      <button class="error round" data-close="danger-dialog">削除する</button>
+    </nav>
+  </dialog>
+  <div class="overlay" id="danger-overlay"></div>
+
+  <div class="snackbar" id="snackbar"></div>
+
+  <!-- 設定の下層ページ -->
+  <div class="subpage" id="settings-page" aria-hidden="true">
+    <header class="primary">
+      <nav>
+        <button class="circle transparent" id="settings-back" aria-label="戻る"><i>arrow_back</i></button>
+        <h6 class="max">見た目</h6>
+      </nav>
+    </header>
+    <main class="responsive">
+      <div class="section-title" style="font-size:16px">明るさ</div>
+      <article class="round no-padding"><ul class="list no-space">
+        <li><label class="radio"><input type="radio" name="bright" checked><span></span></label><div class="max">ライト</div></li>
+        <li><label class="radio"><input type="radio" name="bright"><span></span></label><div class="max">ダーク</div></li>
+      </ul></article>
+      <div class="section-title" style="font-size:16px">文字の大きさ</div>
+      <article class="round">
+        <label class="slider"><input type="range" min="10" max="20" step="1" value="14"><span></span></label>
+      </article>
+      <button class="round responsive" id="settings-save" style="margin-top:16px">保存して戻る</button>
+    </main>
+  </div>
+
+<script>
+function toggleDark(){
+  var dark = !document.body.classList.contains('dark');
+  if (window.ui) { try { ui('mode', dark ? 'dark' : 'light'); } catch(e){} }
+  document.body.classList.toggle('dark', dark);
+  document.body.classList.toggle('light', !dark);
+}
+document.getElementById('dark-toggle').addEventListener('click', toggleDark);
+document.getElementById('dark-toggle-menu').addEventListener('click', toggleDark);
+document.getElementById('leak-close').addEventListener('click', function(){
+  document.getElementById('leak-banner').style.display = 'none';
+});
+document.querySelectorAll('.dept-tab').forEach(function(tab){
+  tab.addEventListener('click', function(){
+    document.querySelectorAll('.dept-tab').forEach(function(t){ t.classList.remove('active'); });
+    document.querySelectorAll('.dept-pane').forEach(function(p){ p.classList.remove('active'); });
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.pane).classList.add('active');
+  });
+});
+function openDialog(id){ if (window.ui) { ui('#' + id); } else { document.getElementById(id).showModal(); } }
+document.getElementById('menu-btn').addEventListener('click', function(){ openDialog('drawer'); });
+document.querySelectorAll('.drawer-link').forEach(function(item){
+  item.addEventListener('click', function(){ openDialog('drawer'); });
+});
+document.getElementById('quick-fab').addEventListener('click', function(){ openDialog('quick-dialog'); });
+document.getElementById('quick-close').addEventListener('click', function(){ openDialog('quick-dialog'); });
+document.querySelectorAll('.quick-item').forEach(function(item){
+  item.addEventListener('click', function(){
+    openDialog('quick-dialog');
+    var bar = document.getElementById('snackbar');
+    bar.textContent = item.textContent.trim().replace(/\s+/g,' ') + '（試作）';
+    if (window.ui) { ui('#snackbar', 1800); } else { bar.classList.add('active'); setTimeout(function(){ bar.classList.remove('active'); }, 1800); }
+  });
+});
+document.getElementById('danger-btn').addEventListener('click', function(){ openDialog('danger-dialog'); });
+document.querySelectorAll('[data-close]').forEach(function(btn){
+  btn.addEventListener('click', function(){ openDialog(btn.dataset.close); });
+});
+var settingsPage = document.getElementById('settings-page');
+document.querySelectorAll('.settings-link').forEach(function(item){
+  item.addEventListener('click', function(){ settingsPage.classList.add('open'); settingsPage.setAttribute('aria-hidden','false'); });
+});
+function closeSettings(){ settingsPage.classList.remove('open'); settingsPage.setAttribute('aria-hidden','true'); }
+document.getElementById('settings-back').addEventListener('click', closeSettings);
+document.getElementById('settings-save').addEventListener('click', closeSettings);
+/* テーマ色を地震課の赤から生成（Material You の色生成） */
+window.addEventListener('load', function(){
+  setTimeout(function(){ if (window.ui) { try { ui('theme', '#BC1A33'); } catch(e){} } }, 300);
+});
+</script>
+</body>
+</html>
