@@ -3,8 +3,8 @@
   "short_name": "災害ナビ管理",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#1C529D",
+  "background_color": "#243f96",
+  "theme_color": "#243f96",
   "icons": [
     {
       "src": "icon-192.png",
