@@ -60,6 +60,22 @@ input[type=range]{padding:0;accent-color:var(--accent)}input[type=range]::-webki
 .btn.ghost{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 45%,rgba(0,0,0,.14)),var(--solid)}
 .adopt{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 2px rgba(0,0,0,.14);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 45%,rgba(0,0,0,.14)),var(--solid)}
 .adopt:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 2px 4px rgba(0,0,0,.18)}
+
+.item,.mini-card,.tile,.sheet,.fab,.chip.fill,.tab,.seg,.seg button.on,.menu-mock,.drawer,.banner,.toast,.summary,.guide,.target,.tab-pages{ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 2px rgba(0,0,0,.16) }
+.seg button.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 2px rgba(0,0,0,.18)}
+.fab{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 2px rgba(0,0,0,.18)}
+.switch{ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 2px rgba(0,0,0,.16) }
+.switch i{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 3px rgba(0,0,0,.22)}
+input[type=checkbox],input[type=radio]{appearance:none;-webkit-appearance:none;width:22px;height:22px;border:1.5px solid var(--line);background:var(--solid);display:inline-grid;place-items:center;cursor:pointer;vertical-align:middle;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 2px rgba(0,0,0,.16)}
+input[type=checkbox]{border-radius:7px}
+input[type=radio]{border-radius:50%}
+input[type=checkbox]:checked,input[type=radio]:checked{background:var(--accent);border-color:var(--accent)}
+input[type=checkbox]:checked::after{content:'';width:11px;height:6px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+input[type=radio]:checked::after{content:'';width:9px;height:9px;border-radius:50%;background:#fff}
+input[type=range]::-webkit-slider-thumb{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 3px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 3px rgba(0,0,0,.25)}
+#noticeModal .sheet{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 2px rgba(0,0,0,.16),0 18px 44px rgba(0,0,0,.45)}
+.banner{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 2px rgba(0,0,0,.16),0 10px 28px rgba(0,0,0,.28)}
 </style></head><body><div class="bgfx"></div><div class="wrap">
 <header class="top"><div class="toprow"><div class="logo">災</div><div><h1>デザインカタログ試作</h1><div class="sub">C案「操縦席」× ENVYの型</div></div><div class="sp"></div><button class="iconbtn" data-icon="bell" aria-label="通知" data-open="noticeModal"><span class="dot"></span></button></div>
 <div class="seg" id="themeSeg"><button data-theme="dark" class="on">ダーク</button><button data-theme="light">ライト</button><button data-theme="emg">緊急</button></div>
